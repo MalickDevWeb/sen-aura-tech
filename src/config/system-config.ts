@@ -283,6 +283,16 @@ export interface TeamMemberItem {
   achievements?: string[];
   /** Citation / vision personnelle */
   quote?: string;
+  /** Sous-titre de la page de présentation (ex. « Ingénieur passionné • Développeur • Innovateur ») */
+  tagline?: string;
+  /** Sa vision (carte « Sa Vision ») */
+  vision?: string;
+  /** Grands domaines (carte « Ses Domaines d'Expertise », 4 conseillés) ; à défaut, les premières expertises */
+  domains?: string[];
+  /** Chiffres clés, une ligne « valeur|libellé » (ex. « +10 000|Jeunes inspirés ») */
+  highlights?: string[];
+  /** Vidéo de présentation (YouTube ou lien https) */
+  videoUrl?: string;
   active: boolean;
   order: number;
 }
@@ -378,16 +388,20 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
     whatsappQrCodeImage: "",
   },
   leadership: {
-    revision: 6,
+    revision: 7,
     enabled: true,
-    eyebrow: "GOUVERNANCE & ÉQUIPE FONDATRICE",
-    title: "Les 3 Cofondateurs SEN AURA TECH",
-    subtitle: "Une équipe solide de leaders sénégalais garantissant la vision stratégique, la solidité financière et l'excellence technologique.",
+    eyebrow: "Co-fondateurs",
+    title: "Notre Équipe",
+    subtitle: "Une équipe d'experts engagés pour une Afrique numérique.",
     items: [
       {
         id: "cf-1",
         name: "Papa Malick Teuw",
         role: "Co-fondateur — Full-Stack Engineer, Mobile Developer & AI Engineer",
+        tagline: "Ingénieur passionné • Développeur • Innovateur",
+        vision: "Partager ses compétences, accompagner les jeunes talents et contribuer au développement du numérique en Afrique.",
+        domains: ["Développement Web & Mobile", "IA & Data Science", "Formation & Certification", "Innovation pour l'Afrique"],
+        highlights: ["+10 000|Jeunes inspirés", "Plusieurs|Projets innovants", "Une communauté|engagée"],
         quote: "L'Afrique doit être actrice de sa propre transformation technologique.",
         expertises: ["Laravel", "Spring Boot", "Node.js", "React", "Vue.js", "TypeScript", "Flutter", "PostgreSQL", "Conception d'API", "Architectures logicielles", "Systèmes distribués", "Intelligence artificielle", "Systèmes agentiques"],
         achievements: ["Études en MPI (Mathématiques, Physique et Informatique)", "Formation en développement web et mobile — ISEP de Thiès", "Sonatel Academy — diplômes et certifications du numérique", "Plus de sept formations et certifications professionnelles (dont freeCodeCamp et Force-N)", "Sonatel — Squad Mini Apps de MAXIT", "Membre d'AI4Africa Ignition (activités au Sénégal)"],
@@ -405,6 +419,8 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
         role: "Cofondateur — Community Management, Froid & Climatisation",
         expertises: ["Community management", "Froid & climatisation"],
         focus: "",
+        tagline: "Community management • Froid & climatisation",
+        domains: ["Community management", "Froid & climatisation"],
         avatar: "/images/team/mouhamed.webp",
         email: "",
         phone: "",
@@ -421,6 +437,9 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
         bio:
           "Titulaire d'une Licence professionnelle en Administration Réseaux et Télécommunications, Yaye Khady Gueye est une passionnée des technologies numériques, de l'innovation et de la transformation digitale. Elle possède des compétences en réseaux informatiques, développement web, cloud computing et solutions digitales, notamment autour des technologies AWS.\n\nAnimée par l'esprit d'initiative et l'entrepreneuriat technologique, elle s'investit dans le développement de solutions numériques innovantes visant à répondre aux besoins des entreprises, des institutions et des collectivités.\n\nAu sein de SEN AURA TECH, elle contribue à la conception et à la mise en œuvre de projets technologiques à fort impact.",
         focus: "Conception et mise en œuvre de projets technologiques à fort impact.",
+        tagline: "Réseaux & télécoms • Cloud • Transformation digitale",
+        vision: "Mettre les réseaux, le cloud et les solutions digitales au service des entreprises, des institutions et des collectivités.",
+        domains: ["Réseaux informatiques", "Cloud computing (AWS)", "Développement web", "Transformation digitale"],
         avatar: "/images/team/ya-khady-gueye.webp",
         email: "",
         phone: "",

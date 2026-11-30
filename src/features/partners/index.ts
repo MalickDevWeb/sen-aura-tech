@@ -1,3 +1,4 @@
 /** API publique du feature « Partenaires & Écosystème ». */
 export * from "./pages/PartnersEcosystemPage";
 export * from "./components/PartnerSpacePanel";
+export * from "./pages/CofounderProfilePage";

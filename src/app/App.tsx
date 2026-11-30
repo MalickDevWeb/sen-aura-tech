@@ -43,6 +43,7 @@ const PartnersEcosystemPage = lazy(() =>
     default: m.PartnersEcosystemPage,
   }))
 );
+const CofounderProfilePage = lazy(() => import("@/features/partners").then((m) => ({ default: m.CofounderProfilePage })));
 const AmbassadorDashboardView = lazy(() =>
   import("@/features/ambassadors").then((m) => ({ default: m.AmbassadorDashboardPage }))
 );
@@ -329,6 +330,8 @@ export default function App() {
                 onOpenQuoteModal={handleOpenQuoteModal}
               />
             )}
+
+            {activeTab === "cofondateur" && <CofounderProfilePage />}
 
             {activeTab === "ambassadeur" && (
               <AmbassadorPublicPage

@@ -1,7 +1,9 @@
-import React, { useState } from "react";
-import { ArrowRight, Linkedin, Mail, MessageCircle, Phone, Quote } from "lucide-react";
+import React from "react";
+import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { openCofounder } from "../pages/CofounderProfilePage";
+import { ArrowRight } from "lucide-react";
 import { useSystemConfig, type TeamMemberItem } from "@/config/system-config";
-import { Badge, Dialog, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
+import { cardClass } from "@/shared/ui";
 
 const initials = (name: string) =>
   name
@@ -28,117 +30,38 @@ const splitRole = (role: string) => {
   return { title: rest.length ? title : "", detail: rest.length ? rest.join(" — ") : role };
 };
 
-/** Présentation complète d'un membre (ouverte au clic sur sa carte). */
-const MemberDialog: React.FC<{ member: TeamMemberItem | null; onClose: () => void }> = ({ member, onClose }) => {
-  if (!member) return null;
-  const { title, detail } = splitRole(member.role);
-  const whatsapp = member.phone ? `https://wa.me/${member.phone.replace(/\D/g, "")}` : "";
-  const hasContact = member.linkedin || member.email || member.phone;
-
+/** Titre dont le dernier mot est mis en or (« Notre Équipe »). */
+const TitleWithAccent: React.FC<{ text: string }> = ({ text }) => {
+  const words = text.trim().split(/\s+/);
+  if (words.length < 2) return <>{text}</>;
   return (
-    <Dialog open={!!member} onClose={onClose} size="xl" bare ariaLabel={`Présentation de ${member.name}`}>
-      {/* Grand écran : hauteur fixe, photo entière à gauche, seul le texte défile à droite */}
-      <div className="grid md:h-[min(86dvh,720px)] md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <div className="h-[340px] bg-ink-100 sm:h-[420px] md:h-full">
-          <MemberPhoto member={member} textSize="text-[72px]" className="object-[50%_18%]" />
-        </div>
-
-        <div className="no-scrollbar space-y-5 p-6 sm:p-8 md:overflow-y-auto md:overscroll-contain">
-          <div className="pr-8">
-            {title && <Badge tone="gold">{title}</Badge>}
-            <h2 className="mt-2 font-display text-[26px] font-extrabold leading-tight text-navy-900">{member.name}</h2>
-            <p className="mt-1 text-[15px] font-semibold text-gold-700">{detail}</p>
-          </div>
-
-          {member.quote && (
-            <blockquote className="flex gap-3 rounded-2xl bg-ink-50 p-4 text-[14.5px] italic leading-relaxed text-navy-900">
-              <Quote className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
-              <span>{member.quote}</span>
-            </blockquote>
-          )}
-
-          {member.bio && (
-            <div>
-              <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-500">Présentation</h3>
-              <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink-700">{member.bio}</p>
-            </div>
-          )}
-
-          {!!member.expertises?.length && (
-            <div>
-              <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-500">Domaines d'expertise</h3>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {member.expertises.map((e) => (
-                  <li key={e}>
-                    <Badge tone="navy">{e}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {member.focus && (
-            <div>
-              <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-500">Missions</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-ink-700">{member.focus}</p>
-            </div>
-          )}
-
-          {!!member.achievements?.length && (
-            <div>
-              <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-500">Parcours & réalisations</h3>
-              <ul className="mt-2 space-y-1.5">
-                {member.achievements.map((a) => (
-                  <li key={a} className="flex gap-2 text-[14px] text-ink-700">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
-                    {a}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {hasContact && (
-            <div className="flex flex-wrap gap-2 border-t border-ink-100 pt-5">
-              {member.linkedin && (
-                <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "sm")}>
-                  <Linkedin className="h-4 w-4" /> LinkedIn
-                </a>
-              )}
-              {member.email && (
-                <a href={`mailto:${member.email}`} className={buttonClass("outline", "sm")}>
-                  <Mail className="h-4 w-4" /> E-mail
-                </a>
-              )}
-              {whatsapp && (
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "sm")}>
-                  <MessageCircle className="h-4 w-4" /> WhatsApp
-                </a>
-              )}
-              {member.phone && (
-                <a href={`tel:${member.phone.replace(/\s/g, "")}`} className={buttonClass("ghost", "sm")}>
-                  <Phone className="h-4 w-4" /> {member.phone}
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </Dialog>
+    <>
+      {words.slice(0, -1).join(" ")} <span className="text-gold-500">{words[words.length - 1]}</span>
+    </>
   );
 };
 
 /** Équipe fondatrice — données de `leadership` dans la configuration système (modifiable dans l'admin). */
 export const PartnersCofounders: React.FC = () => {
   const { leadership } = useSystemConfig();
-  const [selected, setSelected] = useState<TeamMemberItem | null>(null);
+  const { navigate } = useSiteNav();
   const members = (leadership?.items ?? []).filter((m) => m.active !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   if (leadership?.enabled === false || members.length === 0) return null;
 
   return (
     <section aria-labelledby="eco-leadership">
-      <SectionHeading title={<span id="eco-leadership">{leadership.title || "L'équipe fondatrice"}</span>} subtitle={leadership.subtitle} />
+      {/* En-tête : badge or, titre dont le dernier mot est en or, filet or */}
+      <header className="mx-auto max-w-2xl text-center">
+        {leadership.eyebrow && (
+          <span className="inline-flex rounded-full bg-gold-500 px-4 py-1.5 text-[13px] font-bold text-navy-950">{leadership.eyebrow}</span>
+        )}
+        <h2 id="eco-leadership" className="mt-3 font-display text-[32px] font-extrabold leading-tight text-navy-900 sm:text-[40px]">
+          <TitleWithAccent text={leadership.title || "Notre Équipe"} />
+        </h2>
+        {leadership.subtitle && <p className="mt-2 text-[15.5px] font-medium text-navy-800">{leadership.subtitle}</p>}
+        <span className="mx-auto mt-4 block h-1 w-20 rounded-full bg-gold-500" aria-hidden="true" />
+      </header>
       <ul className={`mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 ${members.length > 3 ? "lg:grid-cols-5" : "mx-auto max-w-4xl"}`}>
         {members.map((m) => {
           const { detail } = splitRole(m.role);
@@ -146,7 +69,7 @@ export const PartnersCofounders: React.FC = () => {
             <li key={m.id}>
               <button
                 type="button"
-                onClick={() => setSelected(m)}
+                onClick={() => openCofounder(m.id, navigate)}
                 aria-label={`Voir la présentation de ${m.name}`}
                 className={`${cardClass} group flex h-full w-full flex-col overflow-hidden text-left transition-all hover:-translate-y-1 hover:shadow-raised`}
               >
@@ -165,8 +88,6 @@ export const PartnersCofounders: React.FC = () => {
           );
         })}
       </ul>
-
-      <MemberDialog member={selected} onClose={() => setSelected(null)} />
     </section>
   );
 };

@@ -14,6 +14,7 @@ export const PUBLIC_TABS = [
   "boutique",
   "dashboard",
   "ecosystem",
+  "cofondateur",
   "ambassadeur",
   "une_semaine_une_solution",
 ] as const;
