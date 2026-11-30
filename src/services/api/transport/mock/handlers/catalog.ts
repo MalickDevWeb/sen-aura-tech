@@ -1,0 +1,42 @@
+/**
+ * Lectures publiques du catalogue (boutique, academy, prestataires) utilisées au chargement du site.
+ * Les écritures (vendeur, formateur, admin) appartiennent aux agents de domaine (voir endpoints.ts).
+ */
+import { ok, type MockRoute } from "../router";
+
+export const catalogRoutes: MockRoute[] = [
+  {
+    method: "GET",
+    path: "/api/db/products",
+    auth: "public",
+    handler: (ctx) => {
+      // Produits publiés, hors boutiques fermées par leur vendeur (le paiement les refuse déjà : 409).
+      const closed = new Set((ctx.db.vendorShops ?? []).filter((s) => s.isOpen === false).map((s) => s.vendorId));
+      return ok({ products: ctx.db.products.filter((p) => p.status === "PUBLIE" && !closed.has(p.ownerId)) });
+    },
+  },
+  {
+    method: "GET",
+    path: "/api/courses",
+    auth: "public",
+    handler: (ctx) => {
+      const courses = ctx.db.courses.filter((c) => c.status === "PUBLIE");
+      return ok({ count: courses.length, courses });
+    },
+  },
+  {
+    method: "GET",
+    path: "/api/db/courses",
+    auth: "public",
+    handler: (ctx) => {
+      const courses = ctx.db.courses.filter((c) => c.status === "PUBLIE");
+      return ok({ count: courses.length, courses });
+    },
+  },
+  {
+    method: "GET",
+    path: "/api/db/providers",
+    auth: "public",
+    handler: (ctx) => ok({ providers: ctx.db.providers }),
+  },
+];

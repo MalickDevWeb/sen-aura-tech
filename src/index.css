@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/light-bridge.css";
+@import "./styles/theme-dark.css";
+
+@layer base {
+  :root {
+    /* Anciennes variables, conservées comme alias des tokens (src/styles/tokens.css) */
+    --bg-main: var(--sat-bg);
+    --bg-card: var(--sat-surface);
+    --border-color: var(--sat-border);
+    --gold-main: var(--color-gold-500);
+    --silver-main: var(--color-ink-300);
+  }
+
+  /* Lenis Native Smooth Scroll Integration */
+  html.lenis, html.lenis-smooth {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  .lenis.lenis-scrolling iframe {
+    pointer-events: none;
+  }
+
+  html {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-width: 100vw;
+    width: 100%;
+    min-height: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    background-color: var(--sat-bg);
+    color: var(--sat-text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-width: 100vw;
+    width: 100%;
+    min-height: 100%;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sat-focus-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Apply this only to intentionally large offscreen lists or sections. */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 320px;
+  }
+}
+
+/* Custom Scrollbar Desktop - Minimal & Sleek */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-300);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-400);
+}
+
+/* Hide scrollbars on Mobile & Touch devices */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
+  }
+  html, body, div, section, main, article, aside, ul, ol {
+    -ms-overflow-style: none !important; /* IE and Edge */
+    scrollbar-width: none !important; /* Firefox */
+  }
+}
+
+/* Utility classes to completely hide scrollbars while maintaining fluid scrolling */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar,
+[data-no-scrollbar]::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+}
+.no-scrollbar,
+.scrollbar-none,
+[data-no-scrollbar] {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Accents de marque (or « AURA », marine « SEN … TECH ») */
+.text-gold-gradient {
+  background: linear-gradient(135deg, var(--color-gold-500) 0%, var(--color-gold-600) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-silver-gradient {
+  background: linear-gradient(135deg, var(--color-navy-900) 0%, var(--color-navy-700) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, var(--color-gold-400) 0%, var(--color-gold-500) 50%, var(--color-gold-600) 100%);
+}
+
+.bg-silver-gradient {
+  background: linear-gradient(135deg, var(--color-ink-50) 0%, var(--color-ink-200) 100%);
+}
+
+.glass-card {
+  background: var(--sat-surface);
+  border: 1px solid var(--sat-border);
+  box-shadow: var(--shadow-card);
+  contain: layout style paint;
+}
+
+.glass-card-gold {
+  background: var(--sat-surface);
+  border: 1px solid rgb(244 185 23 / 0.4);
+  box-shadow: var(--shadow-card);
+  contain: layout style paint;
+}
+
+.glass-card-gold:hover {
+  border-color: var(--color-gold-500);
+  box-shadow: var(--shadow-gold);
+}
+
+/* Senegal Flag Line */
+.senegal-flag-stripe {
+  height: 3px;
+  background: linear-to-r from-[#15803D] via-[#EAB308] to-[#DC2626];
+  width: 100%;
+}
+
+/* Upload & Publishing Keyframe Animations */
+@keyframes laserScan {
+  0% {
+    top: 0%;
+    opacity: 0.3;
+  }
+  50% {
+    top: 95%;
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0.3;
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-laser-scan {
+  animation: laserScan 2.2s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+.animate-shimmer-slide {
+  animation: shimmerSlide 1.8s linear infinite;
+}
+

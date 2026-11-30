@@ -1,0 +1,78 @@
+import React from "react";
+import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
+import { useClientDashboard } from "../hooks/useClientDashboard";
+import { store } from "@/shared/state/store";
+import { UserSecurityTab } from "@/features/auth";
+import { useMyEnrollments } from "@/features/academy";
+
+import { ClientOverviewTab } from "./tabs/ClientOverviewTab";
+import { ClientQuotesTab } from "./tabs/ClientQuotesTab";
+import { ClientOrdersTab } from "./tabs/ClientOrdersTab";
+import { ClientBookingsTab } from "./tabs/ClientBookingsTab";
+import { ClientCoursesTab } from "./tabs/ClientCoursesTab";
+import { ClientInvoicesTab } from "./tabs/ClientInvoicesTab";
+import { ClientMessagesTab } from "./tabs/ClientMessagesTab";
+
+interface ClientDashboardProps {
+  clientTab: string;
+  setClientTab: (tab: string) => void;
+  currency: "FCFA" | "EUR";
+  onNavigate?: (tab: string) => void;
+  onOpenQuoteModal?: () => void;
+  setConfirmConfig: (config: ConfirmConfig) => void;
+  setAdminQuotes: React.Dispatch<React.SetStateAction<any[]>>;
+  onOpenActivationModal?: () => void;
+}
+
+export const ClientDashboard: React.FC<ClientDashboardProps> = ({
+  clientTab,
+  setClientTab,
+  currency,
+  onNavigate,
+  onOpenQuoteModal,
+  setConfirmConfig,
+  setAdminQuotes,
+  onOpenActivationModal,
+}) => {
+  // Formations suivies : source unique de l'Academy (GET /api/courses/my-enrollments).
+  const { enrollments, loading: enrollmentsLoading } = useMyEnrollments();
+  // Données du compte connecté, servies par l'API de l'espace client (clientApi).
+  const { myQuotes, myOrders, myBookings, myTickets, myInvoices, loading, error, reload, handleSwitchToAmbassador } = useClientDashboard();
+
+  return (
+    // Le menu de l'espace est rendu par le DashboardLayout partagé (config/menus.ts).
+    <div className="w-full min-w-0">
+      {clientTab === "overview" && (
+        <ClientOverviewTab
+          myQuotes={myQuotes}
+          myOrders={myOrders}
+          myBookings={myBookings}
+          coursesCount={enrollments.length}
+          ticketsCount={myTickets.length}
+          currency={currency}
+          setClientTab={setClientTab}
+          onOpenQuoteModal={onOpenQuoteModal}
+          setConfirmConfig={setConfirmConfig}
+          handleSwitchToAmbassador={handleSwitchToAmbassador}
+          onOpenActivationModal={onOpenActivationModal}
+        />
+      )}
+
+      {clientTab === "quotes" && <ClientQuotesTab myQuotes={myQuotes} loading={loading} onOpenQuoteModal={onOpenQuoteModal} setAdminQuotes={setAdminQuotes} />}
+
+      {clientTab === "orders" && (
+        <ClientOrdersTab myOrders={myOrders} onNavigate={onNavigate} onRefresh={reload} refreshing={loading} syncError={error} />
+      )}
+
+      {clientTab === "bookings" && <ClientBookingsTab myBookings={myBookings} loading={loading} onNavigate={onNavigate} />}
+
+      {clientTab === "courses" && <ClientCoursesTab count={enrollments.length} loading={enrollmentsLoading} onNavigate={onNavigate} />}
+
+      {clientTab === "invoices" && <ClientInvoicesTab myInvoices={myInvoices} onNavigate={onNavigate} />}
+
+      {clientTab === "messages" && <ClientMessagesTab tickets={myTickets} loading={loading} onTicketCreated={reload} />}
+
+      {clientTab === "security" && <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />}
+    </div>
+  );
+};

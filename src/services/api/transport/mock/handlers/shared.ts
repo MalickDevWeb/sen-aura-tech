@@ -1,0 +1,28 @@
+/** Outils communs aux handlers du faux serveur. */
+import type { AccountDTO } from "../../../contract/types";
+import type { MockUser } from "../db";
+
+/** Compte renvoyé au client (connexion, restauration de session, inscription). Jamais le PIN. */
+export function toAccount(user: MockUser): AccountDTO {
+  return {
+    id: user.id,
+    phone: user.phone,
+    cleanPhone: user.cleanPhone,
+    email: user.email,
+    fullName: user.fullName,
+    role: user.role,
+    region: user.region,
+    proStatus: user.proStatus,
+    proApproved: user.proApproved,
+    trialExpiresAt: user.trialExpiresAt,
+    proFreeTrialActive: user.proFreeTrialActive,
+    createdAt: user.createdAt,
+  };
+}
+
+export const PIN_PATTERN = /^\d{4,6}$/;
+
+export const isObject = (value: unknown): value is Record<string, any> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+export const str = (value: unknown, max = 255): string => (typeof value === "string" ? value.trim().slice(0, max) : "");

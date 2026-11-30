@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+.next/
+coverage/
+.DS_Store
+*.log
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel
+.claude/
+.kilo/
+.kombai/
+next-env.d.ts

@@ -1,0 +1,83 @@
+import React, { useCallback, useState } from "react";
+import { Handshake, UserPlus } from "lucide-react";
+import type { PoleType } from "@/services/api/contracts";
+import { Button, Container, CtaBand, PageHero, buttonClass } from "@/shared/ui";
+import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { CvSubmissionModal, WhatsAppGroupModal } from "@/features/community";
+import { PartnersCofounders } from "../components/PartnersCofounders";
+import { PartnersProgramme } from "../components/PartnersProgramme";
+import { PartnersLabInnovation } from "../components/PartnersLabInnovation";
+import { PartnersCommunity } from "../components/PartnersCommunity";
+import { PartnersImpact } from "../components/PartnersImpact";
+import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
+import { SubmitImpactModal } from "../components/SubmitImpactModal";
+
+interface PartnersEcosystemPageProps {
+  /** Conservé pour compatibilité avec App.tsx ; la devise vient de useSiteNav(). */
+  currency?: "FCFA" | "EUR";
+  onOpenQuoteModal?: (pole?: PoleType, title?: string) => void;
+}
+
+type OpenDialog = "register" | "impact" | "cv" | "whatsapp" | null;
+
+/** Page « Partenaires & Écosystème » (onglet `ecosystem`). */
+export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ onOpenQuoteModal }) => {
+  const { navigate, openQuote: siteOpenQuote } = useSiteNav();
+  const openQuote = onOpenQuoteModal ?? siteOpenQuote;
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const close = useCallback(() => setDialog(null), []);
+
+  return (
+    <>
+      <PageHero
+        title="Partenaires & Écosystème"
+        subtitle="Une équipe fondatrice, un réseau de partenaires rémunérés au résultat, un laboratoire d'innovation et une communauté tech engagée."
+        image="/images/pages/banner-network.webp"
+        breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "À propos", tab: "a_propos" }, { label: "Partenaires & Écosystème" }]}
+        onNavigate={navigate}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button variant="secondary" size="lg" icon={<UserPlus className="h-5 w-5" />} onClick={() => setDialog("register")}>
+            Devenir partenaire
+          </Button>
+          <a href="#eco-programme-section" className={buttonClass("outline", "lg")}>
+            Voir le programme
+          </a>
+        </div>
+      </PageHero>
+
+      <Container className="space-y-16 py-12 lg:space-y-20 lg:py-16">
+        <PartnersCofounders />
+
+        <div id="eco-programme-section" className="scroll-mt-24">
+          <PartnersProgramme
+            onRegister={() => setDialog("register")}
+            onSubmitProject={() => openQuote("SOLUTIONS_NUMERIQUES", "Projet apporté par un partenaire")}
+          />
+        </div>
+
+        <PartnersLabInnovation onRequestAccess={(title) => openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)} />
+
+        <PartnersCommunity onJoinWhatsApp={() => setDialog("whatsapp")} onSubmitCv={() => setDialog("cv")} />
+
+        <PartnersImpact onPropose={() => setDialog("impact")} />
+
+        <CtaBand
+          icon={<Handshake className="h-6 w-6" />}
+          title="Construisons ensemble"
+          text="Entreprise, expert ou porteur de réseau : rejoignez l'écosystème SEN AURA TECH."
+          action={
+            <Button variant="secondary" onClick={() => setDialog("register")}>
+              Devenir partenaire
+            </Button>
+          }
+        />
+      </Container>
+
+      <RegisterPartnerModal open={dialog === "register"} onClose={close} />
+      <SubmitImpactModal open={dialog === "impact"} onClose={close} />
+      <CvSubmissionModal isOpen={dialog === "cv"} onClose={close} />
+      <WhatsAppGroupModal isOpen={dialog === "whatsapp"} onClose={close} />
+    </>
+  );
+};

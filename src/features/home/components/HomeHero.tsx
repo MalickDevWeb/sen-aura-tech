@@ -1,0 +1,85 @@
+import React from "react";
+import Image from "next/image";
+import { ArrowRight, Handshake, Rocket, Star, Users } from "lucide-react";
+
+export interface HeroStat {
+  value: string;
+  label: string;
+  icon: "rocket" | "users" | "handshake" | "star";
+}
+
+const STAT_ICONS = { rocket: Rocket, users: Users, handshake: Handshake, star: Star };
+
+interface HomeHeroProps {
+  titleLine: string;
+  subtitle: string;
+  stats: HeroStat[];
+  onDiscoverServices: () => void;
+  onContact: () => void;
+}
+
+export const HomeHero: React.FC<HomeHeroProps> = ({ titleLine, subtitle, stats, onDiscoverServices, onContact }) => (
+  <section className="relative flex flex-col overflow-hidden bg-white lg:block">
+    {/* Visuel (Dakar — Monument de la Renaissance). La photo est une bannière complète :
+        zone blanche à gauche (texte) et monument à droite. Bureau : pleine largeur, calée à droite.
+        Mobile : sous le texte, cadrée sur le monument. */}
+    <div className="pointer-events-none relative order-last lg:absolute lg:inset-0">
+      <Image
+        src="/images/hero-dakar.webp"
+        alt="Dakar, Monument de la Renaissance africaine"
+        width={1715}
+        height={917}
+        priority
+        sizes="100vw"
+        className="h-[320px] w-full object-cover object-[86%_45%] sm:h-[400px] lg:h-full lg:object-[right_center] [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:[mask-image:none]"
+      />
+      {/* Mode sombre : la photo a une zone blanche à gauche → voile marine pour garder le texte lisible */}
+      <div aria-hidden="true" className="absolute inset-0 hidden bg-gradient-to-b from-navy-950 via-navy-950/30 to-transparent dark:block lg:bg-gradient-to-r lg:from-navy-950 lg:via-navy-950/80 lg:to-transparent" />
+    </div>
+
+    <div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8 pt-8 pb-6 sm:pt-12 lg:py-[72px]">
+      <div className="lg:max-w-[560px]">
+        <h1 className="font-display text-[30px] sm:text-[40px] lg:text-[48px] font-extrabold leading-[1.12] tracking-[-0.01em] text-navy-900">
+          {titleLine} <span className="whitespace-nowrap">SEN <span className="text-gold-500">AURA</span> TECH</span>
+        </h1>
+
+        <p className="mt-4 lg:mt-5 max-w-[420px] text-[16px] sm:text-[18px] lg:text-[21px] font-medium leading-snug text-navy-900/80">
+          {subtitle}
+        </p>
+
+        <div className="mt-6 lg:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={onDiscoverServices}
+            className="inline-flex h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-navy-900 px-7 text-[15px] font-semibold text-on-strong transition-colors hover:bg-navy-800"
+          >
+            Découvrir nos services <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onContact}
+            className="inline-flex h-12 items-center justify-center rounded-full border-2 border-navy-900 bg-white px-8 text-[15px] font-semibold text-navy-900 transition-colors hover:bg-ink-100"
+          >
+            Nous contacter
+          </button>
+        </div>
+
+        {/* Chiffres clés */}
+        <ul className="mt-10 lg:mt-12 hidden sm:flex items-center">
+          {stats.map((s, i) => {
+            const Icon = STAT_ICONS[s.icon];
+            return (
+              <li key={s.label} className={`flex items-center gap-2.5 whitespace-nowrap ${i > 0 ? "ml-4 border-l border-ink-200 pl-4" : ""}`}>
+                <Icon className="h-6 w-6 shrink-0 text-navy-900" strokeWidth={2} aria-hidden="true" />
+                <span className="leading-tight">
+                  <span className="block text-[19px] font-extrabold text-navy-900">{s.value}</span>
+                  <span className="block text-[12px] text-ink-600">{s.label}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  </section>
+);

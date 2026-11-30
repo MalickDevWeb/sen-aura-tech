@@ -1,0 +1,68 @@
+import React, { useEffect } from "react";
+import { store } from "@/shared/state/store";
+import {
+  AdminOverviewTab,
+  AdminQuotesTab,
+  AdminUsersTab,
+  AdminProsTab,
+  AdminShopTab,
+  AdminAmbassadorsTab,
+  AdminAcademyTab,
+  AdminLogsTab,
+  AdminMissionsTab,
+  AdminSupportTab,
+  AdminSettingsTab,
+  AdminSecurityTab,
+  AdminSpacesTab,
+  AdminPartnersTab,
+} from "./tabs";
+import { type AdminDashboardProps } from "../types";
+
+export type { AdminDashboardProps };
+
+/** Espace Super Admin : aiguillage vers l'onglet actif (menu : config/menus.ts). */
+export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
+  const { adminTab, setAdminTab } = props;
+
+  // Retour d'une consultation « Voir comme » : même onglet, même position (y compris après un rechargement).
+  useEffect(() => {
+    const back = store.takeAdminReturn();
+    if (!back) return;
+    if (back.tab && back.tab !== adminTab) setAdminTab(back.tab);
+    const timer = setTimeout(() => window.scrollTo({ top: back.scrollY }), 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  switch (adminTab) {
+    case "quotes":
+      return <AdminQuotesTab {...props} />;
+    case "users":
+      return <AdminUsersTab {...props} />;
+    case "pros":
+      return <AdminProsTab {...props} />;
+    case "shop":
+    case "store":
+      return <AdminShopTab {...props} />;
+    case "ambassadors":
+      return <AdminAmbassadorsTab {...props} />;
+    case "partners":
+      return <AdminPartnersTab {...props} />;
+    case "academy":
+      return <AdminAcademyTab {...props} />;
+    case "logs":
+      return <AdminLogsTab {...props} />;
+    case "missions":
+      return <AdminMissionsTab {...props} />;
+    case "support":
+      return <AdminSupportTab {...props} />;
+    case "settings":
+      return <AdminSettingsTab {...(props as any)} />;
+    case "security":
+      return <AdminSecurityTab {...props} />;
+    case "spaces":
+      return <AdminSpacesTab {...props} />;
+    default:
+      return <AdminOverviewTab {...props} />;
+  }
+};
