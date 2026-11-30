@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "@/index.css";
 import { THEME_INIT_SCRIPT } from "@/shared/state/theme-script";
 
-// Polices de la charte, exposées en variables CSS (voir src/styles/tokens.css)
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
-const montserrat = Montserrat({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-montserrat", display: "swap" });
+// Polices de la charte, hébergées avec le site (paquets @fontsource-variable) : aucun téléchargement chez Google
+// au moment du build ni à l'affichage. Exposées en variables CSS (voir src/styles/tokens.css).
+// Le jeu « latin » couvre le français ; « latin-ext » complète les caractères rares (œ, Œ…).
+const jakarta = localFont({ src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2", weight: "200 800", variable: "--font-jakarta", display: "swap" });
+const jakartaExt = localFont({ src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2", weight: "200 800", variable: "--font-jakarta-ext", display: "swap", preload: false });
+const montserrat = localFont({ src: "../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2", weight: "100 900", variable: "--font-montserrat", display: "swap" });
 
 export const metadata: Metadata = {
   title: "SEN AURA TECH",
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${jakarta.variable} ${montserrat.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${jakarta.variable} ${jakartaExt.variable} ${montserrat.variable}`} suppressHydrationWarning>
       <head>
         {/* Thème clair/sombre appliqué avant le rendu (pas de clignotement) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

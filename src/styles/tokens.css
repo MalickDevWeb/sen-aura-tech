@@ -74,9 +74,9 @@
      display : titres (Plus Jakarta Sans 800)
      brand   : logotype « SEN AURA TECH »
      body    : texte courant */
-  --font-display: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-jakarta-ext), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-brand: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
-  --font-body: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: var(--font-jakarta), var(--font-jakarta-ext), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --tracking-brand: 0.18em; /* « SEN AURA TECH » */
   --tracking-eyebrow: 0.12em; /* sur-titres en capitales */
