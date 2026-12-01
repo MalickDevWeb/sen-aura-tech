@@ -13,7 +13,7 @@ export const MIN_TRAINER_PAYOUT_FCFA = 5000;
 export type EnrollmentPaymentStatus = "GRATUIT" | "EN_ATTENTE" | "PAYE" | "ANNULE";
 
 /** Une formation payante démarre « en attente » (jamais de faux « payé ») ; une gratuite est acquise tout de suite. */
-export function initialEnrollmentStatus(coursePriceFCFA: number): EnrollmentPaymentStatus {
+export function initialEnrollmentStatus(coursePriceFCFA: number): "EN_ATTENTE" | "GRATUIT" {
   return fcfa(coursePriceFCFA) > 0 ? "EN_ATTENTE" : "GRATUIT";
 }
 

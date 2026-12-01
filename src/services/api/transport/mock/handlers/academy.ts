@@ -9,6 +9,15 @@
  * Données de démo complémentaires : `ensureAcademySeed` (idempotente, rappelée par chaque handler pour survivre
  * à une remise à zéro de la base), sans modifier seed.ts.
  */
+import {
+  TRAINER_SHARE_PERCENT,
+  checkCertificateIssue,
+  checkCourseDeletion,
+  checkTrainerPayout,
+  initialEnrollmentStatus,
+  nextCertificateNumber as nextCertificateNumberOf,
+} from "@/domains/academy";
+import { shareOf } from "@/shared/domain";
 import type {
   MyEnrollmentDTO,
   TrainerCourseDTO,
@@ -46,7 +55,7 @@ type AcademyDb = MockDbData;
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Part des frais d'inscription reversée au formateur (%). */
-const TRAINER_SHARE = 70;
+const TRAINER_SHARE = TRAINER_SHARE_PERCENT;
 /** Version des données de démo du domaine (la changer relance ensureAcademySeed, idempotente). */
 const SEED_VERSION = 2;
 
@@ -301,10 +310,8 @@ function ownEnrollment(ctx: MockContext, id: string): { enrollment: AcademyEnrol
 }
 
 function deleteCourse(ctx: MockContext, course: AcademyCourse): MockResponse {
-  const count = ctx.db.enrollments.filter((e) => e.courseId === course.id).length;
-  if (count > 0) {
-    return fail(409, `${count} apprenant${count > 1 ? "s sont inscrits" : " est inscrit"} à cette formation : passez-la en brouillon plutôt que de la supprimer.`);
-  }
+  const refused = checkCourseDeletion(ctx.db.enrollments.filter((e) => e.courseId === course.id).length);
+  if (refused) return fail(409, refused);
   ctx.db.courses = ctx.db.courses.filter((c) => c.id !== course.id);
   audit(ctx.user!.id, "COURSE_DELETED", course.id, course.title);
   commit();
@@ -313,18 +320,7 @@ function deleteCourse(ctx: MockContext, course: AcademyCourse): MockResponse {
 
 /** Numéro de certificat unique : SAT-CERT-<année>-<NNNN>. */
 function nextCertificateNumber(data: MockDbData): string {
-  const year = new Date().getFullYear();
-  const used = new Set(data.enrollments.map((e) => e.certificateId).filter(Boolean));
-  let n = data.enrollments.reduce((max, e) => {
-    const m = /^SAT-CERT-\d{4}-(\d+)$/.exec(e.certificateId || "");
-    return m ? Math.max(max, Number(m[1])) : max;
-  }, 100);
-  let id: string;
-  do {
-    n += 1;
-    id = `SAT-CERT-${year}-${String(n).padStart(4, "0")}`;
-  } while (used.has(id));
-  return id;
+  return nextCertificateNumberOf(data.enrollments.map((e) => e.certificateId));
 }
 
 function earningsFor(ctx: MockContext, trainerId: string): TrainerEarningsDTO {
@@ -332,10 +328,10 @@ function earningsFor(ctx: MockContext, trainerId: string): TrainerEarningsDTO {
   const mine = courses(ctx).filter((c) => c.ownerId === trainerId);
   const byCourse = mine.map((c) => {
     const paid = enrollments(ctx).filter((e) => e.courseId === c.id && (e.paymentStatus || "PAYE") === "PAYE");
-    return { courseId: c.id, title: c.title, paidEnrollments: paid.length, earnedFCFA: Math.round((paid.length * c.priceFCFA * TRAINER_SHARE) / 100) };
+    return { courseId: c.id, title: c.title, paidEnrollments: paid.length, earnedFCFA: paid.length * shareOf(c.priceFCFA, TRAINER_SHARE) };
   });
   const pendingFCFA = mine.reduce(
-    (sum, c) => sum + enrollments(ctx).filter((e) => e.courseId === c.id && e.paymentStatus === "EN_ATTENTE").length * Math.round((c.priceFCFA * TRAINER_SHARE) / 100),
+    (sum, c) => sum + enrollments(ctx).filter((e) => e.courseId === c.id && e.paymentStatus === "EN_ATTENTE").length * shareOf(c.priceFCFA, TRAINER_SHARE),
     0
   );
   const payouts = (d.trainerPayouts || []).filter((p) => p.trainerId === trainerId).sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
@@ -407,7 +403,7 @@ const ROUTES: MockRoute[] = [
         studentName: ctx.user!.fullName,
         courseId: course.id,
         progressPercent: 0,
-        paymentStatus: course.priceFCFA > 0 ? "EN_ATTENTE" : "GRATUIT",
+        paymentStatus: initialEnrollmentStatus(course.priceFCFA),
         createdAt: new Date().toISOString(),
       };
       ctx.db.enrollments.push(enrollment);
@@ -555,8 +551,8 @@ const ROUTES: MockRoute[] = [
       const v = parse(certificateIssueSchema, ctx.body);
       if ("error" in v) return v.error;
       const e = found.enrollment;
-      if (e.certificateId) return fail(409, `Certificat déjà délivré (${e.certificateId}).`);
-      if (e.progressPercent < 100) return fail(409, `Formation non terminée (${e.progressPercent} %) : le certificat ne peut être délivré qu'à 100 %.`);
+      const refused = checkCertificateIssue(e.progressPercent, e.certificateId);
+      if (refused) return fail(409, refused);
       e.certificateId = nextCertificateNumber(ctx.db);
       e.certificateIssuedAt = new Date().toISOString();
       e.certificateMention = v.data.mention || "Formation validée";
@@ -626,8 +622,9 @@ const ROUTES: MockRoute[] = [
       const v = parse(payoutRequestSchema, ctx.body);
       if ("error" in v) return v.error;
       const { balanceFCFA } = earningsFor(ctx, ctx.user!.id);
-      if (v.data.amountFCFA > balanceFCFA) {
-        return invalid({ amountFCFA: `Montant supérieur au solde disponible (${balanceFCFA.toLocaleString("fr-FR")} FCFA).` });
+      const refusedPayout = checkTrainerPayout(v.data.amountFCFA, balanceFCFA);
+      if (refusedPayout) {
+        return invalid({ amountFCFA: v.data.amountFCFA > balanceFCFA ? `Montant supérieur au solde disponible (${balanceFCFA.toLocaleString("fr-FR")} FCFA).` : refusedPayout });
       }
       const d = ctx.db as AcademyDb;
       const payout: TrainerPayoutDTO = {

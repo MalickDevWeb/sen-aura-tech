@@ -31,6 +31,18 @@ import {
   prospectUpdateSchema,
 } from "../../../contract/domains/ambassadors.schemas";
 import { validate } from "@/shared/validation";
+import {
+  EARNED_COMMISSION_STATUSES,
+  ambassadorBalance,
+  checkAmbassadorPayout,
+  checkProspectStatusChange,
+  commissionAmount,
+  commissionStatusAfter,
+  defaultCommissionRate,
+  nextMatricule as nextMatriculeOf,
+  type CommissionStatus,
+  type ProspectStatus,
+} from "@/domains/ambassadeurs";
 import { audit, cleanPhone, commit, db, newId, type MockDbData } from "../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../router";
 
@@ -145,7 +157,7 @@ if (typeof window !== "undefined") {
 
 const NOT_AMBASSADOR = "Accès réservé aux ambassadeurs validés : votre candidature n'a pas encore été validée.";
 const FORBIDDEN_PROSPECT = "Accès refusé : ce prospect n'est pas rattaché à votre matricule.";
-const EARNED_COMMISSION = ["COMMISSION_VALIDEE", "PAIEMENT_DEMANDE", "PAYE"];
+const EARNED_COMMISSION: readonly string[] = EARNED_COMMISSION_STATUSES;
 
 const sum = <T,>(items: T[], pick: (i: T) => number | undefined) => items.reduce((s, i) => s + (Number(pick(i)) || 0), 0);
 const apps = (data: MockDbData) => data.ambassadorApplications as Application[];
@@ -196,25 +208,18 @@ const ownsProspect = (scope: Scope, p: AmbassadorProspectDTO) => p.ambassadorCod
 const ownsMoney = (code: string, item: { ambassadorId: string }) => item.ambassadorId === code;
 
 function summaryFor(data: MockDbData, code: string): AmbassadorCommissionSummaryDTO {
-  const commissions = data.commissions.filter((c) => ownsMoney(code, c));
-  const payouts = data.payouts.filter((p) => ownsMoney(code, p));
-  const totalEarnedFCFA = sum(commissions.filter((c) => EARNED_COMMISSION.includes(c.status)), (c) => c.commissionAmountFCFA);
-  const pendingFCFA = sum(commissions.filter((c) => c.status === "EN_ATTENTE_PAIEMENT_CLIENT"), (c) => c.commissionAmountFCFA);
-  const paidFCFA = sum(payouts.filter((p) => p.status === "PAYE"), (p) => p.amountFCFA);
-  const requestedFCFA = sum(payouts.filter((p) => p.status === "EN_ATTENTE"), (p) => p.amountFCFA);
-  return { totalEarnedFCFA, pendingFCFA, paidFCFA, requestedFCFA, availableForWithdrawalFCFA: Math.max(0, totalEarnedFCFA - paidFCFA - requestedFCFA) };
+  // Règle du domaine Ambassadeurs : solde = commissions acquises − retraits payés − retraits demandés.
+  return ambassadorBalance(
+    data.commissions.filter((c) => ownsMoney(code, c)),
+    data.payouts.filter((p) => ownsMoney(code, p))
+  );
 }
 
 function nextMatricule(data: MockDbData): string {
-  const max = apps(data).reduce((m, a) => {
-    const n = /^SAT-AMB-(\d+)$/.exec(a.ambassadorCode || "")?.[1];
-    return n ? Math.max(m, Number(n)) : m;
-  }, 0);
-  return `SAT-AMB-${String(max + 1).padStart(4, "0")}`;
+  return nextMatriculeOf(apps(data).map((a) => a.ambassadorCode));
 }
 
 /** Taux par défaut selon le montant signé (barème du programme). */
-const rateForAmount = (amount: number) => (amount >= 3_000_000 ? 20 : amount >= 1_500_000 ? 15 : amount >= 500_000 ? 12 : 10);
 
 const normPhone = (v?: string) => cleanPhone(v || "");
 const normName = (v?: string) => (v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
@@ -527,20 +532,18 @@ export const ambassadorsRoutes: MockRoute[] = [
       const res = validate(prospectStatusSchema, ctx.body);
       if (!res.ok) return invalid(res.errors);
       const { status, signedAmountFCFA, commissionRatePercent } = res.data;
-      const adminOnly = ADMIN_ONLY_PROSPECT_STATUSES as readonly string[];
-      if (!scope.admin && adminOnly.includes(status)) return fail(403, "Seule l'équipe SEN AURA TECH peut déclarer un projet signé ou payé.");
-      if (!scope.admin && adminOnly.includes(p.status)) return fail(403, "Ce projet est signé : son étape est désormais gérée par l'équipe SEN AURA TECH.");
+      // Règles du domaine Ambassadeurs : « signé » / « payé » réservés à l'admin ; cycle des commissions.
+      const refused = checkProspectStatusChange(p.status as ProspectStatus, status as ProspectStatus, scope.admin);
+      if (refused) return fail(403, refused);
 
       const now = new Date().toISOString();
-      p.status = status;
-      p.updatedAt = now;
-
       let commission: AmbassadorCommissionDTO | undefined = ctx.db.commissions.find((c) => c.prospectId === p.id && c.status !== "ANNULEE");
       if (status === "PROJET_SIGNE" || status === "PAYE") {
         const ambassador = apps(ctx.db).find((a) => a.ambassadorCode === p.ambassadorCode);
         const amount = signedAmountFCFA ?? commission?.projectAmountFCFA ?? p.estimatedBudgetFCFA;
+        // Vérifié AVANT toute modification : rien n'est enregistré si le montant manque.
         if (!amount || amount <= 0) return invalid({ signedAmountFCFA: "Indiquez le montant du contrat signé." });
-        const rate = commissionRatePercent ?? commission?.commissionRatePercent ?? ambassador?.commissionRatePercent ?? rateForAmount(amount);
+        const rate = commissionRatePercent ?? commission?.commissionRatePercent ?? ambassador?.commissionRatePercent ?? defaultCommissionRate(amount);
         if (!commission) {
           commission = {
             id: newId("COM"),
@@ -551,7 +554,7 @@ export const ambassadorsRoutes: MockRoute[] = [
             clientName: p.companyName,
             projectAmountFCFA: amount,
             commissionRatePercent: rate,
-            commissionAmountFCFA: Math.round((amount * rate) / 100),
+            commissionAmountFCFA: commissionAmount(amount, rate),
             status: "EN_ATTENTE_PAIEMENT_CLIENT",
             createdAt: now,
           };
@@ -559,11 +562,14 @@ export const ambassadorsRoutes: MockRoute[] = [
         } else if (signedAmountFCFA !== undefined || commissionRatePercent !== undefined) {
           commission.projectAmountFCFA = amount;
           commission.commissionRatePercent = rate;
-          commission.commissionAmountFCFA = Math.round((amount * rate) / 100);
+          commission.commissionAmountFCFA = commissionAmount(amount, rate);
         }
-        if (status === "PAYE" && commission.status === "EN_ATTENTE_PAIEMENT_CLIENT") commission.status = "COMMISSION_VALIDEE";
-      } else if (status === "PERDU" && commission && commission.status === "EN_ATTENTE_PAIEMENT_CLIENT") {
-        commission.status = "ANNULEE";
+      }
+      p.status = status;
+      p.updatedAt = now;
+      if (commission) {
+        const nextStatus = commissionStatusAfter(status as ProspectStatus, commission.status as CommissionStatus);
+        if (nextStatus) commission.status = nextStatus;
       }
       audit(ctx.user!.id, "ambassador.prospect.status", p.id, status);
       commit();
@@ -602,9 +608,10 @@ export const ambassadorsRoutes: MockRoute[] = [
       if (!res.ok) return invalid(res.errors);
       const { amountFCFA, payoutMethod, payoutPhone } = res.data;
       const summary = summaryFor(ctx.db, scope.code);
-      if (amountFCFA > summary.availableForWithdrawalFCFA) {
+      const refusedPayout = checkAmbassadorPayout(amountFCFA, summary.availableForWithdrawalFCFA);
+      if (refusedPayout) {
         const max = summary.availableForWithdrawalFCFA.toLocaleString("fr-FR");
-        return invalid({ amountFCFA: `Montant supérieur à votre solde disponible (${max} FCFA).` });
+        return invalid({ amountFCFA: amountFCFA > summary.availableForWithdrawalFCFA ? `Montant supérieur à votre solde disponible (${max} FCFA).` : refusedPayout });
       }
       const payout: AmbassadorPayoutDTO = {
         id: newId("RET"),

@@ -6,6 +6,7 @@
  * Collections propres au domaine (absentes de db.ts) : ajoutées à la base à la volée par `domainA()`
  * (idempotent, survit à une remise à zéro de la base de démo).
  */
+import { DUPLICATE_WINDOW_MS, checkClientCancellation, checkClientDecision, checkProposal, type QuoteStatus } from "@/domains/devis";
 import type { PoleType, TicketDTO } from "../../../contract/types";
 import {
   aiChatSchema,
@@ -404,7 +405,7 @@ export const quotesRoutes: MockRoute[] = [
 
       // Idempotence : même demande reçue il y a moins de 10 min → on renvoie la première.
       const dup = quotes.find(
-        (q) => q.userId === owner.id && q.serviceTitle === v.serviceTitle && q.description === v.description && Date.now() - Date.parse(q.createdAt) < 10 * 60_000
+        (q) => q.userId === owner.id && q.serviceTitle === v.serviceTitle && q.description === v.description && Date.now() - Date.parse(q.createdAt) < DUPLICATE_WINDOW_MS
       );
       if (dup) return ok({ quoteId: dup.id, quote: dup, duplicate: true, referrerAccepted: Boolean(dup.referrerCode) });
 
@@ -475,7 +476,8 @@ export const quotesRoutes: MockRoute[] = [
     handler: (ctx) => {
       const quote = findQuote(ctx);
       if (!quote) return fail(404, "Devis introuvable.");
-      if (quote.status === "VALIDE") return fail(409, "Ce devis a déjà été accepté par le client : la proposition ne peut plus être modifiée.");
+      const refusedProposal = checkProposal(quote.status as QuoteStatus);
+      if (refusedProposal) return fail(409, refusedProposal);
       const parsed = parse(quoteProposalSchema, ctx.body);
       if (parsed.error) return parsed.error;
       const v = parsed.data;
@@ -509,12 +511,9 @@ export const quotesRoutes: MockRoute[] = [
       if (!isAdmin(ctx) && quote.userId !== ctx.user!.id) return fail(403, "Ce devis ne vous appartient pas.");
       const parsed = parse(quoteDecisionSchema, ctx.body);
       if (parsed.error) return parsed.error;
-      if (quote.status !== "PROPOSITION_ENVOYEE") {
-        return fail(409, quote.status === "VALIDE" || quote.status === "REFUSE" ? "Votre décision a déjà été enregistrée pour ce devis." : "Ce devis n'a pas encore de proposition chiffrée.");
-      }
-      if (quote.validUntil && Date.parse(quote.validUntil) < new Date().setHours(0, 0, 0, 0)) {
-        return fail(409, "Cette proposition a expiré : demandez une mise à jour à nos équipes.");
-      }
+      // Règle du domaine Devis : décision unique, sur une proposition chiffrée encore valable.
+      const refusedDecision = checkClientDecision(quote.status as QuoteStatus, quote.validUntil);
+      if (refusedDecision) return fail(409, refusedDecision);
       const accepted = parsed.data.decision === "ACCEPTE";
       const now = new Date().toISOString();
       Object.assign(quote, {
@@ -538,7 +537,8 @@ export const quotesRoutes: MockRoute[] = [
       if (!quote) return fail(404, "Devis introuvable.");
       if (!isAdmin(ctx)) {
         if (quote.userId !== ctx.user!.id) return fail(403, "Ce devis ne vous appartient pas.");
-        if (quote.status !== "EN_ATTENTE") return fail(409, "Seule une demande pas encore étudiée peut être annulée. Contactez-nous pour ce devis.");
+        const refusedCancel = checkClientCancellation(quote.status as QuoteStatus);
+        if (refusedCancel) return fail(409, refusedCancel);
       }
       ctx.db.quotes = ctx.db.quotes.filter((q) => q.id !== quote.id);
       audit(ctx.user!.id, "QUOTE_DELETED", quote.id);

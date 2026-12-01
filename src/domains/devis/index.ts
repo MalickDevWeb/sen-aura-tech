@@ -16,14 +16,14 @@ export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
 
 /**
  * Cycle : la demande est étudiée, une proposition chiffrée est envoyée (et peut être révisée), puis le client
- * accepte ou refuse. Accepté et refusé sont définitifs.
+ * accepte ou refuse. Accepté est définitif ; après un refus, l'équipe peut envoyer une nouvelle proposition.
  */
 export const quoteLifecycle = defineLifecycle<QuoteStatus>({
   EN_ATTENTE: ["EN_ETUDE", "PROPOSITION_ENVOYEE"],
   EN_ETUDE: ["PROPOSITION_ENVOYEE"],
   PROPOSITION_ENVOYEE: ["PROPOSITION_ENVOYEE", "VALIDE", "REFUSE"],
   VALIDE: [],
-  REFUSE: [],
+  REFUSE: ["PROPOSITION_ENVOYEE"],
 });
 
 /** Une proposition expire à la fin de son jour de validité. */
@@ -36,7 +36,6 @@ export function isProposalExpired(validUntil?: string | null, now: Date = new Da
 /** L'admin peut-il (ré)envoyer une proposition ? */
 export function checkProposal(status: QuoteStatus): string | null {
   if (status === "VALIDE") return "Ce devis a déjà été accepté par le client : la proposition ne peut plus être modifiée.";
-  if (status === "REFUSE") return "Ce devis a été refusé par le client : créez une nouvelle demande.";
   return null;
 }
 

@@ -153,9 +153,10 @@ src/services/api/          infrastructure : contrat, endpoints typés, transport
 ### Plan de mise en œuvre (sans rien casser)
 
 1. ✅ Carte des domaines, adresse par service, noyau `shared/domain`, contrôle `check:arch`.
-2. Domaine pilote **commerce** : `src/domains/commerce/` (cycle de commande, commande multi-vendeurs, panier) utilisé par
+2. ✅ Domaine pilote **commerce** : `src/domains/commerce/` (cycle de commande, commande multi-vendeurs, panier) utilisé par
    l'écran vendeur, l'admin et le faux serveur.
-3. Même méthode pour **prestations**, **ambassadeurs**, puis **academy** et **devis**.
+3. ✅ **prestations**, **ambassadeurs**, **academy** et **devis** : règles écrites dans `src/domains/` et appliquées par le
+   faux serveur. Vérifications : `npm run test:domains` (règles pures) et `npm run test:api` (règles appliquées par l'API simulée).
 4. Découper `shared/state/store.ts` par domaine (session → identite, panier → commerce, devis → devis).
 
 Aujourd'hui l'application reste **une seule application** (une adresse, un backend) : ces règles ne changent rien au

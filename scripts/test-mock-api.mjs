@@ -1,0 +1,112 @@
+/**
+ * Tests de non-régression du faux serveur (mode démo), sans navigateur.  Usage : `npm run test:api`
+ * Vérifie, pour chaque domaine, qu'une règle métier est bien appliquée par l'API simulée (codes 2xx / 4xx).
+ */
+import { fileURLToPath } from "node:url";
+import { createJiti } from "jiti";
+
+// Navigateur minimal : localStorage / sessionStorage en mémoire
+const store = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+};
+globalThis.window = globalThis;
+globalThis.localStorage = store();
+globalThis.sessionStorage = store();
+
+const SRC = fileURLToPath(new URL("../src/", import.meta.url));
+const jiti = createJiti(import.meta.url, { alias: { "@/": SRC, "@": SRC } });
+const { mockTransport } = await jiti.import("@/services/api/transport/mock/index.ts");
+const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
+
+const call = (method, path, body) => mockTransport.request({ method, path, body });
+async function login(phone, pin) {
+  setAuthToken(null);
+  const r = await call("POST", "/api/auth/verify-pin", { phone, pin });
+  if (!r.ok) throw new Error(`connexion ${phone} : ${r.error}`);
+  setAuthToken(r.data.token);
+}
+
+let failed = 0;
+const check = (cond, label, detail = "") => {
+  console.log(`${cond ? "  ok   " : "  ÉCHEC"} ${label}${!cond && detail ? ` → ${detail}` : ""}`);
+  if (!cond) failed++;
+};
+
+/* ---------------- Commerce ---------------- */
+console.log("Commerce");
+await login("771000003", "3333");
+let orders = (await call("GET", "/api/vendor/orders")).data.orders;
+const own = orders.find((o) => !o.isShared && o.canUpdateStatus);
+check(!!own, "le vendeur A a une commande modifiable");
+if (own) {
+  const r1 = await call("PUT", `/api/vendor/orders/${own.id}/status`, { status: "EXPEDIEE" });
+  check(r1.ok, "expédier sa commande", r1.error);
+  const r2 = await call("PUT", `/api/vendor/orders/${own.id}/status`, { status: "ANNULEE" });
+  check(r2.status === 409, "annuler une commande expédiée : refusé (409)", `${r2.status} ${r2.error}`);
+}
+const shared = orders.find((o) => o.isShared);
+if (shared) check((await call("PUT", `/api/vendor/orders/${shared.id}/status`, { status: "EXPEDIEE" })).status === 403, "commande partagée : statut refusé au vendeur (403)");
+
+/* ---------------- Prestations ---------------- */
+console.log("Prestations");
+await login("771000002", "2222");
+const missions = (await call("GET", "/api/pro/missions")).data.missions;
+const accepted = missions.find((m) => m.status === "ACCEPTEE");
+if (accepted) {
+  const skip = await call("PUT", `/api/pro/missions/${accepted.id}/status`, { status: "SUR_SITE" });
+  check(skip.status === 409, "sauter une étape de mission : refusé (409)", `${skip.status}`);
+  check((await call("PUT", `/api/pro/missions/${accepted.id}/status`, { status: "EN_ROUTE" })).ok, "étape suivante « en route » acceptée");
+} else check(false, "mission acceptée disponible pour le test");
+const earnings = (await call("GET", "/api/pro/earnings")).data;
+const bal = earnings?.earnings?.availableBalanceFCFA ?? earnings?.availableBalanceFCFA ?? 0;
+const tooMuch = await call("POST", "/api/pro/payouts/request", { amountFCFA: bal + 100000, paymentMethod: "WAVE", phone: "77 100 00 02" });
+check(tooMuch.status === 400 && !!tooMuch.data?.fieldErrors?.amountFCFA, "retrait pro au-delà du solde : refusé (400)", `${tooMuch.status}`);
+
+/* ---------------- Ambassadeurs ---------------- */
+console.log("Ambassadeurs");
+await login("771000007", "7777");
+const prospects = (await call("GET", "/api/ambassadors/prospects/SAT-AMB-0007")).data?.prospects ?? [];
+const open = prospects.find((p) => !["PROJET_SIGNE", "PAYE"].includes(p.status));
+if (open) {
+  const r = await call("PUT", `/api/ambassadors/prospects/${open.id}/status`, { status: "PROJET_SIGNE" });
+  check(r.status === 403, "ambassadeur : « projet signé » refusé (403)", `${r.status}`);
+  check((await call("PUT", `/api/ambassadors/prospects/${open.id}/status`, { status: "NEGOCIATION" })).ok, "ambassadeur : passer en négociation");
+}
+const low = await call("POST", "/api/ambassadors/payouts/request", { amountFCFA: 1000, payoutMethod: "WAVE", payoutPhone: "77 100 00 07" });
+check(low.status === 400, "retrait ambassadeur sous 5 000 FCFA : refusé (400)", `${low.status}`);
+await login("771000009", "9999");
+if (open) {
+  const signed = await call("PUT", `/api/ambassadors/prospects/${open.id}/status`, { status: "PROJET_SIGNE", signedAmountFCFA: 2_000_000 });
+    const c = signed.data?.commission;
+  check(signed.ok && c?.status === "EN_ATTENTE_PAIEMENT_CLIENT" && c.commissionAmountFCFA === (2_000_000 * c.commissionRatePercent) / 100, "admin : projet signé → commission (taux de l'ambassadeur) en attente", JSON.stringify(c));
+  const paid = await call("PUT", `/api/ambassadors/prospects/${open.id}/status`, { status: "PAYE" });
+  check(paid.ok && paid.data.commission?.status === "COMMISSION_VALIDEE", "admin : payé → commission validée");
+}
+
+/* ---------------- Academy ---------------- */
+console.log("Academy");
+await login("771000005", "5555");
+const students = (await call("GET", "/api/trainer/students")).data?.enrollments ?? [];
+const unfinished = students.find((e) => (e.progressPercent ?? 0) < 100 && !e.certificateId);
+if (unfinished) {
+  const r = await call("POST", `/api/trainer/enrollments/${unfinished.id}/certificate`, {});
+  check(r.status === 409, "certificat avant 100 % : refusé (409)", `${r.status} ${r.error}`);
+} else check(false, "apprenant non terminé disponible pour le test");
+const tp = await call("POST", "/api/trainer/payouts/request", { amountFCFA: 99_000_000, paymentMethod: "WAVE", phone: "77 100 00 05" });
+check(tp.status === 400, "retrait formateur au-delà du solde : refusé (400)", `${tp.status}`);
+
+/* ---------------- Devis ---------------- */
+console.log("Devis");
+await login("771000001", "1111");
+const quotes = (await call("GET", "/api/quotes")).data.quotes;
+const decided = quotes.find((q) => q.status === "VALIDE" || q.status === "REFUSE");
+if (decided) check((await call("PUT", `/api/quotes/${decided.id}/decision`, { decision: "ACCEPTE" })).status === 409, "décision déjà prise : refusée (409)");
+const pending = quotes.find((q) => q.status === "PROPOSITION_ENVOYEE");
+if (pending) {
+  check((await call("PUT", `/api/quotes/${pending.id}/decision`, { decision: "ACCEPTE" })).ok, "accepter une proposition valable");
+  check((await call("PUT", `/api/quotes/${pending.id}/decision`, { decision: "REFUSE" })).status === 409, "changer d'avis après décision : refusé (409)");
+}
+
+console.log(failed ? `\n${failed} cas en échec` : "\nL'API simulée applique toutes les règles");
+process.exit(failed ? 1 : 0);

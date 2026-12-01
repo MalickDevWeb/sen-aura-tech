@@ -8,6 +8,7 @@
  */
 import type { z } from "zod";
 import { validate } from "@/shared/validation";
+import { checkBookingChange, checkMissionStep, checkProPayout, clientPhoneVisible, proEarnings, type BookingStatus, type MissionStatus } from "@/domains/prestations";
 import type { BookingDTO } from "../../../contract/types";
 import {
   WORKSPACE_LIMITS,
@@ -188,7 +189,7 @@ function toMissionDTO(db: MockDbData, m: WsMission, viewerId: string | null, adm
     title: m.title,
     description: m.description,
     clientName: m.clientName,
-    clientPhone: admin || (assignedToViewer && accepted) ? m.clientPhone : "",
+    clientPhone: clientPhoneVisible({ admin, assignedToViewer, accepted }) ? m.clientPhone : "",
     location: m.address && m.region && m.address.toLowerCase().includes(m.region.toLowerCase()) ? m.address : [m.address, m.region].filter(Boolean).join(", "),
     region: m.region,
     pole: m.category,
@@ -216,13 +217,9 @@ function visibleMissions(db: MockDbData, user: MockUser, admin: boolean): WsMiss
 /* ---------------- Gains ---------------- */
 
 function earningsOf(db: MockDbData, userId: string): ProEarningsDTO {
-  const totalEarnedFCFA = missionsOf(db)
-    .filter((m) => m.proUserId === userId && m.status === "TERMINEE")
-    .reduce((s, m) => s + (Number(m.budgetFCFA) || 0), 0);
-  const mine = payoutsOf(db).filter((p) => p.proUserId === userId && p.status !== "REJETE");
-  const paidOutFCFA = mine.reduce((s, p) => s + (Number(p.amountFCFA) || 0), 0);
-  const pendingPayoutFCFA = mine.filter((p) => p.status === "EN_ATTENTE").reduce((s, p) => s + (Number(p.amountFCFA) || 0), 0);
-  return { totalEarnedFCFA, paidOutFCFA, pendingPayoutFCFA, availableBalanceFCFA: Math.max(0, totalEarnedFCFA - paidOutFCFA) };
+  // Règle du domaine Prestations : gains = missions terminées ; solde = gagné − versé − retraits en attente.
+  const rewards = missionsOf(db).filter((m) => m.proUserId === userId && m.status === "TERMINEE").map((m) => Number(m.budgetFCFA) || 0);
+  return proEarnings(rewards, payoutsOf(db).filter((p) => p.proUserId === userId));
 }
 
 const toPayoutDTO = (p: WsPayout): ProPayoutDTO => ({
@@ -565,13 +562,9 @@ const proRoutes: MockRoute[] = [
       if ("res" in parsed) return parsed.res;
       const { status: next, technicianReport, completionPhoto } = parsed.data;
       const current = missionStatus(m);
-      const ORDER: ProMissionStatus[] = ["ACCEPTEE", "EN_ROUTE", "SUR_SITE", "TRAVAUX_EN_COURS", "TERMINEE"];
-      const from = ORDER.indexOf(current);
-      if (current === "DISPONIBLE") return fail(409, "Acceptez d'abord cette mission avant de déclarer son avancement.");
-      if (from < 0 || current === "TERMINEE") return fail(409, "Cette mission est close : son statut ne peut plus changer.");
-      if (ORDER.indexOf(next) !== from + 1) {
-        return fail(409, `Étape refusée : la mission est « ${current} », l'étape suivante attendue est « ${ORDER[from + 1]} ».`);
-      }
+      // Règle du domaine Prestations : une étape à la fois, dans l'ordre, jamais sur une mission close.
+      const refused = checkMissionStep(current as MissionStatus, next as MissionStatus);
+      if (refused) return fail(409, refused);
       if (next === "TERMINEE") {
         m.status = "TERMINEE";
         m.step = undefined;
@@ -645,8 +638,9 @@ const proRoutes: MockRoute[] = [
       const me = ctx.user!.id;
       const { amountFCFA, paymentMethod, phone } = parsed.data;
       const balance = earningsOf(ctx.db, me).availableBalanceFCFA;
-      if (amountFCFA > balance) {
-        const msg = `Montant supérieur à votre solde disponible (${balance.toLocaleString("fr-FR")} FCFA).`;
+      const refused = checkProPayout(amountFCFA, balance);
+      if (refused) {
+        const msg = amountFCFA > balance ? `Montant supérieur à votre solde disponible (${balance.toLocaleString("fr-FR")} FCFA).` : refused;
         return fail(400, msg, { fieldErrors: { amountFCFA: msg }, availableBalanceFCFA: balance });
       }
       const payout: WsPayout = { id: newId("PRET"), proUserId: me, amountFCFA, method: paymentMethod, phone, status: "EN_ATTENTE", requestedAt: new Date().toISOString() };
@@ -683,10 +677,8 @@ const proRoutes: MockRoute[] = [
       const parsed = parseBody(proBookingStatusSchema, ctx.body);
       if ("res" in parsed) return parsed.res;
       const next = parsed.data.status;
-      const ALLOWED: Record<string, string[]> = { EN_ATTENTE: ["CONFIRMEE", "ANNULEE"], CONFIRMEE: ["EN_COURS", "ANNULEE"], EN_COURS: ["TERMINEE"] };
-      if (!(ALLOWED[booking.status] || []).includes(next)) {
-        return fail(409, `Changement refusé : la réservation est « ${booking.status} » et ne peut pas passer à « ${next} ».`);
-      }
+      const refused = checkBookingChange(booking.status as BookingStatus, next as BookingStatus);
+      if (refused) return fail(409, refused);
       booking.status = next;
       booking.updatedAt = new Date().toISOString();
       audit(ctx.user!.id, "PRO_BOOKING_STATUS", booking.id, next);
