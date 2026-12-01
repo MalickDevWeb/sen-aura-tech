@@ -1,6 +1,6 @@
 /**
  * Badge officiel d'un partenaire : carte aux couleurs SEN AURA TECH + QR code qui ouvre sa vérification publique
- * (/?tab=ecosystem&partenaire=<ID>). Téléchargeable en PNG / PDF (A6), lien copiable.
+ * (/ecosysteme?partenaire=<ID>). Téléchargeable en PNG / PDF (A6), lien copiable.
  * Une seule implémentation pour l'espace partenaire et l'administration (QR et badge : @/shared/components/OfficialQr).
  */
 import React, { useRef, useState } from "react";
@@ -44,7 +44,7 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
     setTimeout(() => setMessage((m) => (m === msg ? "" : m)), 3500);
   };
   const png = () => announce(downloadOfficialBadgePng(badge()) ? "Badge téléchargé (PNG)." : "Le téléchargement a échoué. Réessayez.");
-  const pdf = () => announce(downloadOfficialBadgePdf(badge()) ? "Badge téléchargé (PDF A6, prêt à imprimer)." : "Le téléchargement a échoué. Réessayez.");
+  const pdf = async () => announce((await downloadOfficialBadgePdf(badge())) ? "Badge téléchargé (PDF A6, prêt à imprimer)." : "Le téléchargement a échoué. Réessayez.");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);

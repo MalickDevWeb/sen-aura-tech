@@ -88,6 +88,7 @@ export function trainerEarnings(
   return { sharePercent, totalEarnedFCFA, pendingFCFA, paidOutFCFA, requestedFCFA, availableBalanceFCFA: availableBalance(totalEarnedFCFA, paidOutFCFA, requestedFCFA) };
 }
 
-export function checkTrainerPayout(amount: number, balance: number): string | null {
-  return withdrawalError(amount, balance, MIN_TRAINER_PAYOUT_FCFA);
+/** `minimum` : réglage de l'admin (Paramètres → Commissions → Retraits), sinon MIN_TRAINER_PAYOUT_FCFA. */
+export function checkTrainerPayout(amount: number, balance: number, minimum: number = MIN_TRAINER_PAYOUT_FCFA): string | null {
+  return withdrawalError(amount, balance, minimum);
 }

@@ -3,7 +3,7 @@ import { FileText, Plus, Download, Check, X, MessageCircle, Eye } from "lucide-r
 import { store } from "@/shared/state/store";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { patchClientData } from "../../hooks/useClientData";
-import { exportQuotePDF } from "@/services/documents/pdfGenerator";
+import { openQuoteDocument } from "@/features/documents";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
 import { Badge, Button, ConfirmDialog, Dialog, EmptyState, PriceDisplay, buttonClass, CellText, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
@@ -59,7 +59,7 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
   };
 
   const downloadPdf = (q: any) =>
-    exportQuotePDF({
+    openQuoteDocument({
       id: q.id,
       reference: q.id,
       pole: q.pole,
@@ -72,6 +72,7 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
       userEmail: q.userEmail || store.currentUser.email,
       status: q.status,
       createdAt: q.publishedAt || q.createdAt,
+      validUntil: q.validUntil,
       items: q.items?.map((it: any) => ({ description: it.description, totalFCFA: it.totalFCFA })),
     });
 

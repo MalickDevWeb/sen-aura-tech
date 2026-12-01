@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Download, Plus, Send, Trash2 } from "lucide-react";
 import { QuoteRequestDTO, QuoteItemDTO } from "@/services/api/contracts";
 import { formatCurrency } from "@/config/constants";
-import { exportQuotePDF } from "@/services/documents/pdfGenerator";
+import { openQuoteDocument } from "@/features/documents";
 import { store } from "@/shared/state/store";
 import { quoteProposalSchema } from "@/services/api/contract/domains/quotes";
 import { useValidatedForm } from "@/shared/validation";
@@ -99,7 +99,7 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
   };
 
   const handleDownloadAdminPDF = () =>
-    exportQuotePDF({
+    openQuoteDocument({
       id: quote.id,
       reference: quote.id,
       pole: quote.pole,
@@ -111,7 +111,8 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
       userPhone: quote.userPhone,
       userEmail: quote.userEmail,
       status: "PROPOSITION_ENVOYEE",
-      createdAt: quote.createdAt,
+      createdAt: new Date().toISOString(),
+      validUntil: validUntil || undefined,
       items: items.map((it) => ({ description: it.description, totalFCFA: it.totalFCFA })),
     });
 

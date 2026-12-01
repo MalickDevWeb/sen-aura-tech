@@ -13,6 +13,9 @@ interface DemoAccountsPanelProps {
 
 const formatPhone = (p: string) => `${p.slice(0, 2)} ${p.slice(2, 5)} ${p.slice(5, 7)} ${p.slice(7)}`;
 
+/** Affichage des comptes de démonstration (défaut : oui, tant que le site est en test). */
+const SHOW_DEMO_ACCOUNTS = process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS !== "false";
+
 export const DemoAccountsPanel: React.FC<DemoAccountsPanelProps> = ({ onPick, disabled }) => {
   const [accounts, setAccounts] = useState<DemoAccount[]>([]);
 
@@ -24,7 +27,8 @@ export const DemoAccountsPanel: React.FC<DemoAccountsPanelProps> = ({ onPick, di
     };
   }, []);
 
-  if (!accounts.length) return null;
+  // NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false (variable Vercel) masque le panneau pour tous les visiteurs
+  if (!SHOW_DEMO_ACCOUNTS || !accounts.length) return null;
 
   const renderGroup = (group: DemoAccount["group"]) => (
     <ul className="grid grid-cols-2 gap-2">

@@ -1,12 +1,15 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { useSystemConfig } from "@/config/system-config";
 import { HomeHero, HeroStat } from "../components/HomeHero";
 import { HomeServices } from "../components/HomeServices";
 import { HomeCtaBand } from "../components/HomeCtaBand";
-import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeWhy } from "../components/HomeSections";
+import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeTestimonials, HomeWhy } from "../components/HomeSections";
 import type { SpaceAction } from "../content";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { PartnersCofounders } from "@/features/partners";
+
+
+/** Équipe : module « Partenaires » chargé à la demande (il n'alourdit pas le premier affichage). */
+const PartnersCofounders = lazy(() => import("@/features/partners").then((m) => ({ default: m.PartnersCofounders })));
 
 interface HomePageProps {
   onNavigate: (tab: string) => void;
@@ -15,12 +18,6 @@ interface HomePageProps {
   currency: "FCFA" | "EUR";
 }
 
-const HERO_STATS: HeroStat[] = [
-  { value: "+250", label: "Projets livrés", icon: "rocket" },
-  { value: "+10K", label: "Utilisateurs", icon: "users" },
-  { value: "6", label: "Pôles d'expertise", icon: "handshake" },
-  { value: "99%", label: "Satisfaction", icon: "star" },
-];
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal }) => {
   const config = useSystemConfig();
@@ -29,6 +26,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
   const onSpace = (action: SpaceAction) => (action === "register" ? register() : onNavigate(action));
   // Le début du titre reste modifiable depuis l'admin (Paramètres > Vitrine)
   const titleLine = config.homeShowcase?.hero?.mainTitleLine1 || "Innovez, Connectez & Transformez votre avenir avec";
+  // Chiffres clés : Paramètres > Vitrine (un chiffre laissé vide n'est pas affiché)
+  const st = config.homeShowcase?.hero?.stats;
+  const heroStats: HeroStat[] = (
+    [
+      { value: st?.projectsValue, label: st?.projectsLabel, icon: "rocket" },
+      { value: st?.prosValue, label: st?.prosLabel, icon: "users" },
+      { value: st?.studentsValue, label: st?.studentsLabel, icon: "handshake" },
+      { value: st?.satisfactionValue, label: st?.satisfactionLabel, icon: "star" },
+    ] as const
+  )
+    .filter((x) => x.value?.trim())
+    .map((x) => ({ value: x.value!, label: x.label || "", icon: x.icon }));
 
   const scrollToServices = () =>
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -38,7 +47,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
       <HomeHero
         titleLine={titleLine}
         subtitle="Projets numériques, installations techniques, formations, professionnels vérifiés et boutique : la plateforme complète pour réussir votre transformation digitale au Sénégal."
-        stats={HERO_STATS}
+        stats={heroStats}
         onDiscoverServices={scrollToServices}
         onContact={() => onOpenQuoteModal()}
       />
@@ -53,8 +62,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
 
       <HomeWhy />
 
+      <HomeTestimonials />
+
       <div className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8 lg:mt-20">
-        <PartnersCofounders />
+        <Suspense fallback={null}>
+          <PartnersCofounders />
+        </Suspense>
       </div>
 
       <HomeFaq />

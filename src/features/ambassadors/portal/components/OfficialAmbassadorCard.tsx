@@ -337,7 +337,7 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({ 
             size="sm"
             variant="outline"
             icon={<FileDown className="h-4 w-4" />}
-            onClick={() => announce(downloadAmbassadorQrPdf({ canvas: qrRef.current, matricule: code, fullName: data.fullName, link: referralLink }) ? "QR code téléchargé (PDF)." : "Le téléchargement du QR code a échoué.")}
+            onClick={async () => announce((await downloadAmbassadorQrPdf({ canvas: qrRef.current, matricule: code, fullName: data.fullName, link: referralLink })) ? "QR code téléchargé (PDF)." : "Le téléchargement du QR code a échoué.")}
           >
             QR en PDF
           </Button>

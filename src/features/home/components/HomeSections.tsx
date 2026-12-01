@@ -3,7 +3,8 @@
  * pourquoi nous choisir, questions fréquentes. Textes : ../content.ts.
  */
 import React from "react";
-import { ArrowRight, ChevronDown, FileText, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, ChevronDown, FileText, Quote, Sparkles, UserPlus } from "lucide-react";
+import { useSystemConfig } from "@/config/system-config";
 import { Button, IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { FAQ, PROBLEMS, REASONS, SPACES, STEPS, VALUES, type SpaceAction } from "../content";
 
@@ -115,7 +116,7 @@ export const HomeSpaces: React.FC<{ onAction: (action: SpaceAction) => void }> =
 /* ---------------- Pourquoi SEN AURA TECH ? ---------------- */
 
 export const HomeWhy: React.FC = () => (
-  <Section id="home-why-title" title={<>Pourquoi choisir SEN <span className="text-gold-500">AURA</span> TECH ?</>} subtitle="Depuis le Sénégal, pour l'Afrique : des solutions pensées pour les réalités du terrain." tinted>
+  <Section id="home-why-title" title={<>Pourquoi choisir SEN <span className="text-gold-700">AURA</span> TECH ?</>} subtitle="Depuis le Sénégal, pour l'Afrique : des solutions pensées pour les réalités du terrain." tinted>
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {REASONS.map((r, i) => (
         <RevealItem key={r.title} index={i} className="flex flex-col items-center px-2 text-center">
@@ -127,6 +128,40 @@ export const HomeWhy: React.FC = () => (
     </ul>
   </Section>
 );
+
+/* ---------------- Témoignages (vrais avis saisis dans l'admin) ---------------- */
+
+export const HomeTestimonials: React.FC = () => {
+  const t = useSystemConfig().homeShowcase?.testimonials;
+  const items = (t?.items ?? []).filter((x) => x.active !== false && x.quote?.trim() && x.name?.trim());
+  if (t?.enabled === false || items.length === 0) return null;
+  return (
+    <Section id="home-testimonials-title" title={t?.title || "Ils nous font confiance"}>
+      <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((x, i) => (
+          <RevealItem key={x.id} index={i} className={`${cardClass} flex flex-col p-6`}>
+            <Quote className="h-7 w-7 -scale-x-100 fill-gold-500 text-gold-500" aria-hidden="true" />
+            <blockquote className="mt-3 flex-1 text-[15px] leading-relaxed text-ink-700">{x.quote}</blockquote>
+            <p className="mt-4 flex items-center gap-3">
+              {x.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element -- photo saisie dans l'administration
+                <img src={x.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+              ) : (
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-900 text-[14px] font-bold text-gold-500">
+                  {x.name.trim()[0]?.toUpperCase()}
+                </span>
+              )}
+              <span>
+                <span className="block text-[14.5px] font-bold text-navy-900">{x.name}</span>
+                {x.role && <span className="block text-[13px] text-ink-600">{x.role}</span>}
+              </span>
+            </p>
+          </RevealItem>
+        ))}
+      </ul>
+    </Section>
+  );
+};
 
 /* ---------------- Questions fréquentes ---------------- */
 

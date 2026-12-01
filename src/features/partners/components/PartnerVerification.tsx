@@ -1,5 +1,5 @@
 /**
- * Vérification publique d'un partenaire : ouverte par le QR code de son badge (/?tab=ecosystem&partenaire=<ID>)
+ * Vérification publique d'un partenaire : ouverte par le QR code de son badge (/ecosysteme?partenaire=<ID>)
  * ou par saisie du numéro. Affiche une fiche publique (jamais de téléphone ni d'e-mail).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";

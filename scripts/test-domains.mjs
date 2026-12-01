@@ -64,7 +64,7 @@ check(!!pr.checkProPayout(900000, 105000) && pr.checkProPayout(10000, 105000) ==
 const am = await jiti.import("@/domains/ambassadeurs/index.ts");
 console.log("Ambassadeurs");
 check(am.nextMatricule(["SAT-AMB-0007", "SAT-AMB-0021", null]) === "SAT-AMB-0022", "matricule suivant");
-check(am.ambassadorPath("SAT-AMB-0007") === "/?tab=ambassadeur&amb=SAT-AMB-0007", "lien du QR code");
+check(am.ambassadorPath("SAT-AMB-0007") === "/ambassadeurs?amb=SAT-AMB-0007", "lien du QR code");
 check(!!am.checkProspectStatusChange("NEGOCIATION", "PROJET_SIGNE", false) && am.checkProspectStatusChange("NEGOCIATION", "PROJET_SIGNE", true) === null, "« signé » réservé à l'admin");
 check(am.ambassadorSelectableStatuses("PAYE").length === 0, "projet payé : plus d'action ambassadeur");
 check(am.defaultCommissionRate(4200000) === 20 && am.defaultCommissionRate(400000) === 10 && am.commissionAmount(4200000, 15) === 630000, "barème et montant de commission");

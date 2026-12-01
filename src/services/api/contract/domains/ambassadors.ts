@@ -12,7 +12,7 @@
  * - Les étapes « Projet signé » et « Payé » d'un prospect (qui génèrent / valident une commission) sont réservées à l'admin.
  * - Solde disponible = commissions gagnées (COMMISSION_VALIDEE, PAIEMENT_DEMANDE, PAYE) − retraits versés − retraits en attente.
  *   Une demande de retrait ne peut jamais dépasser ce solde.
- * - QR code / lien public : chaque ambassadeur validé a SON lien `${origin}/?tab=ambassadeur&amb=<MATRICULE>`.
+ * - QR code / lien public : chaque ambassadeur validé a SON lien `${origin}/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté).
  *   La page publique vérifie le matricule (GET /api/ambassadors/verify/:code) et, s'il est actif, mémorise le parrain
  *   dans sessionStorage (clé AMBASSADOR_REFERRER_STORAGE_KEY) pour l'attribution des demandes de devis suivantes.
  */
@@ -42,7 +42,7 @@ export const AMBASSADOR_LINK_PARAM = "amb";
 
 /** Lien public de vérification + parrainage encodé dans le QR code d'un ambassadeur. */
 export function buildAmbassadorLink(origin: string, matricule: string): string {
-  return `${origin.replace(/\/$/, "")}/?tab=ambassadeur&${AMBASSADOR_LINK_PARAM}=${encodeURIComponent(matricule)}`;
+  return `${origin.replace(/\/$/, "")}/ambassadeurs?${AMBASSADOR_LINK_PARAM}=${encodeURIComponent(matricule)}`;
 }
 
 /** Statut d'une candidature / d'un ambassadeur. SUSPENDU = matricule désactivé (carte et QR refusés à la vérification). */
@@ -199,7 +199,7 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     response: "{ ambassador: AmbassadorPublicCardDTO } — nom, initiales/photo, ville, matricule, actif ; jamais téléphone ni email",
     errors: [{ status: 404, when: "Aucun ambassadeur pour ce matricule (« Ambassadeur introuvable »)" }],
     notes:
-      "Anti-fraude : ouvert par le QR code / lien `/?tab=ambassadeur&amb=<MATRICULE>`. Matricule insensible à la casse. " +
+      "Anti-fraude : ouvert par le QR code / lien `/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté). Matricule insensible à la casse. " +
       "Un ambassadeur suspendu renvoie 200 avec active=false (carte « inactif »). Le frontend ne mémorise le parrain (sessionStorage « sat_referrer ») que si active=true.",
     status: "done",
     owner: OWNER,

@@ -45,6 +45,7 @@ import {
 } from "@/domains/ambassadeurs";
 import { audit, cleanPhone, commit, db, newId, type MockDbData } from "../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../router";
+import { minWithdrawal } from "./shared";
 
 type Application = MockDbData["ambassadorApplications"][number] & { validatedAt?: string; suspendedAt?: string };
 
@@ -608,7 +609,7 @@ export const ambassadorsRoutes: MockRoute[] = [
       if (!res.ok) return invalid(res.errors);
       const { amountFCFA, payoutMethod, payoutPhone } = res.data;
       const summary = summaryFor(ctx.db, scope.code);
-      const refusedPayout = checkAmbassadorPayout(amountFCFA, summary.availableForWithdrawalFCFA);
+      const refusedPayout = checkAmbassadorPayout(amountFCFA, summary.availableForWithdrawalFCFA, minWithdrawal(ctx.db));
       if (refusedPayout) {
         const max = summary.availableForWithdrawalFCFA.toLocaleString("fr-FR");
         return invalid({ amountFCFA: amountFCFA > summary.availableForWithdrawalFCFA ? `Montant supérieur à votre solde disponible (${max} FCFA).` : refusedPayout });

@@ -31,11 +31,12 @@ import { useSystemConfig, type TeamMemberItem } from "@/config/system-config";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { buttonClass } from "@/shared/ui";
 import { AfricaOutline } from "../components/AfricaOutline";
+import { pathForTab } from "@/shared/routes";
 
 /* ---------------- URL ---------------- */
 
 export function cofounderHref(id: string): string {
-  return `/?tab=cofondateur&id=${encodeURIComponent(id)}`;
+  return pathForTab("cofondateur", { id });
 }
 
 /** Ouvre la page d'un cofondateur (URL partageable, bouton « retour » du navigateur). */
@@ -195,7 +196,7 @@ export const CofounderProfilePage: React.FC = () => {
                 <UserRound className="h-4 w-4" aria-hidden="true" /> {roleTitle.replace(/^Co-?f/i, "Co-f")}
               </span>
               <h1 id="cofondateur-nom" className="mt-4 font-display text-[36px] font-extrabold leading-[1.05] tracking-tight text-navy-900 sm:text-[48px] lg:text-[56px]">
-                {firstNames} <span className="text-gold-500">{lastName}</span>
+                {firstNames} <span className="text-gold-700">{lastName}</span>
               </h1>
               <p className="mt-3 text-[16px] font-bold text-navy-900 sm:text-[18px]">{tagline}</p>
               <span className="mt-3 block h-1 w-16 rounded-full bg-gold-500" aria-hidden="true" />

@@ -52,7 +52,7 @@ const AmbassadorRow: React.FC<{ app: AmbassadorApplicationDTO } & Omit<AdminAmba
           <Button size="sm" variant="outline" icon={<Download className="h-4 w-4" />} onClick={() => (downloadAmbassadorQrPng(input()) ? notify("success", `QR code de ${code} téléchargé (PNG).`) : notify("error", "Le téléchargement du QR code a échoué."))}>
             PNG
           </Button>
-          <Button size="sm" variant="outline" icon={<FileDown className="h-4 w-4" />} onClick={() => (downloadAmbassadorQrPdf(input()) ? notify("success", `QR code de ${code} téléchargé (PDF).`) : notify("error", "Le téléchargement du QR code a échoué."))}>
+          <Button size="sm" variant="outline" icon={<FileDown className="h-4 w-4" />} onClick={async () => ((await downloadAmbassadorQrPdf(input())) ? notify("success", `QR code de ${code} téléchargé (PDF).`) : notify("error", "Le téléchargement du QR code a échoué."))}>
             PDF
           </Button>
           <CopyLinkButton value={link} label="Lien" variant="ghost" size="sm" />

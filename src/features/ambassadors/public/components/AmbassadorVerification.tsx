@@ -60,7 +60,7 @@ const VerifiedCard: React.FC<{ card: AmbassadorPublicCardDTO; onOpenQuoteModal?:
 );
 
 /**
- * Vérification anti-fraude d'un ambassadeur : ouverte par son QR code (`/?tab=ambassadeur&amb=<MATRICULE>`) ou par saisie
+ * Vérification anti-fraude d'un ambassadeur : ouverte par son QR code (`/ambassadeurs?amb=<MATRICULE>`) ou par saisie
  * du matricule. Un ambassadeur ACTIF vérifié est mémorisé comme parrain (sessionStorage « sat_referrer »).
  */
 export const AmbassadorVerification: React.FC<AmbassadorVerificationProps> = ({ onOpenQuoteModal }) => {

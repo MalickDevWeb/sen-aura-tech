@@ -837,16 +837,20 @@ export const quotesRoutes: MockRoute[] = [
         issueDate: new Date().toISOString(),
         paymentStatus: "EN_ATTENTE",
         documentType: v.documentType,
-        sellerInfo: {
-          companyName: "SEN AURA TECH S.A.R.L.",
-          tagline: "INNOVER • CONNECTER • TRANSFORMER",
-          address: "Avenue Léopold Sédar Senghor, Thiès - Sénégal",
-          phone: "+221 70 533 46 11",
-          email: "facturation@senauratech.sn",
-          website: "www.senauratech.com",
-          ninea: "0098452102Y2",
-          rccm: "SN.DKR.2025.B.14820",
-        },
+        // Informations du vendeur : réglages de l'admin (jamais de NINEA / RCCM d'exemple)
+        sellerInfo: (() => {
+          const site = (ctx.db.config?.site ?? {}) as { legal?: Record<string, string>; contacts?: Record<string, string>; branding?: Record<string, string> };
+          return {
+            companyName: [site.legal?.companyName || "SEN AURA TECH", site.legal?.legalForm].filter(Boolean).join(" "),
+            tagline: site.branding?.tagline || "INNOVER • CONNECTER • TRANSFORMER",
+            address: site.legal?.headOffice || site.contacts?.address || "",
+            phone: site.contacts?.whatsapp || site.contacts?.phone || "+221 70 533 46 11",
+            email: site.contacts?.email || "",
+            website: "www.senauratech.com",
+            ninea: site.legal?.ninea || "",
+            rccm: site.legal?.rccm || "",
+          };
+        })(),
         // Non-admin : le client est toujours le compte connecté.
         clientInfo: {
           name: admin ? v.clientName || "Client" : user.fullName,

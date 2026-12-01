@@ -4,7 +4,7 @@ import { formatCurrency } from "@/config/constants";
 import { numberToFrenchWords } from "@/services/documents/numberToFrenchWords";
 import { generateInvoicePaymentWhatsAppMsg, redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
 import { store } from "@/shared/state/store";
-import { documentLogoUrl, useSystemConfig } from "@/config/system-config";
+import { documentLogoUrl, useSystemConfig, type SystemConfig } from "@/config/system-config";
 import { detectDocumentContext, DocumentContextType } from "@/services/documents/invoiceContext";
 import { documentsApi } from "@/services/api/endpoints/documents";
 import { notificationsApi } from "@/services/api/endpoints/notifications";
@@ -62,16 +62,24 @@ interface OfficialInvoiceModalProps {
   currency?: "FCFA" | "EUR";
 }
 
-const SELLER_DEFAULT: InvoiceData["sellerInfo"] = {
-  companyName: "SEN AURA TECH S.A.R.L.",
-  tagline: "INNOVER • CONNECTER • TRANSFORMER",
-  address: "Avenue Léopold Sédar Senghor, Thiès - Sénégal",
-  phone: "+221 70 533 46 11",
-  email: "facturation@senauratech.sn",
-  website: "www.senauratech.com",
-  ninea: "0098452102Y2",
-  rccm: "SN.DKR.2025.B.14820",
-};
+/** Vendeur : informations des réglages (Paramètres → Informations légales / Contacts). Rien d'inventé : vide = non affiché. */
+/** NINEA / RCCM : toujours ceux des réglages s'ils sont renseignés (jamais une valeur d'exemple). */
+function legalIds(c: SystemConfig, fromDoc?: Partial<InvoiceData["sellerInfo"]>) {
+  return { ninea: c.legal?.ninea || fromDoc?.ninea || "", rccm: c.legal?.rccm || fromDoc?.rccm || "" };
+}
+
+function sellerFromConfig(c: SystemConfig): InvoiceData["sellerInfo"] {
+  return {
+    companyName: [c.legal?.companyName || c.branding?.name || "SEN AURA TECH", c.legal?.legalForm].filter(Boolean).join(" "),
+    tagline: c.branding?.tagline || "",
+    address: c.legal?.headOffice || c.contacts?.address || "",
+    phone: c.contacts?.whatsapp || c.contacts?.phone || "",
+    email: c.contacts?.email || "",
+    website: "www.senauratech.com",
+    ninea: c.legal?.ninea || "",
+    rccm: c.legal?.rccm || "",
+  };
+}
 
 const STATUS_KEY: Record<string, string> = { PAYEE: "PAID", EN_ATTENTE: "PENDING", ANNULEE: "CANCELLED" };
 
@@ -147,7 +155,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({ isOp
         issueDate: initialInvoice.issueDate || new Date().toISOString(),
         paymentStatus: initialInvoice.paymentStatus || "EN_ATTENTE",
         documentType: initialInvoice.documentType,
-        sellerInfo: { ...SELLER_DEFAULT, ...(initialInvoice.sellerInfo || {}) },
+        sellerInfo: { ...sellerFromConfig(siteConfig), ...(initialInvoice.sellerInfo || {}), ...legalIds(siteConfig, initialInvoice.sellerInfo) },
         clientInfo: initialInvoice.clientInfo || userClientInfo(),
         items: initialInvoice.items || [],
         subtotalFCFA: subtotal,
@@ -461,9 +469,9 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({ isOp
               </div>
               <div className="text-right">
                 <p>{contextConfig.footerLegalText}</p>
-                <p>
-                  NINEA : {invoice.sellerInfo.ninea} · RCCM : {invoice.sellerInfo.rccm}
-                </p>
+                {(invoice.sellerInfo.ninea || invoice.sellerInfo.rccm) && (
+                  <p>{[invoice.sellerInfo.ninea && `NINEA : ${invoice.sellerInfo.ninea}`, invoice.sellerInfo.rccm && `RCCM : ${invoice.sellerInfo.rccm}`].filter(Boolean).join(" · ")}</p>
+                )}
               </div>
             </footer>
           </article>

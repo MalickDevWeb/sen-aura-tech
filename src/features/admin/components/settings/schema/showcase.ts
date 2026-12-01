@@ -1,6 +1,6 @@
 /** Sections « Site public » : Vitrine d'accueil (4 onglets) et programme « 1 Semaine = 1 App ». */
 import { Eye, Flame, LayoutTemplate, Globe, Star } from "lucide-react";
-import type { ShowcaseCourseItem, ShowcaseProItem, ShowcaseProductItem, ShowcaseProgramItem } from "@/config/system-config";
+import type { ShowcaseCourseItem, ShowcaseProItem, ShowcaseProductItem, ShowcaseProgramItem, TestimonialItem } from "@/config/system-config";
 import type { GroupDef, GroupNote, SectionDef } from "../types";
 
 const NOT_SHOWN: GroupNote = { badge: "Non affiché actuellement" };
@@ -22,17 +22,17 @@ const blockHeader = (root: string, opts: { viewAll?: boolean; subtitle?: boolean
   ],
 });
 
-const stat = (key: string, n: number, name: string) => [
-  { kind: "text" as const, path: `homeShowcase.hero.stats.${key}Value`, label: `Compteur ${n} — valeur (${name})` },
-  { kind: "text" as const, path: `homeShowcase.hero.stats.${key}Label`, label: `Compteur ${n} — libellé` },
+const stat = (key: string, n: number) => [
+  { kind: "text" as const, path: `homeShowcase.hero.stats.${key}Value`, label: `Chiffre ${n} — valeur`, hint: "Vide : ce chiffre n'est pas affiché." },
+  { kind: "text" as const, path: `homeShowcase.hero.stats.${key}Label`, label: `Chiffre ${n} — libellé` },
 ];
 
 export const showcaseSection: SectionDef = {
   id: "showcase",
   label: "Vitrine d'accueil",
   icon: LayoutTemplate,
-  description: "Textes de la page d'accueil. Seul le début du titre principal est aujourd'hui repris par le site ; les autres valeurs sont conservées.",
-  roots: ["homeShowcase.hero", "homeShowcase.marketplacePros", "homeShowcase.boutique", "homeShowcase.academy"],
+  description: "Page d'accueil : le début du titre principal, les chiffres clés et les témoignages sont repris par le site.",
+  roots: ["homeShowcase.hero", "homeShowcase.testimonials", "homeShowcase.marketplacePros", "homeShowcase.boutique", "homeShowcase.academy"],
   tabs: [
     {
       id: "hero",
@@ -56,8 +56,39 @@ export const showcaseSection: SectionDef = {
         },
         {
           title: "Chiffres clés",
-          note: NOT_SHOWN,
-          fields: [...stat("projects", 1, "projets"), ...stat("pros", 2, "pros"), ...stat("students", 3, "apprenants"), ...stat("satisfaction", 4, "satisfaction")],
+          description: "Affichés sous le titre de l'accueil. N'indiquez que des chiffres vérifiables ; laissez vide pour masquer un chiffre.",
+          fields: [...stat("projects", 1), ...stat("pros", 2), ...stat("students", 3), ...stat("satisfaction", 4)],
+        },
+      ],
+    },
+    {
+      id: "testimonials",
+      label: "Témoignages",
+      groups: [
+        {
+          title: "Section « avis clients »",
+          description: "Affichée sur l'accueil seulement si au moins un témoignage actif existe. N'ajoutez que de vrais avis, avec l'accord du client.",
+          toggle: { kind: "toggle", path: "homeShowcase.testimonials.enabled", label: "Afficher sur le site" },
+          fields: [{ kind: "text", path: "homeShowcase.testimonials.title", label: "Titre de la section", wide: true }],
+        },
+        {
+          title: "Témoignages",
+          collection: {
+            path: "homeShowcase.testimonials.items",
+            itemName: "témoignage",
+            addLabel: "Ajouter un témoignage",
+            empty: { title: "Aucun témoignage", text: "La section reste masquée tant que la liste est vide." },
+            reorder: true,
+            flags: [{ key: "active", onLabel: "Publié", offLabel: "Masqué", icon: Eye, defaultOn: true }],
+            newItem: (): TestimonialItem => ({ id: `tm-${Date.now()}`, name: "", role: "", quote: "", avatar: "", active: true }),
+            summary: (t: TestimonialItem) => ({ title: t.name || "Sans nom", subtitle: t.quote, image: t.avatar || undefined, meta: t.role }),
+            fields: [
+              { kind: "text", path: "name", label: "Nom du client", required: true },
+              { kind: "text", path: "role", label: "Fonction et entreprise", hint: "Ex. Gérante, Boutique Ndar" },
+              { kind: "textarea", path: "quote", label: "Témoignage", rows: 4, required: true },
+              { kind: "image", path: "avatar", label: "Photo (facultatif)", folder: "sen_aura_tech_showcase" },
+            ],
+          },
         },
       ],
     },

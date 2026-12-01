@@ -43,6 +43,7 @@ import { validate } from "@/shared/validation";
 import type { z } from "zod";
 import { audit, commit, db, newId, type MockCourse, type MockDbData, type MockEnrollment, type MockUser } from "../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../router";
+import { minWithdrawal, siteCommission } from "./shared";
 
 /* ------------------------------------------------------------------ */
 /* Formes stockées propres au domaine (champs ajoutés aux collections)  */
@@ -55,7 +56,8 @@ type AcademyDb = MockDbData;
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Part des frais d'inscription reversée au formateur (%). */
-const TRAINER_SHARE = TRAINER_SHARE_PERCENT;
+/** Part formateur : réglage de l'admin (Paramètres → Commissions → Academy), sinon 70 %. */
+const trainerShare = (data: MockDbData) => siteCommission(data, "academyTrainerPercent", TRAINER_SHARE_PERCENT);
 /** Version des données de démo du domaine (la changer relance ensureAcademySeed, idempotente). */
 const SEED_VERSION = 2;
 
@@ -328,10 +330,10 @@ function earningsFor(ctx: MockContext, trainerId: string): TrainerEarningsDTO {
   const mine = courses(ctx).filter((c) => c.ownerId === trainerId);
   const byCourse = mine.map((c) => {
     const paid = enrollments(ctx).filter((e) => e.courseId === c.id && (e.paymentStatus || "PAYE") === "PAYE");
-    return { courseId: c.id, title: c.title, paidEnrollments: paid.length, earnedFCFA: paid.length * shareOf(c.priceFCFA, TRAINER_SHARE) };
+    return { courseId: c.id, title: c.title, paidEnrollments: paid.length, earnedFCFA: paid.length * shareOf(c.priceFCFA, trainerShare(ctx.db)) };
   });
   const pendingFCFA = mine.reduce(
-    (sum, c) => sum + enrollments(ctx).filter((e) => e.courseId === c.id && e.paymentStatus === "EN_ATTENTE").length * shareOf(c.priceFCFA, TRAINER_SHARE),
+    (sum, c) => sum + enrollments(ctx).filter((e) => e.courseId === c.id && e.paymentStatus === "EN_ATTENTE").length * shareOf(c.priceFCFA, trainerShare(ctx.db)),
     0
   );
   const payouts = (d.trainerPayouts || []).filter((p) => p.trainerId === trainerId).sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
@@ -339,7 +341,7 @@ function earningsFor(ctx: MockContext, trainerId: string): TrainerEarningsDTO {
   const paidOutFCFA = payouts.filter((p) => p.status === "PAYE").reduce((s, p) => s + p.amountFCFA, 0);
   const requestedFCFA = payouts.filter((p) => p.status === "EN_ATTENTE").reduce((s, p) => s + p.amountFCFA, 0);
   return {
-    sharePercent: TRAINER_SHARE,
+    sharePercent: trainerShare(ctx.db),
     earnedFCFA,
     pendingFCFA,
     paidOutFCFA,
@@ -622,7 +624,7 @@ const ROUTES: MockRoute[] = [
       const v = parse(payoutRequestSchema, ctx.body);
       if ("error" in v) return v.error;
       const { balanceFCFA } = earningsFor(ctx, ctx.user!.id);
-      const refusedPayout = checkTrainerPayout(v.data.amountFCFA, balanceFCFA);
+      const refusedPayout = checkTrainerPayout(v.data.amountFCFA, balanceFCFA, minWithdrawal(ctx.db));
       if (refusedPayout) {
         return invalid({ amountFCFA: v.data.amountFCFA > balanceFCFA ? `Montant supérieur au solde disponible (${balanceFCFA.toLocaleString("fr-FR")} FCFA).` : refusedPayout });
       }

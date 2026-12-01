@@ -121,7 +121,8 @@ export function proEarnings(
 }
 
 /** Demande de retrait du prestataire : minimum, maximum par demande, plafond au solde. */
-export function checkProPayout(amount: number, balance: number): string | null {
+/** `minimum` : réglage de l'admin (Paramètres → Commissions → Retraits), sinon PRO_PAYOUT_LIMITS.minFCFA. */
+export function checkProPayout(amount: number, balance: number, minimum: number = PRO_PAYOUT_LIMITS.minFCFA): string | null {
   if (fcfa(amount) > PRO_PAYOUT_LIMITS.maxFCFA) return `Montant maximum par demande : ${PRO_PAYOUT_LIMITS.maxFCFA.toLocaleString("fr-FR")} FCFA.`;
-  return withdrawalError(amount, balance, PRO_PAYOUT_LIMITS.minFCFA);
+  return withdrawalError(amount, balance, minimum);
 }

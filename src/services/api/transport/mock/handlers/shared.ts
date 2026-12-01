@@ -1,6 +1,6 @@
 /** Outils communs aux handlers du faux serveur. */
 import type { AccountDTO } from "../../../contract/types";
-import type { MockUser } from "../db";
+import type { MockDbData, MockUser } from "../db";
 
 /** Compte renvoyé au client (connexion, restauration de session, inscription). Jamais le PIN. */
 export function toAccount(user: MockUser): AccountDTO {
@@ -21,6 +21,18 @@ export function toAccount(user: MockUser): AccountDTO {
 }
 
 export const PIN_PATTERN = /^\d{4,6}$/;
+
+/**
+ * Taux / montant réglé par l'admin (Paramètres → Commissions), sinon la valeur par défaut.
+ * Le futur backend lira les mêmes réglages en base.
+ */
+export function siteCommission(db: MockDbData, key: string, fallback: number): number {
+  const v = Number((db.config?.site as { commissions?: Record<string, unknown> } | null)?.commissions?.[key]);
+  return Number.isFinite(v) && v >= 0 ? v : fallback;
+}
+
+/** Retrait minimum commun (ambassadeurs, prestataires, formateurs). */
+export const minWithdrawal = (db: MockDbData) => siteCommission(db, "minWithdrawalAmountFCFA", 5000);
 
 export const isObject = (value: unknown): value is Record<string, any> =>
   !!value && typeof value === "object" && !Array.isArray(value);

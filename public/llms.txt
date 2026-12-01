@@ -51,7 +51,7 @@ SEN AURA TECH développe et livre chaque semaine en 7 jours chrono une solution 
 
 ## 🔗 Liens et Documentation
 - [Site Officiel](https://www.senauratech.com/)
-- [Programme 1 Semaine 1 Solution](https://www.senauratech.com/?tab=une-semaine-une-solution)
-- [Catalogue Academy & Formations](https://www.senauratech.com/?tab=academy)
-- [Solutions Numériques & Devis](https://www.senauratech.com/?tab=solutions-numeriques)
+- [Programme 1 Semaine 1 Solution](https://www.senauratech.com/une-semaine-une-solution)
+- [Catalogue Academy & Formations](https://www.senauratech.com/academy)
+- [Solutions Numériques & Devis](https://www.senauratech.com/solutions-numeriques)
 - [Documentation Complète LLMs](https://www.senauratech.com/llms-full.txt)

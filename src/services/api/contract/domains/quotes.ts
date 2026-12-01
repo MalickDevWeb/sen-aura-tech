@@ -37,9 +37,9 @@ export const TICKET_STATUSES = ["OUVERT", "EN_COURS", "RESOLU"] as const;
 export const PAYOUT_METHODS = ["WAVE", "ORANGE_MONEY", "VIREMENT"] as const;
 export const PARTNER_STATUSES = ["EN_ATTENTE", "VALIDE", "REFUSE", "SUSPENDU"] as const;
 
-/** Lien public de vérification d'un partenaire (celui de son QR code) : /?tab=ecosystem&partenaire=<ID>. */
+/** Lien public de vérification d'un partenaire (celui de son QR code) : /ecosysteme?partenaire=<ID>. */
 export const PARTNER_LINK_PARAM = "partenaire";
-export const partnerVerifyPath = (partnerId: string) => `/?tab=ecosystem&${PARTNER_LINK_PARAM}=${encodeURIComponent(partnerId)}`;
+export const partnerVerifyPath = (partnerId: string) => `/ecosysteme?${PARTNER_LINK_PARAM}=${encodeURIComponent(partnerId)}`;
 export const DOCUMENT_TYPES = ["certificate", "invoice", "quote"] as const;
 export const WHATSAPP_TEMPLATES = ["WELCOME_ACTIVATION_PRO", "ACCOUNT_PENDING", "QUOTE_PROPOSAL_READY", "INVOICE_PAYMENT_REMINDER"] as const;
 export const PRO_ROLES = ["PROFESSIONAL", "FORMATEUR", "VENDEUR"] as const;
@@ -569,7 +569,7 @@ export const QUOTES_ENDPOINTS: EndpointSpec[] = [
     request: "partnerVerifySchema : partnerId = PART-[A-Z0-9-]{3,20} (majuscules)",
     response: "{ partner: PartnerPublicCardDTO } — fiche publique (jamais de téléphone ni d'e-mail) ; active = statut VALIDE",
     errors: [{ status: 404, when: "Numéro inconnu, invalide, partenaire en attente ou refusé" }],
-    notes: "Ouverte par le QR code du badge partenaire (/?tab=ecosystem&partenaire=<ID>). SUSPENDU → active=false (carte non valable).",
+    notes: "Ouverte par le QR code du badge partenaire (/ecosysteme?partenaire=<ID>, ancien format /?tab=ecosystem&partenaire=<ID> accepté). SUSPENDU → active=false (carte non valable).",
   }),
   spec({
     id: "partners.list",

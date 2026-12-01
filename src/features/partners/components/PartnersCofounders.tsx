@@ -37,7 +37,7 @@ const TitleWithAccent: React.FC<{ text: string }> = ({ text }) => {
   if (words.length < 2) return <>{text}</>;
   return (
     <>
-      {words.slice(0, -1).join(" ")} <span className="text-gold-500">{words[words.length - 1]}</span>
+      {words.slice(0, -1).join(" ")} <span className="text-gold-700">{words[words.length - 1]}</span>
     </>
   );
 };

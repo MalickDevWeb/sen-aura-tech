@@ -7,7 +7,7 @@ import { CartDrawer } from "@/features/shop/components/CartDrawer";
 import { QuoteModal, finalizeQuoteDraft } from "@/features/quotes";
 import { AIAssistantDrawer } from "@/features/ai-assistant";
 import { AuthModal } from "@/features/auth";
-import { OfficialInvoiceModal, InvoiceData } from "@/features/documents";
+import { OfficialInvoiceModal, InvoiceData, QuoteDocumentHost } from "@/features/documents";
 
 // Eager load HomePage for lightning-fast initial load
 import { HomePage } from "@/features/home";
@@ -62,11 +62,13 @@ const ServicesOverviewPage = lazy(() =>
   import("@/features/services").then((m) => ({ default: m.ServicesOverviewPage }))
 );
 const AboutPage = lazy(() => import("@/features/about").then((m) => ({ default: m.AboutPage })));
+const LegalPage = lazy(() => import("@/features/legal").then((m) => ({ default: m.LegalPage })));
 const ContactPage = lazy(() => import("@/features/contact").then((m) => ({ default: m.ContactPage })));
 
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { SiteNavProvider } from "@/shared/state/SiteNavContext";
-import { tabFromUrl } from "./router/tabs";
+import { legacyTabFromUrl, tabFromUrl } from "./router/tabs";
+import { pathForTab } from "@/shared/routes";
 
 const CURRENCY_STORAGE_KEY = "sat-currency";
 import { store } from "@/shared/state/store";
@@ -86,9 +88,10 @@ const PageLoadingFallback = () => (
   </div>
 );
 
-export default function App() {
+/** `initialTab` : page à afficher dès le rendu serveur (fourni par la page Next.js selon l'adresse). */
+export default function App({ initialTab = "home" }: { initialTab?: string }) {
   const config = useSystemConfig();
-  const [activeTab, setActiveTab] = useState<string>("home");
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
   const [currency, setCurrencyState] = useState<"FCFA" | "EUR">("FCFA");
   // Devise choisie conservée après rechargement (lue après le montage : pas d'écart avec le rendu serveur)
   useEffect(() => {
@@ -142,7 +145,7 @@ export default function App() {
   useEffect(() => {
     if (!urlReady.current) return;
     if (tabFromUrl() !== activeTab && activeTab !== "404") {
-      window.history.pushState({}, "", activeTab === "home" ? "/" : `/?tab=${activeTab}`);
+      window.history.pushState({}, "", pathForTab(activeTab));
     }
   }, [activeTab]);
   useEffect(() => {
@@ -188,7 +191,15 @@ export default function App() {
       window.history.replaceState({}, "", "/");
     }
 
-    if (tabParam) setActiveTab(tabFromUrl());
+    // Ancien lien « /?tab=… » : on affiche la page et on remplace l'adresse par la nouvelle (paramètres conservés)
+    const legacy = legacyTabFromUrl();
+    if (legacy && legacy !== "404") {
+      urlParams.delete("tab");
+      const rest = urlParams.toString();
+      window.history.replaceState({}, "", `${pathForTab(legacy)}${rest ? `?${rest}` : ""}`);
+    }
+    void tabParam;
+    setActiveTab(tabFromUrl());
     urlReady.current = true;
 
     const unsub1 = eventBus.subscribe("QUOTE_CREATED", () => {});
@@ -328,6 +339,8 @@ export default function App() {
             {activeTab === "a_propos" && <AboutPage />}
             {activeTab === "contact" && <ContactPage />}
 
+            {(activeTab === "mentions_legales" || activeTab === "confidentialite" || activeTab === "conditions_generales") && <LegalPage kind={activeTab} />}
+
             {activeTab === "solutions_numeriques" && (
               <SolutionsNumeriquesPage
                 onOpenQuoteModal={handleOpenQuoteModal}
@@ -418,6 +431,7 @@ export default function App() {
         onSuccess={handleAuthSuccess}
       />
 
+      <QuoteDocumentHost />
       <OfficialInvoiceModal
         isOpen={isInvoiceModalOpen}
         onClose={() => setIsInvoiceModalOpen(false)}

@@ -348,7 +348,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : partnerVerifySchema : partnerId = PART-[A-Z0-9-]{3,20} (majuscules)
 - **Réponse** : { partner: PartnerPublicCardDTO } — fiche publique (jamais de téléphone ni d'e-mail) ; active = statut VALIDE
 - **Erreurs** : 404 Numéro inconnu, invalide, partenaire en attente ou refusé
-- **Notes** : Ouverte par le QR code du badge partenaire (/?tab=ecosystem&partenaire=<ID>). SUSPENDU → active=false (carte non valable).
+- **Notes** : Ouverte par le QR code du badge partenaire (/ecosysteme?partenaire=<ID>, ancien format /?tab=ecosystem&partenaire=<ID> accepté). SUSPENDU → active=false (carte non valable).
 
 ### `GET /api/partners`
 
@@ -961,7 +961,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : matricule (matriculeSchema : A-Z 0-9 -, 4–24, insensible à la casse ; formulaire ambassadorVerifySchema)
 - **Réponse** : { ambassador: AmbassadorPublicCardDTO } — nom, initiales/photo, ville, matricule, actif ; jamais téléphone ni email
 - **Erreurs** : 404 Aucun ambassadeur pour ce matricule (« Ambassadeur introuvable »)
-- **Notes** : Anti-fraude : ouvert par le QR code / lien `/?tab=ambassadeur&amb=<MATRICULE>`. Matricule insensible à la casse. Un ambassadeur suspendu renvoie 200 avec active=false (carte « inactif »). Le frontend ne mémorise le parrain (sessionStorage « sat_referrer ») que si active=true.
+- **Notes** : Anti-fraude : ouvert par le QR code / lien `/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté). Matricule insensible à la casse. Un ambassadeur suspendu renvoie 200 avec active=false (carte « inactif »). Le frontend ne mémorise le parrain (sessionStorage « sat_referrer ») que si active=true.
 
 ### `GET /api/ambassadors/prospects/:ambassadorCode`
 

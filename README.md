@@ -40,7 +40,16 @@ npm run lint    # contrôle TypeScript
 npm run build   # build de production
 ```
 
+## Adresses des pages
+
+Chaque page a sa propre adresse (`/services`, `/academy`, `/ambassadeurs`, `/equipe?id=cf-1`…), avec titre, description et
+image d'aperçu pour le partage. La table unique est `src/shared/routes.ts` ; les métadonnées sont dans `src/app/router/seo.ts`.
+Les anciens liens `/?tab=…` (QR codes imprimés) restent acceptés et sont redirigés vers la nouvelle adresse.
+
 ## Déploiement (Vercel)
 
 Projet Next.js standard : la racine du dépôt est la racine du projet (`vercel.json` : `npm install` puis `npm run build`).
-Variables d'environnement : `NEXT_PUBLIC_API_MODE` (`mock` tant que le backend n'est pas en ligne).
+Variables d'environnement :
+- `NEXT_PUBLIC_API_MODE` : `mock` tant que le backend n'est pas en ligne ;
+- `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` : `false` pour masquer les comptes de démonstration à tous les visiteurs ;
+- `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_API_URL_<DOMAINE>` : adresse du backend (ou d'un service par domaine) en mode `http`.

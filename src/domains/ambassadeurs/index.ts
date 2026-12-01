@@ -19,7 +19,7 @@ export function nextMatricule(existing: readonly (string | undefined | null)[]):
 
 /** Lien public de vérification / parrainage d'un ambassadeur (celui du QR code). */
 export function ambassadorPath(matricule: string): string {
-  return `/?tab=ambassadeur&amb=${encodeURIComponent(matricule)}`;
+  return `/ambassadeurs?amb=${encodeURIComponent(matricule)}`;
 }
 
 /* ---------------- Candidature ---------------- */
@@ -120,8 +120,9 @@ export function ambassadorBalance(
   return { totalEarnedFCFA, pendingFCFA, paidFCFA, requestedFCFA, availableForWithdrawalFCFA: availableBalance(totalEarnedFCFA, paidFCFA, requestedFCFA) };
 }
 
-export function checkAmbassadorPayout(amount: number, balance: number): string | null {
-  return withdrawalError(amount, balance, MIN_AMBASSADOR_PAYOUT_FCFA);
+/** `minimum` : réglage de l'admin (Paramètres → Commissions → Retraits), sinon MIN_AMBASSADOR_PAYOUT_FCFA. */
+export function checkAmbassadorPayout(amount: number, balance: number, minimum: number = MIN_AMBASSADOR_PAYOUT_FCFA): string | null {
+  return withdrawalError(amount, balance, minimum);
 }
 
 /** Projection de gain affichée dans le simulateur public (même barème que les vraies commissions). */

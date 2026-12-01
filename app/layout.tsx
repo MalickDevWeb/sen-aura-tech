@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "@/index.css";
 import { THEME_INIT_SCRIPT } from "@/shared/state/theme-script";
+import { SITE_URL } from "@/app/router/seo";
 
 // Polices de la charte, hébergées avec le site (paquets @fontsource-variable) : aucun téléchargement chez Google
 // au moment du build ni à l'affichage. Exposées en variables CSS (voir src/styles/tokens.css).
@@ -11,8 +12,11 @@ const jakartaExt = localFont({ src: "../node_modules/@fontsource-variable/plus-j
 const montserrat = localFont({ src: "../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2", weight: "100 900", variable: "--font-montserrat", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "SEN AURA TECH",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "SEN AURA TECH", template: "%s | SEN AURA TECH" },
   description: "Solutions numériques, infrastructures, formations et marketplace au Sénégal.",
+  applicationName: "SEN AURA TECH",
+  icons: { icon: "/favicon.ico", apple: "/brand/logo-mark.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

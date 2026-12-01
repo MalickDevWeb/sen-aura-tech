@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { CheckCircle2, Download, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2, XCircle } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
-import { exportQuotePDF } from "@/services/documents/pdfGenerator";
+import { openQuoteDocument } from "@/features/documents";
 import { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { quoteSubmitSchema } from "@/services/api/contract/domains/quotes";
@@ -36,7 +36,7 @@ const waLink = (q: QuoteRequestDTO) =>
   )}`;
 
 const downloadPdf = (q: QuoteRequestDTO) =>
-  exportQuotePDF({
+  openQuoteDocument({
     id: q.id,
     reference: q.id,
     pole: q.pole,
@@ -49,6 +49,7 @@ const downloadPdf = (q: QuoteRequestDTO) =>
     userEmail: q.userEmail,
     status: q.status,
     createdAt: q.publishedAt || q.createdAt,
+    validUntil: q.validUntil,
     items: q.items?.map((it) => ({ description: it.description, totalFCFA: it.totalFCFA })),
   });
 

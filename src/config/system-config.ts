@@ -62,6 +62,19 @@ export interface SocialsConfig {
   whatsappQrCodeImage?: string;
 }
 
+/** Informations légales (mentions légales, factures) : un champ vide n'est jamais affiché. */
+export interface LegalConfig {
+  companyName: string;
+  legalForm: string;
+  headOffice: string;
+  ninea: string;
+  rccm: string;
+  publicationDirector: string;
+  dataProtectionEmail: string;
+  hostName: string;
+  hostAddress: string;
+}
+
 export interface CommissionConfig {
   proServicesPercent: number;        // Commission on Pro interventions (e.g. 10%)
   marketplaceVendorPercent: number;  // Commission on vendor sales (e.g. 8%)
@@ -206,6 +219,16 @@ export interface ShowcaseProgramItem {
   featured?: boolean;
 }
 
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  /** Fonction et entreprise, ex. « Gérante, Boutique Ndar » */
+  role: string;
+  quote: string;
+  avatar?: string;
+  active: boolean;
+}
+
 export interface HomeShowcaseConfig {
   hero: {
     badgeText: string;
@@ -254,6 +277,12 @@ export interface HomeShowcaseConfig {
     title: string;
     subtitle: string;
     items: ShowcaseProgramItem[];
+  };
+  /** Avis de vrais clients (accueil) : section masquée tant que la liste est vide */
+  testimonials: {
+    enabled: boolean;
+    title: string;
+    items: TestimonialItem[];
   };
   community: {
     enabled: boolean;
@@ -321,6 +350,7 @@ export interface SystemConfig {
     topBanner: TopBannerConfig;
   };
   contacts: ContactConfig;
+  legal: LegalConfig;
   socials: SocialsConfig;
   leadership: LeadershipConfig;
   commissions: CommissionConfig;
@@ -363,7 +393,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
     },
   },
   contacts: {
-    phone: "+221 33 800 00 00",
+    phone: "+221 70 533 46 11",
     whatsapp: "+221 70 533 46 11",
     email: "senauratech@gmail.com",
     supportEmail: "support@senauratech.sn",
@@ -373,6 +403,17 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
     country: "Sénégal",
     openingHours: "Lundi - Samedi : 08h00 - 19h00 (Service Client 24/7 en ligne)",
     googleMapsEmbedUrl: "https://maps.google.com/?q=Thies+Senegal",
+  },
+  legal: {
+    companyName: "SEN AURA TECH",
+    legalForm: "",
+    headOffice: "",
+    ninea: "",
+    rccm: "",
+    publicationDirector: "",
+    dataProtectionEmail: "",
+    hostName: "Vercel Inc.",
+    hostAddress: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
   },
   socials: {
     linkedin: "https://www.linkedin.com/in/senauratech",
@@ -466,7 +507,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
     ambassadorPartnerBonusPercent: 2,
     enterpriseQuoteMarginPercent: 12,
     ambassadorWelcomeBonusFCFA: 5000,
-    minWithdrawalAmountFCFA: 10000,
+    minWithdrawalAmountFCFA: 5000,
     maxDailyWithdrawalFCFA: 1500000,
     withdrawalProcessingDelayHours: 24,
   },
@@ -604,14 +645,14 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
       quoteButtonText: "Demander un Devis Gratuit",
       aiButtonText: "Consulter SEN AURA AI",
       stats: {
-        projectsValue: "+350",
-        projectsLabel: "Projets Web & SI Livrés",
-        prosValue: "+1,200",
-        prosLabel: "Professionnels Vérifiés",
-        studentsValue: "+2,400",
-        studentsLabel: "Apprenants Formés",
-        satisfactionValue: "99.4%",
-        satisfactionLabel: "Satisfaction Client",
+        projectsValue: "+250",
+        projectsLabel: "Projets livrés",
+        prosValue: "+10K",
+        prosLabel: "Utilisateurs",
+        studentsValue: "6",
+        studentsLabel: "Pôles d'expertise",
+        satisfactionValue: "99%",
+        satisfactionLabel: "Satisfaction",
       },
     },
     marketplacePros: {
@@ -634,6 +675,11 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
       title: "Formations & Certifications Professionnelles",
       subtitle: "Montez en compétences sur les technologies d'avenir avec nos experts sénégalais et internationaux.",
       viewAllText: "Voir toutes les formations",
+      items: [],
+    },
+    testimonials: {
+      enabled: true,
+      title: "Ils nous font confiance",
       items: [],
     },
     weeklySolutions: {
@@ -727,6 +773,7 @@ function normalizeSystemConfig(parsed: any): SystemConfig {
       ...parsed,
       branding: { ...DEFAULT_SYSTEM_CONFIG.branding, ...parsed.branding },
       contacts: { ...DEFAULT_SYSTEM_CONFIG.contacts, ...parsed.contacts },
+      legal: { ...DEFAULT_SYSTEM_CONFIG.legal, ...parsed.legal },
       socials: { ...DEFAULT_SYSTEM_CONFIG.socials, ...parsed.socials },
       leadership: {
         ...DEFAULT_SYSTEM_CONFIG.leadership,
@@ -768,6 +815,11 @@ function normalizeSystemConfig(parsed: any): SystemConfig {
           items: parsed.homeShowcase?.weeklySolutions?.items || DEFAULT_SYSTEM_CONFIG.homeShowcase.weeklySolutions.items,
         },
         community: { ...DEFAULT_SYSTEM_CONFIG.homeShowcase.community, ...(parsed.homeShowcase?.community || {}) },
+        testimonials: {
+          ...DEFAULT_SYSTEM_CONFIG.homeShowcase.testimonials,
+          ...(parsed.homeShowcase?.testimonials || {}),
+          items: Array.isArray(parsed.homeShowcase?.testimonials?.items) ? parsed.homeShowcase.testimonials.items : [],
+        },
       },
     };
 }

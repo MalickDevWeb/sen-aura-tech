@@ -1,5 +1,5 @@
 /** Sections « Identité » : Branding, Contacts, Réseaux sociaux, Équipe dirigeante. */
-import { Building2, Phone, Share2, Users, Eye } from "lucide-react";
+import { Building2, Phone, Scale, Share2, Users, Eye } from "lucide-react";
 import { type SystemConfig, type TeamMemberItem } from "@/config/system-config";
 import { setAt } from "../configPath";
 import type { SectionDef } from "../types";
@@ -41,6 +41,36 @@ export const brandingSection: SectionDef = {
       fields: [
         { kind: "text", path: "branding.topBanner.text", label: "Message du bandeau", wide: true },
         { kind: "text", path: "branding.topBanner.badge", label: "Badge", hint: "Ex. NOUVEAU, OFFRE" },
+      ],
+    },
+  ],
+};
+
+export const legalSection: SectionDef = {
+  id: "legal",
+  label: "Informations légales",
+  icon: Scale,
+  description:
+    "Reprises dans les mentions légales, la politique de confidentialité, les conditions générales et sur les factures. Un champ laissé vide n'est jamais affiché.",
+  roots: ["legal"],
+  groups: [
+    {
+      title: "Entreprise",
+      fields: [
+        { kind: "text", path: "legal.companyName", label: "Raison sociale" },
+        { kind: "text", path: "legal.legalForm", label: "Forme juridique", hint: "Ex. SARL, SUARL, entreprise individuelle" },
+        { kind: "text", path: "legal.headOffice", label: "Siège social", wide: true },
+        { kind: "text", path: "legal.ninea", label: "NINEA", hint: "Imprimé sur les factures" },
+        { kind: "text", path: "legal.rccm", label: "RCCM", hint: "Imprimé sur les factures" },
+        { kind: "text", path: "legal.publicationDirector", label: "Directeur de la publication" },
+        { kind: "text", type: "email", path: "legal.dataProtectionEmail", label: "E-mail « données personnelles »", hint: "Pour les demandes d'accès ou de suppression" },
+      ],
+    },
+    {
+      title: "Hébergement du site",
+      fields: [
+        { kind: "text", path: "legal.hostName", label: "Hébergeur" },
+        { kind: "text", path: "legal.hostAddress", label: "Adresse de l'hébergeur", wide: true },
       ],
     },
   ],

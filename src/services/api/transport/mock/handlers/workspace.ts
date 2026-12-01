@@ -8,6 +8,7 @@
  */
 import type { z } from "zod";
 import { validate } from "@/shared/validation";
+import { minWithdrawal } from "./shared";
 import { checkBookingChange, checkMissionStep, checkProPayout, clientPhoneVisible, proEarnings, type BookingStatus, type MissionStatus } from "@/domains/prestations";
 import type { BookingDTO } from "../../../contract/types";
 import {
@@ -638,7 +639,7 @@ const proRoutes: MockRoute[] = [
       const me = ctx.user!.id;
       const { amountFCFA, paymentMethod, phone } = parsed.data;
       const balance = earningsOf(ctx.db, me).availableBalanceFCFA;
-      const refused = checkProPayout(amountFCFA, balance);
+      const refused = checkProPayout(amountFCFA, balance, minWithdrawal(ctx.db));
       if (refused) {
         const msg = amountFCFA > balance ? `Montant supérieur à votre solde disponible (${balance.toLocaleString("fr-FR")} FCFA).` : refused;
         return fail(400, msg, { fieldErrors: { amountFCFA: msg }, availableBalanceFCFA: balance });

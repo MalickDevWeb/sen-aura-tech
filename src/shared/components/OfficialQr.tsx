@@ -5,7 +5,6 @@
  */
 import React, { forwardRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
-import { jsPDF } from "jspdf";
 
 export const OfficialQr = forwardRef<HTMLCanvasElement, { value: string; size?: number; className?: string; title?: string }>(
   ({ value, size = 512, className = "", title }, ref) => (
@@ -113,11 +112,15 @@ export function downloadOfficialBadgePng(input: OfficialBadgeInput): boolean {
   }
 }
 
-/** Télécharge le badge en PDF (format A6 portrait, prêt à imprimer). */
-export function downloadOfficialBadgePdf(input: OfficialBadgeInput): boolean {
+/**
+ * Télécharge le badge en PDF (format A6 portrait, prêt à imprimer).
+ * La librairie PDF n'est chargée qu'à ce moment-là (elle n'alourdit pas les pages qui affichent un QR).
+ */
+export async function downloadOfficialBadgePdf(input: OfficialBadgeInput): Promise<boolean> {
   try {
     const badge = renderBadge(input);
     if (!badge) return false;
+    const { jsPDF } = await import("jspdf");
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a6" });
     const w = pdf.internal.pageSize.getWidth();
     const h = (w * badge.height) / badge.width;
