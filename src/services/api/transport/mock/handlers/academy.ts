@@ -138,6 +138,13 @@ function trainerProfileRow(data: MockDbData, userId: string) {
   return data.profiles.find((p) => p.user_id === userId && p.profile_type === "FORMATEUR");
 }
 
+/** Titre imprimé sous la signature : celui que le formateur emploie dans sa présentation (rien n'est deviné). */
+function instructorTitleOf(data: MockDbData, ownerId?: string): string {
+  const bio = String((ownerId && trainerProfileRow(data, ownerId)?.bio) || "");
+  if (/\bformatrice\b/i.test(bio)) return "Formatrice";
+  if (/\bformateur\b/i.test(bio)) return "Formateur";
+  return "Formation SEN AURA Academy";
+}
 function instructorNameOf(data: MockDbData, owner: MockUser | undefined): string {
   if (!owner) return "SEN AURA Academy";
   return trainerProfileRow(data, owner.id)?.display_name || owner.fullName;
@@ -226,6 +233,8 @@ function toCertificate(e: AcademyEnrollment, data: MockDbData): VerifiedCertific
     scoreOrMention: e.certificateMention || "Formation validée",
     badgeTitle: "SEN AURA ACADEMY",
     instructorName: c?.instructorName,
+    instructorTitle: instructorTitleOf(data, (c as { ownerId?: string } | undefined)?.ownerId),
+    category: c?.category,
     hoursCount: c?.durationHours || undefined,
     issueDate: e.certificateIssuedAt || e.createdAt,
     institution: "SEN AURA ACADEMY Dakar",

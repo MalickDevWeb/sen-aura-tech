@@ -131,6 +131,10 @@ export interface VerifiedCertificateDTO {
   scoreOrMention?: string;
   badgeTitle?: string;
   instructorName?: string;
+  /** Titre sous la signature (« Formatrice », « Formateur »…) tel que le formateur le présente */
+  instructorTitle?: string;
+  /** Catégorie de la formation (icône de la rosette) */
+  category?: string;
   hoursCount?: number;
   issueDate: string;
   institution: string;

@@ -7,7 +7,7 @@ import { CartDrawer } from "@/features/shop/components/CartDrawer";
 import { QuoteModal, finalizeQuoteDraft } from "@/features/quotes";
 import { AIAssistantDrawer } from "@/features/ai-assistant";
 import { AuthModal } from "@/features/auth";
-import { OfficialInvoiceModal, InvoiceData, QuoteDocumentHost } from "@/features/documents";
+import { CertificateHost, OfficialInvoiceModal, InvoiceData, QuoteDocumentHost } from "@/features/documents";
 
 // Eager load HomePage for lightning-fast initial load
 import { HomePage } from "@/features/home";
@@ -432,6 +432,7 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
       />
 
       <QuoteDocumentHost />
+      <CertificateHost />
       <OfficialInvoiceModal
         isOpen={isInvoiceModalOpen}
         onClose={() => setIsInvoiceModalOpen(false)}

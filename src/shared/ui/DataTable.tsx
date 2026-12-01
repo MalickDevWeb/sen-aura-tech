@@ -143,6 +143,9 @@ function RowActions<T>({ row, actions, compact }: { row: T; actions: DataTableAc
   );
 }
 
+/** Colonne d'actions toujours visible à droite quand le tableau défile horizontalement (écrans moyens). */
+const STICKY_ACTIONS = "sticky right-0 z-[1] shadow-[-10px_0_12px_-12px_rgba(8,40,80,0.35)]";
+
 const pagerBtn =
   "flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-white text-navy-900 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-40";
 
@@ -238,13 +241,13 @@ export function DataTable<T>({
                     <th
                       key={c.key}
                       scope="col"
-                      className={`whitespace-nowrap px-5 py-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-600 ${ALIGN[c.align ?? "left"]}`}
+                      className={`whitespace-nowrap px-4 py-3 text-[12px] 2xl:px-5 font-semibold uppercase tracking-[0.04em] text-ink-600 ${ALIGN[c.align ?? "left"]}`}
                     >
                       {c.header}
                     </th>
                   ))}
                   {hasActions && (
-                    <th scope="col" className="whitespace-nowrap px-5 py-3 text-right text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-600">
+                    <th scope="col" className={`${STICKY_ACTIONS} bg-ink-50 whitespace-nowrap px-4 py-3 text-right text-[12px] 2xl:px-5 font-semibold uppercase tracking-[0.04em] text-ink-600`}>
                       {actionsHeader}
                     </th>
                   )}
@@ -254,12 +257,12 @@ export function DataTable<T>({
                 {visible.map((row) => (
                   <tr key={rowKey(row)} className={`align-middle transition-colors ${highlight?.(row) ? "bg-gold-50" : "hover:bg-ink-50/60"}`}>
                     {columns.map((c) => (
-                      <td key={c.key} className={`px-5 py-3.5 text-navy-900 ${ALIGN[c.align ?? "left"]} ${c.className ?? ""}`}>
+                      <td key={c.key} className={`px-4 py-3.5 text-navy-900 2xl:px-5 ${ALIGN[c.align ?? "left"]} ${c.className ?? ""}`}>
                         {c.render(row)}
                       </td>
                     ))}
                     {hasActions && (
-                      <td className="px-5 py-2.5">
+                      <td className={`${STICKY_ACTIONS} px-4 py-2.5 2xl:px-5 ${highlight?.(row) ? "bg-gold-50" : "bg-white"}`}>
                         <div className="flex items-center justify-end gap-1.5">{renderActions(row, true)}</div>
                       </td>
                     )}
@@ -340,8 +343,10 @@ export function DataTable<T>({
 export const CellText: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; icon?: React.ReactNode }> = ({ title, sub, icon }) => (
   <span className="flex min-w-0 items-center gap-3">
     {icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-700">{icon}</span>}
-    <span className="min-w-0">
-      <span className="line-clamp-2 font-semibold text-navy-900 md:line-clamp-1">{title}</span>
+    <span className="min-w-0 md:max-w-[17rem] 2xl:max-w-[26rem]">
+      <span className="line-clamp-2 font-semibold text-navy-900 md:line-clamp-1" title={typeof title === "string" ? title : undefined}>
+        {title}
+      </span>
       {sub && <span className="block truncate text-[12.5px] text-ink-500">{sub}</span>}
     </span>
   </span>

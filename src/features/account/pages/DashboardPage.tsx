@@ -287,13 +287,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         isOpen={!!selectedCertStudent} onClose={() => setSelectedCertStudent(null)}
         certificate={selectedCertStudent ? {
           // Aperçu : aucun certificat n'est délivré tant qu'il n'existe pas d'API de délivrance
-          id: "APERÇU — non délivré",
+          id: "APERÇU",
+          preview: true,
           studentName: selectedCertStudent.name,
           courseTitle: selectedCertStudent.course,
-          issueDate: selectedCertStudent.date || new Date().toLocaleDateString("fr-FR"),
-          scoreOrMention: `Progression : ${selectedCertStudent.progress ?? 0} %`,
-          badgeTitle: "SEN AURA ACADEMY",
-          instructorName: selectedCertStudent.instructor || selectedCertStudent.instructorName || "SEN AURA ACADEMY",
+          issueDate: selectedCertStudent.date || undefined,
+          scoreOrMention: selectedCertStudent.mention || undefined,
+          category: selectedCertStudent.category,
+          instructorName: selectedCertStudent.instructor || selectedCertStudent.instructorName || undefined,
           hoursCount: Number(selectedCertStudent.hours) || 0,
         } : null}
       />

@@ -35,7 +35,11 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
   const { courses: rawCourses, isLoading } = useAcademyCourses();
   const courses = useMemo(() => rawCourses.map(normalizeCourse).filter((c): c is AcademyCourse => !!c), [rawCourses]);
 
+  // Lien du QR d'un certificat (/academy?certificat=N°) : ouvre directement l'onglet de vérification.
   const [tab, setTab] = useState<AcademyTab>("formations");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("certificat")) setTab("certifications");
+  }, []);
   const [activeCourse, setActiveCourse] = useState<AcademyCourse | null>(null);
   const [enrolledIds, setEnrolledIds] = useState<string[]>(() => [...store.enrolledCourseIds]);
   // Inscriptions enregistrées côté serveur (session restaurée après rechargement comprise)

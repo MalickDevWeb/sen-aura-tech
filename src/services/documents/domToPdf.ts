@@ -14,16 +14,22 @@ export interface DomPdfOptions {
 
 export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions): Promise<Blob> {
   const [{ toPng }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+  // Taille réelle du document (fixe) : l'aperçu réduit à l'écran n'influence jamais le PDF.
   const width = node.offsetWidth;
   const height = node.offsetHeight;
-  const dataUrl = await toPng(node, {
+  // Polices du document chargées avant la photo (sinon une police de secours pourrait apparaître).
+  await document.fonts?.ready;
+  const options = {
     pixelRatio: 2.5,
     cacheBust: true,
     backgroundColor: "#ffffff",
     width,
     height,
     style: { boxShadow: "none", borderRadius: "0", margin: "0", transform: "none" },
-  });
+  };
+  // Safari (iPhone, iPad, Mac) omet parfois polices et images au premier passage : un passage à blanc les prépare.
+  if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await toPng(node, options).catch(() => undefined);
+  const dataUrl = await toPng(node, options);
 
   const orientation = opts.orientation === "auto" || !opts.orientation ? (width >= height ? "landscape" : "portrait") : opts.orientation;
   const pdf = new jsPDF({ orientation, unit: "mm", format: "a4", compress: true });

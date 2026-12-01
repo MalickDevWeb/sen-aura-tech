@@ -38,24 +38,22 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-    overflow-y: auto;
+    /* « clip » (et non « hidden ») : coupe le débordement horizontal SANS créer de zone de défilement,
+       sinon les éléments « sticky » (en-tête du site, barre latérale et barre supérieure des espaces) ne restent plus fixes. */
+    overflow-x: clip;
     max-width: 100vw;
     width: 100%;
     min-height: 100%;
-    -webkit-overflow-scrolling: touch;
   }
 
   body {
     background-color: var(--sat-bg);
     color: var(--sat-text);
     font-family: var(--font-body);
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: clip;
     max-width: 100vw;
     width: 100%;
     min-height: 100%;
-    -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: auto;
   }
 

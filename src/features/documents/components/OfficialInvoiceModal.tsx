@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Download, Mail, Printer, QrCode, RotateCcw, Send } from "lucide-react";
+import { Download, Mail, Printer, RotateCcw, Send } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
-import { numberToFrenchWords } from "@/services/documents/numberToFrenchWords";
 import { generateInvoicePaymentWhatsAppMsg, redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
 import { store } from "@/shared/state/store";
-import { documentLogoUrl, useSystemConfig, type SystemConfig } from "@/config/system-config";
+import { useSystemConfig, type SystemConfig } from "@/config/system-config";
 import { detectDocumentContext, DocumentContextType } from "@/services/documents/invoiceContext";
 import { documentsApi } from "@/services/api/endpoints/documents";
 import { notificationsApi } from "@/services/api/endpoints/notifications";
@@ -13,6 +12,25 @@ import { validate } from "@/shared/validation";
 import { Button, Dialog, FitToWidth, StatusBadge } from "@/shared/ui";
 import { FormNotice } from "@/shared/components/forms/FormBlocks";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
+import {
+  A4_WIDTH,
+  DocClosing,
+  DocConditions,
+  DocFooter,
+  DocHeader,
+  DocNote,
+  DocObjet,
+  DocParties,
+  DocSection,
+  DocSheet,
+  DocSummary,
+  DocTable,
+  DocTotal,
+  docDate,
+  docFcfa,
+  docNumber,
+  useDocumentCompany,
+} from "./OfficialDocument";
 
 export interface InvoiceItem {
   description: string;
@@ -82,6 +100,8 @@ function sellerFromConfig(c: SystemConfig): InvoiceData["sellerInfo"] {
 }
 
 const STATUS_KEY: Record<string, string> = { PAYEE: "PAID", EN_ATTENTE: "PENDING", ANNULEE: "CANCELLED" };
+const PAYMENT_LABELS: Record<string, string> = { PAYEE: "Payée", EN_ATTENTE: "En attente de paiement", ANNULEE: "Annulée" };
+const PAYMENT_METHODS: Record<string, string> = { WAVE: "Wave", ORANGE_MONEY: "Orange Money", OM: "Orange Money", FREE_MONEY: "Free Money", CASH: "Espèces", VIREMENT: "Virement bancaire" };
 
 /** Impression : seul le document est imprimé, sans la fenêtre ni le site derrière. */
 const PRINT_CSS = `@media print {
@@ -102,9 +122,10 @@ function userClientInfo(): InvoiceData["clientInfo"] {
   };
 }
 
-/** Facture / reçu officiel : aperçu au format document (marine & or) + PDF, impression, envoi. */
+/** Facture / reçu officiel : modèle officiel commun aux devis (./OfficialDocument) + PDF, impression, envoi. */
 export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({ isOpen, onClose, initialInvoice, currency = "FCFA" }) => {
   const siteConfig = useSystemConfig();
+  const company = useDocumentCompany();
   const [invoice, setInvoice] = useState<InvoiceData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -242,8 +263,6 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({ isOp
     );
   };
 
-  const fcfa = (n: number) => formatCurrency(n, "FCFA");
-
   return (
     <Dialog
       open={isOpen}
@@ -301,180 +320,83 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({ isOp
       ) : (
         <div className="rounded-2xl border border-ink-100 bg-ink-50 p-2 sm:p-4">
           {/* Document à largeur fixe, réduit à l'écran sur mobile (vu en entier, comme le PDF) ; toujours clair */}
-          <FitToWidth width={794}>
-          <article id="printable-invoice" data-theme="light" className="w-[794px] bg-white p-10 text-navy-900 shadow-card">
-            {/* En-tête */}
-            <header className="flex items-start justify-between gap-6">
-              <div className="flex items-start gap-4">
-                <img src={documentLogoUrl(siteConfig)} alt={siteConfig.branding?.name || "SEN AURA TECH"} crossOrigin="anonymous" className="h-16 w-auto max-w-[140px] object-contain" />
-                <div className="pt-1 text-[12px] leading-relaxed text-ink-600">
-                  <p className="text-[13px] font-bold text-navy-900">{invoice.sellerInfo.companyName}</p>
-                  <p>{contextConfig.sellerDivision}</p>
-                  <p>{invoice.sellerInfo.address}</p>
-                  <p>
-                    Tél. {invoice.sellerInfo.phone} · {invoice.sellerInfo.website}
-                  </p>
-                </div>
-              </div>
-              <div className="text-right">
-                <h2 className="font-display text-[24px] font-extrabold uppercase tracking-wide text-navy-900">{contextConfig.headerTitle}</h2>
-                <p className="text-[12.5px] font-semibold">N° {invoice.invoiceNumber}</p>
-                <p className="text-[12px] text-ink-600">
-                  {new Date(invoice.issueDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-                </p>
-                <p className="mt-1 text-[12px] font-semibold text-gold-700">{contextConfig.headerSubtitle}</p>
-              </div>
-            </header>
+          <FitToWidth width={A4_WIDTH}>
+            <DocSheet id="printable-invoice" footer={<DocFooter left={company.footerLeft} right={[`Réf. de vérification : ${invoice.invoiceNumber.replace("FAC-", "SAT-")}`, company.footerRight].join("  ·  ")} />}>
+              <DocHeader
+                kind={contextConfig.headerTitle}
+                number={invoice.invoiceNumber}
+                date={docDate(invoice.issueDate)}
+                subtitle={contextConfig.headerSubtitle}
+                extra={<span className={`text-[12px] font-semibold ${invoice.paymentStatus === "PAYEE" ? "text-success-500" : "text-gold-700"}`}>{PAYMENT_LABELS[invoice.paymentStatus] || invoice.paymentStatus}</span>}
+              />
 
-            <div className="my-6 h-1 rounded-full bg-gold-500" />
+              <DocParties
+                seller={{
+                  label: contextConfig.sellerRoleLabel,
+                  lines: [invoice.sellerInfo.companyName, invoice.sellerInfo.phone && `Tél. : ${invoice.sellerInfo.phone}`, invoice.sellerInfo.address || "Sénégal", invoice.sellerInfo.email, invoice.sellerInfo.website],
+                }}
+                client={{
+                  label: contextConfig.clientRoleLabel,
+                  lines: [invoice.clientInfo.name, invoice.clientInfo.address, invoice.clientInfo.phone && `Tél. : ${invoice.clientInfo.phone}`, invoice.clientInfo.email],
+                }}
+              />
 
-            {/* Émetteur / client */}
-            <section className="grid grid-cols-2 overflow-hidden rounded-xl border border-ink-200 text-[12.5px]">
-              <div className="p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-eyebrow text-ink-500">{contextConfig.sellerRoleLabel}</p>
-                <p className="text-[14px] font-bold">SEN AURA TECH</p>
-                <p>Tél. {invoice.sellerInfo.phone}</p>
-                <p className="text-ink-600">{invoice.sellerInfo.email}</p>
-              </div>
-              <div className="border-l border-ink-200 p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-eyebrow text-ink-500">{contextConfig.clientRoleLabel}</p>
-                <p className="text-[14px] font-bold">{invoice.clientInfo.name}</p>
-                {invoice.clientInfo.address && <p>{invoice.clientInfo.address}</p>}
-                {invoice.clientInfo.phone && <p>Tél. {invoice.clientInfo.phone}</p>}
-                {invoice.clientInfo.email && <p className="text-ink-600">{invoice.clientInfo.email}</p>}
-              </div>
-            </section>
+              <DocObjet>{invoice.notes || contextConfig.defaultObjet}</DocObjet>
 
-            {/* Objet */}
-            <section className="mt-6 text-[12.5px]">
-              <h3 className="text-[14px] font-bold">Objet</h3>
-              <p className="mt-1 leading-relaxed text-ink-700">{invoice.notes || contextConfig.defaultObjet}</p>
-            </section>
-
-            {/* Lignes */}
-            <section className="mt-6">
-              <h3 className="mb-2 text-[14px] font-bold">
-                {contextConfig.section1Title} — {fcfa(invoice.totalFCFA)}
-              </h3>
-              <table className="w-full overflow-hidden rounded-xl text-left text-[12.5px]">
-                <thead>
-                  <tr className="bg-navy-900 text-[11px] uppercase tracking-wide text-on-strong">
-                    <th className="px-4 py-2.5 font-bold">{contextConfig.col1Header}</th>
-                    {hasQuantities && (
-                      <>
-                        <th className="w-16 px-4 py-2.5 text-center font-bold">{contextConfig.col2Header || "Qté"}</th>
-                        <th className="w-32 px-4 py-2.5 text-right font-bold">{contextConfig.col3Header || "P.U. (FCFA)"}</th>
-                      </>
-                    )}
-                    <th className="w-36 px-4 py-2.5 text-right font-bold">{contextConfig.colTotalHeader}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-100 border-x border-b border-ink-200">
-                  {invoice.items.length === 0 && (
-                    <tr>
-                      <td colSpan={hasQuantities ? 4 : 2} className="px-4 py-4 text-center text-ink-500">
-                        Aucune ligne
-                      </td>
-                    </tr>
-                  )}
-                  {invoice.items.map((item, idx) => {
+              <DocSection n={1} title={contextConfig.section1Title}>
+                <DocTable
+                  columns={[
+                    { header: contextConfig.col1Header },
+                    ...(hasQuantities
+                      ? [
+                          { header: contextConfig.col2Header || "Qté", align: "center" as const, width: 70 },
+                          { header: contextConfig.col3Header || "P.U. (FCFA)", align: "right" as const, width: 130 },
+                        ]
+                      : []),
+                    { header: contextConfig.colTotalHeader, align: "right", width: 150 },
+                  ]}
+                  rows={invoice.items.map((item) => {
                     const qty = item.quantity || 1;
                     const unitPrice = item.unitPriceFCFA || Math.round(item.totalFCFA / qty);
-                    return (
-                      <tr key={idx}>
-                        <td className="px-4 py-2.5 font-medium">{item.description}</td>
-                        {hasQuantities && (
-                          <>
-                            <td className="px-4 py-2.5 text-center tabular-nums">{qty}</td>
-                            <td className="px-4 py-2.5 text-right tabular-nums text-ink-600">{fcfa(unitPrice)}</td>
-                          </>
-                        )}
-                        <td className="px-4 py-2.5 text-right font-bold tabular-nums">{fcfa(item.totalFCFA)}</td>
-                      </tr>
-                    );
+                    return [item.description, ...(hasQuantities ? [qty, docNumber(unitPrice)] : []), docNumber(item.totalFCFA)];
                   })}
-                  <tr className="bg-ink-50 font-bold">
-                    <td colSpan={hasQuantities ? 3 : 1} className="px-4 py-2.5">
-                      {contextConfig.totalSection1Label}
-                    </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">
-                      {/* Lignes exprimées TTC : total du tableau = somme des lignes (le récapitulatif détaille HT + TVA) */}
-                      {fcfa(invoice.items.reduce((sum, it) => sum + (Number(it.totalFCFA) || 0), 0) || invoice.totalFCFA)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
+                />
+                <DocNote>
+                  {contextConfig.totalSection1Label} : {docFcfa(invoice.items.reduce((sum, it) => sum + (Number(it.totalFCFA) || 0), 0) || invoice.totalFCFA)}
+                  {currency === "EUR" ? ` | Soit environ ${formatCurrency(invoice.totalFCFA, "EUR")}` : ""}
+                </DocNote>
+              </DocSection>
 
-            {/* Prestations & garanties */}
-            <section className="mt-6">
-              <h3 className="mb-2 text-[14px] font-bold">{contextConfig.section2Title}</h3>
-              <table className="w-full text-left text-[12.5px]">
-                <thead>
-                  <tr className="bg-gold-500 text-[11px] uppercase tracking-wide text-navy-950">
-                    <th className="px-4 py-2.5 font-bold">Prestation / garantie</th>
-                    <th className="w-40 px-4 py-2.5 text-right font-bold">Statut</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-100 border-x border-b border-ink-200">
-                  {contextConfig.section2Items.map((s, idx) => (
-                    <tr key={idx}>
-                      <td className="px-4 py-2.5">{s.label}</td>
-                      <td className="px-4 py-2.5 text-right font-semibold text-gold-800">{s.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+              <DocSection n={2} title={contextConfig.section2Title}>
+                <DocTable
+                  tone="gold"
+                  columns={[{ header: "Poste" }, { header: "Statut", align: "right", width: 190 }]}
+                  rows={contextConfig.section2Items.map((it) => [it.label, it.value])}
+                />
+              </DocSection>
 
-            {/* Récapitulatif */}
-            <section className="ml-auto mt-6 max-w-sm divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-200 text-[12.5px]">
-              <div className="flex justify-between px-4 py-2.5">
-                <span className="text-ink-600">
-                  {contextConfig.recapRow1Label}
-                  {invoice.vatFCFA > 0 ? " (HT)" : ""}
-                </span>
-                <span className="font-bold tabular-nums">{fcfa(invoice.subtotalFCFA || invoice.totalFCFA)}</span>
-              </div>
-              <div className="flex justify-between px-4 py-2.5">
-                <span className="text-ink-600">{contextConfig.recapRow2Label}</span>
-                <span className="font-semibold text-gold-800">{contextConfig.recapRow2Value}</span>
-              </div>
-              {invoice.vatFCFA > 0 && (
-                <div className="flex justify-between px-4 py-2.5">
-                  <span className="text-ink-600">TVA ({invoice.vatRate}%)</span>
-                  <span className="font-bold tabular-nums">{fcfa(invoice.vatFCFA)}</span>
-                </div>
-              )}
-              <div className="flex justify-between bg-navy-900 px-4 py-3 text-[14px] font-extrabold text-on-strong">
-                <span>{contextConfig.recapTotalLabel}</span>
-                <span className="tabular-nums text-gold-400">{fcfa(invoice.totalFCFA)}</span>
-              </div>
-            </section>
-            {currency === "EUR" && <p className="mt-2 text-right text-[11.5px] text-ink-500">Soit environ {formatCurrency(invoice.totalFCFA, "EUR")}</p>}
+              <DocSummary
+                rows={[
+                  [`${contextConfig.recapRow1Label}${invoice.vatFCFA > 0 ? " (HT)" : ""}`, docFcfa(invoice.subtotalFCFA || invoice.totalFCFA)],
+                  [contextConfig.recapRow2Label, contextConfig.recapRow2Value],
+                  ...(invoice.vatFCFA > 0 ? ([[`TVA (${invoice.vatRate} %)`, docFcfa(invoice.vatFCFA)]] as [string, string][]) : []),
+                ]}
+              />
+              <DocTotal label={invoice.paymentStatus === "PAYEE" ? contextConfig.recapTotalLabel : "Total net à payer"} value={docFcfa(invoice.totalFCFA)} />
 
-            <p className="mt-6 border-t border-ink-100 pt-3 text-[12.5px] font-semibold">
-              Arrêtée à la somme de : <span className="font-normal italic text-ink-700">{numberToFrenchWords(invoice.totalFCFA)}</span>
-            </p>
-            <p className="mt-1 text-[12px] text-ink-600">Mode de paiement : {invoice.paymentMethod}</p>
+              <DocConditions
+                n={3}
+                items={[
+                  `Mode de paiement : ${PAYMENT_METHODS[invoice.paymentMethod] || invoice.paymentMethod}.`,
+                  invoice.transactionRef && invoice.transactionRef !== invoice.invoiceNumber && `Référence de la transaction : ${invoice.transactionRef}.`,
+                  `Statut du paiement : ${(PAYMENT_LABELS[invoice.paymentStatus] || invoice.paymentStatus).toLowerCase()}.`,
+                  contextConfig.footerLegalText,
+                  invoice.verificationUrl && `Authenticité vérifiable sur ${invoice.verificationUrl.replace(/^https?:\/\//, "")}.`,
+                ]}
+              />
 
-            {/* Pied de document */}
-            <footer className="mt-6 flex items-center justify-between gap-4 border-t border-ink-100 pt-4 text-[10.5px] text-ink-500">
-              <div className="flex items-center gap-2">
-                <QrCode className="h-8 w-8 shrink-0 text-navy-900" aria-hidden="true" />
-                <div>
-                  <p className="font-bold text-navy-900">{invoice.sellerInfo.companyName}</p>
-                  <p>Réf. de vérification : {invoice.invoiceNumber.replace("FAC-", "SAT-")}</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p>{contextConfig.footerLegalText}</p>
-                {(invoice.sellerInfo.ninea || invoice.sellerInfo.rccm) && (
-                  <p>{[invoice.sellerInfo.ninea && `NINEA : ${invoice.sellerInfo.ninea}`, invoice.sellerInfo.rccm && `RCCM : ${invoice.sellerInfo.rccm}`].filter(Boolean).join(" · ")}</p>
-                )}
-              </div>
-            </footer>
-          </article>
+              <DocClosing amount={invoice.totalFCFA} company={company.name} phone={invoice.sellerInfo.phone || company.phone} />
+            </DocSheet>
           </FitToWidth>
         </div>
       )}

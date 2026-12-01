@@ -100,8 +100,8 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
       header: "Devis",
       primary: true,
       render: (q) => (
-        <span className="block min-w-0 max-w-[22rem]">
-          <span className="block truncate font-semibold text-navy-900">{q.serviceTitle}</span>
+        <span className="block min-w-0 max-w-[15rem] 2xl:max-w-[22rem]">
+          <span className="block truncate font-semibold text-navy-900" title={q.serviceTitle}>{q.serviceTitle}</span>
           <span className="block text-[12.5px] text-ink-600">
             {q.id} · {POLE_LABELS[q.pole] ?? q.pole}
           </span>
@@ -137,8 +137,17 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
           <span className="text-ink-500">—</span>
         ),
     },
-    { key: "date", header: "Reçu le", className: "whitespace-nowrap", render: (q) => formatDate(q.createdAt) || "—" },
-    { key: "status", header: "Statut", render: (q) => <BusinessStatus status={q.status} /> },
+    {
+      key: "status",
+      header: "Statut",
+      aside: true,
+      render: (q) => (
+        <span className="flex flex-col items-start gap-1">
+          <BusinessStatus status={q.status} />
+          {q.createdAt && <span className="whitespace-nowrap text-[12px] text-ink-600">Reçu le {formatDate(q.createdAt)}</span>}
+        </span>
+      ),
+    },
   ];
 
   return (

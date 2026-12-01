@@ -1,15 +1,31 @@
 /**
  * Devis officiel : document affiché à l'écran (format A4, toujours clair) ET son PDF, qui en est la copie exacte
  * (services/documents/domToPdf). Ouvert depuis n'importe quel écran par `openQuoteDocument(données)`.
- * Informations du vendeur et logo : réglages de l'administration (rien d'inventé : vide = non affiché).
+ * Mise en page : modèle officiel commun aux factures (./OfficialDocument). Prestataire et logo : réglages de l'administration.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Button, Dialog, FitToWidth, Notice } from "@/shared/ui";
-import { documentLogoUrl, useSystemConfig } from "@/config/system-config";
-import { formatCurrency } from "@/config/constants";
 import { poleLabel } from "@/shared/utils/format";
-import { numberToFrenchWords } from "@/services/documents/numberToFrenchWords";
+import {
+  A4_WIDTH,
+  DocClosing,
+  DocConditions,
+  DocFooter,
+  DocHeader,
+  DocNote,
+  DocObjet,
+  DocParties,
+  DocSection,
+  DocSheet,
+  DocSummary,
+  DocTable,
+  DocTotal,
+  docDate,
+  docFcfa,
+  docNumber,
+  useDocumentCompany,
+} from "./OfficialDocument";
 
 export interface QuoteDocumentData {
   id: string;
@@ -46,8 +62,6 @@ const STATUS_LABELS: Record<string, string> = {
   REFUSE: "Refusé",
 };
 
-const fcfa = (n: number) => formatCurrency(n, "FCFA");
-const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
 /** Hôte unique (monté une fois dans App) : écoute openQuoteDocument et affiche la fenêtre. */
 export const QuoteDocumentHost: React.FC = () => {
@@ -61,7 +75,7 @@ export const QuoteDocumentHost: React.FC = () => {
 };
 
 export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; onClose: () => void }> = ({ quote, onClose }) => {
-  const config = useSystemConfig();
+  const company = useDocumentCompany();
   const docRef = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -75,10 +89,8 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
     ? quote.items.map((it) => ({ description: it.description, total: Number(it.totalFCFA) || 0 }))
     : [{ description: quote.serviceTitle, total: quote.budgetFCFA }];
   const total = quote.items?.length ? lines.reduce((s, l) => s + l.total, 0) : quote.budgetFCFA;
-  const legal = config.legal;
-  const company = [legal?.companyName || config.branding?.name || "SEN AURA TECH", legal?.legalForm].filter(Boolean).join(" ");
-  const address = legal?.headOffice || config.contacts?.address;
-  const phone = config.contacts?.whatsapp || config.contacts?.phone;
+  const status = quote.status && STATUS_LABELS[quote.status];
+  const proposed = quote.status === "PROPOSITION_ENVOYEE" || quote.status === "VALIDE" || !!quote.items?.length;
 
   const download = async () => {
     if (!docRef.current) return;
@@ -114,105 +126,52 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
     >
       {error && <Notice tone="error" className="mb-4">{error}</Notice>}
       <div className="rounded-2xl border border-ink-100 bg-ink-50 p-2 sm:p-4">
-        <FitToWidth width={794}>
-          <article ref={docRef} data-theme="light" className="w-[794px] bg-white p-10 text-navy-900 shadow-card">
-            {/* En-tête */}
-            <header className="flex items-start justify-between gap-6">
-              <div className="flex items-start gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- logo configurable (Cloudinary) capturé dans le PDF */}
-                <img src={documentLogoUrl(config)} alt={company} crossOrigin="anonymous" className="h-16 w-auto max-w-[140px] object-contain" />
-                <div className="pt-1 text-[12px] leading-relaxed text-ink-600">
-                  <p className="text-[13px] font-bold text-navy-900">{company}</p>
-                  {address && <p>{address}</p>}
-                  <p>{[phone && `Tél. ${phone}`, config.contacts?.email, "www.senauratech.com"].filter(Boolean).join(" · ")}</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <h2 className="font-display text-[26px] font-extrabold uppercase tracking-wide text-navy-900">Devis</h2>
-                <p className="text-[12.5px] font-semibold">N° {ref}</p>
-                <p className="text-[12px] text-ink-600">Émis le {longDate(issued)}</p>
-                <p className="mt-1 text-[12px] font-semibold text-gold-700">Valable jusqu'au {longDate(validUntil)}</p>
-                {quote.status && STATUS_LABELS[quote.status] && (
-                  <p className="mt-2 inline-block rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-bold text-navy-900">{STATUS_LABELS[quote.status]}</p>
-                )}
-              </div>
-            </header>
+        <FitToWidth width={A4_WIDTH}>
+          <DocSheet ref={docRef} footer={<DocFooter left={company.footerLeft} right={company.footerRight} />}>
+            <DocHeader
+              kind="Devis"
+              number={ref}
+              date={docDate(issued)}
+              subtitle={quote.pole ? poleLabel(quote.pole) : undefined}
+              extra={status ? <span className="text-[12px] font-semibold text-gold-700">{status}</span> : undefined}
+            />
 
-            <div className="my-6 h-1 rounded-full bg-gold-500" />
+            <DocParties
+              seller={{ label: "Prestataire", lines: [company.name, company.phone && `Tél. : ${company.phone}`, company.address, company.email, company.website] }}
+              client={{
+                label: "Client",
+                lines: [quote.userName || "Client", quote.region, quote.userPhone && `Tél. : ${quote.userPhone}`, quote.userEmail],
+              }}
+            />
 
-            {/* Émetteur / client */}
-            <section className="grid grid-cols-2 overflow-hidden rounded-xl border border-ink-200 text-[12.5px]">
-              <div className="p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-eyebrow text-ink-500">Émetteur</p>
-                <p className="text-[14px] font-bold">{company}</p>
-                {phone && <p>Tél. {phone}</p>}
-                {config.contacts?.email && <p className="text-ink-600">{config.contacts.email}</p>}
-              </div>
-              <div className="border-l border-ink-200 p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-eyebrow text-ink-500">Client</p>
-                <p className="text-[14px] font-bold">{quote.userName || "Client"}</p>
-                {quote.region && <p>{quote.region}</p>}
-                {quote.userPhone && <p>Tél. {quote.userPhone}</p>}
-                {quote.userEmail && <p className="text-ink-600">{quote.userEmail}</p>}
-              </div>
-            </section>
+            <DocObjet>
+              <span className="font-semibold">{quote.serviceTitle}</span>
+              {quote.description && <span className="mt-0.5 block whitespace-pre-line text-ink-700">{quote.description}</span>}
+            </DocObjet>
 
-            {/* Objet */}
-            <section className="mt-6 text-[12.5px]">
-              <h3 className="text-[14px] font-bold">Objet</h3>
-              <p className="mt-1 font-semibold text-navy-900">
-                {quote.serviceTitle}
-                {quote.pole ? <span className="font-normal text-ink-600"> — {poleLabel(quote.pole)}</span> : null}
-              </p>
-              {quote.description && <p className="mt-1 whitespace-pre-line leading-relaxed text-ink-700">{quote.description}</p>}
-            </section>
+            <DocSection n={1} title={proposed ? "Prestations proposées" : "Prestation demandée"}>
+              <DocTable
+                columns={[{ header: "Prestation" }, { header: "Montant (FCFA)", align: "right", width: 170 }]}
+                rows={lines.map((l) => [l.description, docNumber(l.total)])}
+              />
+              {!proposed && <DocNote>Montant indicatif (budget communiqué) : la proposition chiffrée vous sera envoyée après étude.</DocNote>}
+            </DocSection>
 
-            {/* Prestations */}
-            <section className="mt-6">
-              <table className="w-full text-left text-[12.5px]">
-                <thead>
-                  <tr className="bg-navy-900 text-[11px] uppercase tracking-wide text-on-strong">
-                    <th className="px-4 py-2.5 font-bold">Désignation</th>
-                    <th className="w-40 px-4 py-2.5 text-right font-bold">Montant</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-100 border-x border-b border-ink-200">
-                  {lines.map((l, i) => (
-                    <tr key={i}>
-                      <td className="px-4 py-2.5">{l.description}</td>
-                      <td className="px-4 py-2.5 text-right font-bold tabular-nums">{fcfa(l.total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+            <DocSummary rows={[["Validité de la proposition", `jusqu'au ${docDate(validUntil)}`]]} />
+            <DocTotal label={proposed ? "Total du devis" : "Budget indicatif"} value={docFcfa(total)} />
 
-            {/* Total */}
-            <section className="ml-auto mt-6 max-w-sm overflow-hidden rounded-xl border border-ink-200 text-[12.5px]">
-              <div className="flex justify-between bg-navy-900 px-4 py-3 text-[14px] font-extrabold text-on-strong">
-                <span>Montant total</span>
-                <span className="tabular-nums text-gold-400">{fcfa(total)}</span>
-              </div>
-            </section>
-            <p className="mt-3 text-right text-[12px] text-ink-600">
-              Arrêté à la somme de : <span className="italic text-ink-700">{numberToFrenchWords(total)}</span>
-            </p>
+            <DocConditions
+              n={2}
+              items={[
+                `Proposition valable jusqu'au ${docDate(validUntil)}.`,
+                "Le devis n'engage les deux parties qu'après son acceptation depuis votre espace client.",
+                "Paiement par Wave ou Orange Money ; la facture est remise après paiement.",
+                "Toute fonctionnalité hors périmètre initial fera l'objet d'un accord ou d'un devis complémentaire.",
+              ]}
+            />
 
-            {/* Conditions */}
-            <section className="mt-8 rounded-xl bg-ink-50 p-4 text-[12px] leading-relaxed text-ink-700">
-              <p className="font-bold text-navy-900">Conditions</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                <li>Proposition valable jusqu'au {longDate(validUntil)}.</li>
-                <li>Le devis n'engage les deux parties qu'après son acceptation depuis votre espace client.</li>
-                <li>Paiement par Wave ou Orange Money ; facture remise après paiement.</li>
-              </ul>
-            </section>
-
-            {/* Pied */}
-            <footer className="mt-8 border-t border-ink-200 pt-3 text-center text-[11px] text-ink-500">
-              {[company, legal?.ninea && `NINEA : ${legal.ninea}`, legal?.rccm && `RCCM : ${legal.rccm}`].filter(Boolean).join(" · ")}
-            </footer>
-          </article>
+            <DocClosing amount={total} verb="Arrêté" company={company.name} phone={company.phone} />
+          </DocSheet>
         </FitToWidth>
       </div>
     </Dialog>

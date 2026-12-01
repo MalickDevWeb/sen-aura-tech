@@ -59,6 +59,8 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return (
           node.hasAttribute("data-lenis-prevent") ||
           Boolean(node.closest("[data-lenis-prevent]")) ||
+          // zones qui défilent seules (menu latéral des espaces, listes, tableaux) : la molette les fait défiler, pas la page
+          Boolean(node.closest(".overflow-y-auto, .overflow-auto")) ||
           Boolean(node.closest('[role="dialog"]')) ||
           Boolean(node.closest("#quote-modal-backdrop")) ||
           Boolean(node.closest("#auth-modal-backdrop")) ||

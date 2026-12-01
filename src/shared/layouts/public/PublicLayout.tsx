@@ -23,7 +23,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="min-h-screen bg-white text-navy-900 flex flex-col font-body selection:bg-gold-500 selection:text-navy-950 overflow-x-hidden w-full max-w-full">
+    <div className="min-h-screen bg-white text-navy-900 flex flex-col font-body selection:bg-gold-500 selection:text-navy-950 overflow-x-clip w-full max-w-full">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:font-semibold focus:text-on-strong"
@@ -40,7 +40,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
         onOpenAuthModal={onOpenAuthModal}
       />
 
-      <main id="main-content" className="flex-1 w-full max-w-full overflow-x-hidden">
+      <main id="main-content" className="flex-1 w-full max-w-full overflow-x-clip">
         {children}
       </main>
 

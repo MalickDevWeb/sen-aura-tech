@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BadgeCheck, CalendarCheck, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, Briefcase, CalendarCheck, MapPin, ShieldCheck, Star, Users } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { useValidatedForm } from "@/shared/validation";
@@ -144,18 +144,26 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
           {
             id: "metier",
             title: "Métier",
+            icon: <Briefcase className="h-4 w-4" aria-hidden="true" />,
+            searchPlaceholder: "Rechercher un métier…",
             value: filters.selectedMetier,
             onChange: filters.setSelectedMetier,
-            options: METIERS.map((m) => ({ value: m.id, label: m.label, count: metierCounts[m.id] ?? 0 })),
+            options: METIERS.map((m) => {
+              const Icon = m.icon;
+              return { value: m.id, label: m.label, count: metierCounts[m.id] ?? 0, icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
+            }),
           },
           {
             id: "region",
             title: "Localisation",
+            icon: <MapPin className="h-4 w-4" aria-hidden="true" />,
+            searchable: true,
+            searchPlaceholder: "Rechercher une ville…",
             value: filters.selectedRegion,
             onChange: filters.setSelectedRegion,
             options: panelRegions.map((r) => ({ value: r, label: r, count: pros.filter((p) => p.region === r).length })),
           },
-          { id: "rating", title: "Évaluation", value: filters.minRating, onChange: filters.setMinRating, options: RATING_FILTERS },
+          { id: "rating", title: "Évaluation", icon: <Star className="h-4 w-4" aria-hidden="true" />, value: filters.minRating, onChange: filters.setMinRating, options: RATING_FILTERS },
         ]}
         onResetFilters={filters.resetFilters}
         heading="Pros vérifiés"

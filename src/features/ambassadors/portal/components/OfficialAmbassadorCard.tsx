@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { Camera, Check, Copy, Download, ExternalLink, FileDown, Mail, MapPin, MessageCircle, Phone, QrCode, Trash2, Upload } from "lucide-react";
+import { Camera, Check, Copy, Crop, Download, ExternalLink, FileDown, Mail, MapPin, MessageCircle, Phone, QrCode, Trash2, Upload } from "lucide-react";
+import { PhotoCropper } from "@/shared/components/PhotoCropper";
 import { Button, Chips, Dialog } from "@/shared/ui";
 import { BRAND_CONFIG } from "@/config/constants";
 import { downloadElementAsPDF, downloadElementAsPNG, getElementAsPngFile } from "@/services/documents/pdfGenerator";
@@ -55,6 +56,8 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({ 
   const [status, setStatus] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  /** Image en cours de recadrage (fichier choisi ou photo actuelle) */
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
   const [shareNoticeOpen, setShareNoticeOpen] = useState(false);
 
@@ -81,11 +84,8 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({ 
       return;
     }
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setPhoto(reader.result as string);
-      setPhotoOpen(false);
-      announce("Photo mise à jour.");
-    };
+    // Étape suivante : cadrage (déplacer, agrandir) avant d'enregistrer
+    reader.onloadend = () => setCropSrc(reader.result as string);
     reader.readAsDataURL(file);
   };
 
@@ -350,16 +350,36 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({ 
       {/* Photo */}
       <Dialog
         open={photoOpen}
-        onClose={() => setPhotoOpen(false)}
+        onClose={() => {
+          setPhotoOpen(false);
+          setCropSrc(null);
+        }}
         size="sm"
-        title="Photo de la carte"
-        description="Une photo de face, nette et sur fond clair. JPG, PNG ou WebP, 5 Mo maximum."
+        title={cropSrc ? "Cadrer la photo" : "Photo de la carte"}
+        description={cropSrc ? "Déplacez et agrandissez la photo pour obtenir le meilleur cadrage." : "Une photo de face, nette et sur fond clair. JPG, PNG ou WebP, 5 Mo maximum."}
       >
         <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*" className="hidden" />
+        {cropSrc ? (
+          <PhotoCropper
+            src={cropSrc}
+            onCancel={() => setCropSrc(null)}
+            onConfirm={(url) => {
+              setPhoto(url);
+              setCropSrc(null);
+              setPhotoOpen(false);
+              announce("Photo mise à jour.");
+            }}
+          />
+        ) : (
         <div className="space-y-2">
           <Button fullWidth onClick={() => fileInputRef.current?.click()} icon={<Upload className="h-4 w-4" />}>
-            Importer une photo
+            {photoUrl ? "Importer une autre photo" : "Importer une photo"}
           </Button>
+          {photoUrl && (
+            <Button fullWidth variant="outline" onClick={() => setCropSrc(photoUrl)} icon={<Crop className="h-4 w-4" />}>
+              Recadrer la photo
+            </Button>
+          )}
           {photoUrl && (
             <Button
               fullWidth
@@ -375,6 +395,7 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({ 
             </Button>
           )}
         </div>
+        )}
       </Dialog>
 
       {/* Repli du partage WhatsApp (pas de partage de fichier natif) */}

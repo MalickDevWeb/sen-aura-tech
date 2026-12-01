@@ -1,11 +1,11 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BadgeCheck, Download } from "lucide-react";
-import { Badge, Button, Dialog, Notice, inputClass } from "@/shared/ui";
+import { Badge, Button, Dialog, FitToWidth, Notice, inputClass } from "@/shared/ui";
 import { certificatesApi, type VerifiedCertificateDTO as VerifiedCertificate } from "@/services/api/endpoints/certificates";
 import { certificateVerifySchema } from "@/services/api/contract/domains/academy.schemas";
 import { useValidatedForm } from "@/shared/validation";
-import { formatDate } from "@/shared/utils/format";
-import { CertificatePreview } from "./CertificatePreview";
+import { CERTIFICATE_WIDTH, OfficialCertificate } from "@/shared/components/OfficialCertificate";
+import { useSystemConfig } from "@/config/system-config";
 
 /** Certificat de démonstration (présent dans les données d'exemple) pour essayer la vérification. */
 export const EXAMPLE_CERTIFICATE_NUMBER = "SAT-CERT-2026-0042";
@@ -17,10 +17,13 @@ interface CertificateVerifierProps {
   inline?: boolean;
   /** Affiche le lien « Essayer avec un exemple » */
   showExample?: boolean;
+  /** Vérifie automatiquement le numéro passé dans l'adresse (?certificat=…, lien du QR code) */
+  verifyFromUrl?: boolean;
 }
 
 /** Formulaire de vérification d'un certificat (GET /api/certificates/verify/:id) + résultat en fenêtre. */
-export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputId, inline, showExample }) => {
+export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputId, inline, showExample, verifyFromUrl }) => {
+  const logoUrl = useSystemConfig().branding?.logoUrl?.trim() || undefined;
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ number: string; certificate?: VerifiedCertificate; error?: string } | null>(null);
@@ -71,11 +74,21 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
     run(EXAMPLE_CERTIFICATE_NUMBER);
   };
 
-  const certRef = useRef<HTMLElement>(null);
+  // Lien du QR code : le numéro de l'adresse est vérifié dès l'ouverture (même validation que la saisie).
+  useEffect(() => {
+    if (!verifyFromUrl) return;
+    const fromUrl = new URLSearchParams(window.location.search).get("certificat")?.trim();
+    if (!fromUrl) return;
+    setValue(fromUrl.toUpperCase());
+    run(fromUrl.toUpperCase());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l'ouverture
+  }, [verifyFromUrl]);
+
+  const certRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
 
-  /** PDF = image fidèle du certificat affiché (même mise en page, logo, sceau), centrée sur une page A4. */
+  /** PDF = copie exacte du certificat officiel affiché (A4 paysage pleine page, identique sur tous les appareils). */
   const downloadPdf = async (c: VerifiedCertificate) => {
     const node = certRef.current;
     if (!node) return;
@@ -87,8 +100,8 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
         fileName: `Certificat_${c.certificateNumber}.pdf`,
         title: `Certificat ${c.certificateNumber} — ${c.studentName}`,
         subject: c.courseTitle,
-        orientation: "auto",
-        margin: 10,
+        orientation: "landscape",
+        margin: 0,
       });
     } catch {
       setDownloadError("Le téléchargement a échoué. Réessayez dans un instant.");
@@ -142,7 +155,7 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
       <Dialog
         open={!!result}
         onClose={() => setResult(null)}
-        size={c ? "lg" : "md"}
+        size={c ? "xl" : "md"}
         title={c ? "Certificat authentique" : "Certificat introuvable"}
         description={`Numéro ${result?.number ?? ""}`}
         footer={
@@ -167,7 +180,25 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
             <Badge tone="success">
               <BadgeCheck className="h-4 w-4" /> Officiel et authentifié par SEN AURA ACADEMY
             </Badge>
-            <CertificatePreview ref={certRef} certificate={c} />
+            <div className="rounded-xl border border-ink-100 bg-ink-50 p-1.5">
+              <FitToWidth width={CERTIFICATE_WIDTH}>
+                <OfficialCertificate
+                  ref={certRef}
+                  logoUrl={logoUrl}
+                  data={{
+                    number: c.certificateNumber,
+                    studentName: c.studentName,
+                    courseTitle: c.courseTitle,
+                    issueDate: c.issueDate,
+                    hoursCount: c.hoursCount,
+                    mention: c.scoreOrMention,
+                    instructorName: c.instructorName,
+                    instructorTitle: c.instructorTitle,
+                    category: c.category || c.badgeTitle,
+                  }}
+                />
+              </FitToWidth>
+            </div>
             {downloadError && <Notice tone="error">{downloadError}</Notice>}
           </div>
         ) : (

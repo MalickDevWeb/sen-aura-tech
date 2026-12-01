@@ -41,7 +41,7 @@ export const CertifsTab: React.FC = () => (
       <h3 className="mt-4 text-[19px] font-extrabold text-navy-900">Vérifier un certificat</h3>
       <p className="mt-1 text-[14px] text-ink-600">Entrez le numéro inscrit sur le certificat, au format SAT-CERT-2026-0042.</p>
       <div className="mt-5">
-        <CertificateVerifier inputId={CERTIF_INPUT_ID} showExample />
+        <CertificateVerifier inputId={CERTIF_INPUT_ID} showExample verifyFromUrl />
       </div>
       <p className="mt-4 flex items-center gap-1.5 text-[12.5px] text-ink-500">
         <BadgeCheck className="h-4 w-4 text-gold-600" /> Vérification gratuite, sans inscription.
