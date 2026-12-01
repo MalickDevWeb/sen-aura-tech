@@ -1,8 +1,12 @@
 import React from "react";
 import { useSystemConfig } from "@/config/system-config";
 import { HomeHero, HeroStat } from "../components/HomeHero";
-import { HomeServices, ServiceIcons } from "../components/HomeServices";
+import { HomeServices } from "../components/HomeServices";
 import { HomeCtaBand } from "../components/HomeCtaBand";
+import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeWhy } from "../components/HomeSections";
+import type { SpaceAction } from "../content";
+import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { PartnersCofounders } from "@/features/partners";
 
 interface HomePageProps {
   onNavigate: (tab: string) => void;
@@ -20,6 +24,9 @@ const HERO_STATS: HeroStat[] = [
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal }) => {
   const config = useSystemConfig();
+  const { openAuth } = useSiteNav();
+  const register = () => openAuth({ toDashboard: true });
+  const onSpace = (action: SpaceAction) => (action === "register" ? register() : onNavigate(action));
   // Le début du titre reste modifiable depuis l'admin (Paramètres > Vitrine)
   const titleLine = config.homeShowcase?.hero?.mainTitleLine1 || "Innovez, Connectez & Transformez votre avenir avec";
 
@@ -30,23 +37,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
     <>
       <HomeHero
         titleLine={titleLine}
-        subtitle="Une plateforme numérique complète pour un Sénégal plus digital."
+        subtitle="Projets numériques, installations techniques, formations, professionnels vérifiés et boutique : la plateforme complète pour réussir votre transformation digitale au Sénégal."
         stats={HERO_STATS}
         onDiscoverServices={scrollToServices}
         onContact={() => onOpenQuoteModal()}
       />
 
-      <HomeServices
-        items={[
-          { label: <>Solutions<br />Numériques</>, icon: ServiceIcons.solutions, onSelect: () => onNavigate("solutions_numeriques") },
-          { label: <>Infrastructures<br />Tech</>, icon: ServiceIcons.infrastructures, onSelect: () => onNavigate("infrastructures_techniques") },
-          { label: <>Conseil &<br />Ingénierie</>, icon: ServiceIcons.conseil, onSelect: () => onNavigate("conseil") },
-          { label: "Academy", icon: ServiceIcons.academy, onSelect: () => onNavigate("academy") },
-          { label: <>Marketplace<br />des Pros</>, icon: ServiceIcons.marketplace, onSelect: () => onNavigate("marketplace") },
-          { label: "Boutique", icon: ServiceIcons.boutique, onSelect: () => onNavigate("boutique") },
-        ]}
-      />
+      <HomeServices onNavigate={onNavigate} />
 
+      <HomeAbout onLearnMore={() => onNavigate("a_propos")} />
+
+      <HomeSteps onRegister={register} onQuote={() => onOpenQuoteModal()} />
+
+      <HomeSpaces onAction={onSpace} />
+
+      <HomeWhy />
+
+      <div className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8 lg:mt-20">
+        <PartnersCofounders />
+      </div>
+
+      <HomeFaq />
+
+      <div className="mt-12" />
       <HomeCtaBand actionLabel="Rejoindre notre écosystème" onAction={() => onNavigate("ecosystem")} />
     </>
   );

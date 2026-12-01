@@ -1,7 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import { ArrowRight, FileText, Rocket } from "lucide-react";
-import { Container, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
+import { Container, IconTile, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
+import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 
 const SERVICES = [
@@ -35,7 +36,10 @@ export const ServicesOverviewPage: React.FC = () => {
                   <Image src={s.image} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                 </span>
                 <span className="block p-5">
-                  <span className="block text-[17px] font-bold text-navy-900">{s.title}</span>
+                  <span className="flex items-center gap-3">
+                    {SECTION_ICONS[s.tab] && <IconTile icon={SECTION_ICONS[s.tab]} size="sm" />}
+                    <span className="block text-[17px] font-bold text-navy-900">{s.title}</span>
+                  </span>
                   <span className="mt-1 block text-[14px] leading-relaxed text-ink-600">{s.text}</span>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-navy-900 group-hover:text-gold-700">
                     En savoir plus <ArrowRight className="h-4 w-4" />

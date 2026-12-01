@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
-import { ArrowRight, Handshake, Rocket, Star, Users } from "lucide-react";
+import { ArrowRight, LayoutGrid, Rocket, Star, Users } from "lucide-react";
+import { ICON_STROKE } from "@/shared/ui/IconTile";
 
 export interface HeroStat {
   value: string;
@@ -8,7 +9,8 @@ export interface HeroStat {
   icon: "rocket" | "users" | "handshake" | "star";
 }
 
-const STAT_ICONS = { rocket: Rocket, users: Users, handshake: Handshake, star: Star };
+// « Pôles d'expertise » : même icône que la rubrique « Nos services » (SECTION_ICONS.services)
+const STAT_ICONS = { rocket: Rocket, users: Users, handshake: LayoutGrid, star: Star };
 
 interface HomeHeroProps {
   titleLine: string;
@@ -70,7 +72,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ titleLine, subtitle, stats, 
             const Icon = STAT_ICONS[s.icon];
             return (
               <li key={s.label} className={`flex items-center gap-2.5 whitespace-nowrap ${i > 0 ? "ml-4 border-l border-ink-200 pl-4" : ""}`}>
-                <Icon className="h-6 w-6 shrink-0 text-navy-900" strokeWidth={2} aria-hidden="true" />
+                <Icon className="h-6 w-6 shrink-0 text-navy-900" strokeWidth={ICON_STROKE} aria-hidden="true" />
                 <span className="leading-tight">
                   <span className="block text-[19px] font-extrabold text-navy-900">{s.value}</span>
                   <span className="block text-[12px] text-ink-600">{s.label}</span>

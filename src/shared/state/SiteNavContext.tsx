@@ -10,7 +10,8 @@ export interface SiteNav {
   navigate: (tab: string) => void;
   openQuote: (pole?: PoleType, title?: string) => void;
   openCart: () => void;
-  openAuth: () => void;
+  /** Connexion. Par défaut on reste sur la page ; `{ toDashboard: true }` ouvre l'espace après connexion. */
+  openAuth: (opts?: { toDashboard?: boolean }) => void;
   currency: "FCFA" | "EUR";
   setCurrency: (c: "FCFA" | "EUR") => void;
 }

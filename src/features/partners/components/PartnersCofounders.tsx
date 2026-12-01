@@ -50,7 +50,7 @@ const EASE = MOTION_EASE;
  * zoom de la photo, filet or qui se dessine et voile marine au survol. Tout est désactivé si l'utilisateur
  * a demandé à réduire les animations.
  */
-const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: () => void }> = ({ member, index, onOpen }) => {
+const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: () => void; wideOnMobile?: boolean }> = ({ member, index, onOpen, wideOnMobile }) => {
   const reduce = useReducedMotion();
   const { detail } = splitRole(member.role);
   const rx = useMotionValue(0);
@@ -76,6 +76,7 @@ const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: (
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.7, delay: index * 0.14, ease: EASE }}
       style={{ perspective: 1000 }}
+      className={wideOnMobile ? "col-span-2 md:col-span-1" : undefined}
     >
       <motion.button
         type="button"
@@ -93,7 +94,8 @@ const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: (
         style={reduce ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
         className={`${cardClass} group relative flex h-full w-full flex-col overflow-hidden text-left transition-shadow duration-300 hover:shadow-raised`}
       >
-        <span className="relative block aspect-[4/5] overflow-hidden bg-ink-100">
+        {/* Carte seule sur sa ligne (mobile) : pleine largeur, photo moins haute */}
+        <span className={`relative block overflow-hidden bg-ink-100 ${wideOnMobile ? "aspect-[4/3] md:aspect-[4/5]" : "aspect-[4/5]"}`}>
           <motion.span className="block h-full w-full" variants={{ rest: { scale: 1 }, hover: { scale: 1.07 } }} transition={{ duration: 0.6, ease: EASE }}>
             <MemberPhoto member={member} className="object-top" />
           </motion.span>
@@ -190,7 +192,13 @@ export const PartnersCofounders: React.FC = () => {
       </header>
       <ul className={`mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 ${members.length > 3 ? "lg:grid-cols-5" : "mx-auto max-w-4xl"}`}>
         {members.map((m, i) => (
-          <CofounderCard key={m.id} member={m} index={i} onOpen={() => openCofounder(m.id, navigate)} />
+          <CofounderCard
+            key={m.id}
+            member={m}
+            index={i}
+            onOpen={() => openCofounder(m.id, navigate)}
+            wideOnMobile={members.length % 2 === 1 && i === members.length - 1}
+          />
         ))}
       </ul>
     </section>

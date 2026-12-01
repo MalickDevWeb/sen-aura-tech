@@ -228,7 +228,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
               {!loggedIn && (
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-600">
                   Commande sans compte possible.
-                  <button type="button" onClick={openAuth} className="inline-flex items-center gap-1 font-semibold text-navy-800 underline underline-offset-2">
+                  <button type="button" onClick={() => openAuth()} className="inline-flex items-center gap-1 font-semibold text-navy-800 underline underline-offset-2">
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> Se connecter pour la suivre dans « Mes commandes »
                   </button>
                 </p>

@@ -223,7 +223,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
         error={bookingError}
         onConfirm={handleConfirmBooking}
         onCancel={closeBooking}
-        onLogin={openAuth}
+        onLogin={() => openAuth()}
       />
     </>
   );

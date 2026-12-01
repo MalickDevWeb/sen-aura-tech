@@ -4,7 +4,6 @@ import Image from "next/image";
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Youtube } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./site-nav";
-import { DemoModeBadge } from "@/shared/components/DemoModeBadge";
 import { email as emailRule, validate, z } from "@/shared/validation";
 
 const newsletterSchema = z.object({ email: emailRule({ required: true }) });
@@ -160,7 +159,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-3 gap-y-2 px-5 py-4 sm:px-8">
           <p className="text-center text-[12.5px] text-on-strong/60">© {year} {name}. Tous droits réservés.</p>
-          <DemoModeBadge variant="onDark" />
         </div>
       </div>
     </footer>

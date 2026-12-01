@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Globe, Menu, Search, UserRound, X } from "lucide-react";
+import { ICON_STROKE, IconTile } from "@/shared/ui/IconTile";
 import { SatLogo } from "./SatLogo";
 import { MAIN_NAV, isEntryActive, routeSearch } from "./site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
@@ -119,12 +120,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
                           key={c.tab}
                           type="button"
                           onClick={() => go(c.tab)}
-                          className={`block w-full rounded-xl px-4 py-2.5 text-left transition-colors hover:bg-ink-100 ${
+                          className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-ink-100 ${
                             activeTab === c.tab ? "bg-ink-100" : ""
                           }`}
                         >
-                          <span className="block text-[14.5px] font-semibold text-navy-900">{c.label}</span>
-                          {c.hint && <span className="block text-[12.5px] text-ink-600">{c.hint}</span>}
+                          {c.icon && <IconTile icon={c.icon} size="sm" />}
+                          <span className="min-w-0">
+                            <span className="block text-[14.5px] font-semibold text-navy-900">{c.label}</span>
+                            {c.hint && <span className="block text-[12.5px] text-ink-600">{c.hint}</span>}
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -222,10 +226,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
                         key={c.tab}
                         type="button"
                         onClick={() => go(c.tab)}
-                        className={`block w-full rounded-xl px-3 py-2 text-left text-[14.5px] text-navy-900 ${
+                        className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[14.5px] text-navy-900 ${
                           activeTab === c.tab ? "bg-ink-100 font-semibold" : ""
                         }`}
                       >
+                        {c.icon && <c.icon className="h-[18px] w-[18px] shrink-0 text-navy-700" strokeWidth={ICON_STROKE} aria-hidden="true" />}
                         {c.label}
                       </button>
                     ))}

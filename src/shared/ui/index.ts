@@ -14,6 +14,7 @@ export * from "./Chart";
 export * from "./Notice";
 export * from "./FitToWidth";
 export * from "./Reveal";
+export * from "./IconTile";
 export * from "./Navigation";
 export * from "./Page";
 export * from "@/shared/overlays/Dialog";

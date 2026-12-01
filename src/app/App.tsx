@@ -279,7 +279,7 @@ export default function App() {
             navigate: setActiveTab,
             openQuote: handleOpenQuoteModal,
             openCart: () => setIsCartOpen(true),
-            openAuth: openAuthFromPage,
+            openAuth: (opts?: { toDashboard?: boolean }) => (opts?.toDashboard ? openAuthToDashboard() : openAuthFromPage()),
             currency,
             setCurrency,
           }}

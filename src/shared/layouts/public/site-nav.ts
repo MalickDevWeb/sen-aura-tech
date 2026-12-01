@@ -1,10 +1,32 @@
 /** Navigation publique du site (en-tête, menu mobile, pied de page). */
+import type { LucideIcon } from "lucide-react";
+import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, Users } from "lucide-react";
 
 export interface NavLink {
   tab: string;
   label: string;
   hint?: string;
+  /** Icône officielle de la rubrique : la même partout (accueil, menus, pages) */
+  icon?: LucideIcon;
 }
+
+/**
+ * Icônes officielles des rubriques — UNE source pour tout le site (style contour lucide, cohérent avec les pages).
+ * Pour changer l'icône d'un pôle, on la change ici et elle change partout.
+ */
+export const SECTION_ICONS: Record<string, LucideIcon> = {
+  services: LayoutGrid,
+  solutions_numeriques: Laptop,
+  infrastructures_techniques: ShieldCheck,
+  conseil: Settings,
+  academy: GraduationCap,
+  marketplace: Users,
+  boutique: ShoppingCart,
+  a_propos: Info,
+  ecosystem: Handshake,
+  ambassadeur: Megaphone,
+  une_semaine_une_solution: Rocket,
+};
 
 export interface NavEntry {
   label: string;
@@ -16,25 +38,25 @@ export interface NavEntry {
 
 /** Les 6 pôles (menu « Nos Services », page Nos Services, cartes de l'accueil). */
 export const SERVICE_LINKS: NavLink[] = [
-  { tab: "solutions_numeriques", label: "Solutions Numériques", hint: "Web, mobile, ERP, CRM, IA, cloud" },
-  { tab: "infrastructures_techniques", label: "Infrastructures Tech", hint: "Vidéosurveillance, réseaux, solaire" },
-  { tab: "conseil", label: "Conseil & Ingénierie", hint: "Audit, transformation, gestion de projet" },
-  { tab: "academy", label: "Academy", hint: "Formations, bootcamps, certifications" },
-  { tab: "marketplace", label: "Marketplace des Pros", hint: "Professionnels vérifiés près de chez vous" },
-  { tab: "boutique", label: "Boutique", hint: "Matériel tech, paiement Wave / OM" },
+  { tab: "solutions_numeriques", label: "Solutions Numériques", hint: "Web, mobile, ERP, CRM, IA, cloud", icon: SECTION_ICONS.solutions_numeriques },
+  { tab: "infrastructures_techniques", label: "Infrastructures Tech", hint: "Vidéosurveillance, réseaux, solaire", icon: SECTION_ICONS.infrastructures_techniques },
+  { tab: "conseil", label: "Conseil & Ingénierie", hint: "Audit, transformation, gestion de projet", icon: SECTION_ICONS.conseil },
+  { tab: "academy", label: "Academy", hint: "Formations, bootcamps, certifications", icon: SECTION_ICONS.academy },
+  { tab: "marketplace", label: "Marketplace des Pros", hint: "Professionnels vérifiés près de chez vous", icon: SECTION_ICONS.marketplace },
+  { tab: "boutique", label: "Boutique", hint: "Matériel tech, paiement Wave / OM", icon: SECTION_ICONS.boutique },
 ];
 
 export const ABOUT_LINKS: NavLink[] = [
-  { tab: "a_propos", label: "Qui sommes-nous", hint: "Mission, vision, valeurs" },
-  { tab: "ecosystem", label: "Partenaires & Écosystème", hint: "Notre réseau, devenir partenaire" },
-  { tab: "ambassadeur", label: "Programme Ambassadeurs", hint: "Recommandez, gagnez des commissions" },
-  { tab: "une_semaine_une_solution", label: "1 Semaine = 1 Application", hint: "Nos solutions livrées chaque semaine" },
+  { tab: "a_propos", label: "Qui sommes-nous", hint: "Mission, vision, valeurs", icon: SECTION_ICONS.a_propos },
+  { tab: "ecosystem", label: "Partenaires & Écosystème", hint: "Notre réseau, devenir partenaire", icon: SECTION_ICONS.ecosystem },
+  { tab: "ambassadeur", label: "Programme Ambassadeurs", hint: "Recommandez, gagnez des commissions", icon: SECTION_ICONS.ambassadeur },
+  { tab: "une_semaine_une_solution", label: "1 Semaine = 1 Application", hint: "Nos solutions livrées chaque semaine", icon: SECTION_ICONS.une_semaine_une_solution },
 ];
 
 export const MAIN_NAV: NavEntry[] = [
   { label: "Accueil", tab: "home" },
   { label: "À propos", children: ABOUT_LINKS },
-  { label: "Nos Services", children: [{ tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles" }, ...SERVICE_LINKS] },
+  { label: "Nos Services", children: [{ tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles", icon: SECTION_ICONS.services }, ...SERVICE_LINKS] },
   { label: "Contact", tab: "contact" },
 ];
 

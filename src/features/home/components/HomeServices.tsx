@@ -1,49 +1,56 @@
 import React from "react";
-import { Code, GraduationCap, Laptop, Settings, ShieldCheck, ShoppingCart, Users } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { SERVICE_LINKS } from "@/shared/layouts/public/site-nav";
+import { IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
+import { SERVICE_DETAILS } from "../content";
 
-export interface HomeServiceItem {
-  label: React.ReactNode;
-  icon: React.ReactNode;
-  onSelect: () => void;
-}
+/**
+ * Les 6 pôles : icône et libellé viennent de SERVICE_LINKS (source unique, mêmes icônes que le menu et les pages),
+ * description et avantages de ../content.
+ */
+export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavigate }) => (
+  <section id="services" aria-labelledby="home-services-title" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-12 sm:px-8 lg:pt-16">
+    <Reveal>
+      <SectionHeading
+        title={<span id="home-services-title">Nos 6 pôles d'expertise</span>}
+        subtitle="Projet numérique, installation technique, conseil, formation, professionnels et matériel : tout au même endroit."
+      />
+    </Reveal>
 
-const ICON = "h-10 w-10 lg:h-12 lg:w-12";
-
-/** Icônes pleines marine, comme sur la maquette. */
-export const ServiceIcons = {
-  solutions: (
-    <span className={`relative inline-flex items-center justify-center ${ICON}`}>
-      <Laptop className="h-full w-full" strokeWidth={2.2} />
-      <Code className="absolute top-[28%] h-[30%] w-[30%]" strokeWidth={2.8} />
-    </span>
-  ),
-  infrastructures: <ShieldCheck className={`${ICON} fill-current [&_path:last-child]:stroke-white`} strokeWidth={1.8} />,
-  conseil: <Settings className={`${ICON} fill-current [&_circle]:fill-ink-100`} strokeWidth={1.5} />,
-  academy: <GraduationCap className={`${ICON} fill-current`} strokeWidth={1.6} />,
-  marketplace: <Users className={`${ICON} fill-current`} strokeWidth={1.6} />,
-  boutique: <ShoppingCart className={ICON} strokeWidth={2.4} />,
-};
-
-export const HomeServices: React.FC<{ items: HomeServiceItem[] }> = ({ items }) => (
-  <section id="services" className="scroll-mt-24 mx-auto max-w-[1240px] px-5 sm:px-8 pt-10 lg:pt-12">
-    <div className="text-center">
-      <h2 className="font-display text-[26px] lg:text-[32px] font-extrabold tracking-[-0.01em] text-navy-900">Nos Services</h2>
-      <p className="mt-1 text-[15px] lg:text-[17px] font-medium text-navy-900/70">Une gamme complète de solutions pour réussir</p>
-    </div>
-
-    <ul className="mt-6 lg:mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-4">
-      {items.map((item, i) => (
-        <li key={i}>
-          <button
-            type="button"
-            onClick={item.onSelect}
-            className="group flex h-[124px] lg:h-[136px] w-full flex-col items-center justify-center gap-3 rounded-[18px] bg-ink-100 px-3 text-navy-900 transition-all hover:-translate-y-0.5 hover:shadow-card focus-visible:shadow-card"
-          >
-            <span className="transition-transform group-hover:scale-105">{item.icon}</span>
-            <span className="text-center text-[14px] lg:text-[15px] font-bold leading-tight">{item.label}</span>
-          </button>
-        </li>
-      ))}
+    <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      {SERVICE_LINKS.map((s, i) => {
+        const detail = SERVICE_DETAILS[s.tab];
+        return (
+          <RevealItem key={s.tab} index={i}>
+            <button
+              type="button"
+              onClick={() => onNavigate(s.tab)}
+              className={`${cardClass} group relative flex h-full w-full flex-col overflow-hidden p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-raised sm:p-6`}
+            >
+              <span className="flex items-center gap-3">
+                {s.icon && <IconTile icon={s.icon} />}
+                <span className="text-[17px] font-bold leading-snug text-navy-900">{s.label}</span>
+              </span>
+              {detail && (
+                <>
+                  <span className="mt-3 block text-[14px] leading-relaxed text-ink-600">{detail.text}</span>
+                  <ul className="mt-3 space-y-1.5">
+                    {detail.benefits.map((b) => (
+                      <li key={b} className="flex items-center gap-2 text-[13.5px] font-medium text-navy-900">
+                        <Check className="h-4 w-4 shrink-0 text-gold-600" strokeWidth={2.4} aria-hidden="true" /> {b}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13.5px] font-semibold text-gold-700">
+                Découvrir <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gold-500 transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none" />
+            </button>
+          </RevealItem>
+        );
+      })}
     </ul>
   </section>
 );
