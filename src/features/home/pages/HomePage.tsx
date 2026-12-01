@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from "react";
-import { useSystemConfig } from "@/config/system-config";
+import { isModuleOn, useSystemConfig } from "@/config/system-config";
+import { useHomeSection } from "../useHomeSection";
 import { HomeHero, HeroStat } from "../components/HomeHero";
 import { HomeServices } from "../components/HomeServices";
 import { HomeCtaBand } from "../components/HomeCtaBand";
@@ -22,6 +23,11 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal }) => {
   const config = useSystemConfig();
   const { openAuth } = useSiteNav();
+  // Pilotage du site : sections affichées et services ouverts
+  const team = useHomeSection("team");
+  const cta = useHomeSection("cta");
+  const quotesOpen = isModuleOn(config, "quotes");
+  const partnersOpen = isModuleOn(config, "partenaires");
   const register = () => openAuth({ toDashboard: true });
   const onSpace = (action: SpaceAction) => (action === "register" ? register() : onNavigate(action));
   // Le début du titre reste modifiable depuis l'admin (Paramètres > Vitrine)
@@ -46,17 +52,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
     <>
       <HomeHero
         titleLine={titleLine}
-        subtitle="Projets numériques, installations techniques, formations, professionnels vérifiés et boutique : la plateforme complète pour réussir votre transformation digitale au Sénégal."
+        subtitle={
+          config.homeShowcase?.hero?.subtitle?.trim() ||
+          "Projets numériques, installations techniques, formations, professionnels vérifiés et boutique : la plateforme complète pour réussir votre transformation digitale au Sénégal."
+        }
+        imageUrl={config.homeShowcase?.hero?.imageUrl?.trim() || undefined}
         stats={heroStats}
         onDiscoverServices={scrollToServices}
-        onContact={() => onOpenQuoteModal()}
+        onContact={() => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"))}
       />
 
       <HomeServices onNavigate={onNavigate} />
 
       <HomeAbout onLearnMore={() => onNavigate("a_propos")} />
 
-      <HomeSteps onRegister={register} onQuote={() => onOpenQuoteModal()} />
+      <HomeSteps onRegister={register} onQuote={() => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"))} />
 
       <HomeSpaces onAction={onSpace} />
 
@@ -64,16 +74,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
 
       <HomeTestimonials />
 
-      <div className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8 lg:mt-20">
-        <Suspense fallback={null}>
-          <PartnersCofounders />
-        </Suspense>
-      </div>
+      {team.enabled && (
+        <div className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8 lg:mt-20">
+          <Suspense fallback={null}>
+            <PartnersCofounders />
+          </Suspense>
+        </div>
+      )}
 
       <HomeFaq />
 
-      <div className="mt-12" />
-      <HomeCtaBand actionLabel="Rejoindre notre écosystème" onAction={() => onNavigate("ecosystem")} />
+      {cta.enabled && (
+        <>
+          <div className="mt-12" />
+          <HomeCtaBand
+            title={cta.title || undefined}
+            actionLabel={partnersOpen ? "Rejoindre notre écosystème" : "Nous contacter"}
+            onAction={() => onNavigate(partnersOpen ? "ecosystem" : "contact")}
+          />
+        </>
+      )}
     </>
   );
 };

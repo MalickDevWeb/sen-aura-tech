@@ -4,6 +4,7 @@
  */
 import React from "react";
 import { Bot } from "lucide-react";
+import { isModuleOn, useSystemConfig } from "@/config/system-config";
 
 export const CurrencyToggle: React.FC<{ currency: "FCFA" | "EUR"; setCurrency: (c: "FCFA" | "EUR") => void }> = ({ currency, setCurrency }) => (
   <div role="group" aria-label="Devise d'affichage" className="inline-flex h-10 items-center rounded-full border border-ink-200 bg-white p-1">
@@ -21,7 +22,11 @@ export const CurrencyToggle: React.FC<{ currency: "FCFA" | "EUR"; setCurrency: (
   </div>
 );
 
-export const AiAssistantButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+/** Masqué quand l'assistant est désactivé (Admin → Pilotage du site). */
+export const AiAssistantButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
+  const config = useSystemConfig();
+  if (!isModuleOn(config, "aiAssistant")) return null;
+  return (
   <button
     type="button"
     onClick={onClick}
@@ -31,4 +36,5 @@ export const AiAssistantButton: React.FC<{ onClick: () => void }> = ({ onClick }
     <Bot className="h-4 w-4 text-gold-600" />
     <span className="hidden xl:inline">Assistant IA</span>
   </button>
-);
+  );
+};

@@ -1,4 +1,5 @@
 /** Navigation publique du site (en-tête, menu mobile, pied de page). */
+import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import type { LucideIcon } from "lucide-react";
 import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, Users } from "lucide-react";
 
@@ -99,4 +100,20 @@ export function routeSearch(query: string): string {
   if (has("vidéosurveillance", "videosurveillance", "fibre", "réseau", "reseau", "solaire", "alarme")) return "infrastructures_techniques";
   if (has("audit", "conseil", "projet", "cahier des charges", "transformation")) return "conseil";
   return "solutions_numeriques";
+}
+
+/* ---------------- Services ouverts (Paramètres → Pilotage du site) ---------------- */
+
+/** Menu principal sans les services fermés par l'administration. */
+export function useOpenNav(): NavEntry[] {
+  const config = useSystemConfig();
+  return MAIN_NAV.map((e) => (e.children ? { ...e, children: e.children.filter((c) => isTabOpen(config, c.tab)) } : e)).filter(
+    (e) => (e.children ? e.children.length > 0 : !e.tab || isTabOpen(config, e.tab))
+  );
+}
+
+/** Les pôles et services ouverts (accueil, formulaire de contact). */
+export function useOpenServiceLinks(): NavLink[] {
+  const config = useSystemConfig();
+  return SERVICE_LINKS.filter((l) => isTabOpen(config, l.tab));
 }

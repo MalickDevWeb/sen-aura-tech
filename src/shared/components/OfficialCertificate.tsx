@@ -8,6 +8,7 @@
  * formateur, icône de la rosette selon le domaine de la formation, QR de vérification.
  */
 import React, { forwardRef } from "react";
+import { useSystemConfig } from "@/config/system-config";
 import { QRCodeCanvas } from "qrcode.react";
 import { Brain, CalendarDays, Camera, Clock3, Code2, GraduationCap, Megaphone, Network, Palette, ShieldCheck, Sun } from "lucide-react";
 import "@fontsource-variable/cinzel/wght.css";
@@ -38,8 +39,8 @@ export interface OfficialCertificateData {
   preview?: boolean;
 }
 
-const NAVY = "#0b2160";
-const NAVY_DEEP = "#071440";
+const NAVY = "#1d1b6b";
+const NAVY_DEEP = "#13114f";
 const SCRIPT = '"Great Vibes", cursive';
 const ENGRAVED = '"Cinzel Variable", "Cinzel", serif';
 const SERIF = '"Playfair Display Variable", "Playfair Display", Georgia, serif';
@@ -98,14 +99,14 @@ const GoldDefs = () => (
       <stop offset="1" stopColor="#c9961e" />
     </linearGradient>
     <linearGradient id="cert-navy" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stopColor="#1a3a9a" />
+      <stop offset="0" stopColor="#3a37b0" />
       <stop offset="0.55" stopColor={NAVY} />
       <stop offset="1" stopColor={NAVY_DEEP} />
     </linearGradient>
     <linearGradient id="cert-bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stopColor="#ffffff" />
-      <stop offset="0.55" stopColor="#f3f5fb" />
-      <stop offset="1" stopColor="#e6eaf6" />
+      <stop offset="0.55" stopColor="#f4f3fb" />
+      <stop offset="1" stopColor="#e9e7f6" />
     </linearGradient>
     <radialGradient id="cert-seal" cx="0.4" cy="0.35" r="0.75">
       <stop offset="0" stopColor="#fff4c4" />
@@ -126,7 +127,7 @@ const Backdrop = () => (
 
     {/* angle haut gauche */}
     <path d="M0 0 H340 C228 30 104 112 0 250 Z" fill="url(#cert-navy)" />
-    <path d="M0 120 C60 70 120 30 190 0 H0 Z" fill="#1d47b8" opacity="0.35" />
+    <path d="M0 120 C60 70 120 30 190 0 H0 Z" fill="#4a47c9" opacity="0.35" />
     <path d="M0 278 C98 130 236 40 404 0" fill="none" stroke="url(#cert-gold)" strokeWidth="11" />
     <path d="M0 306 C112 148 258 52 446 0" fill="none" stroke="url(#cert-gold)" strokeWidth="2.2" opacity="0.85" />
 
@@ -136,14 +137,14 @@ const Backdrop = () => (
     <path d="M1000 18 H1036 M1104 86 V112" stroke="#c9961e" strokeWidth="1.2" />
 
     {/* circuits à gauche */}
-    <g stroke="#8fb0e6" strokeWidth="1.4" fill="none" opacity="0.75">
+    <g stroke="#9fb3ea" strokeWidth="1.4" fill="none" opacity="0.75">
       <path d="M0 250 H70 L96 276 H150" />
       <path d="M0 278 H54 L84 308 H168" />
       <path d="M0 306 H40 L76 342 H122" />
       <path d="M0 336 H28 L60 368 H96 L118 390" />
       <path d="M0 364 H20 L44 388 H70" />
     </g>
-    <g fill="#8fb0e6" opacity="0.8">
+    <g fill="#9fb3ea" opacity="0.8">
       {[
         [150, 276],
         [168, 308],
@@ -157,7 +158,7 @@ const Backdrop = () => (
 
     {/* vague bas gauche */}
     <path d="M0 540 C90 600 220 690 300 794 H0 Z" fill="url(#cert-navy)" />
-    <path d="M0 640 C70 680 140 740 176 794 H0 Z" fill="#1d47b8" opacity="0.3" />
+    <path d="M0 640 C70 680 140 740 176 794 H0 Z" fill="#4a47c9" opacity="0.3" />
     <path d="M0 514 C104 578 244 676 336 794" fill="none" stroke="url(#cert-gold)" strokeWidth="11" />
     <path d="M0 488 C118 560 268 664 372 794" fill="none" stroke="url(#cert-gold)" strokeWidth="2.2" opacity="0.85" />
     <g fill="#5d7fd0" opacity="0.6">
@@ -166,40 +167,50 @@ const Backdrop = () => (
 
     {/* vague bas droite */}
     <path d="M640 794 C820 770 1010 684 1123 552 V794 Z" fill="url(#cert-navy)" />
-    <path d="M860 794 C960 770 1060 720 1123 660 V794 Z" fill="#1d47b8" opacity="0.3" />
+    <path d="M860 794 C960 770 1060 720 1123 660 V794 Z" fill="#4a47c9" opacity="0.3" />
     <path d="M596 794 C800 760 996 670 1123 524" fill="none" stroke="url(#cert-gold)" strokeWidth="11" />
     <path d="M552 794 C780 748 984 654 1123 494" fill="none" stroke="url(#cert-gold)" strokeWidth="2.2" opacity="0.85" />
+
+    {/* cadre or (filet double) */}
+    <rect x="12" y="12" width="1099" height="770" rx="10" fill="none" stroke="url(#cert-gold)" strokeWidth="2.4" />
+    <rect x="19" y="19" width="1085" height="756" rx="7" fill="none" stroke="#e6c35a" strokeWidth="0.9" opacity="0.8" />
   </svg>
 );
 
-/** Branche de laurier or (miroir pour le côté droit) : feuilles par paires le long d'une tige courbe. */
+/** Demi-couronne de laurier or (miroir pour le côté droit) : tige en arc, feuilles en amande par paires. */
 const Laurel = ({ flip, className }: { flip?: boolean; className: string }) => {
-  const P0 = [78, 150], P1 = [0, 100], P2 = [44, 8];
+  const P0 = [96, 152], P1 = [-14, 92], P2 = [64, 8];
   const at = (t: number) => [0, 1].map((k) => (1 - t) ** 2 * P0[k] + 2 * (1 - t) * t * P1[k] + t ** 2 * P2[k]);
   const tangent = (t: number) => {
     const dx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]);
     const dy = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]);
     return (Math.atan2(dy, dx) * 180) / Math.PI;
   };
+  // feuille en amande orientée vers -y (longueur 26)
   const leaf = (x: number, y: number, dir: number, key: string, size = 1) => (
-    <g key={key} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir + 90).toFixed(1)})`}>
-      <ellipse cx="0" cy={-13 * size} rx={7 * size} ry={14 * size} fill="url(#cert-gold)" stroke="#a97a10" strokeWidth="0.6" />
-    </g>
+    <path
+      key={key}
+      d="M0 0 C11 -6 12 -22 0 -31 C-12 -22 -11 -6 0 0 Z"
+      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir + 90).toFixed(1)}) scale(${size.toFixed(2)})`}
+      fill="url(#cert-gold)"
+      stroke="#9a6d08"
+      strokeWidth="0.7"
+    />
   );
   const leaves: React.ReactNode[] = [];
   for (let i = 0; i < 10; i++) {
-    const t = 0.06 + i * 0.088;
+    const t = 0.06 + i * 0.09;
     const [x, y] = at(t);
     const th = tangent(t);
-    const size = 1.12 - i * 0.035;
-    leaves.push(leaf(x, y, th - 50, `l${i}`, size), leaf(x, y, th + 50, `r${i}`, size));
+    const size = 1.2 - i * 0.045;
+    leaves.push(leaf(x, y, th - 42, `o${i}`, size), leaf(x, y, th + 42, `i${i}`, size * 0.9));
   }
   const [tx, ty] = at(1);
-  leaves.push(leaf(tx, ty, tangent(1), "tip", 0.85));
+  leaves.push(leaf(tx, ty, tangent(1), "tip", 0.8));
   return (
-    <svg viewBox="-20 -24 140 190" className={className} style={flip ? { transform: "scaleX(-1)" } : undefined} aria-hidden="true">
+    <svg viewBox="-30 -30 165 200" className={className} style={flip ? { transform: "scaleX(-1)" } : undefined} aria-hidden="true">
       <GoldDefs />
-      <path d={`M${P0[0]} ${P0[1]} Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`} fill="none" stroke="#b9871a" strokeWidth="3.2" strokeLinecap="round" />
+      <path d={`M${P0[0]} ${P0[1]} Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`} fill="none" stroke="#b9871a" strokeWidth="3" strokeLinecap="round" />
       {leaves}
     </svg>
   );
@@ -272,6 +283,10 @@ const Rosette = ({ icon: Icon }: { icon: React.ComponentType<{ className?: strin
 
 export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCertificateData; id?: string; logoUrl?: string }>(({ data, id, logoUrl }, ref) => {
   const Icon = domainIcon(`${data.courseTitle} ${data.category ?? ""}`);
+  // Signature : le formateur de la formation, sinon le signataire réglé par l'admin (Paramètres → Academy et certificats)
+  const academy = useSystemConfig().academy;
+  const signerName = data.instructorName?.trim() || academy?.certificateSignerName?.trim() || "";
+  const signerTitle = data.instructorName?.trim() ? data.instructorTitle || "Formation SEN AURA Academy" : academy?.certificateSignerRole?.trim() || "SEN AURA Academy";
   const hours = data.hoursCount !== undefined && data.hoursCount !== "" && Number(data.hoursCount) > 0 ? `${data.hoursCount} heures` : "";
   const rawMention = data.mention?.trim().replace(/^mention\s*:?\s*/i, "Mention ") ?? "";
   const mention = !rawMention ? "Formation validée" : /formation valid/i.test(rawMention) ? rawMention : `Formation validée — ${rawMention}`;
@@ -322,7 +337,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
 
       {/* Devise */}
       <div className="absolute text-center" style={{ left: 770, top: 30, width: 260, transform: "rotate(-5deg)" }}>
-        <p style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 700, fontSize: 21, lineHeight: 1.15, color: NAVY }}>
+        <p style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 800, fontSize: 21.5, lineHeight: 1.15, color: NAVY }}>
           Apprendre aujourd'hui,
           <br />
           Innover demain !
@@ -334,10 +349,10 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
       </div>
 
       {/* Lauriers */}
-      <div className="absolute" style={{ left: 88, top: 84, width: 132, height: 178 }}>
+      <div className="absolute" style={{ left: 84, top: 86, width: 140, height: 170 }}>
         <Laurel className="h-full w-full" />
       </div>
-      <div className="absolute" style={{ left: 903, top: 84, width: 132, height: 178 }}>
+      <div className="absolute" style={{ left: 899, top: 86, width: 140, height: 170 }}>
         <Laurel flip className="h-full w-full" />
       </div>
 
@@ -345,8 +360,15 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
       <div className="absolute" style={{ left: 190, top: 124, width: 743, height: 82 }}>
         <svg viewBox="0 0 743 82" width="743" height="82" className="absolute inset-0" aria-hidden="true">
           <GoldDefs />
-          <path d="M40 4 H703 Q712 4 716 12 L739 41 L716 70 Q712 78 703 78 H40 Q31 78 27 70 L4 41 L27 12 Q31 4 40 4 Z" fill="url(#cert-navy)" stroke="url(#cert-gold)" strokeWidth="4" />
-          <path d="M46 12 H697 L720 41 L697 70 H46 L23 41 Z" fill="none" stroke="#e6c25d" strokeWidth="1" opacity="0.7" />
+          <path
+            d="M44 3 H699 C712 3 718 10 724 18 C730 26 740 30 740 41 C740 52 730 56 724 64 C718 72 712 79 699 79 H44 C31 79 25 72 19 64 C13 56 3 52 3 41 C3 30 13 26 19 18 C25 10 31 3 44 3 Z"
+            fill="url(#cert-navy)"
+            stroke="url(#cert-gold)"
+            strokeWidth="4"
+          />
+          <path d="M50 11 H693 C706 11 712 22 720 30 C726 36 730 38 730 41 C730 44 726 46 720 52 C712 60 706 71 693 71 H50 C37 71 31 60 23 52 C17 46 13 44 13 41 C13 38 17 36 23 30 C31 22 37 11 50 11 Z" fill="none" stroke="#e6c25d" strokeWidth="1.1" opacity="0.75" />
+          <circle cx="12" cy="41" r="3.2" fill="#e6c25d" />
+          <circle cx="731" cy="41" r="3.2" fill="#e6c25d" />
         </svg>
         <p className="absolute inset-0 flex items-center justify-center" style={{ fontFamily: ENGRAVED, fontWeight: 800, fontSize: 48, letterSpacing: 1, color: "#ffffff" }}>
           CERTIFICAT DE RÉUSSITE
@@ -368,7 +390,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
       </div>
 
       {/* Nom */}
-      <p className="absolute text-center" style={{ left: 120, right: 120, top: 248, fontFamily: SCRIPT, fontSize: data.studentName.length > 26 ? 70 : 88, lineHeight: 1.15, color: NAVY, whiteSpace: "nowrap" }}>
+      <p className="absolute text-center" style={{ left: 120, right: 120, top: 248, fontFamily: SCRIPT, fontSize: data.studentName.length > 26 ? 72 : 92, lineHeight: 1.15, color: NAVY, whiteSpace: "nowrap", WebkitTextStroke: `1.6px ${NAVY}` }}>
         {data.studentName}
       </p>
 
@@ -380,18 +402,18 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
         <path d="M320 1 L324.5 9.5 L334 10.5 L327 17 L329 26 L320 21 L311 26 L313 17 L306 10.5 L315.5 9.5 Z" fill="url(#cert-gold)" />
       </svg>
 
-      <p className="absolute text-center" style={{ left: 0, right: 0, top: 372, fontFamily: SERIF, fontSize: 25, color: NAVY_DEEP }}>
+      <p className="absolute text-center" style={{ left: 0, right: 0, top: 371, fontFamily: SERIF, fontWeight: 500, fontSize: 26, color: NAVY_DEEP }}>
         Pour avoir suivi et validé avec succès la formation
       </p>
 
       {/* Formation */}
       <div className="absolute flex items-center justify-center" style={{ left: 120, width: 883, top: 414, height: 56, borderRadius: 28, background: `linear-gradient(90deg, ${NAVY_DEEP}, ${NAVY} 50%, ${NAVY_DEEP})`, border: "3px solid #d9ab3b", boxShadow: "0 0 0 1.5px #f3d98a inset" }}>
-        <p className="px-8 text-center" style={{ fontFamily: SANS, fontWeight: 800, fontSize: data.courseTitle.length > 52 ? 22 : data.courseTitle.length > 40 ? 26 : 30, color: "#ffffff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <p className="px-8 text-center" style={{ fontFamily: SANS, fontWeight: 800, fontSize: data.courseTitle.length > 52 ? 23 : data.courseTitle.length > 40 ? 28 : 33, color: "#ffffff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           <CourseTitle title={data.courseTitle} />
         </p>
       </div>
 
-      <p className="absolute text-center" style={{ left: 160, right: 160, top: 480, fontFamily: SERIF, fontStyle: "italic", fontSize: 20.5, lineHeight: 1.3, color: NAVY }}>
+      <p className="absolute text-center" style={{ left: 160, right: 160, top: 480, fontFamily: SERIF, fontStyle: "italic", fontWeight: 600, fontSize: 21, lineHeight: 1.3, color: NAVY }}>
         Votre engagement, votre détermination et votre soif d'apprendre
         <br />
         sont la preuve de votre excellence.
@@ -405,7 +427,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
             <div key={it.label} className="flex items-center justify-center gap-3" style={{ flex: i === info.length - 1 && info.length > 2 ? 1.45 : 1, borderLeft: i ? "2px solid #e3c06a" : undefined, margin: "10px 0", padding: "0 10px" }}>
               <I className="h-[34px] w-[34px] shrink-0" strokeWidth={2.1} color={NAVY_DEEP} />
               <div style={{ lineHeight: 1.2 }}>
-                <p style={{ fontFamily: SERIF, fontSize: 16, color: NAVY_DEEP }}>{it.label}</p>
+                <p style={{ fontFamily: SERIF, fontWeight: 500, fontSize: 16.5, color: NAVY_DEEP }}>{it.label}</p>
                 <p style={{ fontFamily: SANS, fontWeight: 700, fontSize: info.length > 2 && i === info.length - 1 ? 15 : 17.5, color: NAVY_DEEP, whiteSpace: "nowrap" }}>{it.value}</p>
               </div>
             </div>
@@ -424,7 +446,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
       </div>
 
       {/* Signature */}
-      {data.instructorName && (
+      {signerName && (
         <div className="absolute text-center" style={{ left: 232, top: 612, width: 210 }}>
           <svg viewBox="0 0 200 70" width="200" height="70" className="mx-auto" aria-hidden="true">
             <path
@@ -437,8 +459,8 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
             />
           </svg>
           <div style={{ margin: "0 auto", height: 1.6, width: 206, background: NAVY }} />
-          <p style={{ marginTop: 6, fontFamily: SANS, fontWeight: 800, fontSize: 19, color: NAVY, whiteSpace: "nowrap" }}>{data.instructorName}</p>
-          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 15, color: NAVY }}>{data.instructorTitle || "Formation SEN AURA Academy"}</p>
+          <p style={{ marginTop: 6, fontFamily: SANS, fontWeight: 800, fontSize: 19, color: NAVY, whiteSpace: "nowrap" }}>{signerName}</p>
+          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 15, color: NAVY, whiteSpace: "nowrap" }}>{signerTitle.length > 34 ? `${signerTitle.slice(0, 33)}…` : signerTitle}</p>
         </div>
       )}
 
@@ -451,7 +473,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, { data: OfficialCe
 
       {/* Félicitations */}
       <div className="absolute text-center" style={{ left: 656, top: 634, width: 300, transform: "rotate(-7deg)" }}>
-        <p style={{ fontFamily: SCRIPT, fontSize: 56, lineHeight: 1, color: NAVY, whiteSpace: "nowrap" }}>Félicitations&nbsp;!</p>
+        <p style={{ fontFamily: SCRIPT, fontSize: 58, lineHeight: 1, color: NAVY, whiteSpace: "nowrap", WebkitTextStroke: `1.4px ${NAVY}` }}>Félicitations&nbsp;!</p>
         <svg viewBox="0 0 240 16" width="240" height="16" className="mx-auto" aria-hidden="true">
           <GoldDefs />
           <path d="M6 12 C80 2 170 2 234 8" fill="none" stroke="url(#cert-gold)" strokeWidth="3.5" strokeLinecap="round" />

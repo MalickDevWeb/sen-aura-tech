@@ -45,7 +45,7 @@ import {
 } from "@/domains/ambassadeurs";
 import { audit, cleanPhone, commit, db, newId, type MockDbData } from "../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../router";
-import { minWithdrawal } from "./shared";
+import { minWithdrawal, REGISTRATIONS_CLOSED, registrationsOpen } from "./shared";
 
 type Application = MockDbData["ambassadorApplications"][number] & { validatedAt?: string; suspendedAt?: string };
 
@@ -255,6 +255,7 @@ export const ambassadorsRoutes: MockRoute[] = [
     path: "/api/ambassadors/apply",
     auth: "public",
     handler: withSeed((ctx) => {
+      if (!registrationsOpen(ctx.db, "AMBASSADOR")) return fail(403, REGISTRATIONS_CLOSED);
       const res = validate(ambassadorApplySchema, ctx.body);
       if (!res.ok) return invalid(res.errors);
       const body = res.data;

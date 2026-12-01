@@ -61,17 +61,35 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
       render: (p) => (
         <span className="flex min-w-0 items-center gap-3">
           <UserAvatar name={p.companyName} size={36} />
-          <span className="min-w-0">
+          <span className="min-w-0 max-w-[12.5rem] 2xl:max-w-none">
             <span className="block truncate font-semibold text-navy-900">{p.companyName}</span>
-            <span className="block truncate text-[12.5px] text-ink-600">{[p.contactName, p.phone].filter(Boolean).join(" · ")}</span>
+            <span className="block truncate text-[12.5px] text-ink-600">{p.contactName}</span>
+            {p.phone && <span className="block truncate text-[12px] text-ink-500">{p.phone}</span>}
           </span>
         </span>
       ),
     },
-    { key: "type", header: "Partenariat", render: (p) => [p.partnershipType, p.sector].filter(Boolean).join(" · ") || "—" },
-    { key: "city", header: "Ville", render: (p) => p.city || "—" },
-    { key: "date", header: "Demande", render: (p) => timeAgo(p.createdAt) || "—" },
-    { key: "status", header: "Statut", render: (p) => <StatusBadge status={p.status} label={p.status === "SUSPENDU" ? "Suspendu" : undefined} /> },
+    {
+      key: "type",
+      header: "Partenariat",
+      render: (p) => (
+        <span className="block min-w-0 max-w-[13rem]">
+          <span className="block truncate font-semibold">{[p.partnershipType, p.sector].filter(Boolean).join(" · ") || "—"}</span>
+          {p.city && <span className="block text-[12.5px] text-ink-600">{p.city}</span>}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Statut",
+      aside: true,
+      render: (p) => (
+        <span className="flex flex-col items-start gap-1">
+          <StatusBadge status={p.status} label={p.status === "SUSPENDU" ? "Suspendu" : undefined} />
+          {p.createdAt && <span className="whitespace-nowrap text-[12px] text-ink-600">Demande {timeAgo(p.createdAt)}</span>}
+        </span>
+      ),
+    },
     {
       key: "badge",
       header: "Badge & QR",
@@ -113,7 +131,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "REFUSE", label: "Refusés", match: (p) => p.status === "REFUSE" },
           ]}
           actions={[
-            { label: "Voir son espace", icon: <Eye className="h-4 w-4" />, tone: "primary", hidden: (p) => !p.userId || p.status !== "VALIDE", onClick: viewSpace },
+            { label: "Voir son espace", icon: <Eye className="h-4 w-4" />, hidden: (p) => !p.userId || p.status !== "VALIDE", onClick: viewSpace },
             { label: p0 => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"), icon: <CheckCircle2 className="h-4 w-4" />, hidden: (p) => p.status === "VALIDE", onClick: (p) => setStatus(p, "VALIDE", p.status === "SUSPENDU" ? `Badge de ${p.companyName} réactivé.` : `${p.companyName} est désormais partenaire validé.`) },
             {
               label: "Suspendre le badge",

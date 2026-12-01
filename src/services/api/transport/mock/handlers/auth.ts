@@ -9,7 +9,7 @@ import { ensureAdminSeed } from "./admin";
 import { audit, cleanPhone, commit, formatPhone, hashPin, newId, type MockDbData, type MockProfileRow, type MockUser } from "../db";
 import { fail, ok, type MockRoute } from "../router";
 import { readSessionCookie, tokenForUser, verifyMockToken } from "../session";
-import { isObject, PIN_PATTERN, str, toAccount } from "./shared";
+import { isObject, PIN_PATTERN, REGISTRATIONS_CLOSED, registrationsOpen, str, toAccount } from "./shared";
 
 /** Verrouillage après échecs de PIN : réglages du pare-feu (admin → Sécurité & pare-feu, défaut 5 essais / 15 min). */
 function lockPolicy(data: MockDbData): { maxAttempts: number; lockMinutes: number } {
@@ -155,6 +155,7 @@ export const authRoutes: MockRoute[] = [
         const requested = input.role as UserRole;
         const role: UserRole = SELF_SERVICE_ROLES.includes(requested) ? requested : "CLIENT";
         const isPro = PRO_ROLES.includes(role);
+        if (!registrationsOpen(ctx.db, role === "FORMATEUR" ? "FORMATEUR" : isPro ? "PRO" : "CLIENT")) return fail(403, REGISTRATIONS_CLOSED);
         const user: MockUser = {
           id: newId("USR"),
           phone: formatPhone(phone),

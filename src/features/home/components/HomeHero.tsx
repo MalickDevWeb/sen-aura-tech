@@ -18,23 +18,25 @@ interface HomeHeroProps {
   stats: HeroStat[];
   onDiscoverServices: () => void;
   onContact: () => void;
+  /** Photo choisie dans l'administration (Pilotage du site) ; vide = photo de Dakar par défaut */
+  imageUrl?: string;
 }
 
-export const HomeHero: React.FC<HomeHeroProps> = ({ titleLine, subtitle, stats, onDiscoverServices, onContact }) => (
+const HERO_IMG_CLASS =
+  "h-[320px] w-full object-cover object-[86%_45%] sm:h-[400px] lg:h-full lg:object-[right_center] [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:[mask-image:none]";
+
+export const HomeHero: React.FC<HomeHeroProps> = ({ titleLine, subtitle, stats, onDiscoverServices, onContact, imageUrl }) => (
   <section className="relative flex flex-col overflow-hidden bg-white lg:block">
     {/* Visuel (Dakar — Monument de la Renaissance). La photo est une bannière complète :
         zone blanche à gauche (texte) et monument à droite. Bureau : pleine largeur, calée à droite.
         Mobile : sous le texte, cadrée sur le monument. */}
     <div className="pointer-events-none relative order-last lg:absolute lg:inset-0">
-      <Image
-        src="/images/hero-dakar.webp"
-        alt="Dakar, Monument de la Renaissance africaine"
-        width={1715}
-        height={917}
-        priority
-        sizes="100vw"
-        className="h-[320px] w-full object-cover object-[86%_45%] sm:h-[400px] lg:h-full lg:object-[right_center] [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:[mask-image:none]"
-      />
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- photo choisie dans l'administration (Cloudinary)
+        <img src={imageUrl} alt="" className={HERO_IMG_CLASS} />
+      ) : (
+        <Image src="/images/hero-dakar.webp" alt="Dakar, Monument de la Renaissance africaine" width={1715} height={917} priority sizes="100vw" className={HERO_IMG_CLASS} />
+      )}
       {/* Mode sombre : la photo a une zone blanche à gauche → voile marine pour garder le texte lisible */}
       <div aria-hidden="true" className="absolute inset-0 hidden bg-gradient-to-b from-navy-950 via-navy-950/30 to-transparent dark:block lg:bg-gradient-to-r lg:from-navy-950 lg:via-navy-950/80 lg:to-transparent" />
     </div>

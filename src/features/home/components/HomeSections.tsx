@@ -4,7 +4,8 @@
  */
 import React from "react";
 import { ArrowRight, ChevronDown, FileText, Quote, Sparkles, UserPlus } from "lucide-react";
-import { useSystemConfig } from "@/config/system-config";
+import { isTabOpen, useSystemConfig } from "@/config/system-config";
+import { useHomeSection } from "../useHomeSection";
 import { Button, IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { FAQ, PROBLEMS, REASONS, SPACES, STEPS, VALUES, type SpaceAction } from "../content";
 
@@ -21,11 +22,17 @@ const Section: React.FC<{ id: string; title: React.ReactNode; subtitle?: React.R
 
 /* ---------------- À quoi sert SEN AURA TECH ? ---------------- */
 
-export const HomeAbout: React.FC<{ onLearnMore: () => void }> = ({ onLearnMore }) => (
+export const HomeAbout: React.FC<{ onLearnMore: () => void }> = ({ onLearnMore }) => {
+  const sec = useHomeSection("about");
+  if (!sec.enabled) return null;
+  return (
   <Section
     id="home-about-title"
-    title="À quoi sert SEN AURA TECH ?"
-    subtitle="Une plateforme sénégalaise qui réunit tout ce qu'il faut pour réussir sa transformation numérique : réaliser un projet, s'équiper, trouver un professionnel et se former."
+    title={sec.title || "À quoi sert SEN AURA TECH ?"}
+    subtitle={
+      sec.subtitle ||
+      "Une plateforme sénégalaise qui réunit tout ce qu'il faut pour réussir sa transformation numérique : réaliser un projet, s'équiper, trouver un professionnel et se former."
+    }
   >
     <ul className="mt-8 grid gap-4 md:grid-cols-3">
       {PROBLEMS.map((p, i) => (
@@ -50,12 +57,17 @@ export const HomeAbout: React.FC<{ onLearnMore: () => void }> = ({ onLearnMore }
       </button>
     </Reveal>
   </Section>
-);
+  );
+};
 
 /* ---------------- Comment ça marche ? ---------------- */
 
-export const HomeSteps: React.FC<{ onRegister: () => void; onQuote: () => void }> = ({ onRegister, onQuote }) => (
-  <Section id="home-steps-title" title="Comment ça marche ?" subtitle="Quatre étapes pour démarrer, sans déplacement ni paperasse." tinted>
+export const HomeSteps: React.FC<{ onRegister: () => void; onQuote: () => void }> = ({ onRegister, onQuote }) => {
+  const sec = useHomeSection("steps");
+  const quotesOpen = useSystemConfig().modules?.quotes !== false;
+  if (!sec.enabled) return null;
+  return (
+  <Section id="home-steps-title" title={sec.title || "Comment ça marche ?"} subtitle={sec.subtitle || "Quatre étapes pour démarrer, sans déplacement ni paperasse."} tinted>
     <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {STEPS.map((s, i) => (
         <RevealItem key={s.title} index={i} className={`${cardClass} relative p-5 sm:p-6`}>
@@ -75,23 +87,34 @@ export const HomeSteps: React.FC<{ onRegister: () => void; onQuote: () => void }
       <Button variant="secondary" size="lg" icon={<UserPlus className="h-5 w-5" />} onClick={onRegister}>
         Créer mon espace gratuit
       </Button>
-      <Button variant="outline" size="lg" icon={<FileText className="h-5 w-5" />} onClick={onQuote}>
-        Demander un devis
-      </Button>
+      {quotesOpen && (
+        <Button variant="outline" size="lg" icon={<FileText className="h-5 w-5" />} onClick={onQuote}>
+          Demander un devis
+        </Button>
+      )}
     </Reveal>
   </Section>
-);
+  );
+};
 
 /* ---------------- Un espace pour chaque profil ---------------- */
 
-export const HomeSpaces: React.FC<{ onAction: (action: SpaceAction) => void }> = ({ onAction }) => (
+export const HomeSpaces: React.FC<{ onAction: (action: SpaceAction) => void }> = ({ onAction }) => {
+  const sec = useHomeSection("spaces");
+  const config = useSystemConfig();
+  const spaces = SPACES.filter((s) => s.action === "register" || isTabOpen(config, s.action));
+  if (!sec.enabled) return null;
+  return (
   <Section
     id="home-spaces-title"
-    title="Un espace pour chaque profil"
-    subtitle="Client, professionnel, vendeur, formateur, ambassadeur ou partenaire : chacun dispose de son tableau de bord et ne voit que ses propres données."
+    title={sec.title || "Un espace pour chaque profil"}
+    subtitle={
+      sec.subtitle ||
+      "Client, professionnel, vendeur, formateur, ambassadeur ou partenaire : chacun dispose de son tableau de bord et ne voit que ses propres données."
+    }
   >
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {SPACES.map((s, i) => (
+      {spaces.map((s, i) => (
         <RevealItem key={s.title} index={i}>
           <button
             type="button"
@@ -111,12 +134,21 @@ export const HomeSpaces: React.FC<{ onAction: (action: SpaceAction) => void }> =
       ))}
     </ul>
   </Section>
-);
+  );
+};
 
 /* ---------------- Pourquoi SEN AURA TECH ? ---------------- */
 
-export const HomeWhy: React.FC = () => (
-  <Section id="home-why-title" title={<>Pourquoi choisir SEN <span className="text-gold-700">AURA</span> TECH ?</>} subtitle="Depuis le Sénégal, pour l'Afrique : des solutions pensées pour les réalités du terrain." tinted>
+export const HomeWhy: React.FC = () => {
+  const sec = useHomeSection("why");
+  if (!sec.enabled) return null;
+  return (
+  <Section
+    id="home-why-title"
+    title={sec.title || <>Pourquoi choisir SEN <span className="text-gold-700">AURA</span> TECH ?</>}
+    subtitle={sec.subtitle || "Depuis le Sénégal, pour l'Afrique : des solutions pensées pour les réalités du terrain."}
+    tinted
+  >
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {REASONS.map((r, i) => (
         <RevealItem key={r.title} index={i} className="flex flex-col items-center px-2 text-center">
@@ -127,7 +159,8 @@ export const HomeWhy: React.FC = () => (
       ))}
     </ul>
   </Section>
-);
+  );
+};
 
 /* ---------------- Témoignages (vrais avis saisis dans l'admin) ---------------- */
 
@@ -165,8 +198,11 @@ export const HomeTestimonials: React.FC = () => {
 
 /* ---------------- Questions fréquentes ---------------- */
 
-export const HomeFaq: React.FC = () => (
-  <Section id="home-faq-title" title="Questions fréquentes" subtitle="L'essentiel pour bien démarrer.">
+export const HomeFaq: React.FC = () => {
+  const sec = useHomeSection("faq");
+  if (!sec.enabled) return null;
+  return (
+  <Section id="home-faq-title" title={sec.title || "Questions fréquentes"} subtitle={sec.subtitle || "L'essentiel pour bien démarrer."}>
     <ul className="mx-auto mt-8 max-w-3xl space-y-3">
       {FAQ.map((f, i) => (
         <RevealItem key={f.q} index={i} distance={16}>
@@ -182,3 +218,4 @@ export const HomeFaq: React.FC = () => (
     </ul>
   </Section>
 );
+};

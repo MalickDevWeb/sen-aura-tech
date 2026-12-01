@@ -3,7 +3,8 @@
  * bouton compact dans la barre du tableau de bord, liste des profils dans une Dialog.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { ChevronDown, User, ShoppingBag, Briefcase, GraduationCap, ShieldCheck, Users, Plus, Check, ArrowRight, Loader2 } from "lucide-react";
+import { ChevronDown, User, ShoppingBag, Briefcase, GraduationCap, ShieldCheck, Users, Plus, Check, ArrowRight, Loader2, Handshake } from "lucide-react";
+import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import { store } from "@/shared/state/store";
 import { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
@@ -16,6 +17,9 @@ interface ProfileSwitcherProps {
   /** Conservé pour compatibilité (l'ancienne liste déroulante) */
   align?: "left" | "right";
   className?: string;
+  /** Compte relié à une fiche partenaire : affiche l'Espace Partenaire dans la liste */
+  partnerAvailable?: boolean;
+  onOpenPartner?: () => void;
 }
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -29,7 +33,8 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const SUB_LABEL: Record<string, string> = { TRIAL: "Essai gratuit", ACTIVE: "Actif", PENDING_PAYMENT: "En attente de validation", EXPIRED: "Expiré" };
 
-export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivationModal, compact = false, className = "" }) => {
+export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivationModal, compact = false, className = "", partnerAvailable = false, onOpenPartner }) => {
+  const partnerOn = usePartnerSpace();
   const [open, setOpen] = useState(false);
   const [currentRole, setCurrentRole] = useState<ProfileType>((store.currentUser.role as ProfileType) || "CLIENT");
   const [switching, setSwitching] = useState<ProfileType | null>(null);
@@ -46,8 +51,9 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivati
   }, []);
 
   const profiles = store.currentUser.profiles || {};
-  const meta = PROFILES_METADATA[currentRole] || PROFILES_METADATA.CLIENT;
-  const CurrentIcon = ICONS[currentRole] ?? User;
+  const inPartner = partnerAvailable && partnerOn && currentRole === "CLIENT";
+  const meta = inPartner ? { title: "Partenaire" } : PROFILES_METADATA[currentRole] || PROFILES_METADATA.CLIENT;
+  const CurrentIcon = inPartner ? Handshake : ICONS[currentRole] ?? User;
 
   const roles: ProfileType[] = ["CLIENT", "VENDEUR", "PROFESSIONAL", "FORMATEUR"];
   if (store.currentUser.role === "ADMIN" || store.currentUser.id === "admin") roles.push("ADMIN");
@@ -59,6 +65,11 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivati
   };
 
   const handleSwitch = async (role: ProfileType) => {
+    setPartnerSpace(false);
+    if (role === currentRole) {
+      setOpen(false);
+      return;
+    }
     setSwitching(role);
     setError("");
     const ok = await store.switchProfile(role).catch(() => false);
@@ -91,7 +102,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivati
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-bold text-navy-900">{meta.title}</span>
-            {!compact && <span className="block truncate text-[12px] text-ink-500">{statusText(currentRole)}</span>}
+            {!compact && <span className="block truncate text-[12px] text-ink-500">{inPartner ? "Partenaire officiel" : statusText(currentRole)}</span>}
           </span>
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 text-ink-500" aria-hidden="true" />
@@ -115,7 +126,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivati
           {roles.map((role) => {
             const m = PROFILES_METADATA[role];
             const Icon = ICONS[role] ?? User;
-            const active = currentRole === role;
+            const active = currentRole === role && !inPartner;
             const created = role === "CLIENT" || !!profiles[role]?.active;
             const requested = !created && !!profiles[role]?.subscription;
             return (
@@ -124,6 +135,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivati
                   type="button"
                   onClick={() => {
                     if (active) close();
+                    else if (role === currentRole) void handleSwitch(role);
                     else if (created || requested) void handleSwitch(role);
                     else activate(role);
                   }}
@@ -161,6 +173,36 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({ onOpenActivati
               </li>
             );
           })}
+          {partnerAvailable && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  if (!inPartner) onOpenPartner?.();
+                }}
+                aria-current={inPartner ? "true" : undefined}
+                className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${inPartner ? "border-navy-900 bg-navy-50" : "border-ink-100 bg-white hover:bg-ink-50"}`}
+              >
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${inPartner ? "bg-navy-900 text-gold-500" : "bg-ink-100 text-navy-700"}`}>
+                  <Handshake className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-bold text-navy-900">Partenaire</span>
+                  <span className="block truncate text-[12.5px] text-ink-600">Badge, projets apportés, commissions</span>
+                </span>
+                {inPartner ? (
+                  <Badge tone="navy">
+                    <Check className="h-3 w-3" /> Actif
+                  </Badge>
+                ) : (
+                  <span className="flex items-center gap-1 text-[13px] font-semibold text-navy-900">
+                    Ouvrir <ArrowRight className="h-4 w-4" />
+                  </span>
+                )}
+              </button>
+            </li>
+          )}
         </ul>
       </Dialog>
     </div>

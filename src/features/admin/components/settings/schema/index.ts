@@ -4,6 +4,7 @@ import { brandingSection, contactsSection, leadershipSection, legalSection, soci
 import { showcaseSection, weeklySolutionsSection } from "./showcase";
 import { commissionsSection, financeSection, logisticsSection, paymentsSection, promosSection } from "./business";
 import { academySection, notificationsSection, securitySection } from "./platform";
+import { homeSectionsSection, modulesSection } from "./pilotage";
 
 export interface SectionGroup {
   label: string;
@@ -11,10 +12,11 @@ export interface SectionGroup {
 }
 
 export const SETTINGS_GROUPS: SectionGroup[] = [
+  { label: "Pilotage", sections: [securitySection, modulesSection, homeSectionsSection] },
   { label: "Identité", sections: [brandingSection, contactsSection, legalSection, socialsSection] },
   { label: "Site public", sections: [showcaseSection, weeklySolutionsSection, leadershipSection] },
   { label: "Commerce", sections: [commissionsSection, financeSection, paymentsSection, promosSection, logisticsSection] },
-  { label: "Plateforme", sections: [academySection, notificationsSection, securitySection] },
+  { label: "Plateforme", sections: [academySection, notificationsSection] },
 ];
 
 export const SETTINGS_SECTIONS: SectionDef[] = SETTINGS_GROUPS.flatMap((g) => g.sections);

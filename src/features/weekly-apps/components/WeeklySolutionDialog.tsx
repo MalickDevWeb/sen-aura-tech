@@ -57,7 +57,7 @@ export const WeeklySolutionDialog: React.FC<WeeklySolutionDialogProps> = ({ item
             <img src={images[active]} alt={`${item.title} — visuel ${active + 1}`} className="h-full w-full object-cover" />
           </div>
           {images.length > 1 && (
-            <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Galerie">
+            <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Galerie">
               {images.map((src, i) => (
                 <li key={src} className="shrink-0">
                   <button

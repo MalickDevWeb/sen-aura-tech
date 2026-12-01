@@ -14,7 +14,7 @@ export interface TabItem<T extends string = string> {
 
 export function Tabs<T extends string>({ items, value, onChange, className = "" }: { items: TabItem<T>[]; value: T; onChange: (id: T) => void; className?: string }) {
   return (
-    <div role="tablist" className={`flex gap-1 overflow-x-auto border-b border-ink-200 ${className}`}>
+    <div role="tablist" className={`no-scrollbar flex gap-1 overflow-x-auto border-b border-ink-200 ${className}`}>
       {items.map((t) => {
         const active = t.id === value;
         return (
@@ -42,7 +42,7 @@ export function Tabs<T extends string>({ items, value, onChange, className = "" 
 /* ---------------- Chips (filtres rapides) ---------------- */
 export function Chips<T extends string>({ items, value, onChange, className = "" }: { items: TabItem<T>[]; value: T; onChange: (id: T) => void; className?: string }) {
   return (
-    <div className={`flex gap-2 overflow-x-auto pb-1 ${className}`}>
+    <div className={`no-scrollbar flex gap-2 overflow-x-auto pb-1 ${className}`}>
       {items.map((c) => (
         <button
           key={c.id}

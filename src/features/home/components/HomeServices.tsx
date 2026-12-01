@@ -1,24 +1,29 @@
 import React from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { SERVICE_LINKS } from "@/shared/layouts/public/site-nav";
+import { useOpenServiceLinks } from "@/shared/layouts/public/site-nav";
 import { IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { SERVICE_DETAILS } from "../content";
+import { useHomeSection } from "../useHomeSection";
 
 /**
  * Les 6 pôles : icône et libellé viennent de SERVICE_LINKS (source unique, mêmes icônes que le menu et les pages),
  * description et avantages de ../content.
  */
-export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavigate }) => (
+export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavigate }) => {
+  const services = useOpenServiceLinks();
+  const sec = useHomeSection("services");
+  if (!sec.enabled || services.length === 0) return null;
+  return (
   <section id="services" aria-labelledby="home-services-title" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-12 sm:px-8 lg:pt-16">
     <Reveal>
       <SectionHeading
-        title={<span id="home-services-title">Nos 6 pôles d'expertise</span>}
-        subtitle="Projet numérique, installation technique, conseil, formation, professionnels et matériel : tout au même endroit."
+        title={<span id="home-services-title">{sec.title || (services.length === 6 ? "Nos 6 pôles d'expertise" : "Nos pôles d'expertise")}</span>}
+        subtitle={sec.subtitle || "Projet numérique, installation technique, conseil, formation, professionnels et matériel : tout au même endroit."}
       />
     </Reveal>
 
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-      {SERVICE_LINKS.map((s, i) => {
+      {services.map((s, i) => {
         const detail = SERVICE_DETAILS[s.tab];
         return (
           <RevealItem key={s.tab} index={i}>
@@ -54,3 +59,4 @@ export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
     </ul>
   </section>
 );
+};

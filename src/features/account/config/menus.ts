@@ -39,11 +39,20 @@ import {
   LogOut,
   LayoutGrid,
   Handshake,
+  BadgeCheck,
+  FolderKanban,
+  Power,
 } from "lucide-react";
 import type { DashboardMenuItem } from "@/shared/layouts/dashboard/DashboardLayout";
 import type { UserRole } from "@/services/api/contracts";
 
-export type MenuAction = "action:activate_pro" | "action:ambassador" | "action:ambassador_page" | "action:leave_ambassador";
+export type MenuAction =
+  | "action:activate_pro"
+  | "action:ambassador"
+  | "action:ambassador_page"
+  | "action:leave_ambassador"
+  | "action:partner"
+  | "action:leave_partner";
 
 export interface RoleMenuConfig {
   /** Libellé de l'espace (barre supérieure) */
@@ -113,6 +122,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     roleLabel: "Administrateur",
     items: [
       { id: "overview", label: "Tableau de bord", icon: LayoutDashboard },
+      { id: "control", label: "Pilotage du site", icon: Power },
       { id: "quotes", label: "Devis & projets", icon: FileText },
       { id: "users", label: "Comptes & rôles", icon: Users },
       { id: "spaces", label: "Parcourir les espaces", icon: LayoutGrid },
@@ -154,3 +164,20 @@ export function withBadges(items: DashboardMenuItem[], badges: Record<string, nu
     return n ? { ...item, badge: n } : item;
   });
 }
+
+/** Espace Partenaire (compte relié à une fiche partenaire) — ouvert depuis le sélecteur d'espace ou le menu Client. */
+export const PARTNER_MENU: RoleMenuConfig = {
+  spaceLabel: "Espace Partenaire",
+  roleLabel: "Partenaire officiel",
+  items: [
+    { id: "overview", label: "Tableau de bord", icon: LayoutDashboard },
+    { id: "badge", label: "Mon badge partenaire", icon: BadgeCheck },
+    { id: "projects", label: "Mes projets", icon: FolderKanban },
+    { id: "payouts", label: "Commissions & retraits", icon: Wallet },
+    { id: "security", label: "Sécurité du compte", icon: ShieldCheck },
+  ],
+  secondary: [{ id: "action:leave_partner", label: "Espace client", icon: LogOut }],
+};
+
+/** Raccourci ajouté au menu Client d'un compte partenaire */
+export const PARTNER_SHORTCUT: DashboardMenuItem = { id: "action:partner", label: "Espace partenaire", icon: Handshake };

@@ -4,7 +4,7 @@ import { Button, Container, Input, PageHero, PhoneInput, Select, Textarea, cardC
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { longText, personName, phoneSN, shortText, useValidatedForm, z } from "@/shared/validation";
 import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
-import { CONTACT_INFO, SERVICE_LINKS, SOCIAL_LINKS, whatsappLink } from "@/shared/layouts/public/site-nav";
+import { CONTACT_INFO, SOCIAL_LINKS, useOpenServiceLinks, whatsappLink } from "@/shared/layouts/public/site-nav";
 
 /**
  * Formulaire de contact. Pas d'API publique de contact : la demande part sur WhatsApp (ou par e-mail),
@@ -19,6 +19,7 @@ const contactSchema = z.object({
 type ContactValues = z.output<typeof contactSchema>;
 
 export const ContactPage: React.FC = () => {
+  const openServices = useOpenServiceLinks();
   const { navigate } = useSiteNav();
   const [form, setForm] = useState({ name: "", phone: "", service: "", message: "" });
   const [sent, setSent] = useState(false);
@@ -124,7 +125,7 @@ export const ContactPage: React.FC = () => {
             onChange={set("service")}
             error={errors.service}
             placeholder="Choisir (facultatif)"
-            options={SERVICE_LINKS.map((s) => ({ value: s.label, label: s.label }))}
+            options={openServices.map((s) => ({ value: s.label, label: s.label }))}
           />
           <Textarea
             label="Votre message"

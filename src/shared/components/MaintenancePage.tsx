@@ -30,7 +30,8 @@ export const MaintenanceFrame: React.FC<{ children: React.ReactNode; aside?: Rea
   </div>
 );
 
-export const MaintenancePage: React.FC<{ message?: string; estimatedDate?: string }> = ({ message, estimatedDate }) => {
+/** `onAdminLogin` : lien discret « Accès administrateur » (l'équipe garde l'accès pendant la maintenance). */
+export const MaintenancePage: React.FC<{ message?: string; estimatedDate?: string; onAdminLogin?: () => void }> = ({ message, estimatedDate, onAdminLogin }) => {
   const { contacts } = useSystemConfig();
   const reopen = formatReopenDate(estimatedDate);
   const whatsapp = contacts?.whatsapp?.trim();
@@ -76,6 +77,13 @@ export const MaintenancePage: React.FC<{ message?: string; estimatedDate?: strin
           </p>
         )}
       </section>
+      {onAdminLogin && (
+        <p className="mt-6 text-center">
+          <button type="button" onClick={onAdminLogin} className="text-[12.5px] font-semibold text-ink-500 underline-offset-4 hover:text-navy-900 hover:underline">
+            Accès administrateur
+          </button>
+        </p>
+      )}
     </MaintenanceFrame>
   );
 };

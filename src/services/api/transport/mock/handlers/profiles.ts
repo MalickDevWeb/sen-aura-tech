@@ -6,7 +6,7 @@ import type { ProfileType, UserRole } from "../../../contract/types";
 import { audit, commit, newId, type MockProfileRow } from "../db";
 import { fail, ok, type MockRoute } from "../router";
 import { signMockToken } from "../session";
-import { isObject, str } from "./shared";
+import { isObject, REGISTRATIONS_CLOSED, registrationsOpen, str } from "./shared";
 
 const PROFILE_TYPES: MockProfileRow["profile_type"][] = ["VENDEUR", "PROFESSIONAL", "FORMATEUR", "AMBASSADOR"];
 
@@ -29,6 +29,7 @@ export const profileRoutes: MockRoute[] = [
       if ((["CLIENT", "ADMIN"] as string[]).includes(type)) return fail(400, "Ce profil ne nécessite pas d'abonnement.");
       if (!PROFILE_TYPES.includes(type)) return fail(400, "Type de profil invalide.");
       if (!str(subscription.planId, 100) || !str(subscription.planName)) return fail(400, "Formule d'abonnement invalide.");
+      if (!registrationsOpen(ctx.db, type === "FORMATEUR" ? "FORMATEUR" : type === "AMBASSADOR" ? "AMBASSADOR" : "PRO")) return fail(403, REGISTRATIONS_CLOSED);
 
       const userId = ctx.user!.id;
       const now = new Date().toISOString();

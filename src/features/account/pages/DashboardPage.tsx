@@ -19,7 +19,9 @@ import { ActivateProfileModal } from "../components/ActivateProfileModal";
 import { CurrencyToggle, AiAssistantButton } from "../components/DashboardTopbarActions";
 import { DashboardLayout } from "@/shared/layouts/dashboard/DashboardLayout";
 import { usePrivateShell } from "@/shared/layouts/dashboard/PrivateShellContext";
-import { ROLE_MENUS, withBadges } from "../config/menus";
+import { PARTNER_MENU, PARTNER_SHORTCUT, ROLE_MENUS, withBadges } from "../config/menus";
+import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
+import { UserSecurityTab } from "@/features/auth";
 import { useClientDashboard } from "@/features/client";
 import { useMyEnrollments } from "@/features/academy";
 import { UserRole } from "@/services/api/contracts";
@@ -30,8 +32,7 @@ import { useDashboardAuth } from "../hooks/useDashboardAuth";
 import { useDashboardProAccess } from "../hooks/useDashboardProAccess";
 import { useDashboardTabs } from "../hooks/useDashboardTabs";
 import { usePartnerAccess } from "../hooks/usePartnerAccess";
-import { PartnerSpacePanel } from "@/features/partners";
-import { Handshake } from "lucide-react";
+import { PartnerSpacePanel, type PartnerSection } from "@/features/partners";
 import { useDashboardData } from "../hooks/useDashboardData";
 import { ROLE_DESCRIPTIONS } from "../constants/dashboard.constants";
 
@@ -61,7 +62,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const shell = usePrivateShell();
   const { proBannerState, isRoleActive, setProRoleActivations } = useDashboardProAccess(role);
   const tabs = useDashboardTabs(role);
-  const isPartner = usePartnerAccess(store.currentUser.id, isLoggedIn && role === "CLIENT");
+  const isPartner = usePartnerAccess(store.currentUser.id, isLoggedIn);
+  // Espace Partenaire : choisi dans le sélecteur d'espace (compte Client relié à une fiche partenaire)
+  const partnerSpaceOn = usePartnerSpace();
+  const inPartnerSpace = role === "CLIENT" && isPartner && partnerSpaceOn;
+  const [partnerTab, setPartnerTab] = useState<PartnerSection | "security">("overview");
   const data = useDashboardData(role);
   const client = useClientDashboard();
   const myEnrollments = useMyEnrollments();
@@ -104,7 +109,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const goToPublic = shell?.onNavigateToPublic ?? (() => onNavigate?.("home"));
 
   // ---- Menu du rôle (config/menus.ts) + onglet actif ----
-  const menu = ROLE_MENUS[role] ?? ROLE_MENUS.CLIENT;
+  const menu = inPartnerSpace ? PARTNER_MENU : ROLE_MENUS[role] ?? ROLE_MENUS.CLIENT;
   const tabState: Record<UserRole, [string, (tab: string) => void]> = {
     CLIENT: [tabs.clientTab, tabs.setClientTab],
     PROFESSIONAL: [tabs.proTab, tabs.setProTab],
@@ -113,7 +118,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     ADMIN: [tabs.adminTab, tabs.setAdminTab],
     AMBASSADOR: [tabs.ambassadorTab, tabs.setAmbassadorTab],
   };
-  const [activeTab, setActiveTab] = tabState[role] ?? tabState.CLIENT;
+  const [activeTab, setActiveTab] = inPartnerSpace
+    ? ([partnerTab, (t: string) => setPartnerTab(t as PartnerSection | "security")] as [string, (tab: string) => void])
+    : tabState[role] ?? tabState.CLIENT;
 
   // Compteurs réels affichés en badge dans le menu (aucun chiffre inventé)
   const badgesByRole: Record<UserRole, Record<string, number | undefined>> = {
@@ -129,11 +136,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     ADMIN: { quotes: adminQuotes.length },
     AMBASSADOR: {},
   };
-  // Partenaire enregistré : entrée dédiée dans l'espace Client (pas de rôle « Partenaire » pour l'instant)
-  const roleItems = role === "CLIENT" && isPartner ? [...menu.items.slice(0, -1), { id: "partner", label: "Espace partenaire", icon: Handshake }, ...menu.items.slice(-1)] : menu.items;
-  const menuItems = withBadges(roleItems, badgesByRole[role] ?? {});
+  const menuItems = inPartnerSpace ? menu.items : withBadges(menu.items, badgesByRole[role] ?? {});
+  // Compte partenaire dans l'espace Client : raccourci vers l'Espace Partenaire
+  const secondaryItems = role === "CLIENT" && isPartner && !inPartnerSpace ? [PARTNER_SHORTCUT, ...(menu.secondary ?? [])] : menu.secondary;
 
   const handleLogout = () => {
+    setPartnerSpace(false);
     store.logout();
     goToPublic();
   };
@@ -157,6 +165,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           onNavigate?.("ambassadeur");
         });
         return;
+      case "action:partner":
+        setPartnerTab("overview");
+        if (role === "CLIENT") setPartnerSpace(true);
+        else void store.switchRole("CLIENT").then((ok) => ok && setPartnerSpace(true));
+        return;
+      case "action:leave_partner":
+        setPartnerSpace(false);
+        return;
       case "action:leave_ambassador":
         store.switchRole("CLIENT");
         onNavigate?.("home");
@@ -173,7 +189,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       user={{ name: store.currentUser.fullName || "Utilisateur", avatarUrl: store.currentUser.avatar, roleLabel: menu.roleLabel }}
       spaceLabel={menu.spaceLabel}
       menu={menuItems}
-      secondaryMenu={menu.secondary}
+      secondaryMenu={secondaryItems}
       activeId={activeTab}
       onSelect={handleSelect}
       onLogout={handleLogout}
@@ -183,7 +199,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       topbarActions={
         <>
           <div className="w-60">
-            <ProfileSwitcher onOpenActivationModal={handleOpenActivationModal} compact align="right" />
+            <ProfileSwitcher onOpenActivationModal={handleOpenActivationModal} compact align="right" partnerAvailable={isPartner} onOpenPartner={() => handleSelect("action:partner")} />
           </div>
           {currencyToggle}
           {shell && <AiAssistantButton onClick={shell.onOpenAiDrawer} />}
@@ -191,7 +207,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       }
       drawerExtra={
         <div className="space-y-3">
-          <ProfileSwitcher onOpenActivationModal={handleOpenActivationModal} compact={false} />
+          <ProfileSwitcher onOpenActivationModal={handleOpenActivationModal} compact={false} partnerAvailable={isPartner} onOpenPartner={() => handleSelect("action:partner")} />
           {currencyToggle}
         </div>
       }
@@ -203,7 +219,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         setConfirmConfig={setConfirmConfig} 
       />
 
-      {role === "CLIENT" && (
+      {inPartnerSpace &&
+        (partnerTab === "security" ? (
+          <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />
+        ) : (
+          <PartnerSpacePanel section={partnerTab} onNavigate={setPartnerTab} />
+        ))}
+
+      {role === "CLIENT" && !inPartnerSpace && (
         <ClientDashboard
           clientTab={tabs.clientTab} setClientTab={tabs.setClientTab}
           currency={currency} onNavigate={onNavigate}
@@ -213,7 +236,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
       )}
 
-      {role === "CLIENT" && isPartner && tabs.clientTab === "partner" && <PartnerSpacePanel />}
 
       {role === "PROFESSIONAL" && isRoleActive("PROFESSIONAL") && (
         <ProDashboard

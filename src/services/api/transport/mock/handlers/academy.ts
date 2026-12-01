@@ -138,6 +138,12 @@ function trainerProfileRow(data: MockDbData, userId: string) {
   return data.profiles.find((p) => p.user_id === userId && p.profile_type === "FORMATEUR");
 }
 
+/** Réglage Academy (Admin → Paramètres → Academy et certificats), sinon la valeur par défaut. */
+function academySetting<T>(data: MockDbData, key: string, fallback: T): T {
+  const v = (data.config?.site as { academy?: Record<string, unknown> } | null)?.academy?.[key];
+  return v === undefined || v === null || v === "" ? fallback : (v as T);
+}
+
 /** Titre imprimé sous la signature : celui que le formateur emploie dans sa présentation (rien n'est deviné). */
 function instructorTitleOf(data: MockDbData, ownerId?: string): string {
   const bio = String((ownerId && trainerProfileRow(data, ownerId)?.bio) || "");
@@ -548,6 +554,15 @@ const ROUTES: MockRoute[] = [
       if (found.enrollment.certificateId) return fail(409, "Certificat déjà délivré : la progression ne peut plus être modifiée.");
       found.enrollment.progressPercent = v.data.progressPercent;
       audit(ctx.user!.id, "ENROLLMENT_PROGRESS", found.enrollment.id, String(v.data.progressPercent));
+      // Réglage Academy « Délivrance automatique » : certificat créé dès 100 % de progression
+      const e = found.enrollment;
+      if (academySetting(ctx.db, "autoIssueCertificatesOn100Percent", true) && !checkCertificateIssue(e.progressPercent, e.certificateId)) {
+        e.certificateId = nextCertificateNumber(ctx.db);
+        e.certificateIssuedAt = new Date().toISOString();
+        e.certificateMention = "Formation validée";
+        e.certificateIssuedBy = ctx.user!.id;
+        audit(ctx.user!.id, "CERTIFICATE_ISSUED", e.certificateId, `${e.id} (automatique)`);
+      }
       commit();
       return ok({ enrollment: toTrainerEnrollment(found.enrollment, ctx.db) });
     },

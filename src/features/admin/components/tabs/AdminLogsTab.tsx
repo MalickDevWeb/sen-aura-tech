@@ -67,9 +67,50 @@ const DETAIL_CODES: Record<string, string> = {
   REFUSE: "refusé",
   PAYE: "payé",
   REJETE: "rejeté",
+  CONFIRMEE: "confirmée",
+  ACCEPTEE: "acceptée",
+  EN_ROUTE: "en route",
+  SUR_SITE: "sur site",
+  TRAVAUX_EN_COURS: "travaux en cours",
+  TERMINEE: "terminée",
+  DISPONIBLE: "disponible",
+  EN_ETUDE: "en étude",
+  PROPOSITION_ENVOYEE: "proposition envoyée",
+  GRATUIT: "gratuit",
+  BROUILLON: "brouillon",
+  PUBLIE: "publié",
 };
+/** Champs modifiés (liste technique « title,category,… ») → libellés lisibles. */
+const FIELD_LABELS: Record<string, string> = {
+  title: "titre",
+  category: "catégorie",
+  level: "niveau",
+  description: "description",
+  duration: "durée",
+  durationHours: "durée",
+  priceFCFA: "prix",
+  mediaType: "type de média",
+  mainMediaUrl: "média principal",
+  attachmentImages: "images",
+  curriculum: "programme",
+  status: "statut",
+  name: "nom",
+  fullName: "nom",
+  phone: "téléphone",
+  email: "e-mail",
+  region: "ville",
+  bio: "présentation",
+  skills: "compétences",
+  stock: "stock",
+  images: "images",
+  role: "rôle",
+};
+const humanizeFields = (text: string) =>
+  /^[a-zA-Z]+(\s*,\s*[a-zA-Z]+)+$/.test(text.trim())
+    ? `Champs modifiés : ${[...new Set(text.split(",").map((f) => FIELD_LABELS[f.trim()] ?? f.trim()))].join(", ")}`
+    : text;
 const humanizeDetail = (text?: string) =>
-  (text || "").replace(/\b[A-Z][A-Z_]{2,}\b/g, (code) => DETAIL_CODES[code] ?? code).replace(/\b(\d{4,}) FCFA\b/g, (_, n: string) => `${Number(n).toLocaleString("fr-FR")} FCFA`);
+  humanizeFields(text || "").replace(/\b[A-Z][A-Z_]{2,}\b/g, (code) => DETAIL_CODES[code] ?? code).replace(/\b(\d{4,}) FCFA\b/g, (_, n: string) => `${Number(n).toLocaleString("fr-FR")} FCFA`);
 
 const auditCategory = (action: string) => AUDIT_CATEGORIES.find(([re]) => re.test(action))?.[1] ?? "Autre";
 
@@ -79,15 +120,20 @@ const auditColumns: DataTableColumn<AuditEntryDTO>[] = [
     header: "Action",
     primary: true,
     render: (e) => (
-      <span className="block min-w-0">
+      <span className="block min-w-0 max-w-[30rem]">
         <span className="block font-semibold text-navy-900">{AUDIT_ACTION_LABELS[e.action] ?? e.action}</span>
-        <span className="block truncate text-[12.5px] text-ink-600">
-          {[e.targetName ? `Cible : ${e.targetName}` : "", humanizeDetail(e.details)].filter(Boolean).join(" · ") || "—"}
-        </span>
+        {(() => {
+          const detail = [e.targetName ? `Cible : ${e.targetName}` : "", humanizeDetail(e.details)].filter(Boolean).join(" · ") || "—";
+          return (
+            <span className="block truncate text-[12.5px] text-ink-600" title={detail}>
+              {detail}
+            </span>
+          );
+        })()}
       </span>
     ),
   },
-  { key: "actor", header: "Par", render: (e) => e.actorName || e.actorId },
+  { key: "actor", header: "Par", className: "whitespace-nowrap", render: (e) => e.actorName || e.actorId },
   { key: "type", header: "Type", render: (e) => <Badge tone={auditTone(e.action)}>{auditCategory(e.action)}</Badge> },
   {
     key: "date",

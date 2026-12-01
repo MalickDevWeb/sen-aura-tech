@@ -22,7 +22,14 @@ const fmtDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR
  * Espace partenaire : SES projets, commissions et retraits (cloisonné par le serveur).
  * À placer dans le tableau de bord d'un compte relié à une fiche partenaire (GET /api/partners/me).
  */
-export const PartnerSpacePanel: React.FC = () => {
+export type PartnerSection = "overview" | "badge" | "projects" | "payouts";
+
+/**
+ * `section` : partie affichée par l'Espace Partenaire (menu) ; sans valeur, tout est affiché sur une page.
+ * `onNavigate` : liens « Voir tout » vers une autre section.
+ */
+export const PartnerSpacePanel: React.FC<{ section?: PartnerSection; onNavigate?: (section: PartnerSection) => void }> = ({ section, onNavigate }) => {
+  const show = (s: PartnerSection) => !section || section === s;
   const [partner, setPartner] = useState<PartnerDTO | null>(null);
   const [stats, setStats] = useState<PartnerStatsDTO | null>(null);
   const [projects, setProjects] = useState<PartnerProjectDTO[]>([]);
@@ -97,8 +104,11 @@ export const PartnerSpacePanel: React.FC = () => {
 
   const pendingPayout = payouts.some((p) => p.status === "EN_ATTENTE");
 
+  const projectList = section === "overview" ? projects.slice(0, 3) : projects;
+
   return (
     <div className="space-y-6">
+      {show("overview") && (
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -111,15 +121,18 @@ export const PartnerSpacePanel: React.FC = () => {
           <StatusBadge status={partner.status} />
         </div>
       </Card>
+      )}
 
       {loadError && <Notice tone="warning">{loadError}</Notice>}
 
-      <Card>
-        <CardHeader title="Mon badge partenaire" />
-        <PartnerBadgeCard partner={partner} />
-      </Card>
+      {show("badge") && (
+        <Card>
+          <CardHeader title="Mon badge partenaire" />
+          <PartnerBadgeCard partner={partner} />
+        </Card>
+      )}
 
-      {stats && (
+      {stats && (show("overview") || show("payouts")) && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={<Briefcase className="h-5 w-5" />} value={stats.projectsCount} label="Projets apportés" tone="navy" />
           <StatCard icon={<Banknote className="h-5 w-5" />} value={<PriceDisplay amountFcfa={stats.earnedCommissionFCFA} variant="amount" />} label="Commissions acquises" tone="success" />
@@ -128,13 +141,23 @@ export const PartnerSpacePanel: React.FC = () => {
         </div>
       )}
 
+      {(show("projects") || section === "overview") && (
       <Card>
-        <CardHeader title="Mes projets" />
+        <CardHeader
+          title={section === "overview" ? "Projets récents" : "Mes projets"}
+          action={
+            section === "overview" && projects.length > 3 && onNavigate ? (
+              <button type="button" onClick={() => onNavigate("projects")} className="text-[13.5px] font-semibold text-navy-900 hover:text-gold-700">
+                Voir tout →
+              </button>
+            ) : undefined
+          }
+        />
         {projects.length === 0 ? (
           <p className="text-[14px] text-ink-500">Aucun projet pour le moment.</p>
         ) : (
           <ul className="divide-y divide-ink-100">
-            {projects.map((p) => (
+            {projectList.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-navy-900">{p.title}</p>
@@ -153,7 +176,9 @@ export const PartnerSpacePanel: React.FC = () => {
           </ul>
         )}
       </Card>
+      )}
 
+      {show("payouts") && (
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Demander un retrait" />
@@ -205,6 +230,7 @@ export const PartnerSpacePanel: React.FC = () => {
           )}
         </Card>
       </div>
+      )}
     </div>
   );
 };

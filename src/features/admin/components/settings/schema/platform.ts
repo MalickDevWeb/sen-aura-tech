@@ -12,7 +12,8 @@ export const academySection: SectionDef = {
   groups: [
     {
       title: "Certificats",
-      note: NOT_WIRED,
+      description:
+        "Le signataire figure sur les certificats d'une formation sans formateur désigné. Le seuil de réussite s'applique aux quiz et évaluations. La délivrance automatique crée le certificat dès 100 % de progression.",
       fields: [
         { kind: "text", path: "academy.certificateSignerName", label: "Nom du signataire" },
         { kind: "text", path: "academy.certificateSignerRole", label: "Fonction du signataire" },
@@ -62,7 +63,7 @@ export const securitySection: SectionDef = {
     },
     {
       title: "Inscriptions",
-      note: NOT_WIRED,
+      description: "Une inscription fermée est refusée par le serveur avec le message « Les inscriptions sont momentanément fermées ».",
       fields: [
         { kind: "toggle", path: "security.allowClientRegistrations", label: "Clients" },
         { kind: "toggle", path: "security.allowProRegistrations", label: "Prestataires pros" },

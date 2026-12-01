@@ -17,6 +17,7 @@ import {
   AdminPartnersTab,
 } from "./tabs";
 import { type AdminDashboardProps } from "../types";
+import { AdminControlCenterTab } from "./tabs/AdminControlCenterTab";
 
 export type { AdminDashboardProps };
 
@@ -56,6 +57,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
       return <AdminMissionsTab {...props} />;
     case "support":
       return <AdminSupportTab {...props} />;
+    case "control":
+      return <AdminControlCenterTab {...props} />;
     case "settings":
       return <AdminSettingsTab {...(props as any)} />;
     case "security":

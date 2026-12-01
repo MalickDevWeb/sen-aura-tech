@@ -39,17 +39,27 @@ export const showcaseSection: SectionDef = {
       label: "Bandeau d'accueil",
       groups: [
         {
-          title: "Titre principal",
-          description: "Affiché en grand sur la page d'accueil, suivi de « SEN AURA TECH ».",
-          fields: [{ kind: "text", path: "homeShowcase.hero.mainTitleLine1", label: "Début du titre", wide: true, hint: "Vide : le titre par défaut est utilisé." }],
+          title: "Titre, sous-titre et photo",
+          description: "Affichés en haut de la page d'accueil (le titre est suivi de « SEN AURA TECH »).",
+          fields: [
+            { kind: "text", path: "homeShowcase.hero.mainTitleLine1", label: "Début du titre", wide: true, hint: "Vide : le titre par défaut est utilisé." },
+            { kind: "textarea", path: "homeShowcase.hero.subtitle", label: "Sous-titre", rows: 2, wide: true },
+            {
+              kind: "image",
+              path: "homeShowcase.hero.imageUrl",
+              label: "Photo du bandeau",
+              folder: "sen_aura_tech_showcase",
+              shape: "wide",
+              hint: "Vide : photo de Dakar par défaut. Format paysage (au moins 1600 px de large), sujet placé à droite.",
+            },
+          ],
         },
         {
           title: "Autres textes du bandeau",
-          description: "Le sous-titre, les boutons et les chiffres clés sont désormais fixés sur la page.",
+          description: "Ces textes ne sont plus affichés (boutons fixés sur la page).",
           note: NOT_SHOWN,
           fields: [
             { kind: "text", path: "homeShowcase.hero.badgeText", label: "Badge", wide: true },
-            { kind: "textarea", path: "homeShowcase.hero.subtitle", label: "Sous-titre", rows: 2 },
             { kind: "text", path: "homeShowcase.hero.quoteButtonText", label: "Bouton devis" },
             { kind: "text", path: "homeShowcase.hero.aiButtonText", label: "Bouton assistant IA" },
           ],

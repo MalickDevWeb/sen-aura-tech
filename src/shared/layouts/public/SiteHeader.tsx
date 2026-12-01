@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Globe, Menu, Search, UserRound, X } from "lucide-react";
 import { ICON_STROKE, IconTile } from "@/shared/ui/IconTile";
 import { SatLogo } from "./SatLogo";
-import { MAIN_NAV, isEntryActive, routeSearch } from "./site-nav";
+import { isEntryActive, routeSearch, useOpenNav } from "./site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { store } from "@/shared/state/store";
 import { ThemeToggle } from "@/shared/components/ThemeToggle";
@@ -15,6 +15,7 @@ interface SiteHeaderProps {
 }
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, onOpenAuthModal }) => {
+  const nav = useOpenNav();
   const { currency, setCurrency } = useSiteNav();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -94,7 +95,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
 
         {/* Navigation bureau */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Navigation principale">
-          {MAIN_NAV.map((entry) =>
+          {nav.map((entry) =>
             entry.children ? (
               <div
                 key={entry.label}
@@ -213,7 +214,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
       {mobileOpen && (
         <div className="lg:hidden max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-ink-100 bg-white" data-lenis-prevent>
           <nav className="mx-auto max-w-[1240px] px-5 py-4" aria-label="Navigation mobile">
-            {MAIN_NAV.map((entry) =>
+            {nav.map((entry) =>
               entry.children ? (
                 <details key={entry.label} className="group" open={isEntryActive(entry, activeTab)}>
                   <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-3 text-[16px] font-semibold text-navy-900">

@@ -76,7 +76,8 @@ import { PoleType } from "@/services/api/contracts";
 import { SmoothScrollProvider } from "./providers/SmoothScrollProvider";
 import { MaintenancePage } from "@/shared/components/MaintenancePage";
 import { MaintenanceControlPanel } from "@/features/admin/components/MaintenanceControlPanel";
-import { hydrateSystemConfigFromServer, useSystemConfig } from "@/config/system-config";
+import { hydrateSystemConfigFromServer, isModuleOn, isTabOpen, useSystemConfig } from "@/config/system-config";
+import { ServiceClosedPage } from "@/shared/components/ServiceClosedPage";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { AppErrorBoundary } from "@/shared/components/AppErrorBoundary";
 
@@ -219,6 +220,11 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
   }, []);
 
   const handleOpenQuoteModal = (pole?: PoleType, title?: string) => {
+    // Demandes de devis fermées (Pilotage du site) : le visiteur est dirigé vers la page Contact
+    if (!isModuleOn(config, "quotes")) {
+      setActiveTab("contact");
+      return;
+    }
     if (pole) setQuotePole(pole);
     if (title) setQuoteTitle(title);
     setIsQuoteModalOpen(true);
@@ -269,6 +275,10 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
         <MaintenancePage
           message={config.security.maintenanceMessage}
           estimatedDate={config.security.estimatedReopenDate}
+          onAdminLogin={() => {
+            authStaysOnPage.current = false;
+            setIsAuthModalOpen(true);
+          }}
         />
         <AuthModal
           isOpen={isAuthModalOpen}
@@ -326,6 +336,14 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
           onOpenAuthModal={openAuthToDashboard}
         >
           <Suspense fallback={<PageLoadingFallback />}>
+            {/* Service fermé par l'administration (Pilotage du site) : page d'information ; l'admin garde l'accès */}
+            {!isTabOpen(config, activeTab) && (store.isLoggedIn && store.currentUser.role === "ADMIN" ? (
+              <ServiceClosedPage adminPreview onNavigateHome={() => setActiveTab("home")} onContact={() => setActiveTab("contact")} />
+            ) : (
+              <ServiceClosedPage onNavigateHome={() => setActiveTab("home")} onContact={() => setActiveTab("contact")} />
+            ))}
+            {(isTabOpen(config, activeTab) || (store.isLoggedIn && store.currentUser.role === "ADMIN")) && (
+            <>
             {activeTab === "home" && (
               <HomePage
                 onNavigate={(tab) => setActiveTab(tab)}
@@ -400,6 +418,8 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
             {activeTab === "404" && (
               <NotFoundPage onNavigateHome={() => setActiveTab("home")} />
             )}
+            </>
+            )}
           </Suspense>
         </PublicLayout>
       )}
@@ -420,7 +440,7 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
       />
 
       <AIAssistantDrawer
-        isOpen={isAiDrawerOpen}
+        isOpen={isAiDrawerOpen && isModuleOn(config, "aiAssistant")}
         onClose={() => setIsAiDrawerOpen(false)}
         onOpenQuoteWithPrompt={handleOpenQuoteWithPrompt}
       />

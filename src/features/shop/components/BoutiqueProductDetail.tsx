@@ -74,7 +74,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({ pr
               )}
             </div>
             {media.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto">
+              <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
                 {media.map((m, i) => (
                   <button
                     key={m.url + i}
