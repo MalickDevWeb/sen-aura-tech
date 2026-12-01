@@ -22,6 +22,7 @@ import { usePrivateShell } from "@/shared/layouts/dashboard/PrivateShellContext"
 import { PARTNER_MENU, PARTNER_SHORTCUT, ROLE_MENUS, withBadges } from "../config/menus";
 import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import { UserSecurityTab } from "@/features/auth";
+import { ReceivedReviewsPanel } from "@/features/reviews";
 import { useClientDashboard } from "@/features/client";
 import { useMyEnrollments } from "@/features/academy";
 import { UserRole } from "@/services/api/contracts";
@@ -236,6 +237,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
       )}
 
+
+      {/* Avis clients reçus (prestataire, vendeur, formateur) */}
+      {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") && isRoleActive(role) && activeTab === "reviews" && <ReceivedReviewsPanel />}
 
       {role === "PROFESSIONAL" && isRoleActive("PROFESSIONAL") && (
         <ProDashboard

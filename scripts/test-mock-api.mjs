@@ -108,6 +108,23 @@ if (pending) {
   check((await call("PUT", `/api/quotes/${pending.id}/decision`, { decision: "REFUSE" })).status === 409, "changer d'avis après décision : refusé (409)");
 }
 
+/* ---------------- Avis & fiabilité ---------------- */
+console.log("Avis");
+await login("771000001", "1111");
+const toRate = (await call("GET", "/api/reviews/pending")).data.items;
+check(toRate.length > 0, "le client a des éléments terminés à noter");
+const first = toRate[0];
+const html = await call("POST", "/api/reviews", { subjectType: first.subjectType, subjectId: first.subjectId, rating: 5, comment: "<script>alert(1)</script>" });
+check(html.status === 400 && !!html.data?.fieldErrors?.comment, "commentaire avec HTML : refusé (400)", `${html.status}`);
+check((await call("POST", "/api/reviews", { subjectType: first.subjectType, subjectId: first.subjectId, rating: 9 })).status === 400, "note hors 1–5 : refusée (400)");
+check((await call("POST", "/api/reviews", { subjectType: "MISSION", subjectId: "MIS-005", rating: 5 })).status === 404, "noter l'intervention d'un autre client : refusé (404)");
+check((await call("POST", "/api/reviews", { subjectType: first.subjectType, subjectId: first.subjectId, rating: 4, comment: "Très bien." })).status === 201, "avis valide publié (201)");
+check((await call("POST", "/api/reviews", { subjectType: first.subjectType, subjectId: first.subjectId, rating: 4 })).status === 409, "deuxième avis sur le même élément : refusé (409)");
+check((await call("GET", "/api/admin/reliability")).status === 403, "fiabilité réservée à l'admin (403)");
+await login("771000009", "9999");
+const rel = (await call("GET", "/api/admin/reliability")).data.rows;
+check(rel.length > 0 && rel[0].level === "RISQUE", "admin : le moins fiable est en tête", rel[0]?.level);
+
 /* ---------------- Identité ---------------- */
 console.log("Identité");
 await login("771000001", "1111");

@@ -43,6 +43,7 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 18 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 9 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
+| Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
 | Contenu du site & médias (`contenu`) | `content-service` | `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
 
 ## Comptes TEST (mode démo uniquement)
@@ -1252,6 +1253,60 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Réponse** : ViewAsStopDTO { account (admin), token (admin, neuf) }
 - **Erreurs** : 400 Le jeton n'est pas un jeton « Voir comme » ; 401 Pas de session valide ; 403 L'admin d'origine n'est plus admin ou est suspendu
 - **Notes** : Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Si le jeton a expiré (401), le navigateur restaure la session admin via le cookie.
+
+### `GET /api/reviews/pending`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : connecté
+- **Réponse** : { items: ReviewableItemDTO[] } — interventions / réservations terminées, commandes livrées, formations suivies à ≥ 50 %, pas encore notées
+- **Erreurs** : 401 Pas de session valide
+
+### `GET /api/reviews/mine`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : connecté
+- **Réponse** : { reviews: ReviewDTO[] } — avis donnés par le compte connecté
+- **Erreurs** : 401 Pas de session valide
+
+### `POST /api/reviews`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : connecté
+- **Requête** : reviewCreateSchema { subjectType, subjectId, rating 1–5, criteria?, comment? (600 car. max, sans HTML) }
+- **Réponse** : { review: ReviewDTO } (201)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 L'élément n'appartient pas au client connecté ; 404 Élément introuvable ; 409 Déjà noté, ou pas encore terminé (règle checkReviewable du domaine avis)
+- **Notes** : Recalcule la note publique du professionnel (fiche marketplace : rating, reviewsCount ; formation : rating).
+
+### `GET /api/reviews/received`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : PROFESSIONAL, VENDEUR, FORMATEUR
+- **Réponse** : { reviews: ReviewDTO[] (publiés), summary: ReliabilitySummaryDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `GET /api/admin/reliability`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : ADMIN
+- **Réponse** : { rows: ReliabilityRowDTO[] } — du moins fiable au plus fiable
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `GET /api/admin/reviews`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : ADMIN
+- **Requête** : ?userId= (professionnel noté)
+- **Réponse** : { reviews: ReviewDTO[] } — avis masqués compris
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `PUT /api/admin/reviews/:id/status`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : ADMIN
+- **Requête** : adminReviewStatusSchema { status: PUBLIE | MASQUE }
+- **Réponse** : { review: ReviewDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Avis introuvable
+- **Notes** : Un avis masqué ne compte plus dans la note publique ni dans l'indice de fiabilité.
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.

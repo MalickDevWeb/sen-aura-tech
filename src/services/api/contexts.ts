@@ -22,7 +22,8 @@ export type BoundedContext =
   | "ambassadeurs"
   | "partenaires"
   | "support"
-  | "contenu";
+  | "contenu"
+  | "avis";
 
 export interface ContextInfo {
   /** Nom lisible */
@@ -74,6 +75,11 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     service: "support-service",
     prefixes: ["/api/tickets", "/api/email", "/api/whatsapp", "/api/notifications", "/api/documents", "/api/invoices", "/api/ai", "/api/community"],
   },
+  avis: {
+    label: "Avis clients & fiabilité",
+    service: "reviews-service",
+    prefixes: ["/api/reviews", "/api/admin/reliability", "/api/admin/reviews"],
+  },
   contenu: {
     label: "Contenu du site & médias",
     service: "content-service",
@@ -110,6 +116,7 @@ const SERVICE_URLS: Record<BoundedContext, string | undefined> = {
   partenaires: process.env.NEXT_PUBLIC_API_URL_PARTENAIRES,
   support: process.env.NEXT_PUBLIC_API_URL_SUPPORT,
   contenu: process.env.NEXT_PUBLIC_API_URL_CONTENU,
+  avis: process.env.NEXT_PUBLIC_API_URL_AVIS,
 };
 
 /** Adresse de base du service qui sert cette route (sans « / » final). */

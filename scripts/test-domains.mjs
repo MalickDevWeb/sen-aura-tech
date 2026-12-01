@@ -96,5 +96,19 @@ check(!!dv.checkProposal("VALIDE") && dv.checkProposal("PROPOSITION_ENVOYEE") ==
 check(dv.checkClientCancellation("EN_ATTENTE") === null && !!dv.checkClientCancellation("EN_ETUDE"), "annulation seulement avant étude");
 check(dv.isDuplicateQuote({ userId: "u", serviceTitle: "Site", description: "x", createdAt: "2026-12-01T11:55:00Z" }, { userId: "u", serviceTitle: "Site ", description: "x" }, now), "double envoi détecté");
 
+/* ---------------- Avis ---------------- */
+const av = await jiti.import("@/domains/avis/index.ts");
+console.log("Avis");
+check(av.checkReviewable({ type: "MISSION", status: "EN_COURS", isOwner: true, alreadyReviewed: false }) !== null, "intervention non terminée : pas encore notable");
+check(av.checkReviewable({ type: "MISSION", status: "TERMINEE", isOwner: true, alreadyReviewed: false }) === null, "intervention terminée : notable");
+check(av.checkReviewable({ type: "ORDER", status: "LIVREE", isOwner: true, alreadyReviewed: true }) !== null, "un seul avis par élément");
+check(av.checkReviewable({ type: "COURSE", progressPercent: 30, isOwner: true, alreadyReviewed: false }) !== null && av.checkReviewable({ type: "COURSE", progressPercent: 60, isOwner: true, alreadyReviewed: false }) === null, "formation : notable à partir de 50 %");
+check(av.checkReviewable({ type: "BOOKING", status: "TERMINEE", isOwner: false, alreadyReviewed: false }) !== null, "seul le client concerné peut noter");
+check(av.reliability([]).level === "NOUVEAU" && av.reliability([5, 5]).level === "NOUVEAU", "peu d'avis : niveau « Peu d'avis »");
+check(av.reliability([5, 5, 4, 5]).level === "FIABLE", "bons avis : Fiable");
+check(av.reliability([2, 1, 2]).level === "RISQUE" && av.reliability([5, 1, 1, 2, 5]).level === "RISQUE", "plusieurs mauvais avis : Risque élevé");
+check(av.reliability([4, 3, 3, 4]).level === "A_SURVEILLER", "avis mitigés : À surveiller");
+check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
+
 console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
 process.exit(failed ? 1 : 0);

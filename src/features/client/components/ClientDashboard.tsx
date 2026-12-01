@@ -3,6 +3,7 @@ import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import { useClientDashboard } from "../hooks/useClientDashboard";
 import { store } from "@/shared/state/store";
 import { UserSecurityTab } from "@/features/auth";
+import { ClientReviewsTab, PendingReviewsCard } from "@/features/reviews";
 import { useMyEnrollments } from "@/features/academy";
 
 import { ClientOverviewTab } from "./tabs/ClientOverviewTab";
@@ -42,6 +43,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   return (
     // Le menu de l'espace est rendu par le DashboardLayout partagé (config/menus.ts).
     <div className="w-full min-w-0">
+      {clientTab === "overview" && <PendingReviewsCard onSeeAll={() => setClientTab("reviews")} />}
+
       {clientTab === "overview" && (
         <ClientOverviewTab
           myQuotes={myQuotes}
@@ -71,6 +74,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
       {clientTab === "invoices" && <ClientInvoicesTab myInvoices={myInvoices} onNavigate={onNavigate} />}
 
       {clientTab === "messages" && <ClientMessagesTab tickets={myTickets} loading={loading} onTicketCreated={reload} />}
+
+      {clientTab === "reviews" && <ClientReviewsTab />}
 
       {clientTab === "security" && <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />}
     </div>

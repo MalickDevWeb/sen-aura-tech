@@ -42,6 +42,8 @@ import {
   BadgeCheck,
   FolderKanban,
   Power,
+  Star,
+  ShieldQuestion,
 } from "lucide-react";
 import type { DashboardMenuItem } from "@/shared/layouts/dashboard/DashboardLayout";
 import type { UserRole } from "@/services/api/contracts";
@@ -75,6 +77,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
       { id: "courses", label: "Mes formations", icon: GraduationCap },
       { id: "invoices", label: "Mes factures", icon: CreditCard },
       { id: "messages", label: "Messages & support", icon: MessageSquare },
+      { id: "reviews", label: "Mes avis", icon: Star },
       { id: "security", label: "Sécurité du compte", icon: ShieldCheck },
     ],
     secondary: [
@@ -93,6 +96,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
       { id: "portfolio", label: "Publier un service", icon: ImagePlus },
       { id: "payouts", label: "Portefeuille Wave / OM", icon: Wallet },
       { id: "profile", label: "Profil certifié & zones", icon: MapPin },
+      { id: "reviews", label: "Avis clients", icon: Star },
     ],
   },
   FORMATEUR: {
@@ -104,6 +108,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
       { id: "assignments", label: "Publier un module", icon: PlusCircle },
       { id: "earnings", label: "Portefeuille & honoraires", icon: TrendingUp, match: ["royalties"] },
       { id: "profile", label: "Profil formateur", icon: UserCheck },
+      { id: "reviews", label: "Avis clients", icon: Star },
     ],
   },
   VENDEUR: {
@@ -115,6 +120,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
       { id: "orders", label: "Commandes reçues", icon: ShoppingBag },
       { id: "analytics", label: "Ventes & analytics", icon: TrendingUp, match: ["payouts"] },
       { id: "profile", label: "Fiche boutique", icon: Store },
+      { id: "reviews", label: "Avis clients", icon: Star },
     ],
   },
   ADMIN: {
@@ -125,6 +131,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
       { id: "control", label: "Pilotage du site", icon: Power },
       { id: "quotes", label: "Devis & projets", icon: FileText },
       { id: "users", label: "Comptes & rôles", icon: Users },
+      { id: "reliability", label: "Avis & fiabilité", icon: ShieldQuestion },
       { id: "spaces", label: "Parcourir les espaces", icon: LayoutGrid },
       { id: "ambassadors", label: "Ambassadeurs", icon: Users },
       { id: "partners", label: "Partenaires", icon: Handshake },
