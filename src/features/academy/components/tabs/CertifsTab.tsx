@@ -1,6 +1,6 @@
 import React from "react";
 import { Award, BadgeCheck, ClipboardCheck, GraduationCap, ShieldCheck } from "lucide-react";
-import { Card } from "@/shared/ui";
+import { Card, RevealItem } from "@/shared/ui";
 import { CertificateVerifier } from "../CertificateVerifier";
 
 const STEPS = [
@@ -20,7 +20,7 @@ export const CertifsTab: React.FC = () => (
       </p>
       <ol className="mt-6 space-y-3">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="flex gap-4 rounded-2xl border border-ink-100 bg-white p-4">
+          <RevealItem key={s.title} index={i} distance={24} className="flex gap-4 rounded-2xl border border-ink-100 bg-white p-4">
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
               {s.icon}
               <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-gold-500 text-[11px] font-bold text-navy-950">{i + 1}</span>
@@ -29,7 +29,7 @@ export const CertifsTab: React.FC = () => (
               <p className="text-[15px] font-bold text-navy-900">{s.title}</p>
               <p className="text-[13.5px] text-ink-600">{s.text}</p>
             </div>
-          </li>
+          </RevealItem>
         ))}
       </ol>
     </div>

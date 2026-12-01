@@ -27,7 +27,9 @@ interface CourseCardProps {
 
 /** Carte formation : horizontale sur mobile, verticale à partir de sm. */
 export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen }) => (
-  <article className={`${cardClass} group flex h-full overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-raised sm:flex-col`}>
+  <article className={`${cardClass} group relative flex h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-raised sm:flex-col`}>
+    {/* Filet or qui se dessine au survol (même langage visuel que les offres et l'équipe) */}
+    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 origin-left scale-x-0 bg-gold-500 transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none" />
     <button type="button" onClick={onOpen} className="relative block w-28 shrink-0 overflow-hidden sm:w-full" aria-label={`Voir la formation ${course.title}`}>
       <CourseThumb src={course.thumbnail} alt="" className="h-full min-h-[112px] w-full transition-transform duration-500 group-hover:scale-105 sm:aspect-[16/10] sm:h-auto" />
       {course.duration && (

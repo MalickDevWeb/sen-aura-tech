@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2, Rocket, Users } from "lucide-react";
-import { Badge, Button, Card, Dialog, Input, PhoneInput, Select } from "@/shared/ui";
+import { Badge, Button, Card, Dialog, Input, PhoneInput, Select, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
 
@@ -55,8 +55,8 @@ export const BootcampsTab: React.FC = () => {
       </div>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {BOOTCAMPS.map((b) => (
-          <li key={b.title}>
+        {BOOTCAMPS.map((b, i) => (
+          <RevealItem key={b.title} index={i}>
             <Card interactive className="flex h-full flex-col">
               <div className="flex items-center justify-between gap-2">
                 <Badge tone="gold">{b.tag}</Badge>
@@ -70,7 +70,7 @@ export const BootcampsTab: React.FC = () => {
                 Postuler
               </Button>
             </Card>
-          </li>
+          </RevealItem>
         ))}
       </ul>
 

@@ -11,6 +11,7 @@ import { PartnersCommunity } from "../components/PartnersCommunity";
 import { PartnersImpact } from "../components/PartnersImpact";
 import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
+import { PartnerVerification } from "../components/PartnerVerification";
 
 interface PartnersEcosystemPageProps {
   /** Conservé pour compatibilité avec App.tsx ; la devise vient de useSiteNav(). */
@@ -55,6 +56,8 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
             onSubmitProject={() => openQuote("SOLUTIONS_NUMERIQUES", "Projet apporté par un partenaire")}
           />
         </div>
+
+        <PartnerVerification />
 
         <PartnersLabInnovation onRequestAccess={(title) => openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)} />
 

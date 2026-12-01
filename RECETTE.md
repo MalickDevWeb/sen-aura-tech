@@ -64,6 +64,9 @@ Légende : ☐ à tester · ✅ OK · ❌ problème (noter la page et l'action)
 
 ## 6. Partenaire
 - ☐ Ses projets · statistiques · demande de paiement — uniquement ses données
+- ☐ « Mon badge partenaire » : carte officielle + QR code, téléchargement PNG / PDF, lien copié
+- ☐ Scanner le QR (ou ouvrir `/?tab=ecosystem&partenaire=PART-001`) → « Partenaire officiel SEN AURA TECH vérifié »
+- ☐ Admin → Partenaires : QR de chaque partenaire, « Suspendre le badge » → la vérification affiche « suspendu »
 
 ## 7. Administrateur
 - ☐ Vue d'ensemble : tuiles réelles + graphique « Activité sur 30 jours » (7 / 30 / 90 j)

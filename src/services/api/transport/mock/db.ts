@@ -138,7 +138,8 @@ export interface MockPartner {
   sector: string;
   city: string;
   partnershipType: string;
-  status: "EN_ATTENTE" | "VALIDE" | "REFUSE";
+  status: "EN_ATTENTE" | "VALIDE" | "REFUSE" | "SUSPENDU";
+  validatedAt?: string;
   createdAt: string;
 }
 

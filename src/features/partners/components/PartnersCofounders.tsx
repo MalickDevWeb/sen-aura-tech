@@ -4,7 +4,7 @@ import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { openCofounder } from "../pages/CofounderProfilePage";
 import { ArrowRight } from "lucide-react";
 import { useSystemConfig, type TeamMemberItem } from "@/config/system-config";
-import { cardClass } from "@/shared/ui";
+import { MOTION_EASE, cardClass } from "@/shared/ui";
 
 const initials = (name: string) =>
   name
@@ -43,7 +43,7 @@ const TitleWithAccent: React.FC<{ text: string }> = ({ text }) => {
 };
 
 /** Équipe fondatrice — données de `leadership` dans la configuration système (modifiable dans l'admin). */
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE = MOTION_EASE;
 
 /**
  * Carte animée d'un cofondateur : apparition en cascade au défilement, légère inclinaison 3D qui suit le pointeur,

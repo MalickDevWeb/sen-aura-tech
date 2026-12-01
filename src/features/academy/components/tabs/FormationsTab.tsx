@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, Briefcase, Code2, GraduationCap, LayoutGrid, Network, Sparkles, Kanban } from "lucide-react";
-import { Button, Card, Chips, EmptyState, FilterPanel, SearchBar, SectionHeading, cardClass } from "@/shared/ui";
+import { Button, Card, Chips, EmptyState, FilterPanel, SearchBar, SectionHeading, cardClass, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { CourseCard } from "../CourseCard";
 import { CertificateVerifier } from "../CertificateVerifier";
@@ -108,10 +108,10 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
             </div>
           ) : visible.length ? (
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {visible.map((c) => (
-                <li key={c.id}>
+              {visible.map((c, i) => (
+                <RevealItem key={c.id} index={i}>
                   <CourseCard course={c} enrolled={enrolledIds.includes(c.id)} onOpen={() => onOpenCourse(c)} />
-                </li>
+                </RevealItem>
               ))}
             </ul>
           ) : courses.length ? (

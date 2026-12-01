@@ -28,6 +28,8 @@ import {
   type AiChatResponseDTO,
   type InvoiceDocumentDTO,
   type PartnerDTO,
+  type PartnerPublicCardDTO,
+  partnerVerifySchema,
   type PartnerPayoutDTO,
   type PartnerProjectDTO,
   type PartnerStatsDTO,
@@ -763,6 +765,29 @@ export const quotesRoutes: MockRoute[] = [
   },
   {
     method: "GET",
+    path: "/api/partners/verify/:partnerId",
+    auth: "public",
+    handler: (ctx) => {
+      const notFound = fail(404, "Partenaire introuvable : aucun partenaire officiel SEN AURA TECH ne porte ce numéro.");
+      const parsed = partnerVerifySchema.safeParse({ partnerId: ctx.params.partnerId || "" });
+      if (!parsed.success) return notFound;
+      const p = ctx.db.partners.find((x) => x.id.toUpperCase() === parsed.data.partnerId && (x.status === "VALIDE" || x.status === "SUSPENDU"));
+      if (!p) return notFound;
+      const partner: PartnerPublicCardDTO = {
+        partnerId: p.id,
+        companyName: p.companyName,
+        contactName: p.contactName,
+        sector: p.sector,
+        city: p.city,
+        partnershipType: p.partnershipType,
+        active: p.status === "VALIDE",
+        memberSince: p.validatedAt || p.createdAt || null,
+      };
+      return ok({ partner });
+    },
+  },
+  {
+    method: "GET",
     path: "/api/partners",
     auth: ["ADMIN"],
     handler: (ctx) => ok({ partners: ctx.db.partners.slice().sort(byNewest).map(toPartnerDTO) }),
@@ -777,6 +802,7 @@ export const quotesRoutes: MockRoute[] = [
       const parsed = parse(partnerStatusSchema, ctx.body);
       if (parsed.error) return parsed.error;
       partner.status = parsed.data.status;
+      if (partner.status === "VALIDE" && !partner.validatedAt) partner.validatedAt = new Date().toISOString();
       audit(ctx.user!.id, "PARTNER_STATUS", partner.id, partner.status);
       commit();
       return ok({ partner: toPartnerDTO(partner) });

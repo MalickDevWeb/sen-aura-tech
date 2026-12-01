@@ -8,6 +8,7 @@ import type {
   PartnerPayoutDTO,
   PartnerPayoutRequestInput,
   PartnerProjectDTO,
+  PartnerPublicCardDTO,
   PartnerStatsDTO,
 } from "../contract/domains/quotes";
 import { request } from "../transport";
@@ -18,6 +19,10 @@ export const partnersApi = {
   /** POST /api/partners/apply — public. */
   apply(input: PartnerApplyInput) {
     return request<{ partnerId: string }>("POST", "/api/partners/apply", { body: input });
+  },
+  /** GET /api/partners/verify/:partnerId — public (QR code du badge). */
+  verify(partnerId: string) {
+    return request<{ partner: PartnerPublicCardDTO }>("GET", `/api/partners/verify/${enc(partnerId)}`);
   },
   me() {
     return request<{ partner: PartnerDTO }>("GET", "/api/partners/me");

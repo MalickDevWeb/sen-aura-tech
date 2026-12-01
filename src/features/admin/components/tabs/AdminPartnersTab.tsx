@@ -13,6 +13,7 @@ import { Button, Card, CardHeader, StatusBadge, UserAvatar, DataTable, type Data
 import { timeAgo } from "@/shared/utils/format";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 import type { AdminDashboardProps } from "../../types";
+import { PartnerBadgeCard } from "@/features/partners";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -70,7 +71,12 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
     { key: "type", header: "Partenariat", render: (p) => [p.partnershipType, p.sector].filter(Boolean).join(" · ") || "—" },
     { key: "city", header: "Ville", render: (p) => p.city || "—" },
     { key: "date", header: "Demande", render: (p) => timeAgo(p.createdAt) || "—" },
-    { key: "status", header: "Statut", render: (p) => <StatusBadge status={p.status} /> },
+    { key: "status", header: "Statut", render: (p) => <StatusBadge status={p.status} label={p.status === "SUSPENDU" ? "Suspendu" : undefined} /> },
+    {
+      key: "badge",
+      header: "Badge & QR",
+      render: (p) => (p.status === "VALIDE" || p.status === "SUSPENDU" ? <PartnerBadgeCard partner={p} compact /> : <span className="text-[12.5px] text-ink-500">Après validation</span>),
+    },
   ];
 
   return (
@@ -103,11 +109,26 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "ALL", label: "Tous" },
             { id: "EN_ATTENTE", label: "À valider", match: (p) => p.status === "EN_ATTENTE" },
             { id: "VALIDE", label: "Validés", match: (p) => p.status === "VALIDE" },
+            { id: "SUSPENDU", label: "Suspendus", match: (p) => p.status === "SUSPENDU" },
             { id: "REFUSE", label: "Refusés", match: (p) => p.status === "REFUSE" },
           ]}
           actions={[
             { label: "Voir son espace", icon: <Eye className="h-4 w-4" />, tone: "primary", hidden: (p) => !p.userId || p.status !== "VALIDE", onClick: viewSpace },
-            { label: "Valider", icon: <CheckCircle2 className="h-4 w-4" />, hidden: (p) => p.status === "VALIDE", onClick: (p) => setStatus(p, "VALIDE", `${p.companyName} est désormais partenaire validé.`) },
+            { label: p0 => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"), icon: <CheckCircle2 className="h-4 w-4" />, hidden: (p) => p.status === "VALIDE", onClick: (p) => setStatus(p, "VALIDE", p.status === "SUSPENDU" ? `Badge de ${p.companyName} réactivé.` : `${p.companyName} est désormais partenaire validé.`) },
+            {
+              label: "Suspendre le badge",
+              icon: <PauseCircle className="h-4 w-4" />,
+              tone: "danger",
+              hidden: (p) => p.status !== "VALIDE",
+              onClick: (p) =>
+                confirm({
+                  title: "Suspendre ce partenaire ?",
+                  message: `Le badge de ${p.companyName} sera affiché « suspendu, non valable » à toute personne qui le scanne.`,
+                  confirmLabel: "Suspendre",
+                  danger: true,
+                  onConfirm: () => setStatus(p, "SUSPENDU", `Badge de ${p.companyName} suspendu.`),
+                }),
+            },
             { label: "Remettre en attente", icon: <PauseCircle className="h-4 w-4" />, hidden: (p) => p.status === "EN_ATTENTE", onClick: (p) => setStatus(p, "EN_ATTENTE", `${p.companyName} remis en attente.`) },
             {
               label: "Refuser",

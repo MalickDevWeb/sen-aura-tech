@@ -41,7 +41,7 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy` | 22 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/quotes`, `/api/db/quotes` | 6 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 18 |
-| Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 8 |
+| Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 9 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
 | Contenu du site & médias (`contenu`) | `content-service` | `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
 
@@ -341,6 +341,15 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Réponse** : 201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais simulé « payé »)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Fiche partenaire non validée ; lecture seule ; 404 Aucune fiche partenaire ; 409 Montant supérieur au disponible, ou une demande est déjà EN_ATTENTE
 
+### `GET /api/partners/verify/:partnerId`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : public
+- **Requête** : partnerVerifySchema : partnerId = PART-[A-Z0-9-]{3,20} (majuscules)
+- **Réponse** : { partner: PartnerPublicCardDTO } — fiche publique (jamais de téléphone ni d'e-mail) ; active = statut VALIDE
+- **Erreurs** : 404 Numéro inconnu, invalide, partenaire en attente ou refusé
+- **Notes** : Ouverte par le QR code du badge partenaire (/?tab=ecosystem&partenaire=<ID>). SUSPENDU → active=false (carte non valable).
+
 ### `GET /api/partners`
 
 - **Domaine** : Partenaires → `partners-service`
@@ -352,7 +361,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
-- **Requête** : { status: EN_ATTENTE | VALIDE | REFUSE }
+- **Requête** : { status: EN_ATTENTE | VALIDE | REFUSE | SUSPENDU } (VALIDE enregistre validatedAt la première fois)
 - **Réponse** : { partner: PartnerDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Fiche introuvable
 

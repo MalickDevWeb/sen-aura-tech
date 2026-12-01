@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Banknote, Briefcase, Clock, Wallet } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
+import { PartnerBadgeCard } from "./PartnerBadgeCard";
 import {
   PAYOUT_METHODS,
   partnerPayoutRequestSchema,
@@ -112,6 +113,11 @@ export const PartnerSpacePanel: React.FC = () => {
       </Card>
 
       {loadError && <Notice tone="warning">{loadError}</Notice>}
+
+      <Card>
+        <CardHeader title="Mon badge partenaire" />
+        <PartnerBadgeCard partner={partner} />
+      </Card>
 
       {stats && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

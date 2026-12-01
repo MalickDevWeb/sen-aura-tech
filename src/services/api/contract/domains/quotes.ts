@@ -35,7 +35,11 @@ export const POLE_VALUES = ["SOLUTIONS_NUMERIQUES", "INFRASTRUCTURES_TECHNIQUES"
 export const TICKET_PRIORITIES = ["Basse", "Moyenne", "Haute", "Urgente"] as const;
 export const TICKET_STATUSES = ["OUVERT", "EN_COURS", "RESOLU"] as const;
 export const PAYOUT_METHODS = ["WAVE", "ORANGE_MONEY", "VIREMENT"] as const;
-export const PARTNER_STATUSES = ["EN_ATTENTE", "VALIDE", "REFUSE"] as const;
+export const PARTNER_STATUSES = ["EN_ATTENTE", "VALIDE", "REFUSE", "SUSPENDU"] as const;
+
+/** Lien public de vérification d'un partenaire (celui de son QR code) : /?tab=ecosystem&partenaire=<ID>. */
+export const PARTNER_LINK_PARAM = "partenaire";
+export const partnerVerifyPath = (partnerId: string) => `/?tab=ecosystem&${PARTNER_LINK_PARAM}=${encodeURIComponent(partnerId)}`;
 export const DOCUMENT_TYPES = ["certificate", "invoice", "quote"] as const;
 export const WHATSAPP_TEMPLATES = ["WELCOME_ACTIVATION_PRO", "ACCOUNT_PENDING", "QUOTE_PROPOSAL_READY", "INVOICE_PAYMENT_REMINDER"] as const;
 export const PRO_ROLES = ["PROFESSIONAL", "FORMATEUR", "VENDEUR"] as const;
@@ -165,6 +169,15 @@ export type PartnerPayoutRequestInput = z.input<typeof partnerPayoutRequestSchem
 /** PUT /api/partners/:id/status (admin) */
 export const partnerStatusSchema = z.object({ status: oneOf(PARTNER_STATUSES, "Le statut") });
 
+/** Numéro de partenaire (PART-001, PART-2026-0001…) — saisie publique ou lien du QR code. */
+export const partnerVerifySchema = z.object({
+  partnerId: z
+    .string({ message: "Le numéro de partenaire est obligatoire." })
+    .trim()
+    .toUpperCase()
+    .regex(/^PART-[A-Z0-9-]{3,20}$/, "Numéro de partenaire invalide (ex. PART-001)."),
+});
+
 const invoiceLineSchema = z.object({
   description: shortText("La désignation", { min: 2, max: 200 }),
   quantity: optional(intRange("La quantité", 1, 100_000)),
@@ -260,7 +273,22 @@ export interface PartnerDTO {
   partnershipType: string;
   status: (typeof PARTNER_STATUSES)[number];
   motivation?: string;
+  /** Date de validation (début du partenariat officiel) */
+  validatedAt?: string;
   createdAt: string;
+}
+
+/** Fiche publique d'un partenaire vérifié : jamais de téléphone ni d'e-mail. */
+export interface PartnerPublicCardDTO {
+  partnerId: string;
+  companyName: string;
+  contactName: string;
+  sector: string;
+  city: string;
+  partnershipType: string;
+  /** Vrai seulement pour un partenaire VALIDE (SUSPENDU = carte non valable) */
+  active: boolean;
+  memberSince: string | null;
 }
 
 export interface PartnerProjectDTO {
@@ -534,6 +562,16 @@ export const QUOTES_ENDPOINTS: EndpointSpec[] = [
     ],
   }),
   spec({
+    id: "partners.verify",
+    method: "GET",
+    path: "/api/partners/verify/:partnerId",
+    auth: "public",
+    request: "partnerVerifySchema : partnerId = PART-[A-Z0-9-]{3,20} (majuscules)",
+    response: "{ partner: PartnerPublicCardDTO } — fiche publique (jamais de téléphone ni d'e-mail) ; active = statut VALIDE",
+    errors: [{ status: 404, when: "Numéro inconnu, invalide, partenaire en attente ou refusé" }],
+    notes: "Ouverte par le QR code du badge partenaire (/?tab=ecosystem&partenaire=<ID>). SUSPENDU → active=false (carte non valable).",
+  }),
+  spec({
     id: "partners.list",
     method: "GET",
     path: "/api/partners",
@@ -546,7 +584,7 @@ export const QUOTES_ENDPOINTS: EndpointSpec[] = [
     method: "PUT",
     path: "/api/partners/:id/status",
     auth: ["ADMIN"],
-    request: "{ status: EN_ATTENTE | VALIDE | REFUSE }",
+    request: "{ status: EN_ATTENTE | VALIDE | REFUSE | SUSPENDU } (VALIDE enregistre validatedAt la première fois)",
     response: "{ partner: PartnerDTO }",
     errors: [E400, E401, E403_ROLE, { status: 404, when: "Fiche introuvable" }],
   }),
