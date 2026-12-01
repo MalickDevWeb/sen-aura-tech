@@ -97,7 +97,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
-- **Requête** : { currentPin: string, newPin: string (4–6 chiffres, différent) }
+- **Requête** : pinUpdateSchema : { currentPin: 4 chiffres, newPin: 4 chiffres, pas de suite triviale (1111, 1234…), différent de l'actuel } → 400 + fieldErrors
 - **Réponse** : { message }
 - **Erreurs** : 400 Champs manquants, format, ou nouveau = ancien ; 401 PIN actuel incorrect ; 401 Pas de session valide
 

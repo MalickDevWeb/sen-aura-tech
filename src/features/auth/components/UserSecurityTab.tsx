@@ -5,7 +5,8 @@
 import React, { useState } from "react";
 import { KeyRound, ShieldCheck } from "lucide-react";
 import { SecurityPinService } from "../services/securityPinService";
-import { fullChangePinSchema, validateWithZod } from "@/shared/utils/validationSchemas";
+import { validateWithZod } from "@/shared/utils/validationSchemas";
+import { pinChangeFormSchema } from "@/services/api/contract/domains/auth.schemas";
 import { Button, Card, PinInput } from "@/shared/ui";
 
 interface UserSecurityTabProps {
@@ -28,7 +29,7 @@ export function UserSecurityTab({ user, onPinUpdated }: UserSecurityTabProps) {
     e.preventDefault();
     setError("");
     setSuccess("");
-    const result = validateWithZod(fullChangePinSchema, { oldPin, newPin, confirmNewPin });
+    const result = validateWithZod(pinChangeFormSchema, { oldPin, newPin, confirmNewPin });
     if (!result.success) {
       setErrors(result.errors);
       return;

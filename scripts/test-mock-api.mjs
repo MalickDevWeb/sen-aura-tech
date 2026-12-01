@@ -108,5 +108,16 @@ if (pending) {
   check((await call("PUT", `/api/quotes/${pending.id}/decision`, { decision: "REFUSE" })).status === 409, "changer d'avis après décision : refusé (409)");
 }
 
+/* ---------------- Identité ---------------- */
+console.log("Identité");
+await login("771000001", "1111");
+const weak = await call("POST", "/api/auth/update-pin", { currentPin: "1111", newPin: "1234" });
+check(weak.status === 400 && !!weak.data?.fieldErrors?.newPin, "nouveau PIN trop simple (1234) : refusé (400)", `${weak.status}`);
+const wrong = await call("POST", "/api/auth/update-pin", { currentPin: "9999", newPin: "4826" });
+check(wrong.status === 401, "ancien PIN incorrect : refusé (401)", `${wrong.status}`);
+const okPin = await call("POST", "/api/auth/update-pin", { currentPin: "1111", newPin: "4826" });
+check(okPin.ok, "changement de PIN valide");
+check((await call("POST", "/api/auth/verify-pin", { phone: "771000001", pin: "1111" })).status >= 400, "l'ancien PIN ne fonctionne plus");
+
 console.log(failed ? `\n${failed} cas en échec` : "\nL'API simulée applique toutes les règles");
 process.exit(failed ? 1 : 0);

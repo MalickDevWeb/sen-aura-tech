@@ -2,6 +2,8 @@
  * Authentification : PIN, session, inscription.
  * Contrat : voir `contract/endpoints.ts` (domaine « auth »).
  */
+import { pinUpdateSchema } from "../../../contract/domains/auth.schemas";
+import { validate } from "@/shared/validation";
 import type { UserRole } from "../../../contract/types";
 import { ensureAdminSeed } from "./admin";
 import { audit, cleanPhone, commit, formatPhone, hashPin, newId, type MockDbData, type MockProfileRow, type MockUser } from "../db";
@@ -95,11 +97,10 @@ export const authRoutes: MockRoute[] = [
     path: "/api/auth/update-pin",
     auth: "user",
     handler: (ctx) => {
-      const currentPin = str(ctx.body?.currentPin, 12);
-      const newPin = str(ctx.body?.newPin, 12);
-      if (!currentPin || !newPin) return fail(400, "PIN actuel et nouveau PIN requis.");
-      if (!PIN_PATTERN.test(newPin)) return fail(400, "Le nouveau PIN doit comporter 4 à 6 chiffres.");
-      if (newPin === currentPin) return fail(400, "Le nouveau PIN doit être différent de l'actuel.");
+      // Même schéma que le formulaire (contract/domains/auth.schemas) → 400 + fieldErrors.
+      const checked = validate(pinUpdateSchema, { currentPin: str(ctx.body?.currentPin, 12), newPin: str(ctx.body?.newPin, 12) });
+      if (!checked.ok) return fail(400, Object.values(checked.errors)[0] || "Code PIN invalide.", { fieldErrors: checked.errors });
+      const { currentPin, newPin } = checked.data;
       const user = ctx.user!;
       if (user.pinHash !== hashPin(currentPin)) return fail(401, "L'ancien code PIN est incorrect.");
       user.pinHash = hashPin(newPin);

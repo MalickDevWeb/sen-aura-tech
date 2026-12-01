@@ -101,20 +101,9 @@ export const changePinSchema = z.object({
   newPin: pinCodeZod,
 });
 
-export const fullChangePinSchema = z
-  .object({
-    oldPin: pinCodeZod,
-    newPin: newPinRule,
-    confirmNewPin: z.string().min(1, { message: "Veuillez confirmer le nouveau code PIN." }),
-  })
-  .refine((data) => data.newPin === data.confirmNewPin, {
-    message: "La confirmation du nouveau code PIN ne correspond pas.",
-    path: ["confirmNewPin"],
-  })
-  .refine((data) => data.newPin !== data.oldPin, {
-    message: "Le nouveau code PIN doit être différent de l'ancien.",
-    path: ["newPin"],
-  });
+/** @deprecated Utiliser `pinChangeFormSchema` (contract/domains/auth.schemas : mêmes règles que le serveur). */
+export { pinChangeFormSchema as fullChangePinSchema } from "@/services/api/contract/domains/auth.schemas";
+
 
 export interface ValidationSuccess<T> {
   success: true;

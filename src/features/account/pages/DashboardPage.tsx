@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { ambassadorsApi } from "@/services/api/endpoints/ambassadors";
+import { ambassadorPath } from "@/domains/ambassadeurs";
 import { store } from "@/shared/state/store";
 import { ConfirmConfig, ActionConfirmModal } from "@/shared/components/ActionConfirmModal";
 import { CustomDialog } from "@/shared/components/CustomDialog";
@@ -148,7 +150,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         });
         return;
       case "action:ambassador_page":
-        onNavigate?.("ambassadeur");
+        // Sa propre carte vérifiée (celle que voient ses clients en scannant son QR code)
+        void ambassadorsApi.me().then((res) => {
+          const code = res.ok ? res.data?.ambassador?.ambassadorCode : "";
+          if (code) window.history.pushState({}, "", ambassadorPath(code));
+          onNavigate?.("ambassadeur");
+        });
         return;
       case "action:leave_ambassador":
         store.switchRole("CLIENT");

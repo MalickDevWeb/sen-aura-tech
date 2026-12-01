@@ -10,26 +10,11 @@ import { decodeTokenPayload, getAuthToken, setAuthToken } from "@/services/api/t
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { readAmbassadorReferrer } from "@/services/api/endpoints/ambassadors";
 import { shopApi } from "@/services/api/endpoints/shop";
+import { cartTotal, clampQuantity } from "@/domains/commerce";
+import { READ_ONLY_MESSAGE, VIEW_AS_EVENTS, readStoredViewAs, writeStoredViewAs, type AdminReturnPoint, type ViewAsState } from "./view-as";
 
-/** Consultation « Voir comme » en cours (affichée par le bandeau du DashboardLayout). */
-export interface ViewAsState {
-  targetId: string;
-  targetName: string;
-  targetRole: UserRole;
-  /** ISO : fin de validité du jeton de consultation (15 min). */
-  expiresAt: string;
-  startedAt: string;
-}
-
-/** Événements publiés sur l'event-bus par la session « Voir comme ». */
-export const VIEW_AS_EVENTS = {
-  /** `ViewAsState | null` */
-  CHANGED: "VIEW_AS_CHANGED",
-  /** Écriture refusée en mode consultation : `{ message }` (aussi diffusé en `window` « sat:read-only-blocked »). */
-  BLOCKED: "READ_ONLY_BLOCKED",
-} as const;
-
-export const READ_ONLY_MESSAGE = "Mode consultation : lecture seule, aucune modification n'est possible.";
+// Réexportés pour les écrans qui importent depuis le store (API inchangée)
+export { READ_ONLY_MESSAGE, VIEW_AS_EVENTS, type AdminReturnPoint, type ViewAsState } from "./view-as";
 
 /** Session admin mise de côté pendant une consultation (jamais écrasée). */
 interface AdminAside {
@@ -42,45 +27,6 @@ interface AdminAside {
   tickets: TicketDTO[];
   enrolledCourseIds: string[];
   cart: CartItemDTO[];
-}
-
-/** Consultation conservée pour l'onglet (survit au rechargement, jamais au-delà de 15 min). */
-const VIEW_AS_STORAGE_KEY = "sat_view_as_v1";
-/** Où l'admin se trouvait avant la consultation (onglet admin, défilement) : « Quitter » l'y ramène. */
-export interface AdminReturnPoint {
-  tab?: string;
-  scrollY: number;
-}
-
-interface StoredViewAs {
-  session: ViewAsSessionDTO;
-  startedAt: string;
-  returnTo?: AdminReturnPoint;
-}
-
-function readStoredViewAs(): StoredViewAs | null {
-  try {
-    const raw = typeof window !== "undefined" ? window.sessionStorage.getItem(VIEW_AS_STORAGE_KEY) : null;
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as StoredViewAs;
-    if (!parsed?.session?.token || Date.parse(parsed.session.expiresAt) <= Date.now()) {
-      window.sessionStorage.removeItem(VIEW_AS_STORAGE_KEY);
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredViewAs(value: StoredViewAs | null): void {
-  try {
-    if (typeof window === "undefined") return;
-    if (value) window.sessionStorage.setItem(VIEW_AS_STORAGE_KEY, JSON.stringify(value));
-    else window.sessionStorage.removeItem(VIEW_AS_STORAGE_KEY);
-  } catch {
-    // stockage indisponible : la consultation reste en mémoire jusqu'au rechargement
-  }
 }
 
 class Store {
@@ -741,11 +687,15 @@ class Store {
 
   // Panier & Commandes
   addToCart(product: ProductDTO, quantity = 1) {
+    // Règle du domaine Commerce : quantité bornée au stock connu (et à 99 par ligne)
+    const stock = (product as { stock?: number | null }).stock;
     const existing = this.cart.find((item) => item.product.id === product.id);
     if (existing) {
-      existing.quantity += quantity;
+      existing.quantity = clampQuantity(existing.quantity + quantity, stock);
     } else {
-      this.cart.push({ product, quantity });
+      const q = clampQuantity(quantity, stock);
+      if (q < 1) return; // rupture de stock : rien n'est ajouté
+      this.cart.push({ product, quantity: q });
     }
     eventBus.publish(EVENTS.PRODUCT_ADDED_TO_CART, { product, quantity });
   }
@@ -761,7 +711,7 @@ class Store {
   }
 
   getCartTotalFCFA(): number {
-    return this.cart.reduce((sum, item) => sum + item.product.priceFCFA * item.quantity, 0);
+    return cartTotal(this.cart.map((item) => ({ productId: item.product.id, name: item.product.name, unitPriceFCFA: item.product.priceFCFA, quantity: item.quantity })));
   }
 
   /** État local (liste « inscrit ») : alimenté par les lectures, donc permis en consultation. */

@@ -103,7 +103,7 @@ const FOUNDATION: EndpointSpec[] = [
     method: "POST",
     path: "/api/auth/update-pin",
     auth: "user",
-    request: "{ currentPin: string, newPin: string (4–6 chiffres, différent) }",
+    request: "pinUpdateSchema : { currentPin: 4 chiffres, newPin: 4 chiffres, pas de suite triviale (1111, 1234…), différent de l'actuel } → 400 + fieldErrors",
     response: "{ message }",
     errors: [{ status: 400, when: "Champs manquants, format, ou nouveau = ancien" }, { status: 401, when: "PIN actuel incorrect" }, E401],
     status: "done",

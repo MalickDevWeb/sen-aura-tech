@@ -157,7 +157,8 @@ src/services/api/          infrastructure : contrat, endpoints typés, transport
    l'écran vendeur, l'admin et le faux serveur.
 3. ✅ **prestations**, **ambassadeurs**, **academy** et **devis** : règles écrites dans `src/domains/` et appliquées par le
    faux serveur. Vérifications : `npm run test:domains` (règles pures) et `npm run test:api` (règles appliquées par l'API simulée).
-4. Découper `shared/state/store.ts` par domaine (session → identite, panier → commerce, devis → devis).
+4. 🔄 Découper `shared/state/store.ts` par domaine, sans changer son interface : déjà sortis `shared/state/view-as.ts`
+   (session « Voir comme ») et les règles du panier (`domains/commerce`). Reste : session / profils, devis.
 
 Aujourd'hui l'application reste **une seule application** (une adresse, un backend) : ces règles ne changent rien au
 fonctionnement, elles rendent seulement le passage aux microservices simple le jour où il sera décidé.
