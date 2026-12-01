@@ -26,6 +26,25 @@ Le code pas encore migré utilise `authFetch` (même signature que `fetch`) ; en
   client, prestataire, ambassadeur, partenaire → les leurs). L'admin voit tout. La configuration du site est **globale**.
 - Paiements Wave / Orange Money : jamais de faux « payé » (EN_ATTENTE → PAYÉ par action admin). IA : réponses simulées marquées « mode démo ».
 
+## Domaines et futurs microservices
+
+Chaque route appartient à un domaine métier (`src/services/api/contexts.ts`). Aujourd'hui tout est servi par la même adresse ;
+chaque domaine pourra devenir un service indépendant (sa base de données, ses règles) : il suffira de renseigner
+`NEXT_PUBLIC_API_URL_<DOMAINE>` (ex. `NEXT_PUBLIC_API_URL_COMMERCE`), ou de router par préfixe dans une passerelle.
+Un service ne lit jamais la base d'un autre ; le jeton de session émis par « identite » est accepté par tous.
+
+| Domaine | Futur service | Préfixes | Routes |
+| --- | --- | --- | --- |
+| Identité & accès (`identite`) | `identity-service` | `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 26 |
+| Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 18 |
+| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
+| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy` | 22 |
+| Devis & projets (`devis`) | `quotes-service` | `/api/quotes`, `/api/db/quotes` | 6 |
+| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 18 |
+| Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 8 |
+| Support, notifications & documents (`support`) | `support-service` | `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
+
 ## Comptes TEST (mode démo uniquement)
 
 En mode démo, la fenêtre de connexion (« Espace client ») affiche un bouton par compte (« Comptes de démonstration ») : un clic passe par la connexion normale téléphone + PIN. On peut aussi saisir le numéro et le PIN à la main. Ces comptes n'existent pas sur le vrai backend.
@@ -51,6 +70,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/auth/verify-pin`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Requête** : { phone: string (9 chiffres ou +221…), pin: string (4–6 chiffres) }
 - **Réponse** : { account: AccountDTO, token: string } + cookie de session
@@ -59,6 +79,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/auth/session`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Requête** : Cookie de session uniquement
 - **Réponse** : SessionDTO { account, token, activeProfile, readOnly?, impersonatedBy?, expiresAt? }
@@ -67,12 +88,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/auth/logout`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Réponse** : {}
 - **Notes** : Efface le cookie de session. Autorisé même en lecture seule.
 
 ### `POST /api/auth/update-pin`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Requête** : { currentPin: string, newPin: string (4–6 chiffres, différent) }
 - **Réponse** : { message }
@@ -80,12 +103,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/auth/check-uniqueness`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Requête** : { phone: string, email?: string }
 - **Réponse** : { available: boolean, isPhoneTaken: boolean, isEmailTaken: boolean }
 
 ### `POST /api/db/users/sync`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Requête** : { user: { fullName, phone, email?, role, region }, pin } — visiteur ; { user: { id, …champs } } — connecté
 - **Réponse** : Visiteur : 201 { user: AccountDTO, account: AccountDTO, token } + cookie. Connecté : { user: AccountDTO }
@@ -94,12 +119,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/profiles`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Réponse** : { profiles: ProfileRowDTO[] } (profils de l'utilisateur, abonnements du plus récent au plus ancien)
 - **Erreurs** : 401 Pas de session valide
 
 ### `POST /api/profiles`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Requête** : ProfileActivationRequestDTO { profile: { profileType: VENDEUR|PROFESSIONAL|FORMATEUR|AMBASSADOR, … }, subscription: { planId, planName, … } }
 - **Réponse** : 201 { profile: ProfileRowDTO, subscription: ProfileSubscriptionRowDTO }
@@ -108,6 +135,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/profiles/:id/switch`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Requête** : :id = id d'un profil de l'utilisateur, ou "CLIENT", ou le rôle principal du compte
 - **Réponse** : { activeProfile: ProfileType, profile: ProfileRowDTO | null, token } + cookie mis à jour
@@ -116,12 +144,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/config`
 
+- **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : public
 - **Réponse** : { config: SystemConfig | null } (null = valeurs par défaut du frontend)
 - **Notes** : Configuration GLOBALE du site (textes, contacts, cofondateurs, vitrine, maintenance) : identique pour tous les visiteurs.
 
 ### `PUT /api/admin/config`
 
+- **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : ADMIN
 - **Requête** : { config: SystemConfig }
 - **Réponse** : { updatedAt: string }
@@ -129,27 +159,32 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/health`
 
+- **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : public
 - **Réponse** : { service, mode?: 'mock'|'http', databaseConfigured: boolean, timestamp }
 
 ### `GET /api/db/products`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : public
 - **Réponse** : { products: ProductDTO[] } — produits PUBLIÉS de tous les vendeurs (vendorId, vendorName)
 - **Notes** : Lecture publique uniquement ; écritures = domaine b.
 
 ### `GET /api/courses`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : public
 - **Réponse** : { courses: CourseDTO[], count } — formations PUBLIÉES (alias GET /api/db/courses)
 
 ### `GET /api/db/providers`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : public
 - **Réponse** : { providers: ProfessionalDTO[] }
 
 ### `POST /api/upload`
 
+- **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : connecté
 - **Requête** : { file: data URL base64, filename, folder (liste MEDIA_FOLDERS), resourceType: image|video|auto }
 - **Réponse** : UploadResultDTO { secure_url, public_id, format, bytes, original_filename, resource_type }
@@ -158,11 +193,13 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/upload/config`
 
+- **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : public
 - **Réponse** : { configured: boolean, cloudName?, provider }
 
 ### `POST /api/quotes/submit`
 
+- **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : connecté
 - **Requête** : QuoteSubmitInput { pole, serviceTitle, projectType?, description, options?, budgetFCFA?, timeframe?, region, userName, userPhone, userEmail?, referrerCode? }. Règles (quoteSubmitSchema) : pole ∈ POLE ; serviceTitle 2–150 ; projectType ≤ 80 ; description 10–3000 (texte brut, HTML refusé) ; options ≤ 12 × 60 ; budgetFCFA entier 0–500 000 000 ; timeframe ≤ 60 ; region 2–60 ; userName lettres 2–80 ; userPhone sénégalais (→ « +221 XX XXX XX XX ») ; userEmail facultatif ; referrerCode [A-Z0-9-] 5–30 facultatif. Champs courts : HTML et séquences SQL refusés.
 - **Réponse** : 201 { quoteId: string, quote: QuoteDTO } — 200 { quoteId, quote, duplicate: true } si la même demande (même compte, intitulé et description) a déjà été reçue il y a moins de 10 min (envoi idempotent).
@@ -171,6 +208,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/quotes`
 
+- **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : connecté
 - **Requête** : Query facultative : status ∈ EN_ATTENTE | EN_ETUDE | PROPOSITION_ENVOYEE | VALIDE | REFUSE
 - **Réponse** : { quotes: QuoteDTO[], count: number } triés du plus récent au plus ancien
@@ -179,6 +217,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/db/quotes`
 
+- **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : ADMIN
 - **Réponse** : { quotes: QuoteDTO[], count: number }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -186,6 +225,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/quotes/:id/proposal`
 
+- **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : ADMIN
 - **Requête** : QuoteProposalInput { proposalAmountFCFA: entier 1–1 000 000 000, items?: { description 2–200, quantity 1–100 000, unitPriceFCFA, totalFCFA }[] (≤ 50), adminNotes? ≤ 3000, validUntil? (date ISO), assignedExpertName? ≤ 80, assignedExpertPhone? ≤ 30 }
 - **Réponse** : { quote: QuoteDTO } — status PROPOSITION_ENVOYEE, clientDecision PENDING, publishedAt = maintenant
@@ -194,6 +234,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/quotes/:id/decision`
 
+- **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : connecté
 - **Requête** : QuoteDecisionInput { decision: ACCEPTE | REFUSE (ACCEPTED | REJECTED acceptés), notes? ≤ 1000 }
 - **Réponse** : { quote: QuoteDTO } — ACCEPTE → status VALIDE, clientDecision ACCEPTED ; REFUSE → status REFUSE, clientDecision REJECTED ; decidedAt
@@ -201,6 +242,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/quotes/:id`
 
+- **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : connecté
 - **Réponse** : { deleted: string }
 - **Erreurs** : 401 Pas de session valide ; 403 Devis d'un autre compte ; jeton « Voir comme » ; 404 Devis introuvable ; 409 Propriétaire non admin : seule une demande EN_ATTENTE (pas encore étudiée) peut être annulée
@@ -208,6 +250,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/tickets`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Réponse** : { tickets: SupportTicketDTO[], count }
 - **Erreurs** : 401 Pas de session valide
@@ -215,6 +258,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/tickets`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Requête** : TicketCreateInput { subject 2–150, description 10–3000, category? ≤ 60, priority? ∈ Basse|Moyenne|Haute|Urgente } (ticketCreateSchema)
 - **Réponse** : 201 { ticket: SupportTicketDTO } — status OUVERT ; le premier message = description
@@ -223,6 +267,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/tickets/:id/messages`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Requête** : { text: 2–3000 } (ticketMessageSchema)
 - **Réponse** : { ticket: SupportTicketDTO }
@@ -231,6 +276,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/tickets/:id/status`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
 - **Requête** : { status: OUVERT | EN_COURS | RESOLU }
 - **Réponse** : { ticket: SupportTicketDTO }
@@ -238,6 +284,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/community/cv-submission`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : public
 - **Requête** : CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160 }
 - **Réponse** : 201 { submissionId } — 200 { submissionId, updated: true } si un profil existe déjà avec ce même e-mail (mise à jour)
@@ -246,6 +293,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/partners/apply`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : public
 - **Requête** : PartnerApplyInput { name lettres 2–80, email, phone sénégalais, company? ≤ 120, city ≤ 60, domain ≤ 60, motivation? ≤ 2000 }
 - **Réponse** : 201 { partnerId } — fiche partenaire EN_ATTENTE (validée par l'admin)
@@ -254,12 +302,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/partners/me`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
 - **Réponse** : { partner: PartnerDTO }
 - **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire liée à ce compte
 
 ### `GET /api/partners/projects`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
 - **Requête** : Admin uniquement : ?partnerId= pour filtrer
 - **Réponse** : { projects: PartnerProjectDTO[] }
@@ -268,6 +318,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/partners/stats`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
 - **Requête** : Admin : ?partnerId= obligatoire
 - **Réponse** : { stats: PartnerStatsDTO }
@@ -276,6 +327,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/partners/payouts`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
 - **Réponse** : { payouts: PartnerPayoutDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire
@@ -283,6 +335,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/partners/payouts/request`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
 - **Requête** : PartnerPayoutRequestInput { amountFCFA entier 5 000–50 000 000, method ∈ WAVE | ORANGE_MONEY | VIREMENT, phone sénégalais }
 - **Réponse** : 201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais simulé « payé »)
@@ -290,12 +343,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/partners`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
 - **Réponse** : { partners: PartnerDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
 ### `PUT /api/partners/:id/status`
 
+- **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
 - **Requête** : { status: EN_ATTENTE | VALIDE | REFUSE }
 - **Réponse** : { partner: PartnerDTO }
@@ -303,6 +358,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/invoices/generate`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Requête** : InvoiceGenerateInput { items: { description 2–200, quantity? 1–100 000, unitPriceFCFA?, totalFCFA }[] (1–100), clientName?, clientPhone?, clientEmail?, clientAddress? ≤ 200, paymentMethod? ≤ 30, documentType? ≤ 40, includeVAT?: boolean (TVA 18 %), sourceId? }
 - **Réponse** : 201 { invoice: InvoiceDocumentDTO } — numéro FAC-AAAA-NNNN, statut EN_ATTENTE, totaux recalculés par le serveur (jamais ceux du navigateur)
@@ -311,6 +367,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/documents/archive`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Requête** : DocumentArchiveInput { documentType: certificate | invoice | quote, documentId ≤ 80, url (https:// Cloudinary ; le mode démo accepte blob:/data:), publicId? ≤ 200 }
 - **Réponse** : 201 { archiveId }
@@ -319,6 +376,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/email/send`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Requête** : EmailSendInput { to (e-mail), subject 2–200, body 2–10 000 (texte brut), invoiceNumber? }
 - **Réponse** : 202 { messageId, queued: true, message } — e-mail mis en file d'attente (mode démo : boîte d'envoi simulée, aucun envoi réel)
@@ -326,6 +384,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/whatsapp/send-template`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
 - **Requête** : WhatsAppTemplateInput { phone sénégalais, templateName ∈ WELCOME_ACTIVATION_PRO | ACCOUNT_PENDING | QUOTE_PROPOSAL_READY | INVOICE_PAYMENT_REMINDER, fullName?, role?, status? }
 - **Réponse** : 202 { messageId, queued: true, message }
@@ -334,6 +393,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/notifications/pro-receipt`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : public
 - **Requête** : ProReceiptInput { phone sénégalais, fullName ≤ 120, email?, role ∈ PROFESSIONAL | FORMATEUR | VENDEUR, status? }
 - **Réponse** : 202 { queued: true } — 200 { queued: false, duplicate: true } si un accusé a déjà été envoyé à ce numéro dans l'heure
@@ -342,6 +402,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/ai/chat`
 
+- **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : public
 - **Requête** : AiChatInput { message: 2–25 000 caractères (question + document texte joint éventuel), HTML refusé }
 - **Réponse** : AiChatResponseDTO { response: string (Markdown léger : **gras**, puces), demo?: boolean, suggestedPole?, suggestedServiceTitle? }
@@ -350,6 +411,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/vendor/products`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Réponse** : { count: number, products: VendorProductDTO[] } (plus récents d'abord, tous statuts)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -357,6 +419,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/vendor/products`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Requête** : ProductInputDTO (name, category, priceFCFA, stock, mainMediaUrl obligatoires ; status PUBLIE|BROUILLON, défaut PUBLIE). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : 201 { product: VendorProductDTO }
@@ -365,6 +428,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/vendor/products/:id`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Requête** : ProductInputDTO partiel (ex. { stock }). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : { product: VendorProductDTO }
@@ -372,6 +436,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/vendor/products/:id`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Réponse** : { id }
 - **Erreurs** : 401 Pas de session valide ; 403 Produit d'un autre vendeur ; 404 Produit introuvable
@@ -379,6 +444,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/vendor/orders`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Réponse** : { count: number, orders: VendorOrderDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -386,6 +452,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/vendor/orders/:id/status`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Requête** : { status: EN_ATTENTE | EN_PREPARATION | EXPEDIEE | LIVREE | ANNULEE }
 - **Réponse** : { order: VendorOrderDTO }
@@ -394,6 +461,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/vendor/profile`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Réponse** : { profile: VendorShopProfileDTO | null }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -401,6 +469,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/vendor/profile`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
 - **Requête** : VendorShopProfileInputDTO — shopName 2–120 (obligatoire) ; category ≤ 150 ; region ≤ 60 ; address ≤ 200 ; phone vide ou sénégalais (9 chiffres, 70/71/75/76/77/78/33) ; description ≤ 3000 ; guarantees ≤ 2000 (une par ligne) ; logo vide ou média (mêmes formats que mainMediaUrl) ; isOpen booléen.
 - **Réponse** : { profile: VendorShopProfileDTO }
@@ -409,6 +478,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/checkout/process`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : public
 - **Requête** : CheckoutRequestDTO { items: [{ productId (A-Z a-z 0-9 _ -, ≤ 80), quantity 1–99 }] (1–50 lignes), paymentMethod: wave | orange_money, customer: { fullName? (lettres, 2–80), phone? (sénégalais), address 3–200, region? ≤ 60 }, channel?: PANIER | EXPRESS }. Sans session : fullName et phone obligatoires (commande invité).
 - **Réponse** : 201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference } }
@@ -417,6 +487,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/orders`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : connecté
 - **Réponse** : { count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide
@@ -424,12 +495,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/orders/:id`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : connecté
 - **Réponse** : { order: ShopOrderDTO }
 - **Erreurs** : 401 Pas de session valide ; 404 Commande introuvable ou d'un autre client (pas de distinction, pour ne rien révéler)
 
 ### `POST /api/db/orders`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : connecté
 - **Requête** : OrderDTO hérité { id?, items: CartItemDTO[], paymentMethod, shippingAddress, region } — converti en CheckoutRequestDTO (mêmes règles).
 - **Réponse** : 201 { order: ShopOrderDTO } — ou 200 { order, duplicate: true } si `id` existe déjà pour ce client (idempotent)
@@ -438,12 +511,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/db/orders`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Réponse** : { count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
 ### `PUT /api/db/orders/:id`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Requête** : AdminOrderUpdateDTO { status?: EN_ATTENTE|EN_PREPARATION|EXPEDIEE|LIVREE|ANNULEE, paymentStatus?: EN_ATTENTE|SUCCES|ECHEC } (au moins un)
 - **Réponse** : { order: ShopOrderDTO }
@@ -452,6 +527,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/db/products`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Requête** : ProductInputDTO (name, category, priceFCFA, stock obligatoires ; mainMediaUrl facultatif ; featured ; status PUBLIE|BROUILLON|SUSPENDU). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : 201 { product: VendorProductDTO }
@@ -460,6 +536,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/db/products/:id`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Requête** : ProductInputDTO partiel. Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : { product: VendorProductDTO }
@@ -468,12 +545,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/db/products/:id`
 
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Réponse** : { id }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Produit introuvable
 
 ### `POST /api/marketplace/book`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : BookingRequestDTO { proId (A-Z a-z 0-9 _ -, ≤ 80), date AAAA-MM-JJ (aujourd'hui ou après), time HH:MM entre 07:00 et 20:00, address 5–200, description? ≤ 1000 }
 - **Réponse** : 201 { booking: MarketplaceBookingDTO, bookingId }
@@ -482,12 +561,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/marketplace/bookings`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Réponse** : { bookings: MyBookingDTO[] } — `as: "CLIENT"` (clientId = sub) ou `as: "PRO"` (fiche du pro rattachée à sub)
 - **Erreurs** : 401 Pas de session valide
 
 ### `POST /api/db/bookings`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : BookingDTO hérité { id?, proId, date, time, address, description? } — mêmes règles que POST /api/marketplace/book
 - **Réponse** : 201 { booking } — ou 200 { booking, duplicate: true } si `id` existe déjà pour ce client (idempotent)
@@ -496,12 +577,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/db/bookings`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
 - **Réponse** : { count: number, bookings: MarketplaceBookingDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
 ### `POST /api/courses/enroll`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : connecté
 - **Requête** : { courseId: string }
 - **Réponse** : { enrollmentId: string, enrollment: MyEnrollmentDTO, message } (201)
@@ -510,6 +593,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/courses/my-enrollments`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : connecté
 - **Réponse** : { enrollments: MyEnrollmentDTO[], count } — du plus récent au plus ancien
 - **Erreurs** : 401 Pas de session valide
@@ -517,6 +601,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/certificates/verify/:certificateId`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : public
 - **Requête** : certificateId : numéro inscrit sur le certificat (ex. SAT-CERT-2026-0042), insensible à la casse
 - **Réponse** : { valid: true, certificate: VerifiedCertificateDTO }
@@ -525,6 +610,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/trainer/courses`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Réponse** : { courses: TrainerCourseDTO[] (avec enrollmentsCount), count }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
@@ -532,6 +618,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/trainer/courses`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : CourseWriteDTO (title, duration, priceFCFA et un média principal obligatoires)
 - **Réponse** : { course: TrainerCourseDTO } (201)
@@ -540,6 +627,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/trainer/courses/:id`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : CourseWriteDTO partiel (seuls les champs présents sont modifiés ; status pour publier / dépublier)
 - **Réponse** : { course: TrainerCourseDTO }
@@ -547,12 +635,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/trainer/courses/:id`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Réponse** : { id }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Formation introuvable ; 409 Des apprenants sont inscrits : passer la formation en brouillon plutôt que la supprimer
 
 ### `GET /api/trainer/students`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : ?courseId= (facultatif, doit être une formation du formateur)
 - **Réponse** : { enrollments: TrainerEnrollmentDTO[], count }
@@ -561,6 +651,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/trainer/enrollments/:id`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : { progressPercent: entier 0–100 }
 - **Réponse** : { enrollment: TrainerEnrollmentDTO }
@@ -568,6 +659,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/trainer/enrollments/:id/certificate`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : { mention?: string (≤ 80 car., ex. « Mention Bien ») }
 - **Réponse** : { certificate: VerifiedCertificateDTO, enrollment: TrainerEnrollmentDTO } (201)
@@ -576,12 +668,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/trainer/profile`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Réponse** : { profile: TrainerProfileDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Aucun profil FORMATEUR pour ce compte
 
 ### `PUT /api/trainer/profile`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : TrainerProfileDTO partiel (sans status)
 - **Réponse** : { profile: TrainerProfileDTO }
@@ -590,6 +684,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/trainer/earnings`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Réponse** : { earnings: TrainerEarningsDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
@@ -597,6 +692,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/trainer/payouts/request`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
 - **Requête** : { amountFCFA: entier ≥ 5 000, method: WAVE | ORANGE_MONEY | VIREMENT, phone: string }
 - **Réponse** : { payout: TrainerPayoutDTO } (201) — statut EN_ATTENTE jusqu'au traitement par l'admin
@@ -604,6 +700,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/courses`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Requête** : CourseWriteDTO (+ ownerId facultatif : compte formateur ; sinon formation « SEN AURA Academy »). Média principal facultatif.
 - **Réponse** : { course: TrainerCourseDTO } (201)
@@ -612,6 +709,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/courses/:id`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Requête** : CourseWriteDTO partiel (ex. { status: "PUBLIE" } pour publier)
 - **Réponse** : { course: TrainerCourseDTO }
@@ -619,12 +717,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/courses/:id`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Réponse** : { id }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Formation introuvable ; 409 Des apprenants sont inscrits (passer en brouillon)
 
 ### `GET /api/client/quotes`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
 - **Réponse** : { quotes: QuoteRequestDTO[] } (plus récents d'abord)
@@ -633,6 +733,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/client/orders`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
 - **Réponse** : { orders: ClientOrderDTO[] } (plus récentes d'abord)
@@ -641,6 +742,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/client/bookings`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
 - **Réponse** : { bookings: BookingDTO[] } (plus récentes d'abord)
@@ -649,6 +751,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/client/courses`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
 - **Réponse** : { courses: ClientCourseDTO[] } — fiche formation + { enrollmentId, progressPercent, certificateId?, enrolledAt }
@@ -657,6 +760,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/client/tickets`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
 - **Réponse** : { tickets: ClientTicketDTO[] } (plus récents d'abord)
@@ -665,6 +769,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/client/stats`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
 - **Réponse** : { stats: ClientStatsDTO }
@@ -673,6 +778,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/pro/profile`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Réponse** : { profile: ProProfileDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL
@@ -680,6 +786,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/pro/profile`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category ∈ PRO_CATEGORIES ; region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; avatar URL de média téléversé (https://, /…, ou data:/blob: en démo) ; hourlyRateFCFA entier 500–1 000 000 ; skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.
 - **Réponse** : { profile: ProProfileDTO }
@@ -688,6 +795,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/pro/profile`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : proProfileUpdateSchema (mêmes règles que POST, tous les champs facultatifs) — ex. { isOnline: false } ou { coverageAreas: [...] }
 - **Réponse** : { profile: ProProfileDTO }
@@ -696,6 +804,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/db/providers/sync`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : { provider: { id?, ...champs de proProfileSchema } } — mêmes règles que POST /api/pro/profile
 - **Réponse** : { provider: ProProfileDTO }
@@ -704,6 +813,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/pro/missions`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Réponse** : { missions: ProMissionDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
@@ -711,6 +821,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/pro/missions/:id/accept`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : Aucun corps requis
 - **Réponse** : { mission: ProMissionDTO } (statut ACCEPTEE, assignée au prestataire)
@@ -719,6 +830,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/pro/missions/:id/status`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : proMissionStatusSchema : status ∈ EN_ROUTE | SUR_SITE | TRAVAUX_EN_COURS | TERMINEE ; technicianReport texte ≤ 3000 (HTML refusé) ; completionPhoto URL de média téléversé (POST /api/upload, dossier sen_aura_pro_missions)
 - **Réponse** : { mission: ProMissionDTO }
@@ -727,6 +839,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/pro/stats`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Réponse** : { stats: ProStatsDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
@@ -734,6 +847,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/pro/earnings`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Réponse** : { earnings: ProEarningsDTO, payoutHistory: ProPayoutDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
@@ -741,6 +855,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/pro/payouts/request`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : proPayoutSchema : amountFCFA entier 5 000–5 000 000 ; paymentMethod ∈ WAVE | ORANGE_MONEY | FREE_MONEY ; phone numéro sénégalais 9 chiffres (+221 facultatif)
 - **Réponse** : 201 { payout: ProPayoutDTO (EN_ATTENTE), earnings: ProEarningsDTO }
@@ -749,6 +864,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/pro/bookings`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Réponse** : { bookings: BookingDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
@@ -756,6 +872,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/pro/bookings/:id/status`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : proBookingStatusSchema : { status ∈ CONFIRMEE | EN_COURS | TERMINEE | ANNULEE }
 - **Réponse** : { booking: MarketplaceBookingDTO }
@@ -764,6 +881,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/pro/portfolio`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
 - **Requête** : ?proId= (facultatif : id de compte ou id de fiche prestataire)
 - **Réponse** : { portfolio: PortfolioItemDTO[] }
@@ -772,6 +890,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/pro/portfolio`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : portfolioSchema : title texte 3–120 ; location texte 2–120 ; description texte ≤ 2000 ; specialty ≤ 80 ; estimatedCostFCFA entier 0–100 000 000 (vide = sur devis) ; executionTime, guaranteePeriod ≤ 60 ; mainMediaUrl requis et galleryImages (≤ 3) : URL de médias téléversés via POST /api/upload (dossiers sen_aura_pro_portfolio / sen_aura_pro_gallery) ; mainMediaType image | video ; isActive booléen. HTML/scripts et séquences d'injection SQL refusés.
 - **Réponse** : 201 { portfolio: PortfolioItemDTO }
@@ -780,6 +899,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/pro/portfolio/:id`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Requête** : portfolioUpdateSchema (mêmes règles, champs facultatifs) — ex. { isActive: false } pour masquer
 - **Réponse** : { portfolio: PortfolioItemDTO }
@@ -787,12 +907,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/pro/portfolio/:id`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
 - **Réponse** : { deletedId }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Réalisation d'un autre prestataire ; 403 Jeton « Voir comme » (lecture seule) ; 404 Réalisation introuvable
 
 ### `POST /api/ambassadors/apply`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : public
 - **Requête** : ambassadorApplySchema : { fullName (lettres/espaces/'/-, 2–80), email (≤160), phone (8–15 chiffres, + facultatif), country (2–60), city (2–80), profession (2–120), experience (10–3000), skills?: ≤15 × 1–40 car., contactDomains: 1–12 × ≤60, socialNetworks?: Record<≤20, ≤300>, motivation (20–3000), cvUrl? / linkedinUrl? / portfolioUrl? / githubUrl? / avatarUrl? (https://, ≤500) } — textes sans HTML/script ni séquence SQL, caractères de contrôle retirés
 - **Réponse** : { application: AmbassadorApplicationDTO (status EN_ATTENTE, sans matricule), message }
@@ -801,12 +923,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/applications`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Réponse** : { applications: AmbassadorApplicationDTO[] } (plus récentes d'abord ; inclut validatedAt et le matricule des validées)
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
 ### `POST /api/ambassadors/applications/:id/status`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Requête** : applicationDecisionSchema : { status: 'VALIDE' | 'REFUSE' | 'COMPLEMENT_DEMANDE' | 'SUSPENDU', ambassadorCode? (A-Z 0-9 -, 4–24, majuscules), tier?: BRONZE|SILVER|GOLD|ELITE, commissionRatePercent? (entier 1–100), feedbackNotes? (≤1000 ; ≥5 obligatoire pour REFUSE / SUSPENDU) }
 - **Réponse** : { application: AmbassadorApplicationDTO, message }
@@ -815,6 +939,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/me`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Réponse** : { ambassador: AmbassadorMeDTO }
 - **Erreurs** : 401 Pas de session valide ; 404 Pas (encore) ambassadeur validé : corps { error, applicationStatus: statut de la candidature | null }
@@ -822,6 +947,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/verify/:code`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : public
 - **Requête** : matricule (matriculeSchema : A-Z 0-9 -, 4–24, insensible à la casse ; formulaire ambassadorVerifySchema)
 - **Réponse** : { ambassador: AmbassadorPublicCardDTO } — nom, initiales/photo, ville, matricule, actif ; jamais téléphone ni email
@@ -830,6 +956,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/prospects/:ambassadorCode`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Réponse** : { prospects: AmbassadorProspectDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Matricule de l'URL différent de celui de la session (non admin)
@@ -837,6 +964,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/prospects`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Requête** : query ?ambassadorCode= (facultatif)
 - **Réponse** : { prospects: AmbassadorProspectDTO[] }
@@ -844,6 +972,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/ambassadors/prospects`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Requête** : prospectCreateSchema : { companyName (2–120), contactName (nom, 2–80), phone (sénégalais 70/71/75/76/77/78/33 + 7 chiffres), email?, sector (2–60), city (2–80), clientNeed (5–2000), estimatedBudgetFCFA? (entier 0–5 Md), source? (2–60), notes? (≤2000) } ; admin : adminProspectCreateSchema = + ambassadorCode (matricule d'un ambassadeur VALIDE)
 - **Réponse** : { prospect: AmbassadorProspectDTO (status NOUVEAU, id SAT-P-…), message }
@@ -852,6 +981,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/ambassadors/prospects/:id`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Requête** : prospectUpdateSchema (prospectCreateSchema partiel). Modifiables : contactName, phone, email, sector, city, clientNeed, estimatedBudgetFCFA, notes (companyName : admin uniquement)
 - **Réponse** : { prospect: AmbassadorProspectDTO, message }
@@ -860,6 +990,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/ambassadors/prospects/:id`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Réponse** : { message }
 - **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Prospect d'un autre ambassadeur ; 404 Prospect introuvable ; 409 Projet signé ou payé (commission liée) : suppression refusée
@@ -867,6 +998,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/ambassadors/prospects/:id/status`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Requête** : prospectStatusSchema : { status: NOUVEAU|CONTACTE|PROPOSITION_ENVOYEE|NEGOCIATION|PROJET_SIGNE|PAYE|PERDU, signedAmountFCFA? (entier ≥1), commissionRatePercent? (entier 1–100) } (montant/taux : admin, formulaire signDealSchema)
 - **Réponse** : { prospect: AmbassadorProspectDTO, commission?: AmbassadorCommissionDTO, message }
@@ -875,6 +1007,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/commissions/:ambassadorCode`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Réponse** : { commissions: AmbassadorCommissionDTO[], payouts: AmbassadorPayoutDTO[], summary: AmbassadorCommissionSummaryDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Matricule de l'URL différent de celui de la session (non admin)
@@ -882,12 +1015,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/commissions`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Réponse** : { commissions: AmbassadorCommissionDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
 ### `POST /api/ambassadors/payouts/request`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Requête** : payoutRequestSchema : { amountFCFA (entier 5 000–100 M), payoutMethod: 'WAVE' | 'ORANGE_MONEY' | 'VIREMENT', payoutPhone (numéro sénégalais pour WAVE/OM ; IBAN/RIB 10–40 lettres/chiffres pour VIREMENT) }
 - **Réponse** : { payout: AmbassadorPayoutDTO (EN_ATTENTE), summary: AmbassadorCommissionSummaryDTO, message }
@@ -896,12 +1031,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/payouts`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Réponse** : { payouts: AmbassadorPayoutDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
 ### `POST /api/ambassadors/payouts/:id/process`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Requête** : payoutProcessSchema : { decision?: 'PAYE' (défaut) | 'REJETE', transactionRef (obligatoire si PAYE : 4–60, lettres/chiffres . _ / -, unique), notes? (≤1000 ; ≥5 obligatoire si REJETE) }
 - **Réponse** : { payout: AmbassadorPayoutDTO, message }
@@ -910,6 +1047,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/leaderboard`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : connecté
 - **Réponse** : { leaderboard: AmbassadorLeaderboardRowDTO[] } — ambassadeurs ACTIFS uniquement, sans coordonnées
 - **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture)
@@ -917,12 +1055,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/ambassadors/stats`
 
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
 - **Réponse** : { stats: AmbassadorStatsDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
 ### `GET /api/db/users`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : ?role=<UserRole>&q=<texte ≤ 60> (facultatifs)
 - **Réponse** : { users: AdminUserDTO[] } — du plus récent au plus ancien, sans empreinte de PIN
@@ -930,6 +1070,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/admin/users`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : adminUserCreateSchema { fullName: lettres/espaces/'/- 2–80, phone: n° sénégalais 9 chiffres (70/71/75/76/77/78/33), email?: e-mail ≤ 160, role: CLIENT|PROFESSIONAL|FORMATEUR|VENDEUR|AMBASSADOR|ADMIN, region?: texte 2–60 sans HTML/SQL }
 - **Réponse** : 201 { user: AdminUserDTO, initialPin: string } — PIN initial (4 chiffres non triviaux) généré par le serveur, affiché une seule fois
@@ -938,6 +1079,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/admin/users/:id`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : adminUserUpdateSchema { role?, fullName?, email?, region? } (au moins un champ ; mêmes formats qu'à la création)
 - **Réponse** : { user: AdminUserDTO }
@@ -946,6 +1088,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/admin/users/:id`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Réponse** : {}
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte, ou dernier admin ; 404 Cible introuvable
@@ -953,6 +1096,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/admin/users/:phone/status`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : :phone = 9 chiffres ; adminUserStatusSchema { status: ACTIVE|PENDING|SUSPENDED }
 - **Réponse** : { user: AdminUserDTO }
@@ -961,6 +1105,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/admin/users/reset-pin`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : adminResetPinSchema { phone: n° sénégalais, newPin?: 4 chiffres non triviaux (sinon généré) }
 - **Réponse** : { account: AccountDTO, newPin: string }
@@ -969,12 +1114,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/profiles`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Réponse** : { profiles: AdminProfileDTO[] } — en attente d'abord, puis du plus récent au plus ancien
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
 ### `PUT /api/admin/profiles/:id/status`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : adminProfileStatusSchema { status: ACTIVE|PENDING|SUSPENDED }
 - **Réponse** : { profile: AdminProfileDTO, user: AdminUserDTO }
@@ -983,6 +1130,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `DELETE /api/admin/profiles/:id`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Réponse** : {}
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
@@ -990,12 +1138,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/security/settings`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Réponse** : { settings: SecuritySettingsDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
 ### `POST /api/admin/security/settings`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }
 - **Réponse** : { settings: SecuritySettingsDTO }
@@ -1004,12 +1154,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/security/blocked-ips`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Réponse** : { blockedIps: BlockedIpDTO[] } — entrées expirées exclues
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
 ### `POST /api/admin/security/unblock`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : unblockIpSchema { ip: IPv4 ou IPv6 }
 - **Réponse** : {}
@@ -1017,6 +1169,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `PUT /api/admin/providers/:id/verify`
 
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
 - **Requête** : providerVerifySchema { verified: boolean }
 - **Réponse** : { provider: ProfessionalDTO }
@@ -1025,6 +1178,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/academy/enrollments`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Requête** : ?status=EN_ATTENTE|PAYE|GRATUIT|ALL (EN_ATTENTE par défaut) — academyListQuerySchema
 - **Réponse** : { enrollments: AdminEnrollmentDTO[] } — avec formation, formateur, montant (prix de la formation)
@@ -1032,6 +1186,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/admin/academy/enrollments/:id/decision`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Requête** : enrollmentDecisionSchema { decision: VALIDER|REFUSER }
 - **Réponse** : { enrollment: AdminEnrollmentDTO | null } (null si refusée : l'inscription est supprimée)
@@ -1040,6 +1195,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/academy/payouts`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Requête** : ?status=EN_ATTENTE|PAYE|REJETE|ALL (EN_ATTENTE par défaut) — academyListQuerySchema
 - **Réponse** : { payouts: AdminTrainerPayoutDTO[] } — demandes de retrait des formateurs (collection trainerPayouts)
@@ -1047,6 +1203,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/admin/academy/payouts/:id/process`
 
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
 - **Requête** : trainerPayoutProcessSchema { decision: PAYE|REJETE, note?: texte ≤ 200 sans HTML/SQL }
 - **Réponse** : { payout: AdminTrainerPayoutDTO }
@@ -1055,6 +1212,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/audit-log`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : auditQuerySchema ?limit=1–500 (100 par défaut)&action=CODE_ACTION
 - **Réponse** : { entries: AuditEntryDTO[] } — du plus récent au plus ancien
@@ -1062,6 +1220,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `GET /api/admin/spaces`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Réponse** : { spaces: SpaceEntryDTO[] } — Client, Prestataire Pro, Vendeur, Formateur, Ambassadeur, Partenaire ; pour chacun les comptes qui l'ouvrent (comptes TEST d'abord, puis comptes réels ; jamais un admin)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
@@ -1069,6 +1228,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/admin/view-as/:userId`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : :userId = id du compte à consulter (pathIdSchema)
 - **Réponse** : ViewAsSessionDTO { token (lecture seule, 15 min), account, activeProfile, readOnly: true, impersonatedBy, expiresAt }
@@ -1077,6 +1237,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 ### `POST /api/admin/view-as/stop`
 
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Requête** : Jeton « Voir comme » en Authorization: Bearer
 - **Réponse** : ViewAsStopDTO { account (admin), token (admin, neuf) }

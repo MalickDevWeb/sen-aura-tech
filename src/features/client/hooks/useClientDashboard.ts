@@ -4,11 +4,13 @@
  */
 import { useMemo } from "react";
 import { store } from "@/shared/state/store";
+import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { invoiceNumberForOrder } from "../utils/orderInvoice";
 import { reloadClientData, useClientData } from "./useClientData";
 
 export const useClientDashboard = () => {
   const data = useClientData();
+  const { navigate } = useSiteNav();
 
   const myInvoices = useMemo(
     () =>
@@ -25,8 +27,10 @@ export const useClientDashboard = () => {
     [data.orders]
   );
 
-  const handleSwitchToAmbassador = () => {
-    store.switchRole("AMBASSADOR");
+  /** Ambassadeur validé : bascule dans son espace. Sinon : page du programme (simulateur + candidature). */
+  const handleSwitchToAmbassador = async () => {
+    const switched = await store.switchProfile("AMBASSADOR");
+    if (!switched) navigate("ambassadeur");
   };
 
   return {

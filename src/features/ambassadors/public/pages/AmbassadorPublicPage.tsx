@@ -181,7 +181,7 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
                       <tr key={t.rate} className={active ? "bg-gold-50" : undefined}>
                         <td className="py-3 pl-2 text-navy-900">{t.label}</td>
                         <td className="py-3 pr-2 text-right">
-                          <span className={`inline-flex min-w-[3.5rem] justify-center rounded-full px-2.5 py-0.5 text-[13px] font-bold ${active ? "bg-gold-500 text-navy-950" : "bg-navy-50 text-navy-950"}`}>
+                          <span className={`inline-flex min-w-[3.5rem] justify-center rounded-full px-2.5 py-0.5 text-[13px] font-bold ${active ? "bg-gold-500 text-navy-950" : "bg-navy-50 text-navy-900"}`}>
                             {t.rate} %
                           </span>
                         </td>

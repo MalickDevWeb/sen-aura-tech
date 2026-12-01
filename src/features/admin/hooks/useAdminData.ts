@@ -136,6 +136,8 @@ export interface ApiHealth {
   state: "loading" | "up" | "down";
   latencyMs?: number;
   databaseConfigured?: boolean;
+  /** « mock » : faux serveur du mode démo (données dans le navigateur, pas de base). */
+  mode?: "mock" | "http";
   serverTime?: string;
   checkedAt?: number;
 }
@@ -150,7 +152,7 @@ export function useApiHealth() {
     const latencyMs = Math.round(performance.now() - started);
     setHealth(
       res.ok
-        ? { state: "up", latencyMs, databaseConfigured: !!res.data?.databaseConfigured, serverTime: res.data?.timestamp, checkedAt: Date.now() }
+        ? { state: "up", latencyMs, databaseConfigured: !!res.data?.databaseConfigured, mode: res.data?.mode, serverTime: res.data?.timestamp, checkedAt: Date.now() }
         : { state: "down", latencyMs: res.status ? latencyMs : undefined, checkedAt: Date.now() }
     );
   }, []);

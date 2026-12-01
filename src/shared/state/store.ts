@@ -651,8 +651,9 @@ class Store {
     eventBus.publish("USER_STATUS_CHANGED", { status, userId: _userId });
   }
 
-  switchRole(role: UserRole) {
-    this.switchProfile(role as ProfileType);
+  /** Change d'espace ; renvoie false si le profil n'est pas accessible (ex. client pas encore ambassadeur). */
+  switchRole(role: UserRole): Promise<boolean> {
+    return this.switchProfile(role as ProfileType);
   }
 
   // Devis & Projets

@@ -127,6 +127,11 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
                 <Award className="h-4 w-4" aria-hidden="true" /> Certificat n° {c.certificateId}
               </p>
             )}
+            {!c.certificateId && c.progress !== null && c.progress >= 100 && (
+              <p className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-600">
+                <Award className="h-4 w-4" aria-hidden="true" /> Formation terminée · certificat en cours de délivrance
+              </p>
+            )}
             {onOpenCourse && (
               <Button size="sm" variant="ghost" className="-ml-4 mt-auto self-start" icon={<PlayCircle className="h-4 w-4" />} onClick={() => onOpenCourse(c.id)}>
                 Continuer

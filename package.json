@@ -9,7 +9,9 @@
     "start": "next start",
     "clean": "rm -rf .next",
     "lint": "tsc --noEmit",
-    "contract": "node scripts/contract.mjs"
+    "contract": "node scripts/contract.mjs",
+    "check:arch": "node scripts/check-architecture.mjs",
+    "test:domains": "node scripts/test-domains.mjs"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.0",

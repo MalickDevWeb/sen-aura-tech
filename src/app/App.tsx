@@ -67,6 +67,8 @@ const ContactPage = lazy(() => import("@/features/contact").then((m) => ({ defau
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { SiteNavProvider } from "@/shared/state/SiteNavContext";
 import { tabFromUrl } from "./router/tabs";
+
+const CURRENCY_STORAGE_KEY = "sat-currency";
 import { store } from "@/shared/state/store";
 import { PoleType } from "@/services/api/contracts";
 import { SmoothScrollProvider } from "./providers/SmoothScrollProvider";
@@ -87,7 +89,37 @@ const PageLoadingFallback = () => (
 export default function App() {
   const config = useSystemConfig();
   const [activeTab, setActiveTab] = useState<string>("home");
-  const [currency, setCurrency] = useState<"FCFA" | "EUR">("FCFA");
+  const [currency, setCurrencyState] = useState<"FCFA" | "EUR">("FCFA");
+  // Devise choisie conservée après rechargement (lue après le montage : pas d'écart avec le rendu serveur)
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(CURRENCY_STORAGE_KEY) === "EUR") setCurrencyState("EUR");
+    } catch {
+      /* stockage indisponible */
+    }
+  }, []);
+  const setCurrency = (c: "FCFA" | "EUR") => {
+    setCurrencyState(c);
+    try {
+      window.localStorage.setItem(CURRENCY_STORAGE_KEY, c);
+    } catch {
+      /* stockage indisponible */
+    }
+  };
+
+  /**
+   * Connexion demandée depuis une page (réservation, panier, Academy…) : après la connexion on RESTE sur la page
+   * pour terminer l'action. Depuis « Espace client » (en-tête, tableau de bord) : on va au tableau de bord.
+   */
+  const authStaysOnPage = useRef(false);
+  const openAuthFromPage = () => {
+    authStaysOnPage.current = true;
+    setIsAuthModalOpen(true);
+  };
+  const openAuthToDashboard = () => {
+    authStaysOnPage.current = false;
+    setIsAuthModalOpen(true);
+  };
 
   // Scroll to top immediately on tab switch for pristine fluidity
   useEffect(() => {
@@ -162,8 +194,8 @@ export default function App() {
     const unsub1 = eventBus.subscribe("QUOTE_CREATED", () => {});
     const unsub2 = eventBus.subscribe(EVENTS.ROLE_CHANGED, () => {
       if (store.isLoggedIn) {
-        // User just logged in → go to dashboard
-        setActiveTab("dashboard");
+        // Connexion : tableau de bord, sauf si elle a été demandée depuis une page (on y reste)
+        if (!authStaysOnPage.current) setActiveTab("dashboard");
       } else {
         // User logged out → go to home
         setActiveTab("home");
@@ -195,9 +227,13 @@ export default function App() {
 
     // Brouillon de devis d'un visiteur : envoyé maintenant (référent ambassadeur et type de projet conservés ;
     // en cas d'échec, le brouillon reste et le formulaire le reprend).
+    const hadQuoteDraft = !!store.getQuoteDraft()?.serviceTitle;
     void finalizeQuoteDraft();
 
-    setActiveTab("dashboard");
+    // Connexion demandée depuis une page : on y reste pour terminer l'action (sauf devis envoyé → « Mes devis »)
+    const stay = authStaysOnPage.current && !hadQuoteDraft;
+    authStaysOnPage.current = false;
+    if (!stay) setActiveTab("dashboard");
   };
 
   const isBackoffice = activeTab === "dashboard";
@@ -243,7 +279,7 @@ export default function App() {
             navigate: setActiveTab,
             openQuote: handleOpenQuoteModal,
             openCart: () => setIsCartOpen(true),
-            openAuth: () => setIsAuthModalOpen(true),
+            openAuth: openAuthFromPage,
             currency,
             setCurrency,
           }}
@@ -262,7 +298,7 @@ export default function App() {
               currency={currency}
               onNavigate={(tab) => setActiveTab(tab)}
               onOpenQuoteModal={() => handleOpenQuoteModal()}
-              onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              onOpenAuthModal={openAuthToDashboard}
             />
           </Suspense>
 
@@ -276,7 +312,7 @@ export default function App() {
           onOpenCart={() => setIsCartOpen(true)}
           onOpenQuoteModal={() => handleOpenQuoteModal()}
           onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onOpenAuthModal={openAuthToDashboard}
         >
           <Suspense fallback={<PageLoadingFallback />}>
             {activeTab === "home" && (
@@ -367,7 +403,7 @@ export default function App() {
         onClose={() => setIsQuoteModalOpen(false)}
         defaultPole={quotePole}
         defaultServiceTitle={quoteTitle}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenAuthModal={openAuthToDashboard}
       />
 
       <AIAssistantDrawer

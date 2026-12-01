@@ -9,6 +9,7 @@
  * Données propres au domaine (fiches boutique) : collection `vendorShops` ajoutée à la base simulée de façon
  * paresseuse et idempotente (survit au rechargement et à la remise à zéro), sans modifier seed.ts / db.ts.
  */
+import { SHARED_ORDER_MESSAGE, checkOrderStatusChange, paymentLifecycle, restocksOnChange, vendorCanUpdateStatus, vendorShare } from "@/domains/commerce";
 import type { BookingDTO } from "../../../contract/types";
 import type {
   MarketplaceBookingDTO,
@@ -47,7 +48,6 @@ import { isObject } from "./shared";
 export const OFFICIAL_VENDOR_ID = "sat-official";
 export const OFFICIAL_VENDOR_NAME = "SEN AURA TECH";
 
-const TERMINAL: OrderStatus[] = ["LIVREE", "ANNULEE"];
 
 const nowIso = () => new Date().toISOString();
 const byNewest = <T extends { createdAt?: string }>(a: T, b: T) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
@@ -201,9 +201,11 @@ function toShopOrder(o: MockOrder): ShopOrderDTO {
 
 function toVendorOrder(o: MockOrder, vendorId: string): VendorOrderDTO | null {
   const all = o.items.map(toLine);
-  const own = all.filter((l) => l.product.vendorId === vendorId);
-  if (!own.length) return null;
-  const isShared = all.some((l) => l.product.vendorId !== vendorId);
+  // Règle du domaine Commerce : le vendeur ne voit que SES lignes et SON sous-total.
+  const share = vendorShare(all.map((l) => ({ vendorId: l.product.vendorId, quantity: l.quantity, unitPriceFCFA: Number(l.product.priceFCFA) || 0 })), vendorId);
+  if (!share) return null;
+  const own = share.lineIndexes.map((i) => all[i]);
+  const isShared = share.isShared;
   const status = (o.status || "EN_ATTENTE") as OrderStatus;
   const extra = o as MockOrder & { customerPhone?: string; updatedAt?: string };
   return {
@@ -218,10 +220,10 @@ function toVendorOrder(o: MockOrder, vendorId: string): VendorOrderDTO | null {
     paymentStatus: o.paymentStatus,
     paymentMethod: o.paymentMethod,
     items: own,
-    vendorSubtotalFCFA: own.reduce((s, l) => s + l.lineTotalFCFA, 0),
-    itemsCount: own.reduce((s, l) => s + l.quantity, 0),
+    vendorSubtotalFCFA: share.subtotalFCFA,
+    itemsCount: share.itemsCount,
     isShared,
-    canUpdateStatus: !isShared && !TERMINAL.includes(status),
+    canUpdateStatus: vendorCanUpdateStatus(status, isShared),
   };
 }
 
@@ -454,18 +456,14 @@ export const shopRoutes: MockRoute[] = [
       const vendorId = ctx.user!.id;
       const view = order && !isAdmin(ctx) ? toVendorOrder(order, vendorId) : null;
       if (!order || (!isAdmin(ctx) && !view)) return fail(404, "Commande introuvable.");
-      if (view?.isShared) {
-        return fail(
-          403,
-          "Cette commande contient aussi des articles d'autres boutiques : son statut est géré par SEN AURA TECH. Signalez l'expédition de vos articles à l'équipe."
-        );
-      }
+      if (view?.isShared) return fail(403, SHARED_ORDER_MESSAGE);
       const current = (order.status || "EN_ATTENTE") as OrderStatus;
       const next = v.data.status as OrderStatus;
       if (current === next) return ok({ order: view || toShopOrder(order) });
-      if (TERMINAL.includes(current)) return fail(409, `Cette commande est déjà ${current === "LIVREE" ? "livrée" : "annulée"} : son statut ne peut plus changer.`);
-      if (next === "ANNULEE" && (current === "EXPEDIEE")) return fail(409, "Une commande déjà expédiée ne peut plus être annulée.");
-      if (next === "ANNULEE") restock(ctx.db, order);
+      // Cycle de vie du domaine Commerce (même règle que l'écran vendeur et l'admin).
+      const refused = checkOrderStatusChange(current, next);
+      if (refused) return fail(409, refused);
+      if (restocksOnChange(current, next)) restock(ctx.db, order);
       order.status = next;
       (order as any).updatedAt = nowIso();
       audit(vendorId, "ORDER_STATUS", order.id, `${current} → ${next}`);
@@ -586,11 +584,19 @@ export const shopRoutes: MockRoute[] = [
       if (!order) return fail(404, "Commande introuvable.");
       const changes: string[] = [];
       if (v.data.status && v.data.status !== order.status) {
-        if (v.data.status === "ANNULEE") restock(ctx.db, order);
+        // L'admin suit le même cycle (ex. une commande livrée ne peut plus être annulée : le stock serait restitué deux fois).
+        const current = (order.status || "EN_ATTENTE") as OrderStatus;
+        const refused = checkOrderStatusChange(current, v.data.status as OrderStatus);
+        if (refused) return fail(409, refused, { fieldErrors: { status: refused } });
+        if (restocksOnChange(current, v.data.status as OrderStatus)) restock(ctx.db, order);
         changes.push(`statut ${order.status} → ${v.data.status}`);
         order.status = v.data.status;
       }
       if (v.data.paymentStatus && v.data.paymentStatus !== order.paymentStatus) {
+        if (!paymentLifecycle.can(order.paymentStatus as never, v.data.paymentStatus as never)) {
+          const msg = order.paymentStatus === "SUCCES" ? "Ce paiement est déjà confirmé : il ne peut plus être modifié." : "Changement de paiement impossible.";
+          return fail(409, msg, { fieldErrors: { paymentStatus: msg } });
+        }
         changes.push(`paiement ${order.paymentStatus} → ${v.data.paymentStatus}`);
         order.paymentStatus = v.data.paymentStatus;
       }

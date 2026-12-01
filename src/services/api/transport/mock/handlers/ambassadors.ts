@@ -41,6 +41,7 @@ type Application = MockDbData["ambassadorApplications"][number] & { validatedAt?
 /* ------------------------------------------------------------------ */
 
 const SEED_MARK = "__ambassadorsSeedV1";
+const SEED_FIX_V2 = "__ambassadorsSeedFixV2";
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
 /**
@@ -50,6 +51,16 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString
  */
 export function ensureAmbassadorsSeed(data: MockDbData): void {
   const marked = data as MockDbData & Record<string, unknown>;
+  // V2 : le prospect de démo « Boulangerie Ndar » (SAT-P-0001) a une commission COM-0002 : il est donc signé.
+  // Sans cela l'ambassadeur pouvait changer son étape (et « Perdu » annulait la commission).
+  if (!marked[SEED_FIX_V2]) {
+    const ndar = data.prospects.find((x) => x.id === "SAT-P-0001");
+    if (ndar && !(ADMIN_ONLY_PROSPECT_STATUSES as readonly string[]).includes(ndar.status) && data.commissions.some((c) => c.prospectId === ndar.id && c.status !== "ANNULEE")) {
+      ndar.status = "PROJET_SIGNE";
+    }
+    marked[SEED_FIX_V2] = true;
+    commit();
+  }
   if (marked[SEED_MARK]) return;
   const apps = data.ambassadorApplications as Application[];
   const hasApp = (id: string) => apps.some((a) => a.id === id);

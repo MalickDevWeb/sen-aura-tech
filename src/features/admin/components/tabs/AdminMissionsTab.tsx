@@ -5,6 +5,7 @@ import { formatCurrency } from "@/config/constants";
 import type { BookingDTO } from "@/services/api/contracts";
 import { Card, CardHeader, StatCard, DataTable, type DataTableColumn } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+import { formatDate } from "@/shared/utils/format";
 import { type AdminDashboardProps } from "../../types";
 
 const isDone = (b: BookingDTO) => b.status === "TERMINEE";
@@ -38,7 +39,7 @@ export const AdminMissionsTab: React.FC<AdminDashboardProps> = ({ currency }) =>
       ),
     },
     { key: "place", header: "Lieu", render: (m) => m.address || m.region || "—" },
-    { key: "date", header: "Date", className: "whitespace-nowrap", render: (m) => [m.date, m.time].filter(Boolean).join(" à ") || "—" },
+    { key: "date", header: "Date", className: "whitespace-nowrap", render: (m) => [formatDate(m.date), m.time].filter(Boolean).join(" à ") || "—" },
     { key: "amount", header: "Montant estimé", className: "whitespace-nowrap", render: (m) => (m.estimatedFCFA ? formatCurrency(m.estimatedFCFA, currency) : "—") },
     { key: "status", header: "Statut", render: (m) => <BusinessStatus status={m.status || "EN_ATTENTE"} /> },
   ];

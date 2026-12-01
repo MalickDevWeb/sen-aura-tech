@@ -6,7 +6,7 @@ import { formatCurrency } from "@/config/constants";
 import { Badge, Button, Card, CardHeader, StatCard, type BadgeTone, DataTable, type DataTableColumn } from "@/shared/ui";
 import { useApiHealth, useAuditLog } from "../../hooks/useAdminData";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
-import { toTime, type AdminDashboardProps } from "../../types";
+import { ROLE_LABELS, toTime, type AdminDashboardProps } from "../../types";
 import { POLE_LABELS } from "@/shared/utils/format";
 
 type EventType = "quote" | "order" | "user" | "booking";
@@ -34,6 +34,45 @@ const TYPE_META: Record<EventType, { label: string; tone: BadgeTone }> = {
 const auditTone = (action: string): BadgeTone =>
   action.startsWith("VIEW_AS") ? "gold" : /DELETED|SUSPEND|UNVERIFIED/.test(action) ? "danger" : action.startsWith("PIN") || action.startsWith("SECURITY") || action === "IP_UNBLOCKED" ? "warning" : "navy";
 
+/** Catégorie lisible d'une action d'audit (le code brut n'est jamais affiché). */
+const AUDIT_CATEGORIES: [RegExp, string][] = [
+  [/^VIEW_AS/, "Voir comme"],
+  [/^(USER|PROFILE|PIN)/, "Compte"],
+  [/^(SECURITY|IP_)/, "Sécurité"],
+  [/^ambassador\./, "Ambassadeur"],
+  [/^PARTNER/, "Partenaire"],
+  [/^(QUOTE|TICKET)/, "Devis & support"],
+  [/^(ORDER|INVOICE|PRODUCT|VENDOR)/, "Boutique"],
+  [/^(COURSE|ENROLLMENT|CERTIFICATE|TRAINER)/, "Academy"],
+  [/^(PRO_|PROVIDER|BOOKING)/, "Prestataire"],
+  [/^CONFIG/, "Configuration"],
+];
+/** Codes techniques fréquents dans le détail d'une action (rôles, statuts) → libellés français. */
+const DETAIL_CODES: Record<string, string> = {
+  ...ROLE_LABELS,
+  EN_ATTENTE: "en attente",
+  SUCCES: "payé",
+  ECHEC: "échoué",
+  EN_PREPARATION: "en préparation",
+  EXPEDIEE: "expédiée",
+  LIVREE: "livrée",
+  ANNULEE: "annulée",
+  ACTIVE: "actif",
+  PENDING: "en attente",
+  SUSPENDED: "suspendu",
+  OUVERT: "ouvert",
+  EN_COURS: "en cours",
+  RESOLU: "résolu",
+  VALIDE: "validé",
+  REFUSE: "refusé",
+  PAYE: "payé",
+  REJETE: "rejeté",
+};
+const humanizeDetail = (text?: string) =>
+  (text || "").replace(/\b[A-Z][A-Z_]{2,}\b/g, (code) => DETAIL_CODES[code] ?? code).replace(/\b(\d{4,}) FCFA\b/g, (_, n: string) => `${Number(n).toLocaleString("fr-FR")} FCFA`);
+
+const auditCategory = (action: string) => AUDIT_CATEGORIES.find(([re]) => re.test(action))?.[1] ?? "Autre";
+
 const auditColumns: DataTableColumn<AuditEntryDTO>[] = [
   {
     key: "action",
@@ -43,13 +82,13 @@ const auditColumns: DataTableColumn<AuditEntryDTO>[] = [
       <span className="block min-w-0">
         <span className="block font-semibold text-navy-900">{AUDIT_ACTION_LABELS[e.action] ?? e.action}</span>
         <span className="block truncate text-[12.5px] text-ink-600">
-          {[e.targetName ? `Cible : ${e.targetName}` : "", e.details].filter(Boolean).join(" · ") || "—"}
+          {[e.targetName ? `Cible : ${e.targetName}` : "", humanizeDetail(e.details)].filter(Boolean).join(" · ") || "—"}
         </span>
       </span>
     ),
   },
   { key: "actor", header: "Par", render: (e) => e.actorName || e.actorId },
-  { key: "type", header: "Type", render: (e) => <Badge tone={auditTone(e.action)}>{e.action.split("_")[0]}</Badge> },
+  { key: "type", header: "Type", render: (e) => <Badge tone={auditTone(e.action)}>{auditCategory(e.action)}</Badge> },
   {
     key: "date",
     header: "Date",
@@ -138,9 +177,9 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, admin
           <StatCard icon={<Clock className="h-5 w-5" />} value={health.latencyMs !== undefined ? `${health.latencyMs} ms` : "—"} label="Temps de réponse" tone="info" />
           <StatCard
             icon={<Database className="h-5 w-5" />}
-            value={health.state === "up" ? (health.databaseConfigured ? "Configurée" : "Absente") : "—"}
+            value={health.state === "up" ? (health.databaseConfigured ? "Configurée" : health.mode === "mock" ? "Mode démo" : "Absente") : "—"}
             label="Base de données"
-            tone={health.state === "up" && !health.databaseConfigured ? "gold" : "navy"}
+            tone={health.state === "up" && !health.databaseConfigured && health.mode !== "mock" ? "gold" : "navy"}
           />
           <StatCard
             icon={<RefreshCw className="h-5 w-5" />}

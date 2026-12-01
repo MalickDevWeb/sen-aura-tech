@@ -87,11 +87,12 @@ export function UserSecurityTab({ user, onPinUpdated }: UserSecurityTabProps) {
                 {success}
               </p>
             )}
-            <PinInput label="Code PIN actuel" required value={oldPin} onChange={(e) => setOldPin(onlyDigits(e.target.value))} maxLength={4} error={errors.oldPin} placeholder="••••" />
+            <PinInput label="Code PIN actuel" name="oldPin" required value={oldPin} onChange={(e) => setOldPin(onlyDigits(e.target.value))} maxLength={4} error={errors.oldPin} placeholder="••••" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <PinInput label="Nouveau code PIN" required value={newPin} onChange={(e) => setNewPin(onlyDigits(e.target.value))} maxLength={4} autoComplete="new-password" error={errors.newPin} placeholder="••••" />
+              <PinInput label="Nouveau code PIN" name="newPin" required value={newPin} onChange={(e) => setNewPin(onlyDigits(e.target.value))} maxLength={4} autoComplete="new-password" error={errors.newPin} placeholder="••••" />
               <PinInput
                 label="Confirmer le nouveau code"
+                name="confirmNewPin"
                 required
                 value={confirmNewPin}
                 onChange={(e) => setConfirmNewPin(onlyDigits(e.target.value))}

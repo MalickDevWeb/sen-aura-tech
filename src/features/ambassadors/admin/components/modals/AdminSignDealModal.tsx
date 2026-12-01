@@ -9,12 +9,14 @@ import type { AdminActionResult } from "../../types";
 
 interface AdminSignDealModalProps {
   prospect: AmbassadorProspectDTO | null;
+  /** Vrai si le client a déjà payé : la commission est validée dès l'enregistrement. */
+  paid?: boolean;
   onClose: () => void;
   onConfirm: (amount: number, rate: number) => Promise<AdminActionResult>;
 }
 
 /** Passage d'un prospect en « projet signé » : montant du contrat et taux → commission (en attente du paiement client). */
-export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect, onClose, onConfirm }) => {
+export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect, paid = false, onClose, onConfirm }) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [amount, setAmount] = useState("");
@@ -58,7 +60,7 @@ export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect
       open={!!prospect}
       onClose={onClose}
       size="md"
-      title="Enregistrer le contrat signé"
+      title={paid ? "Enregistrer le contrat signé et payé" : "Enregistrer le contrat signé"}
       description={prospect ? `${prospect.companyName} — apporté par ${prospect.ambassadorName || prospect.ambassadorCode || "—"}` : undefined}
       footer={
         <>
@@ -111,7 +113,7 @@ export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect
         />
       </form>
       <div className="mt-5 flex items-center justify-between rounded-2xl bg-navy-900 px-5 py-4">
-        <span className="text-[13.5px] text-on-strong/80">Commission (validée au paiement du client)</span>
+        <span className="text-[13.5px] text-on-strong/80">{paid ? "Commission (validée)" : "Commission (validée au paiement du client)"}</span>
         <PriceDisplay variant="amount" amountFcfa={Math.round((a * r) / 100)} className="text-[20px] text-gold-400!" />
       </div>
     </Dialog>

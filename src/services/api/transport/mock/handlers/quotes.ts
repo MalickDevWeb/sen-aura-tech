@@ -616,7 +616,7 @@ export const quotesRoutes: MockRoute[] = [
       if (parsed.error) return parsed.error;
       ticket.status = parsed.data.status as TicketDTO["status"];
       ticket.updatedAt = new Date().toISOString();
-      audit(ctx.user!.id, "TICKET_STATUS", ticket.id, ticket.status);
+      audit(ctx.user!.id, "TICKET_STATUS", ticket.id, `${ticket.id} · ${({ OUVERT: "Ouvert", EN_COURS: "En cours", RESOLU: "Résolu" } as Record<string, string>)[ticket.status] ?? ticket.status}`);
       commit();
       return ok({ ticket });
     },

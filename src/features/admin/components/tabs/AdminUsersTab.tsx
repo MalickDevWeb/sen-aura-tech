@@ -29,6 +29,8 @@ const NEW_USER_FIELDS: AdminField[] = [
 ];
 
 const PROFILE_STATUS: Record<string, string> = { ACTIVE: "ACTIVE", PENDING: "EN_ATTENTE", SUSPENDED: "SUSPENDED" };
+/** Libellés français des statuts d'abonnement (jamais le code brut). */
+const SUBSCRIPTION_STATUS: Record<string, string> = { ACTIVE: "actif", TRIAL: "essai", EXPIRED: "expiré", PENDING_PAYMENT: "paiement à confirmer", SUSPENDED: "suspendu" };
 
 const isPendingPro = (u: AdminUserRow) => PRO_ROLES.includes(u.role) && !u.proApproved;
 
@@ -185,7 +187,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({ setAdminUsers, us
           <span>
             <span className="block font-semibold">{s.plan_name}</span>
             <span className="block text-[12.5px] text-ink-600">
-              {formatCurrency(Number(s.price_fcfa) || 0, currency)} · {s.status === "PENDING_PAYMENT" ? "paiement à confirmer" : s.status === "ACTIVE" ? "actif" : s.status.toLowerCase()}
+              {formatCurrency(Number(s.price_fcfa) || 0, currency)} · {SUBSCRIPTION_STATUS[s.status] ?? "statut inconnu"}
             </span>
           </span>
         );

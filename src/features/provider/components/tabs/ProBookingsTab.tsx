@@ -7,10 +7,9 @@ import React, { useCallback, useMemo, useState } from "react";
 import { CalendarCheck, Check, X, Play, CheckCircle2, RefreshCw, MessageCircle } from "lucide-react";
 import type { MyBookingDTO } from "@/services/api/contract/domains/shop.types";
 import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
-import { Badge, Button, Chips, ConfirmDialog, EmptyState, PriceDisplay, CellText, DataTable, buttonClass, type DataTableColumn } from "@/shared/ui";
+import { Badge, Button, Chips, ConfirmDialog, EmptyState, PriceDisplay, CellText, DataTable, StatusBadge, buttonClass, type DataTableColumn } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate } from "@/shared/utils/format";
-import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 
 type BookingStatus = "CONFIRMEE" | "EN_COURS" | "TERMINEE" | "ANNULEE";
 
@@ -21,6 +20,14 @@ interface ProBookingsTabProps {
   onSetStatus: (id: string, status: BookingStatus) => void;
   onRefresh: () => void;
 }
+
+/** Libellés au féminin (« réservation ») ; la couleur vient du StatusBadge partagé. */
+const STATUS_LABEL: Record<string, { key: string; label: string }> = {
+  CONFIRMEE: { key: "ACCEPTED", label: "Confirmée" },
+  EN_COURS: { key: "IN_PROGRESS", label: "En cours" },
+  TERMINEE: { key: "COMPLETED", label: "Terminée" },
+  ANNULEE: { key: "CANCELLED", label: "Annulée" },
+};
 
 const FILTERS = [
   { id: "ALL", label: "Toutes" },
@@ -58,7 +65,7 @@ export const ProBookingsTab: React.FC<ProBookingsTabProps> = ({ bookings, loadin
       key: "status",
       header: "Statut",
       aside: true,
-      render: (b) => (b.status === "EN_ATTENTE" ? <Badge tone="warning">À confirmer</Badge> : <BusinessStatus status={b.status} />),
+      render: (b) => (b.status === "EN_ATTENTE" ? <Badge tone="warning">À confirmer</Badge> : <StatusBadge status={STATUS_LABEL[b.status]?.key ?? b.status} label={STATUS_LABEL[b.status]?.label} />),
     },
   ];
 

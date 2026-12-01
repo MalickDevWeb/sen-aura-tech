@@ -36,6 +36,7 @@ const phoneIntl = (label = "Le téléphone") =>
   z
     .string({ message: `${label} est obligatoire.` })
     .trim()
+    .min(1, `${label} est obligatoire.`)
     .max(25, `${label} est trop long.`)
     .regex(/^\+?[\d\s().-]+$/, `${label} ne doit contenir que des chiffres.`)
     .refine((v) => {
@@ -170,7 +171,9 @@ export const payoutRequestSchema = z
       const res = phoneSN("Le numéro de réception").safeParse(v.payoutPhone);
       if (!res.success) ctx.addIssue({ code: "custom", path: ["payoutPhone"], message: res.error.issues[0]?.message || "Numéro invalide." });
     }
-  });
+  })
+  // Numéro Wave / OM enregistré au format normalisé (+221 …), comme les autres téléphones.
+  .transform((v) => (v.payoutMethod === "VIREMENT" ? v : { ...v, payoutPhone: phoneSN("Le numéro de réception").parse(v.payoutPhone) }));
 export type PayoutRequestInput = z.input<typeof payoutRequestSchema>;
 
 export const payoutProcessSchema = z

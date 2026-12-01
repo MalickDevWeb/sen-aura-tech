@@ -142,7 +142,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         handleOpenActivationModal();
         return;
       case "action:ambassador":
-        store.switchRole("AMBASSADOR");
+        // Pas encore ambassadeur : présentation du programme (candidature) au lieu d'un clic sans effet
+        void store.switchRole("AMBASSADOR").then((ok) => {
+          if (!ok) onNavigate?.("ambassadeur");
+        });
         return;
       case "action:ambassador_page":
         onNavigate?.("ambassadeur");

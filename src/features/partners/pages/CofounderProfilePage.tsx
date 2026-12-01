@@ -134,6 +134,8 @@ export const CofounderProfilePage: React.FC = () => {
   const steps = (member.achievements ?? []).map(splitStep);
   const visibleSteps = showAllSteps ? steps : steps.slice(0, 3);
   const domains = (member.domains?.length ? member.domains : member.expertises ?? []).slice(0, 4);
+  // Compétences complémentaires : celles qui ne figurent pas déjà dans les domaines (pas de doublon affiché)
+  const extraExpertises = (member.expertises ?? []).filter((e) => !domains.includes(e));
   const vision = member.vision || member.focus;
   const highlights = (member.highlights ?? []).map(parseHighlight).filter((h) => h.value);
   const others = members.filter((m) => m.id !== member.id);
@@ -282,9 +284,9 @@ export const CofounderProfilePage: React.FC = () => {
               );
             })}
           </ul>
-          {!!member.expertises?.length && member.domains?.length ? (
+          {extraExpertises.length > 0 ? (
             <ul className="mt-6 flex flex-wrap gap-1.5 border-t border-white/10 pt-5">
-              {member.expertises.map((e) => (
+              {extraExpertises.map((e) => (
                 <li key={e} className="rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-medium text-on-strong/90">
                   {e}
                 </li>

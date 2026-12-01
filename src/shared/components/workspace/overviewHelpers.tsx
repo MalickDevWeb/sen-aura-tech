@@ -13,6 +13,7 @@ const FR_STATUS: Record<string, string> = {
   NOUVEAU: "NEW",
   EN_COURS: "IN_PROGRESS",
   EN_TRAITEMENT: "PROCESSING",
+  EN_PREPARATION: "PROCESSING",
   ACCEPTE: "ACCEPTED",
   VALIDE: "VALIDATED",
   TERMINE: "COMPLETED",
@@ -38,6 +39,7 @@ const FR_STATUS: Record<string, string> = {
 const FR_LABEL: Record<string, string> = {
   PROPOSITION_ENVOYEE: "Proposition envoyée",
   EN_ETUDE: "En étude",
+  EN_PREPARATION: "En préparation",
   RESOLU: "Résolu",
   OUVERT: "Ouvert",
 };
@@ -47,7 +49,8 @@ const KNOWN_STATUSES = new Set([
   "DELIVERED", "PAID", "ACTIVE", "SHIPPED", "REJECTED", "CANCELLED", "FAILED", "SUSPENDED",
 ]);
 
-export const BusinessStatus: React.FC<{ status?: string }> = ({ status }) => {
+/** `labels` : libellés propres au domaine (ex. ORDER_STATUS_LABELS de @/domains/commerce : « Expédiée », « Livrée »). */
+export const BusinessStatus: React.FC<{ status?: string; labels?: Partial<Record<string, string>> }> = ({ status, labels }) => {
   if (!status) return null;
   const key = status
     .normalize("NFD")
@@ -56,7 +59,7 @@ export const BusinessStatus: React.FC<{ status?: string }> = ({ status }) => {
     .replace(/[\s-]+/g, "_");
   const mapped = FR_STATUS[key] ?? key;
   // Statut inconnu du StatusBadge : on affiche le libellé d'origine, lisible.
-  const label = FR_LABEL[key] ?? (KNOWN_STATUSES.has(mapped) ? undefined : status.replace(/_/g, " ").toLowerCase().replace(/^\p{L}/u, (c) => c.toUpperCase()));
+  const label = labels?.[key] ?? FR_LABEL[key] ?? (KNOWN_STATUSES.has(mapped) ? undefined : status.replace(/_/g, " ").toLowerCase().replace(/^\p{L}/u, (c) => c.toUpperCase()));
   return <StatusBadge status={mapped} label={label} />;
 };
 

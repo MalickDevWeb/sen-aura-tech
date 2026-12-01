@@ -33,6 +33,8 @@ export const AmbassadorAdminPage: React.FC = () => {
   const [rejectingApp, setRejectingApp] = useState<AmbassadorApplicationDTO | null>(null);
   const [suspendingApp, setSuspendingApp] = useState<AmbassadorApplicationDTO | null>(null);
   const [signingProspect, setSigningProspect] = useState<AmbassadorProspectDTO | null>(null);
+  /** Étape demandée à la signature : « Projet signé » ou directement « Payé » (commission validée). */
+  const [signingStatus, setSigningStatus] = useState<"PROJET_SIGNE" | "PAYE">("PROJET_SIGNE");
   const [createOpen, setCreateOpen] = useState(false);
   const [processingPayout, setProcessingPayout] = useState<AmbassadorPayoutDTO | null>(null);
   const suggestedCode = useMemo(() => nextMatricule(applications), [applications]);
@@ -55,7 +57,8 @@ export const AmbassadorAdminPage: React.FC = () => {
   const handleChangeStatus = async (id: string, status: string) => {
     const p = prospects.find((x) => x.id === id);
     if ((status === "PROJET_SIGNE" || status === "PAYE") && p && p.status !== "PROJET_SIGNE" && p.status !== "PAYE") {
-      // Signature : montant + taux à saisir (génère la commission)
+      // Signature : montant + taux à saisir (génère la commission) ; « Payé » valide aussi la commission.
+      setSigningStatus(status === "PAYE" ? "PAYE" : "PROJET_SIGNE");
       return setSigningProspect(p);
     }
     const res = await act(() => ambassadorsApi.setProspectStatus(id, { status: status as never }), (d) => d?.message || "Étape du prospect mise à jour.");
@@ -152,11 +155,15 @@ export const AmbassadorAdminPage: React.FC = () => {
       />
       <AdminSignDealModal
         prospect={signingProspect}
+        paid={signingStatus === "PAYE"}
         onClose={() => setSigningProspect(null)}
         onConfirm={(amount, rate) =>
           act(
-            () => ambassadorsApi.setProspectStatus(signingProspect!.id, { status: "PROJET_SIGNE", signedAmountFCFA: amount, commissionRatePercent: rate }),
-            () => `Contrat ${signingProspect!.companyName} enregistré, commission générée (validée au paiement du client).`,
+            () => ambassadorsApi.setProspectStatus(signingProspect!.id, { status: signingStatus, signedAmountFCFA: amount, commissionRatePercent: rate }),
+            () =>
+              signingStatus === "PAYE"
+                ? `Contrat ${signingProspect!.companyName} enregistré et payé : commission validée.`
+                : `Contrat ${signingProspect!.companyName} enregistré, commission générée (validée au paiement du client).`,
             () => setSigningProspect(null)
           )
         }

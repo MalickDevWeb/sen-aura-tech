@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { configApi } from "@/services/api/endpoints/config";
 const mamadouSowImg = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&auto=format&fit=crop&q=80";
 const sambaNdiayeImg = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&auto=format&fit=crop&q=80";
@@ -354,7 +354,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
     slogan: "SEN-AURA-TECH — Le digital au service des entreprises, des compétences et des opportunités",
     vision: "La première plateforme africaine réunissant solutions numériques, infrastructures techniques, prestations de professionnels, formation et opportunités professionnelles.",
     topBanner: {
-      enabled: true,
+      enabled: false,
       text: "Rejoignez le Programme Officiel Ambassadeurs & Partenaires SEN-AURA-TECH 2026",
       badge: "NOUVEAU",
       linkText: "En savoir plus",
@@ -388,7 +388,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
     whatsappQrCodeImage: "",
   },
   leadership: {
-    revision: 7,
+    revision: 9,
     enabled: true,
     eyebrow: "Co-fondateurs",
     title: "Notre Équipe",
@@ -416,11 +416,19 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
       {
         id: "cf-2",
         name: "Mouhamed Kandji",
-        role: "Cofondateur — Community Management, Froid & Climatisation",
-        expertises: ["Community management", "Froid & climatisation"],
-        focus: "",
-        tagline: "Community management • Froid & climatisation",
-        domains: ["Community management", "Froid & climatisation"],
+        role: "Co-fondateur — Communication Digitale & Développement Web",
+        tagline: "Communication digitale • Développement web • Innovation",
+        quote: "Le numérique prend tout son sens quand il rapproche les personnes et les idées.",
+        expertises: ["Communication digitale", "Création de sites web", "Développement web", "Solutions numériques", "Transformation digitale", "Entrepreneuriat"],
+        achievements: [
+          "Licence en Communication Digitale (Université numérique Cheikh Hamidou Kane — UN-CHK)",
+          "Certification en développement web",
+          "SEN AURA TECH — développement des projets et stratégie de communication digitale",
+        ],
+        bio: "Titulaire d'une licence en Communication Digitale à l'Université numérique Cheikh Hamidou Kane (UN-CHK), Mouhamed Kandji est passionné par les technologies numériques, la communication et l'innovation. Il dispose également d'une certification en développement web.\n\nSon parcours lui a permis de développer un intérêt particulier pour la communication digitale, la création de sites web et les solutions numériques. Il s'intéresse notamment aux opportunités qu'offrent les technologies pour accompagner les entreprises, les institutions et les communautés dans leur transformation digitale.\n\nAnimé par l'esprit d'initiative et l'entrepreneuriat, il s'investit dans le développement de projets numériques et la valorisation des initiatives innovantes.\n\nAu sein de SEN AURA TECH, il participe au développement des projets, à la stratégie de communication digitale et à la conception de solutions numériques, avec l'ambition de contribuer à l'évolution de l'écosystème technologique au Sénégal.",
+        focus: "Développement des projets, stratégie de communication digitale et conception de solutions numériques.",
+        vision: "Accompagner les entreprises, les institutions et les communautés dans leur transformation digitale, et contribuer à l'évolution de l'écosystème technologique au Sénégal.",
+        domains: ["Communication digitale", "Développement web", "Solutions numériques", "Transformation digitale"],
         avatar: "/images/team/mouhamed.webp",
         email: "",
         phone: "",
@@ -847,20 +855,15 @@ export function getActiveSystemConfig(): SystemConfig {
 }
 
 // React Hook for dynamic configuration subscription
+/**
+ * Configuration du site, réactive. Pendant l'hydratation, React utilise les valeurs par défaut (identiques au rendu
+ * serveur : pas d'erreur « Hydration failed »), puis affiche aussitôt la configuration enregistrée.
+ */
 export function useSystemConfig(): SystemConfig {
-  const [config, setConfig] = useState<SystemConfig>(() => getActiveSystemConfig());
-
-  useEffect(() => {
-    // Initial sync
-    setConfig(getActiveSystemConfig());
-    const unsubscribe = subscribeSystemConfig((newCfg) => {
-      setConfig(newCfg);
-    });
-    return unsubscribe;
-  }, []);
-
-  return config;
+  return useSyncExternalStore(subscribeSystemConfig, getActiveSystemConfig, getServerSystemConfig);
 }
+
+const getServerSystemConfig = () => DEFAULT_SYSTEM_CONFIG;
 
 /**
  * Logo imprimé sur les documents (factures, devis, certificats) : celui configuré dans l'administration,

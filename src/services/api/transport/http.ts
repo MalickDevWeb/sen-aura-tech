@@ -1,9 +1,11 @@
 /**
  * Transport HTTP réel : `fetch` vers `/api/*` avec le jeton en mémoire (en-tête Bearer)
- * et le cookie de session httpOnly du serveur (même origine).
+ * et le cookie de session httpOnly du serveur. L'adresse du service est choisie selon le domaine de la route
+ * (voir ../contexts.ts) : un seul backend aujourd'hui, un service par domaine demain.
  */
 import { HTTP_TIMEOUT_MS } from "../config";
 import { getAuthToken } from "./token";
+import { serviceBaseUrl } from "../contexts";
 import { buildUrl, toApiResult, type ApiRequest, type ApiResult, type Transport } from "./types";
 
 /** `fetch` authentifié : ajoute `Authorization: Bearer <jeton>`, désactive le cache des GET, délai max 15 s. */
@@ -20,7 +22,7 @@ export async function httpFetch(input: RequestInfo | URL, init?: RequestInit): P
     return await fetch(input, {
       ...init,
       headers,
-      credentials: init?.credentials || "same-origin",
+      credentials: init?.credentials || "include",
       cache: init?.cache || (method === "GET" ? "no-store" : undefined),
       signal: init?.signal || timeoutController?.signal,
     });
@@ -46,7 +48,8 @@ export const httpTransport: Transport = {
     const headers: Record<string, string> = { ...(req.headers || {}) };
     if (req.body !== undefined) headers["Content-Type"] = "application/json";
     try {
-      const response = await httpFetch(buildUrl(req.path, req.query), {
+      // Chaque domaine peut avoir son propre service (NEXT_PUBLIC_API_URL_<DOMAINE>) ; par défaut, même origine.
+      const response = await httpFetch(serviceBaseUrl(req.path) + buildUrl(req.path, req.query), {
         method: req.method,
         headers,
         body: req.body !== undefined ? JSON.stringify(req.body) : undefined,

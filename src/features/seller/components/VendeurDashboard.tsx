@@ -16,6 +16,7 @@ import { MediaThumb, TrialNotice } from "@/shared/components/workspace/SpaceKit"
 import { TabHeader } from "@/shared/components/workspace";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { formatDate } from "@/shared/utils/format";
+import { ORDER_STATUS_LABELS, vendorNextStatuses, type OrderStatus } from "@/domains/commerce";
 
 interface VendeurDashboardProps {
   vendeurTab: string;
@@ -174,11 +175,14 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({ vendeurTab, 
     },
     { key: "client", header: "Client", render: (o) => <span className="block truncate">{o.userName || o.client || "—"}</span> },
     { key: "total", header: "Votre part", align: "right", render: (o) => <span className="font-semibold">{formatCurrency(orderTotal(o), currency)}</span> },
-    { key: "status", header: "Statut", render: (o) => <BusinessStatus status={normalizeOrderStatus(o.status)} /> },
+    { key: "status", header: "Statut", render: (o) => <BusinessStatus status={normalizeOrderStatus(o.status)} labels={ORDER_STATUS_LABELS} /> },
   ];
 
-  const orderActions = (o: any) =>
-    o.canUpdateStatus === false ? (
+  // Seuls les passages permis par le domaine Commerce sont proposés (ex. une commande expédiée ne peut plus être annulée).
+  const orderActions = (o: any) => {
+    const current = normalizeOrderStatus(o.status) as OrderStatus;
+    const choices = vendorNextStatuses(current, !!o.isShared);
+    return o.canUpdateStatus === false || choices.length === 0 ? (
       <span className="block max-w-[11rem] text-right text-[12px] leading-snug text-ink-500">
         {o.isShared ? "Statut géré par SEN AURA TECH (commande partagée)" : "Commande clôturée"}
       </span>
@@ -190,14 +194,15 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({ vendeurTab, 
       onChange={(e) => changeOrderStatus(o, e.target.value)}
       className={`${inputClass} h-9 w-40 rounded-full px-3 text-[13px]`}
     >
-      {!ORDER_STATUSES.some((s) => s.value === normalizeOrderStatus(o.status)) && <option value={normalizeOrderStatus(o.status)}>{o.status}</option>}
-      {ORDER_STATUSES.map((s) => (
-        <option key={s.value} value={s.value}>
-          {s.label}
+      <option value={current}>{ORDER_STATUS_LABELS[current] ?? o.status}</option>
+      {choices.map((value) => (
+        <option key={value} value={value}>
+          {ORDER_STATUS_LABELS[value]}
         </option>
       ))}
     </select>
     );
+  };
 
   /* ---------- Analytics (commandes réelles uniquement) ---------- */
   const validOrders = v.orders.filter((o) => normalizeOrderStatus(o.status) !== "ANNULEE");
@@ -225,7 +230,7 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({ vendeurTab, 
     setConfirmConfig({
       isAlert: true,
       title: "Abonnement vendeur",
-      message: `Pour garder votre boutique active après l'essai gratuit, réglez l'abonnement vendeur (25 000 FCFA/mois) par Wave ou Orange Money au ${getActiveSystemConfig().contacts?.whatsapp || "numéro SEN AURA TECH"}.`,
+      message: `Pour garder votre boutique active après l'essai gratuit, réglez l'abonnement de votre formule vendeur par Wave ou Orange Money au ${getActiveSystemConfig().contacts?.whatsapp || "numéro SEN AURA TECH"}.`,
       onConfirm: () => {},
     });
 

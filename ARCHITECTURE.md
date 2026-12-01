@@ -91,3 +91,72 @@ src/
   les longueurs et normalisent (espaces, téléphone `+221 …`, e-mail en minuscules).
 - La validation navigateur ne suffit jamais : le backend (Rust) revalide chaque requête et n'utilise que des requêtes SQL paramétrées.
 - Interdits : `dangerouslySetInnerHTML` avec une saisie, concaténer une saisie dans une URL sans `encodeURIComponent`.
+
+## Domaines métier (DDD léger) et préparation des microservices
+
+Le frontend est découpé selon les **domaines métier** du backend futur : chaque domaine pourra devenir un microservice
+indépendant (sa base, ses règles, son déploiement) sans réécrire les écrans.
+
+### Carte des domaines
+
+| Domaine (`contexts.ts`) | Futur service | Features frontend | Règles métier (`src/domains/<domaine>/`) |
+| --- | --- | --- | --- |
+| `commerce` | commerce-service | shop, seller | statuts de commande, commande multi-vendeurs (lignes et sous-total par vendeur), panier, stock |
+| `prestations` | services-service | provider, marketplace, client (réservations) | étapes d'une mission, statuts de réservation, portefeuille et retrait plafonné |
+| `academy` | academy-service | academy, trainer | inscription (gratuite / en attente / payée), certificat à 100 %, part formateur |
+| `devis` | quotes-service | quotes | cycle d'un devis (en attente → proposition → accepté / refusé), expiration |
+| `ambassadeurs` | ambassadors-service | ambassadors | statuts des prospects (signé / payé réservés à l'admin), commissions, solde, matricule |
+| `partenaires` | partners-service | partners | — (peu de règles) |
+| `identite` | identity-service | auth, account | rôles, profils, PIN, « Voir comme » |
+| `support` | support-service | documents, ai-assistant, community | — (technique) |
+| `contenu` | content-service | admin/settings, home, about, contact… | — (configuration) |
+
+`features/admin` n'est pas un domaine : c'est un **back-office** qui appelle les règles des autres domaines (jamais de copie).
+
+### Couches d'un domaine riche
+
+```
+src/domains/<domaine>/     RÈGLES MÉTIER PURES : types, cycle de vie des statuts, calculs (FCFA), vérifications
+                           sans React, réseau ni stockage — utilisées par les écrans ET par le faux serveur
+src/features/<feature>/    interface du domaine
+├── hooks/                 cas d'usage (« application ») : vérifient la règle du domaine puis appellent services/api/endpoints
+├── components/ pages/     affichage uniquement, sans règle métier
+└── index.ts               API publique
+src/services/api/          infrastructure : contrat, endpoints typés, transport (http ou faux serveur)
+```
+
+- `src/domains/` est séparé de `features/` parce que le faux serveur (`services/`) doit appliquer les mêmes règles et
+  n'a pas le droit d'importer `features/` (règle R1). Chaque dossier de `src/domains/` deviendra le cœur d'un microservice.
+- Le noyau commun (`src/shared/domain/`) fournit les briques pures : montants FCFA (`fcfa`, `shareOf`, `availableBalance`,
+  `withdrawalError`, `splitVat`) et `defineLifecycle` (machine à états des statuts).
+- Une règle est écrite **une seule fois** : l'écran l'utilise pour n'afficher que les actions permises, le faux serveur
+  (`transport/mock/handlers/<domaine>.ts`) pour refuser le reste. Le service Rust la reprend telle quelle.
+- `npm run check:arch` vérifie les frontières : R1 (shared/services/config ne connaissent pas les features),
+  R2 (un feature ne s'utilise que par son index.ts), R3 (une règle métier reste pure),
+  R4 (un domaine ne dépend pas d'un autre domaine).
+
+### Règles qui rendent la migration en microservices simple
+
+1. **Une route = un domaine** (`src/services/api/contexts.ts`, colonne « Domaine » d'`API_CONTRACT.md`). Toute nouvelle route
+   doit avoir un préfixe répertorié — `npm run contract` signale les routes sans domaine.
+2. **Une adresse par service** : en mode `http`, `NEXT_PUBLIC_API_URL_<DOMAINE>` (ex. `NEXT_PUBLIC_API_URL_COMMERCE=https://commerce.senauratech.com`)
+   envoie les appels de ce domaine vers son service ; sinon `NEXT_PUBLIC_API_URL`, sinon la même origine (passerelle).
+   Aucun changement dans les écrans.
+3. **Pas de lecture croisée** : un domaine ne lit pas les données d'un autre. Il garde l'identifiant et une **copie figée**
+   de ce qu'il affiche (ex. une commande garde `vendorName` et le prix au moment de l'achat).
+4. **Un jeton pour tous** : la session est émise par `identite` ; chaque service vérifie le jeton (`sub`, `role`, `readOnly`).
+5. **Événements nommés par domaine** (`commerce.order.placed`, `academy.enrollment.paid`…) : l'event-bus du navigateur
+   préfigure le bus de messages entre services.
+6. **Pas d'agrégation cachée** : un écran qui montre plusieurs domaines (tableau de bord client) appelle chaque domaine.
+   `/api/client/*` est une route d'agrégation (« BFF ») : à remplacer à terme par les routes de chaque domaine.
+
+### Plan de mise en œuvre (sans rien casser)
+
+1. ✅ Carte des domaines, adresse par service, noyau `shared/domain`, contrôle `check:arch`.
+2. Domaine pilote **commerce** : `src/domains/commerce/` (cycle de commande, commande multi-vendeurs, panier) utilisé par
+   l'écran vendeur, l'admin et le faux serveur.
+3. Même méthode pour **prestations**, **ambassadeurs**, puis **academy** et **devis**.
+4. Découper `shared/state/store.ts` par domaine (session → identite, panier → commerce, devis → devis).
+
+Aujourd'hui l'application reste **une seule application** (une adresse, un backend) : ces règles ne changent rien au
+fonctionnement, elles rendent seulement le passage aux microservices simple le jour où il sera décidé.

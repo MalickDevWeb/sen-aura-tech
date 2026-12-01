@@ -1,6 +1,7 @@
 import React from "react";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter, WhatsAppFab } from "./SiteFooter";
+import { TopBanner } from "./TopBanner";
 
 interface PublicLayoutProps {
   activeTab: string;
@@ -29,6 +30,8 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
       >
         Aller au contenu
       </a>
+
+      <TopBanner onNavigate={setActiveTab} />
 
       <SiteHeader
         activeTab={activeTab}

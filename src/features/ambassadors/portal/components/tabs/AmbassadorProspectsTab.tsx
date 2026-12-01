@@ -99,7 +99,7 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ 
                     aria-label={`Étape de ${p.companyName}`}
                     value={p.status}
                     onChange={(e) => onChangeStatus(p, e.target.value)}
-                    className="h-9 rounded-lg border border-ink-200 bg-surface px-2 text-[12.5px] text-navy-900 focus:border-navy-900 focus:outline-none"
+                    className="h-9 w-full min-w-0 max-w-[13rem] rounded-lg border border-ink-200 bg-surface px-2 text-[12.5px] text-navy-900 focus:border-navy-900 focus:outline-none"
                   >
                     {SELF_STATUSES.map((s) => (
                       <option key={s.value} value={s.value}>

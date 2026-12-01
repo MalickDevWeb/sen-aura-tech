@@ -14,6 +14,7 @@ import { Badge, Button, Card, CardHeader, DataTable, type DataTableColumn, useNo
 import { AdminFormDialog, type AdminField } from "../AdminFormDialog";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+import { ORDER_STATUS_LABELS, checkOrderStatusChange, type OrderStatus } from "@/domains/commerce";
 import { type AdminDashboardProps } from "../../types";
 import { formatDate } from "@/shared/utils/format";
 
@@ -31,13 +32,8 @@ const STOCK_FIELDS: AdminField[] = [{ name: "stock", label: "Nouveau stock", typ
 
 const PAYMENT_LABELS: Record<string, string> = { wave: "Wave", orange_money: "Orange Money", free_money: "Free Money", card: "Carte" };
 
-const ORDER_STATUS_LABELS: Record<string, string> = {
-  EN_ATTENTE: "En attente",
-  EN_PREPARATION: "En préparation",
-  EXPEDIEE: "Expédiée",
-  LIVREE: "Livrée",
-  ANNULEE: "Annulée",
-};
+/** Une action de statut n'est proposée que si le cycle du domaine Commerce la permet (même règle que le serveur). */
+const canMoveTo = (o: { status?: string }, next: OrderStatus) => checkOrderStatusChange((o.status || "EN_ATTENTE") as OrderStatus, next) === null;
 
 export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = [], setAdminProducts, productSearch = "", setProductSearch, adminOrders = [], setAdminOrders, currency }) => {
   const { confirm, confirmDialog } = useAdminConfirm();
@@ -138,7 +134,7 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
       render: (o) => (
         <span className="flex flex-wrap items-center gap-1.5">
           <BusinessStatus status={o.paymentStatus} />
-          {o.status && <Badge tone={o.status === "ANNULEE" ? "danger" : o.status === "LIVREE" ? "success" : "neutral"}>{ORDER_STATUS_LABELS[o.status] ?? o.status}</Badge>}
+          {o.status && <Badge tone={o.status === "ANNULEE" ? "danger" : o.status === "LIVREE" ? "success" : "neutral"}>{ORDER_STATUS_LABELS[o.status as OrderStatus] ?? o.status}</Badge>}
         </span>
       ),
     },
@@ -210,20 +206,21 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
             {
               label: "Marquer expédiée",
               icon: <Truck className="h-4 w-4" />,
-              hidden: (o) => o.paymentStatus !== "SUCCES" || ["EXPEDIEE", "LIVREE", "ANNULEE"].includes(o.status),
+              hidden: (o) => o.paymentStatus !== "SUCCES" || o.status === "EXPEDIEE" || !canMoveTo(o, "EXPEDIEE"),
               onClick: (o) => updateOrder(o, { status: "EXPEDIEE" }, `Commande #${o.id} expédiée.`),
             },
             {
               label: "Marquer livrée",
               icon: <PackageCheck className="h-4 w-4" />,
-              hidden: (o) => o.paymentStatus !== "SUCCES" || ["LIVREE", "ANNULEE"].includes(o.status),
+              hidden: (o) => o.paymentStatus !== "SUCCES" || !canMoveTo(o, "LIVREE"),
               onClick: (o) => updateOrder(o, { status: "LIVREE" }, `Commande #${o.id} livrée.`),
             },
             {
               label: "Annuler",
               icon: <Ban className="h-4 w-4" />,
               tone: "danger",
-              hidden: (o) => ["LIVREE", "ANNULEE"].includes(o.status),
+              // Une commande expédiée, livrée ou déjà annulée ne s'annule plus
+              hidden: (o) => !canMoveTo(o, "ANNULEE"),
               onClick: (o) =>
                 confirm({
                   title: "Annuler cette commande ?",

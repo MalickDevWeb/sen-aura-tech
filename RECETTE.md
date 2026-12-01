@@ -68,7 +68,7 @@ Légende : ☐ à tester · ✅ OK · ❌ problème (noter la page et l'action)
 ## 7. Administrateur
 - ☐ Vue d'ensemble : tuiles réelles + graphique « Activité sur 30 jours » (7 / 30 / 90 j)
 - ☐ Comptes & rôles : changer un rôle, suspendre, supprimer, réinitialiser un PIN
-- ☐ Profils pro à valider : activer / mettre en attente / suspendre
+- ☐ Comptes & rôles → Profils professionnels : activer / mettre en attente / suspendre
 - ☐ Devis & projets : envoyer une proposition chiffrée, suivre la décision du client
 - ☐ Boutique, Academy, Missions, Support (tickets), Logs, Sécurité & pare-feu
 - ☐ Ambassadeurs : valider / refuser une candidature, signer un projet, payer une commission

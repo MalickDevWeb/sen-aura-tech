@@ -6,7 +6,7 @@ import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import { Button, Card, CardHeader, StatCard, ActivityList, EmptyState, type ActivityItem } from "@/shared/ui";
 import { SeeAllLink } from "@/shared/components/workspace";
 import { BusinessStatus, OverviewGreeting, firstName } from "@/shared/components/workspace/overviewHelpers";
-import { timeAgo } from "@/shared/utils/format";
+import { formatDate, timeAgo } from "@/shared/utils/format";
 
 interface ClientOverviewTabProps {
   myQuotes: any[];
@@ -50,7 +50,17 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
         at: ts(q.createdAt),
         icon: <FileText className="h-5 w-5" />,
         title: `Devis — ${q.serviceTitle || "Demande de devis"}`,
-        subtitle: [timeAgo(q.createdAt), q.budgetFCFA ? `Budget ${formatCurrency(q.budgetFCFA, currency)}` : ""].filter(Boolean).join(" · "),
+        subtitle: [
+          timeAgo(q.createdAt),
+          // Proposition chiffrée publiée : son montant ; sinon le budget indiqué par le client
+          q.proposalAmountFCFA && q.status !== "REFUSE"
+            ? `Montant ${formatCurrency(q.proposalAmountFCFA, currency)}`
+            : q.budgetFCFA
+              ? `Budget ${formatCurrency(q.budgetFCFA, currency)}`
+              : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
         meta: <BusinessStatus status={q.status} />,
         onClick: () => setClientTab("quotes"),
       })),
@@ -68,7 +78,7 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
         at: ts(b.createdAt),
         icon: <Calendar className="h-5 w-5" />,
         title: `Réservation — ${b.proCategory || b.description || "Technicien"}`,
-        subtitle: [b.date ? `Prévue le ${b.date}` : "", b.region || ""].filter(Boolean).join(" · "),
+        subtitle: [b.date ? `Prévue le ${formatDate(b.date)}${b.time ? ` à ${b.time}` : ""}` : "", b.region || ""].filter(Boolean).join(" · "),
         meta: <BusinessStatus status={b.status} />,
         onClick: () => setClientTab("bookings"),
       })),

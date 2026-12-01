@@ -1,35 +1,52 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
-import { Container, PageHero, buttonClass, cardClass } from "@/shared/ui";
+import { Button, Container, Input, PageHero, PhoneInput, Select, Textarea, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { longText, personName, phoneSN, shortText, useValidatedForm, z } from "@/shared/validation";
+import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
 import { CONTACT_INFO, SERVICE_LINKS, SOCIAL_LINKS, whatsappLink } from "@/shared/layouts/public/site-nav";
 
-const field =
-  "h-11 w-full rounded-xl border border-ink-200 bg-white px-4 text-[14px] text-navy-900 placeholder:text-ink-400 focus:border-navy-900 focus:outline-none";
+/**
+ * Formulaire de contact. Pas d'API publique de contact : la demande part sur WhatsApp (ou par e-mail),
+ * le schéma ne sert donc qu'au navigateur (aucun serveur à revalider).
+ */
+const contactSchema = z.object({
+  name: personName("Le nom complet"),
+  phone: phoneSN(),
+  service: shortText("Le service", { min: 0, max: 120, required: false }),
+  message: longText("Le message", { min: 10, max: 2000 }),
+});
+type ContactValues = z.output<typeof contactSchema>;
 
 export const ContactPage: React.FC = () => {
   const { navigate } = useSiteNav();
   const [form, setForm] = useState({ name: "", phone: "", service: "", message: "" });
   const [sent, setSent] = useState(false);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const { errors, submit: validateAndRun, clearError } = useValidatedForm(contactSchema);
+  const formRef = useRef<HTMLFormElement>(null);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const value = k === "phone" ? formatSenegalPhone(sanitizeSenegalPhoneInput(e.target.value)) : e.target.value;
+    setForm((f) => ({ ...f, [k]: value }));
+    clearError(k);
+    setSent(false);
+  };
 
-  const text = () =>
-    [
-      "Bonjour SEN AURA TECH,",
-      form.service ? `Service : ${form.service}` : "",
-      form.message,
-      "",
-      `${form.name} — ${form.phone}`,
-    ]
+  const text = (v: Pick<ContactValues, "name" | "phone" | "message"> & { service?: string } = form) =>
+    ["Bonjour SEN AURA TECH,", v.service ? `Service : ${v.service}` : "", v.message, "", `${v.name} — ${v.phone}`]
       .filter((l, i) => l || i === 3)
       .join("\n");
 
-  // Pas d'API publique de contact : la demande part sur WhatsApp (ou par e-mail).
+  // Pas d'API publique de contact : la demande (validée) part sur WhatsApp.
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    window.open(whatsappLink(text()), "_blank", "noopener,noreferrer");
-    setSent(true);
+    void validateAndRun(
+      form,
+      (data) => {
+        window.open(whatsappLink(text(data)), "_blank", "noopener,noreferrer");
+        setSent(true);
+      },
+      formRef.current
+    );
   };
   const mailHref = `${SOCIAL_LINKS.email}?subject=${encodeURIComponent("Demande de devis")}&body=${encodeURIComponent(text())}`;
 
@@ -83,45 +100,47 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Formulaire */}
-        <form onSubmit={submit} className={`${cardClass} space-y-4 p-6 lg:p-8`}>
+        <form ref={formRef} onSubmit={submit} noValidate className={`${cardClass} space-y-4 p-6 lg:p-8`}>
           <div>
             <h2 className="text-[20px] font-extrabold text-navy-900">Demande de devis</h2>
             <p className="text-[13.5px] text-ink-600">Votre message part directement sur notre WhatsApp.</p>
           </div>
-          <label className="block">
-            <span className="mb-1 block text-[13px] font-semibold text-navy-900">Nom complet *</span>
-            <input required value={form.name} onChange={set("name")} className={field} placeholder="Ex : Fatou Ndiaye" autoComplete="name" />
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[13px] font-semibold text-navy-900">Téléphone *</span>
-            <input required type="tel" value={form.phone} onChange={set("phone")} className={field} placeholder="+221 77 000 00 00" autoComplete="tel" />
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[13px] font-semibold text-navy-900">Service concerné</span>
-            <select value={form.service} onChange={set("service")} className={field}>
-              <option value="">Choisir (facultatif)</option>
-              {SERVICE_LINKS.map((s) => (
-                <option key={s.tab} value={s.label}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[13px] font-semibold text-navy-900">Votre message *</span>
-            <textarea
-              required
-              rows={5}
-              value={form.message}
-              onChange={set("message")}
-              className={`${field} h-auto py-3`}
-              placeholder="Décrivez votre besoin…"
-            />
-          </label>
+          <Input
+            label="Nom complet"
+            name="name"
+            required
+            maxLength={80}
+            value={form.name}
+            onChange={set("name")}
+            error={errors.name}
+            placeholder="Ex : Fatou Ndiaye"
+            autoComplete="name"
+          />
+          <PhoneInput label="Téléphone / WhatsApp" name="phone" required value={form.phone} onChange={set("phone")} error={errors.phone} />
+          <Select
+            label="Service concerné"
+            name="service"
+            value={form.service}
+            onChange={set("service")}
+            error={errors.service}
+            placeholder="Choisir (facultatif)"
+            options={SERVICE_LINKS.map((s) => ({ value: s.label, label: s.label }))}
+          />
+          <Textarea
+            label="Votre message"
+            name="message"
+            required
+            rows={5}
+            maxLength={2000}
+            value={form.message}
+            onChange={set("message")}
+            error={errors.message}
+            placeholder="Décrivez votre besoin…"
+          />
 
-          <button type="submit" className={buttonClass("secondary", "md", "w-full")}>
-            Envoyer ma demande <Send className="h-4 w-4" />
-          </button>
+          <Button type="submit" variant="secondary" fullWidth iconRight={<Send className="h-4 w-4" />}>
+            Envoyer ma demande
+          </Button>
           <p className="text-center text-[12.5px] text-ink-600">
             Pas de WhatsApp ?{" "}
             <a href={mailHref} className="font-semibold text-navy-900 underline">

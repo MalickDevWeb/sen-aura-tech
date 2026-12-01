@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { vendorApi } from "@/services/api/endpoints/vendor";
 import type { OrderStatus, VendorOrderDTO, VendorProductDTO } from "@/services/api/contract/domains/shop.types";
+import { ORDER_STATUS_LABELS, orderLifecycle } from "@/domains/commerce";
 
 export interface Result<T = unknown> {
   ok: boolean;
@@ -32,14 +33,8 @@ export const orderItemsLabel = (o: any): string => {
 /** Montant revenant au vendeur : sous-total de SES lignes (jamais le total d'une commande partagée). */
 export const orderTotal = (o: any) => Number(o?.vendorSubtotalFCFA ?? o?.totalFCFA ?? o?.total ?? 0) || 0;
 
-/** Statuts proposés au vendeur (valeurs envoyées à /api/vendor/orders/:id/status). */
-export const ORDER_STATUSES = [
-  { value: "EN_ATTENTE", label: "En attente" },
-  { value: "EN_PREPARATION", label: "En préparation" },
-  { value: "EXPEDIEE", label: "Expédiée" },
-  { value: "LIVREE", label: "Livrée" },
-  { value: "ANNULEE", label: "Annulée" },
-];
+/** Statuts d'une commande (valeurs envoyées à /api/vendor/orders/:id/status) — libellés du domaine Commerce. */
+export const ORDER_STATUSES = orderLifecycle.states.map((value) => ({ value, label: ORDER_STATUS_LABELS[value] }));
 
 /** Ramène les anciennes valeurs (« En attente », « Expédiée »…) sur les valeurs ci-dessus. */
 export const normalizeOrderStatus = (s?: string) => {

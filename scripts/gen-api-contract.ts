@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ENDPOINTS, type EndpointSpec } from "../src/services/api/contract/endpoints.ts";
 import { TEST_ACCOUNTS } from "../src/services/api/transport/mock/test-accounts.ts";
+import { CONTEXTS, contextOfPath, type BoundedContext } from "../src/services/api/contexts.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const auth = (a: EndpointSpec["auth"]) => (a === "public" ? "public" : a === "user" ? "connecté" : a.join(", "));
@@ -23,6 +24,9 @@ const OWNER_LABEL: Record<string, string> = {
 };
 
 const done = ENDPOINTS.filter((e) => e.status === "done");
+const ctxOf = (path: string) => contextOfPath(path.replace(/:[A-Za-z]+/g, "x"));
+const byContext = new Map<BoundedContext | null, typeof ENDPOINTS>();
+for (const e of ENDPOINTS) byContext.set(ctxOf(e.path), [...(byContext.get(ctxOf(e.path)) ?? []), e]);
 const todo = ENDPOINTS.filter((e) => e.status === "todo");
 
 let md = `# Contrat de l'API SEN AURA TECH
@@ -53,6 +57,19 @@ Le code pas encore migré utilise \`authFetch\` (même signature que \`fetch\`) 
   client, prestataire, ambassadeur, partenaire → les leurs). L'admin voit tout. La configuration du site est **globale**.
 - Paiements Wave / Orange Money : jamais de faux « payé » (EN_ATTENTE → PAYÉ par action admin). IA : réponses simulées marquées « mode démo ».
 
+## Domaines et futurs microservices
+
+Chaque route appartient à un domaine métier (\`src/services/api/contexts.ts\`). Aujourd'hui tout est servi par la même adresse ;
+chaque domaine pourra devenir un service indépendant (sa base de données, ses règles) : il suffira de renseigner
+\`NEXT_PUBLIC_API_URL_<DOMAINE>\` (ex. \`NEXT_PUBLIC_API_URL_COMMERCE\`), ou de router par préfixe dans une passerelle.
+Un service ne lit jamais la base d'un autre ; le jeton de session émis par « identite » est accepté par tous.
+
+| Domaine | Futur service | Préfixes | Routes |
+| --- | --- | --- | --- |
+${(Object.entries(CONTEXTS) as [BoundedContext, (typeof CONTEXTS)[BoundedContext]][])
+  .map(([key, c]) => `| ${c.label} (\`${key}\`) | \`${c.service}\` | ${c.prefixes.map((p) => `\`${p}\``).join(", ")} | ${byContext.get(key)?.length ?? 0} |`)
+  .join("\n")}
+${byContext.get(null)?.length ? `\n⚠️ Routes sans domaine : ${byContext.get(null)!.map((e) => `\`${e.method} ${e.path}\``).join(", ")}\n` : ""}
 ## Comptes TEST (mode démo uniquement)
 
 En mode démo, la fenêtre de connexion (« Espace client ») affiche un bouton par compte (« Comptes de démonstration ») : un clic passe par la connexion normale téléphone + PIN. On peut aussi saisir le numéro et le PIN à la main. Ces comptes n'existent pas sur le vrai backend.
@@ -68,7 +85,8 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou \`window.__
 
 ${done
   .map((e) => {
-    const lines = [`### \`${e.method} ${e.path}\``, "", `- **Accès** : ${auth(e.auth)}`];
+    const ctx = ctxOf(e.path);
+    const lines = [`### \`${e.method} ${e.path}\``, "", `- **Domaine** : ${ctx ? `${CONTEXTS[ctx].label} → \`${CONTEXTS[ctx].service}\`` : "non répertorié"}`, `- **Accès** : ${auth(e.auth)}`];
     if (e.request) lines.push(`- **Requête** : ${e.request}`);
     if (e.response) lines.push(`- **Réponse** : ${e.response}`);
     if (e.errors?.length) lines.push(`- **Erreurs** : ${e.errors.map((x) => `${x.status} ${x.when}`).join(" ; ")}`);
