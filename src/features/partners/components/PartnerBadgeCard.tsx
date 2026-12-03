@@ -72,11 +72,11 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
 
   if (compact) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <div className="w-14 shrink-0 rounded-lg bg-[#ffffff] p-1 ring-1 ring-ink-100">
           <OfficialQr ref={qrRef} value={link} size={256} title={`QR code du partenaire ${partner.id}`} />
         </div>
-        <div className="flex gap-1">
+        <div className="flex min-w-0 flex-wrap gap-1 lg:flex-nowrap">
           <Button size="icon" variant="ghost" aria-label={`Badge PNG de ${partner.companyName}`} title="Badge PNG" onClick={png} disabled={!active}>
             <Download className="h-4 w-4" />
           </Button>

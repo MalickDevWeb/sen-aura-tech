@@ -51,8 +51,8 @@ export const AmbassadorOverviewTab: React.FC<AmbassadorOverviewTabProps> = ({ am
         <StatCard tone="success" icon={<CheckCircle2 className="h-5 w-5" />} value={loadingValue ?? kpis.signedCount} label="Projets signés" onClick={() => setActiveTab("projects")} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <Card className="min-w-0 lg:col-span-3">
           <CardHeader
             title="Prospects récents"
             action={
@@ -82,7 +82,7 @@ export const AmbassadorOverviewTab: React.FC<AmbassadorOverviewTabProps> = ({ am
           />
         </Card>
 
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
             <CardHeader title="Mon lien personnel" />
             <p className="text-[13.5px] text-ink-600">Votre lien et votre QR code ouvrent votre carte vérifiée : les demandes de devis des visiteurs vous sont attribuées.</p>
