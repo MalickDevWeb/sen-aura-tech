@@ -9,6 +9,7 @@
 import type { ComponentType } from "react";
 import type { UserRole } from "@/services/api/contract/types";
 import type { ModuleKey } from "@/config/system-config/modules";
+import type { BoundedContext } from "@/services/api/contexts";
 import type { DashboardMenuItem } from "@/shared/layouts/dashboard/DashboardLayout";
 
 /** Chargement à la demande (le code du module n'entre pas dans le paquet initial). */
@@ -55,7 +56,7 @@ export interface AppModule {
   /** Interrupteur « services ouverts / fermés » du Pilotage */
   toggle?: ModuleKey;
   /** Contexte d'API (services/api/contexts.ts) : futur microservice backend correspondant */
-  apiContext?: string;
+  apiContext?: BoundedContext;
   pages?: ModulePage[];
   spaces?: ModuleSpace[];
 }

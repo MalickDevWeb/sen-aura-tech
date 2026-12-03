@@ -11,5 +11,6 @@ export * from "./events";
 export * from "./session";
 export * from "./cart";
 export * from "./modules";
+export * from "./pages";
 /** Actions globales du site public (devise, devis, panier, connexion, navigation) */
 export { useSiteNav, type SiteNav } from "@/shared/state/SiteNavContext";

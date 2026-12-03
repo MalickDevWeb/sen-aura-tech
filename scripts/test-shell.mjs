@@ -98,6 +98,26 @@ check(
   "chemin invalide",
 );
 
+/* ---------------- Registre réel de l'application ---------------- */
+console.log("Registre de l'application");
+const { moduleRegistry } = await jiti.import("@/app/modules/index.ts");
+const { TAB_PATHS } = await jiti.import("@/shared/routes.ts");
+const { TAB_MODULES } = await jiti.import("@/config/system-config/modules.ts");
+const SHELL_TABS = ["dashboard"]; // espace connecté : servi par la coque
+const missing = Object.keys(TAB_PATHS).filter((t) => !SHELL_TABS.includes(t) && !moduleRegistry.pageForTab(t));
+check(missing.length === 0, `chaque page publique a son module${missing.length ? ` (manque : ${missing})` : ""}`);
+const wrong = moduleRegistry.pages.filter((p) => TAB_PATHS[p.tab] !== p.path).map((p) => p.tab);
+check(wrong.length === 0, `mêmes adresses que le site actuel${wrong.length ? ` (écart : ${wrong})` : ""}`);
+const toggles = Object.entries(TAB_MODULES).filter(
+  ([tab, key]) => moduleRegistry.pageForTab(tab)?.module.toggle !== key,
+);
+check(toggles.length === 0, `mêmes interrupteurs du Pilotage${toggles.length ? ` (écart : ${toggles})` : ""}`);
+// (le chargement réel des pages — composants TSX — est vérifié dans le navigateur)
+check(
+  moduleRegistry.pages.every((p) => typeof p.load === "function"),
+  `les ${moduleRegistry.pages.length} pages se chargent à la demande`,
+);
+
 /* ---------------- Paiement ---------------- */
 console.log("Paiement");
 const pay = await jiti.import("@/services/payments/index.ts");

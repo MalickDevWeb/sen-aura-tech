@@ -30,6 +30,8 @@ export interface AppEventMap {
   ORDER_COMPLETED: { orderId?: string } | unknown;
   COURSE_ENROLLED: string;
   TICKET_CREATED: TicketDTO;
+  /** Ouvrir l'assistant IA (bouton d'une page, de l'en-tête…) */
+  AI_ASSISTANT_OPEN: null;
   /** Produits publiés ou modifiés par un vendeur : boutique et tableaux de bord se rechargent */
   CATALOG_UPDATED: { productId?: string } | null;
 }

@@ -94,7 +94,9 @@ for (const abs of files) {
 
     // R2
     const deep = /^@\/features\/([^/]+)\/(.+)$/.exec(spec);
-    if (deep && deep[1] !== ownFeature && !ALLOWED_DEEP.has(`${rel} -> ${spec}`)) {
+    // `@/features/x/module` : déclaration légère du module pour le registre (seconde entrée publique autorisée)
+    const isManifest = !!deep && deep[2] === "module";
+    if (deep && !isManifest && deep[1] !== ownFeature && !ALLOWED_DEEP.has(`${rel} -> ${spec}`)) {
       problems.push(`R2 ${rel} importe l'intérieur de « ${deep[1]} » (${spec}) : passer par @/features/${deep[1]}`);
     }
 
