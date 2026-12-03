@@ -121,3 +121,9 @@ export function useOpenServiceLinks(): NavLink[] {
   const config = useSystemConfig();
   return SERVICE_LINKS.filter((l) => isTabOpen(config, l.tab));
 }
+
+/** Pages « À propos » ouvertes (menu ☰ mobile : ce que la barre du bas ne propose pas). */
+export function useOpenAboutLinks(): NavLink[] {
+  const config = useSystemConfig();
+  return ABOUT_LINKS.filter((l) => isTabOpen(config, l.tab));
+}

@@ -1,13 +1,13 @@
 /**
  * Barre de navigation inférieure du site public — MOBILE ET TABLETTE UNIQUEMENT (< lg).
- * Maquettes mobiles : Accueil · Services · Boutique · Academy · Compte.
+ * Maquettes mobiles : Accueil · Services · Boutique · Academy · Menu (panneau : compte, pages Découvrir, contact).
  * Sur ordinateur, elle n'existe pas : l'en-tête reste la seule navigation.
  */
 import React from "react";
-import { House, LayoutGrid, ShoppingCart, GraduationCap, UserRound, type LucideIcon } from "lucide-react";
+import { House, LayoutGrid, ShoppingCart, GraduationCap, Menu, type LucideIcon } from "lucide-react";
 import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import { useCartCount } from "@/shared/hooks/useCartCount";
-import { store } from "@/shared/state/store";
+import { openMobileMenu } from "./MobileMenuSheet";
 import { ICON_STROKE } from "@/shared/ui/IconTile";
 
 /** Hauteur de la barre (hors zone de sécurité de l'écran) : la page réserve cette place en bas. */
@@ -20,7 +20,7 @@ interface Item {
   id: string;
   label: string;
   icon: LucideIcon;
-  /** Onglet ouvert ; absent pour « Compte » (action) */
+  /** Onglet ouvert ; absent pour « Menu » (ouvre le panneau) */
   tab?: string;
   active: (activeTab: string) => boolean;
 }
@@ -30,16 +30,18 @@ const ITEMS: Item[] = [
   { id: "services", label: "Services", icon: LayoutGrid, tab: "services", active: (t) => SERVICE_TABS.includes(t) },
   { id: "boutique", label: "Boutique", icon: ShoppingCart, tab: "boutique", active: (t) => t === "boutique" },
   { id: "academy", label: "Academy", icon: GraduationCap, tab: "academy", active: (t) => t === "academy" },
-  { id: "account", label: "Compte", icon: UserRound, active: () => false },
+  // Dernier onglet : panneau « Menu » (compte, pages Découvrir, contact) — remplace le bouton ☰ de l'en-tête
+  { id: "menu", label: "Menu", icon: Menu, active: () => false },
 ];
 
 interface MobileTabBarProps {
   activeTab: string;
   onNavigate: (tab: string) => void;
-  onOpenAuthModal: () => void;
+  /** Conservé pour PublicLayout : la connexion se fait désormais depuis le panneau « Menu ». */
+  onOpenAuthModal?: () => void;
 }
 
-export const MobileTabBar: React.FC<MobileTabBarProps> = ({ activeTab, onNavigate, onOpenAuthModal }) => {
+export const MobileTabBar: React.FC<MobileTabBarProps> = ({ activeTab, onNavigate }) => {
   const config = useSystemConfig();
   const cartCount = useCartCount();
   // Un module fermé par l'admin (Boutique, Academy…) disparaît aussi de la barre
@@ -47,9 +49,9 @@ export const MobileTabBar: React.FC<MobileTabBarProps> = ({ activeTab, onNavigat
 
   const open = (item: Item) => {
     if (item.tab) return onNavigate(item.tab);
-    if (store.isLoggedIn) onNavigate("dashboard");
-    else onOpenAuthModal();
+    openMobileMenu();
   };
+
 
   return (
     <nav
@@ -60,7 +62,7 @@ export const MobileTabBar: React.FC<MobileTabBarProps> = ({ activeTab, onNavigat
         {items.map((item) => {
           const Icon = item.icon;
           const active = item.active(activeTab);
-          const label = item.id === "account" && store.isLoggedIn ? "Mon espace" : item.label;
+          const label = item.label;
           return (
             <li key={item.id} className="flex flex-1">
               <button
