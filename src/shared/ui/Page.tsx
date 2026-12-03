@@ -38,7 +38,7 @@ export const PageHero: React.FC<PageHeroProps> = ({ title, subtitle, image, imag
     )}
     <span aria-hidden="true" className="absolute -right-10 -top-10 hidden h-56 w-6 rotate-[35deg] bg-gold-500/90 sm:block" />
 
-    <Container className="relative py-12 sm:py-16 lg:py-20">
+    <Container className="relative py-8 sm:py-16 lg:py-20">
       <div className="max-w-[580px]">
         <h1 className="font-display text-[30px] sm:text-[38px] lg:text-[44px] font-extrabold leading-[1.1] tracking-[-0.01em] text-on-strong">{title}</h1>
         {subtitle && <p className="mt-3 text-[15.5px] sm:text-[17px] leading-relaxed text-on-strong/85">{subtitle}</p>}

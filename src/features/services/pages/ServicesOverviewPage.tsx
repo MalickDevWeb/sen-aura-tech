@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { ArrowRight, FileText, Rocket } from "lucide-react";
+import { ArrowRight, ChevronRight, FileText, Rocket } from "lucide-react";
 import { Container, IconTile, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
 import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
@@ -26,31 +26,33 @@ export const ServicesOverviewPage: React.FC = () => {
         onNavigate={navigate}
       />
 
-      <Container className="py-12 lg:py-16">
+      <Container className="py-8 sm:py-12 lg:py-16">
         <SectionHeading title="Nos 6 pôles d'expertise" subtitle="Choisissez un domaine pour découvrir nos offres." />
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
           {SERVICES.map((s) => (
             <li key={s.tab}>
-              <button type="button" onClick={() => navigate(s.tab)} className={`${cardClass} group block w-full overflow-hidden text-left transition-all hover:-translate-y-1 hover:shadow-raised`}>
-                <span className="relative block aspect-[16/9] overflow-hidden">
-                  <Image src={s.image} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              <button type="button" onClick={() => navigate(s.tab)} className={`${cardClass} group flex w-full items-center gap-3.5 overflow-hidden p-3 text-left transition-all max-lg:active:bg-ink-50 lg:block lg:p-0 lg:hover:-translate-y-1 lg:hover:shadow-raised`}>
+                {/* Mobile : vignette carrée à gauche (maquettes) ; bureau : grande image en tête de carte */}
+                <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl lg:aspect-[16/9] lg:h-auto lg:w-full lg:rounded-none">
+                  <Image src={s.image} alt="" fill sizes="(min-width: 1024px) 380px, 64px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                 </span>
-                <span className="block p-5">
+                <span className="block min-w-0 flex-1 lg:p-5">
                   <span className="flex items-center gap-3">
-                    {SECTION_ICONS[s.tab] && <IconTile icon={SECTION_ICONS[s.tab]} size="sm" />}
-                    <span className="block text-[17px] font-bold text-navy-900">{s.title}</span>
+                    {SECTION_ICONS[s.tab] && <span className="hidden lg:contents"><IconTile icon={SECTION_ICONS[s.tab]} size="sm" /></span>}
+                    <span className="block text-[15.5px] font-bold leading-snug text-navy-900 lg:text-[17px]">{s.title}</span>
                   </span>
-                  <span className="mt-1 block text-[14px] leading-relaxed text-ink-600">{s.text}</span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-navy-900 group-hover:text-gold-700">
+                  <span className="mt-0.5 block text-[13px] leading-snug text-ink-600 line-clamp-2 lg:mt-1 lg:text-[14px] lg:leading-relaxed lg:line-clamp-none">{s.text}</span>
+                  <span className="mt-3 hidden items-center gap-1.5 text-[13.5px] font-semibold text-navy-900 group-hover:text-gold-700 lg:inline-flex">
                     En savoir plus <ArrowRight className="h-4 w-4" />
                   </span>
                 </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-ink-400 lg:hidden" aria-hidden="true" />
               </button>
             </li>
           ))}
         </ul>
 
-        <div className="mt-12 flex flex-col items-start gap-4 rounded-[20px] bg-navy-900 px-6 py-6 sm:flex-row sm:items-center lg:px-10">
+        <div className="mt-8 flex flex-col items-start gap-4 rounded-[20px] lg:mt-12 bg-navy-900 px-6 py-6 sm:flex-row sm:items-center lg:px-10">
           <Rocket className="h-10 w-10 shrink-0 text-gold-500" strokeWidth={1.6} aria-hidden="true" />
           <div className="flex-1">
             <p className="text-[19px] font-bold text-on-strong">Besoin d'un service sur mesure ?</p>
