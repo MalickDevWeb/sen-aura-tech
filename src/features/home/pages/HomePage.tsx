@@ -3,6 +3,7 @@ import { isModuleOn, useSystemConfig } from "@/config/system-config";
 import { useHomeSection } from "../useHomeSection";
 import { HomeHero, HeroStat } from "../components/HomeHero";
 import { HomeServices } from "../components/HomeServices";
+import { HomeMobileHighlights } from "../components/HomeMobileHighlights";
 import { HomeCtaBand } from "../components/HomeCtaBand";
 import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeTestimonials, HomeWhy } from "../components/HomeSections";
 import type { SpaceAction } from "../content";
@@ -45,8 +46,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
     .filter((x) => x.value?.trim())
     .map((x) => ({ value: x.value!, label: x.label || "", icon: x.icon }));
 
-  const scrollToServices = () =>
+  // Bureau : défile jusqu'aux pôles ; mobile (grille compacte sous le bandeau) : page Nos Services
+  const scrollToServices = () => {
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) return onNavigate("services");
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <>
@@ -61,6 +65,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
         onDiscoverServices={scrollToServices}
         onContact={() => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"))}
       />
+
+      <HomeMobileHighlights stats={heroStats} onNavigate={onNavigate} />
 
       <HomeServices onNavigate={onNavigate} />
 

@@ -14,7 +14,7 @@ export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
   const sec = useHomeSection("services");
   if (!sec.enabled || services.length === 0) return null;
   return (
-  <section id="services" aria-labelledby="home-services-title" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-12 sm:px-8 lg:pt-16">
+  <section id="services" aria-labelledby="home-services-title" className="mx-auto hidden max-w-[1240px] scroll-mt-24 px-5 pt-12 sm:px-8 lg:block lg:pt-16">
     <Reveal>
       <SectionHeading
         title={<span id="home-services-title">{sec.title || (services.length === 6 ? "Nos 6 pôles d'expertise" : "Nos pôles d'expertise")}</span>}
