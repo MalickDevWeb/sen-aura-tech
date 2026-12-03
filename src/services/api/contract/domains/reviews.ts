@@ -70,10 +70,11 @@ export interface ReliabilityRowDTO extends ReliabilitySummaryDTO {
 
 /* ---------------- Validation ---------------- */
 
+/** Commande : « <commande>~<vendeur> » (un avis par vendeur d'une commande multi-boutiques). */
 const subjectId = z
   .string({ message: "L'élément est obligatoire." })
   .trim()
-  .regex(/^[A-Za-z0-9._-]{1,80}$/, "L'élément n'est pas valide.");
+  .regex(/^[A-Za-z0-9._-]{1,80}(~[A-Za-z0-9._-]{1,80})?$/, "L'élément n'est pas valide.");
 
 export const reviewCreateSchema = z.object({
   subjectType: oneOf(["MISSION", "BOOKING", "ORDER", "COURSE"] as const, "Le type d'élément"),

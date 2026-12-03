@@ -204,6 +204,20 @@ check(
     .status === 409,
   "deuxième avis sur le même élément : refusé (409)",
 );
+const commande = toRate.find((i) => i.subjectType === "ORDER" && i.subjectId !== first.subjectId);
+check(!!commande, "le client a une commande à noter");
+if (commande) {
+  const avisCommande = await call("POST", "/api/reviews", {
+    subjectType: "ORDER",
+    subjectId: commande.subjectId,
+    rating: 5,
+  });
+  check(
+    avisCommande.status === 201,
+    "avis sur une commande (identifiant commande~vendeur) : publié (201)",
+    `${avisCommande.status} ${avisCommande.data?.error ?? ""}`,
+  );
+}
 check((await call("GET", "/api/admin/reliability")).status === 403, "fiabilité réservée à l'admin (403)");
 await login("771000009", "9999");
 const rel = (await call("GET", "/api/admin/reliability")).data.rows;
