@@ -57,14 +57,15 @@ export const PendingReviewsCard: React.FC<{ onSeeAll?: () => void }> = ({ onSeeA
     <Card className="border-gold-300 bg-gold-50/40">
       <CardHeader
         title={
-          <span className="flex items-center gap-2">
-            <MessageSquareHeart className="h-5 w-5 text-gold-700" aria-hidden="true" /> Votre avis compte
+          // Mobile : le badge passe à la ligne plutôt que de couper le titre en deux
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap lg:gap-2">
+            <MessageSquareHeart className="h-5 w-5 text-gold-700" aria-hidden="true" /> <span className="whitespace-nowrap">Votre avis compte</span>
             <Badge tone="gold">{items.length} à noter</Badge>
           </span>
         }
         action={
           onSeeAll && (
-            <button type="button" onClick={onSeeAll} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-navy-900 hover:text-gold-700">
+            <button type="button" onClick={onSeeAll} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13.5px] font-semibold text-navy-900 hover:text-gold-700">
               Tout voir <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           )
