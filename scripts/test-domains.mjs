@@ -1,0 +1,319 @@
+/**
+ * Tests des règles métier pures (src/domains/*, src/shared/domain).  Usage : `npm run test:domains`
+ * Sans dépendance de test : chaque règle est vérifiée par des cas concrets ; code 1 si un cas échoue.
+ */
+import { fileURLToPath } from "node:url";
+import { createJiti } from "jiti";
+
+const SRC = fileURLToPath(new URL("../src/", import.meta.url));
+const jiti = createJiti(import.meta.url, { alias: { "@/": SRC, "@": SRC } });
+
+let failed = 0;
+const check = (cond, label) => {
+  console.log(`${cond ? "  ok   " : "  ÉCHEC"} ${label}`);
+  if (!cond) failed++;
+};
+
+/* ---------------- Noyau partagé ---------------- */
+const k = await jiti.import("@/shared/domain/index.ts");
+console.log("Noyau partagé");
+check(k.fcfa("1 250 000") === 1250000 && k.fcfa(-5) === 0 && k.fcfa(10.6) === 11, "fcfa() : texte, négatif, arrondi");
+check(k.shareOf(100001, 70) === 70000, "shareOf : 70 % arrondi à l'inférieur");
+check(
+  k.availableBalance(100000, 30000, 20000) === 50000 && k.availableBalance(10, 20, 0) === 0,
+  "solde disponible jamais négatif",
+);
+check(
+  !!k.withdrawalError(4000, 100000) && !!k.withdrawalError(200000, 100000) && k.withdrawalError(10000, 100000) === null,
+  "retrait : minimum 5 000 et plafond au solde",
+);
+const vat = k.splitVat(684000, 18);
+check(vat.ht === 579661 && vat.vat === 104339 && vat.ht + vat.vat === 684000, "TVA 18 % : HT + TVA = TTC");
+
+/* ---------------- Commerce ---------------- */
+const c = await jiti.import("@/domains/commerce/index.ts");
+console.log("Commerce");
+check(
+  c.checkOrderStatusChange("EXPEDIEE", "ANNULEE") === "Une commande déjà expédiée ne peut plus être annulée.",
+  "expédiée → annulée refusé",
+);
+check(!!c.checkOrderStatusChange("LIVREE", "EN_ATTENTE")?.includes("livrée"), "livrée est définitive");
+check(!!c.checkOrderStatusChange("ANNULEE", "LIVREE")?.includes("annulée"), "annulée est définitive");
+check(c.checkOrderStatusChange("EN_ATTENTE", "EN_PREPARATION") === null, "en attente → en préparation permis");
+check(
+  c.restocksOnChange("EN_PREPARATION", "ANNULEE") && !c.restocksOnChange("ANNULEE", "ANNULEE"),
+  "stock restitué seulement à l'annulation",
+);
+const lines = [
+  { vendorId: "A", quantity: 1, unitPriceFCFA: 545000 },
+  { vendorId: "B", quantity: 2, unitPriceFCFA: 289000 },
+  { vendorId: "A", quantity: 3, unitPriceFCFA: 1000 },
+];
+const a = c.vendorShare(lines, "A");
+check(
+  a.subtotalFCFA === 548000 && a.itemsCount === 4 && a.isShared && a.lineIndexes.join() === "0,2",
+  "commande mixte : part du vendeur A",
+);
+check(c.vendorShare(lines, "Z") === null, "vendeur sans ligne : rien");
+check(c.vendorNextStatuses("EN_ATTENTE", true).length === 0, "commande partagée : le vendeur ne change pas le statut");
+check(c.vendorNextStatuses("EXPEDIEE", false).join() === "LIVREE", "expédiée : seule action « livrée »");
+check(
+  c.paymentLifecycle.can("EN_ATTENTE", "SUCCES") && !c.paymentLifecycle.can("SUCCES", "EN_ATTENTE"),
+  "paiement confirmé définitif",
+);
+check(c.cartTotal([{ productId: "p", name: "x", unitPriceFCFA: 1000, quantity: 3 }]) === 3000, "total du panier");
+check(
+  !!c.checkStock({ productId: "p", name: "Écran", unitPriceFCFA: 1, quantity: 5, stock: 2 })?.includes("2 disponibles"),
+  "stock insuffisant signalé",
+);
+check(c.clampQuantity(500, 7) === 7 && c.clampQuantity(0, 7) === 1, "quantité bornée au stock");
+
+/* ---------------- Prestations ---------------- */
+const pr = await jiti.import("@/domains/prestations/index.ts");
+console.log("Prestations");
+check(
+  pr.checkMissionStep("ACCEPTEE", "EN_ROUTE") === null && !!pr.checkMissionStep("ACCEPTEE", "SUR_SITE"),
+  "missions : une étape à la fois, sans saut",
+);
+check(
+  !!pr.checkMissionStep("DISPONIBLE", "EN_ROUTE")?.includes("Acceptez") &&
+    !!pr.checkMissionStep("TERMINEE", "EN_ROUTE")?.includes("close"),
+  "mission non acceptée ou close : refus",
+);
+check(pr.nextMissionStep("TRAVAUX_EN_COURS") === "TERMINEE", "après les travaux : clôture");
+check(
+  !pr.clientPhoneVisible({ admin: false, assignedToViewer: true, accepted: false }) &&
+    pr.clientPhoneVisible({ admin: false, assignedToViewer: true, accepted: true }),
+  "téléphone client visible seulement après acceptation",
+);
+check(
+  pr.checkBookingChange("EN_ATTENTE", "CONFIRMEE") === null && !!pr.checkBookingChange("TERMINEE", "ANNULEE"),
+  "réservation : cycle respecté",
+);
+check(
+  pr.isDuplicateBooking([{ clientId: "c", proId: "p", date: "d", time: "t", status: "CONFIRMEE" }], {
+    clientId: "c",
+    proId: "p",
+    date: "d",
+    time: "t",
+  }),
+  "même créneau refusé",
+);
+const e = pr.proEarnings(
+  [100000, 30000],
+  [
+    { amountFCFA: 20000, status: "PAYE" },
+    { amountFCFA: 5000, status: "EN_ATTENTE" },
+    { amountFCFA: 90000, status: "REJETE" },
+  ],
+);
+check(
+  e.totalEarnedFCFA === 130000 && e.availableBalanceFCFA === 105000 && e.pendingPayoutFCFA === 5000,
+  "portefeuille pro : rejetés ignorés",
+);
+check(
+  !!pr.checkProPayout(900000, 105000) && pr.checkProPayout(10000, 105000) === null,
+  "retrait pro plafonné au solde",
+);
+
+/* ---------------- Ambassadeurs ---------------- */
+const am = await jiti.import("@/domains/ambassadeurs/index.ts");
+console.log("Ambassadeurs");
+check(am.nextMatricule(["SAT-AMB-0007", "SAT-AMB-0021", null]) === "SAT-AMB-0022", "matricule suivant");
+check(am.ambassadorPath("SAT-AMB-0007") === "/ambassadeurs?amb=SAT-AMB-0007", "lien du QR code");
+check(
+  !!am.checkProspectStatusChange("NEGOCIATION", "PROJET_SIGNE", false) &&
+    am.checkProspectStatusChange("NEGOCIATION", "PROJET_SIGNE", true) === null,
+  "« signé » réservé à l'admin",
+);
+check(am.ambassadorSelectableStatuses("PAYE").length === 0, "projet payé : plus d'action ambassadeur");
+check(
+  am.defaultCommissionRate(4200000) === 20 &&
+    am.defaultCommissionRate(400000) === 10 &&
+    am.commissionAmount(4200000, 15) === 630000,
+  "barème et montant de commission",
+);
+check(
+  am.commissionStatusAfter("PROJET_SIGNE") === "EN_ATTENTE_PAIEMENT_CLIENT" &&
+    am.commissionStatusAfter("PAYE", "EN_ATTENTE_PAIEMENT_CLIENT") === "COMMISSION_VALIDEE" &&
+    am.commissionStatusAfter("PERDU", "EN_ATTENTE_PAIEMENT_CLIENT") === "ANNULEE",
+  "cycle des commissions",
+);
+const b = am.ambassadorBalance(
+  [
+    { commissionAmountFCFA: 630000, status: "COMMISSION_VALIDEE" },
+    { commissionAmountFCFA: 50000, status: "EN_ATTENTE_PAIEMENT_CLIENT" },
+  ],
+  [
+    { amountFCFA: 300000, status: "PAYE" },
+    { amountFCFA: 30000, status: "EN_ATTENTE" },
+  ],
+);
+check(
+  b.availableForWithdrawalFCFA === 300000 && b.pendingFCFA === 50000,
+  "solde ambassadeur = acquis − payé − demandé",
+);
+check(
+  !!am.checkAmbassadorPayout(1000, 300000) && am.checkAmbassadorPayout(20000, 300000) === null,
+  "retrait ambassadeur : minimum 5 000",
+);
+check(
+  am.applicationLifecycle.can("VALIDE", "SUSPENDU") && !am.applicationLifecycle.can("REFUSE", "VALIDE"),
+  "candidature : refus définitif, suspension réversible",
+);
+
+/* ---------------- Academy ---------------- */
+const ac = await jiti.import("@/domains/academy/index.ts");
+console.log("Academy");
+check(
+  ac.initialEnrollmentStatus(45000) === "EN_ATTENTE" && ac.initialEnrollmentStatus(0) === "GRATUIT",
+  "inscription payante en attente, gratuite acquise",
+);
+check(ac.hasCourseAccess("PAYE") && !ac.hasCourseAccess("EN_ATTENTE"), "accès au contenu seulement payé ou gratuit");
+check(
+  !!ac.checkCertificateIssue(80) &&
+    !!ac.checkCertificateIssue(100, "SAT-CERT-2026-0101") &&
+    ac.checkCertificateIssue(100) === null,
+  "certificat à 100 %, une seule fois",
+);
+check(
+  ac.nextCertificateNumber(["SAT-CERT-2026-0042", "SAT-CERT-2026-0101", "SAT-CERT-2025-0300"], 2026) ===
+    "SAT-CERT-2026-0102",
+  "numéro de certificat suivant",
+);
+check(!!ac.checkCourseDeletion(3) && ac.checkCourseDeletion(0) === null, "formation avec inscrits non supprimable");
+const t = ac.trainerEarnings(
+  [
+    { coursePriceFCFA: 50000, paymentStatus: "PAYE" },
+    { coursePriceFCFA: 30000, paymentStatus: "EN_ATTENTE" },
+  ],
+  [{ amountFCFA: 10000, status: "PAYE" }],
+);
+check(
+  t.totalEarnedFCFA === 35000 && t.pendingFCFA === 21000 && t.availableBalanceFCFA === 25000,
+  "honoraires formateur 70 %",
+);
+
+/* ---------------- Devis ---------------- */
+const dv = await jiti.import("@/domains/devis/index.ts");
+console.log("Devis");
+const now = new Date("2026-12-01T12:00:00Z");
+check(
+  dv.checkClientDecision("PROPOSITION_ENVOYEE", "2026-12-10", now) === null,
+  "décision possible sur une proposition valide",
+);
+check(
+  !!dv.checkClientDecision("PROPOSITION_ENVOYEE", "2026-11-20", now)?.includes("expiré"),
+  "proposition expirée refusée",
+);
+check(
+  !!dv.checkClientDecision("VALIDE") && !!dv.checkClientDecision("EN_ATTENTE"),
+  "décision déjà prise / pas de proposition",
+);
+check(
+  !!dv.checkProposal("VALIDE") && dv.checkProposal("PROPOSITION_ENVOYEE") === null,
+  "proposition révisable tant que non acceptée",
+);
+check(
+  dv.checkClientCancellation("EN_ATTENTE") === null && !!dv.checkClientCancellation("EN_ETUDE"),
+  "annulation seulement avant étude",
+);
+check(
+  dv.isDuplicateQuote(
+    { userId: "u", serviceTitle: "Site", description: "x", createdAt: "2026-12-01T11:55:00Z" },
+    { userId: "u", serviceTitle: "Site ", description: "x" },
+    now,
+  ),
+  "double envoi détecté",
+);
+
+/* ---------------- Avis ---------------- */
+const av = await jiti.import("@/domains/avis/index.ts");
+console.log("Avis");
+check(
+  av.checkReviewable({ type: "MISSION", status: "EN_COURS", isOwner: true, alreadyReviewed: false }) !== null,
+  "intervention non terminée : pas encore notable",
+);
+check(
+  av.checkReviewable({ type: "MISSION", status: "TERMINEE", isOwner: true, alreadyReviewed: false }) === null,
+  "intervention terminée : notable",
+);
+check(
+  av.checkReviewable({ type: "ORDER", status: "LIVREE", isOwner: true, alreadyReviewed: true }) !== null,
+  "un seul avis par élément",
+);
+check(
+  av.checkReviewable({ type: "COURSE", progressPercent: 30, isOwner: true, alreadyReviewed: false }) !== null &&
+    av.checkReviewable({ type: "COURSE", progressPercent: 60, isOwner: true, alreadyReviewed: false }) === null,
+  "formation : notable à partir de 50 %",
+);
+check(
+  av.checkReviewable({ type: "BOOKING", status: "TERMINEE", isOwner: false, alreadyReviewed: false }) !== null,
+  "seul le client concerné peut noter",
+);
+check(
+  av.reliability([]).level === "NOUVEAU" && av.reliability([5, 5]).level === "NOUVEAU",
+  "peu d'avis : niveau « Peu d'avis »",
+);
+check(av.reliability([5, 5, 4, 5]).level === "FIABLE", "bons avis : Fiable");
+check(
+  av.reliability([2, 1, 2]).level === "RISQUE" && av.reliability([5, 1, 1, 2, 5]).level === "RISQUE",
+  "plusieurs mauvais avis : Risque élevé",
+);
+check(av.reliability([4, 3, 3, 4]).level === "A_SURVEILLER", "avis mitigés : À surveiller");
+check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
+
+/* ---------------- Salle de classe (Academy) ---------------- */
+const lms = await jiti.import("@/domains/academy/index.ts");
+console.log("Salle de classe");
+check(
+  lms.checkMeetingLink("https://meet.google.com/abc-defg-hij") === null &&
+    lms.checkMeetingLink("https://us02web.zoom.us/j/123") === null,
+  "liens Meet et Zoom acceptés",
+);
+check(
+  !!lms.checkMeetingLink("http://meet.google.com/x") &&
+    !!lms.checkMeetingLink("https://exemple-pirate.com/meet") &&
+    !!lms.checkMeetingLink("javascript:alert(1)"),
+  "http, domaine inconnu et javascript: refusés",
+);
+const t0 = Date.parse("2026-12-10T18:00:00Z");
+check(
+  lms.sessionState("2026-12-10T18:00:00Z", 60, t0 - 20 * 60000) === "A_VENIR" &&
+    lms.sessionState("2026-12-10T18:00:00Z", 60, t0 - 10 * 60000) === "OUVERTE",
+  "salle ouverte 15 min avant",
+);
+check(
+  lms.sessionState("2026-12-10T18:00:00Z", 60, t0 + 30 * 60000) === "EN_COURS" &&
+    lms.sessionState("2026-12-10T18:00:00Z", 60, t0 + 61 * 60000) === "TERMINEE",
+  "en cours puis terminée",
+);
+const qz = lms.gradeQuiz([1, 0, 0], [1, 0, 1], 80);
+check(
+  qz.correct === 2 && qz.score === 13.5 && qz.percent === 67 && !qz.passed,
+  "quiz : 2/3 → 13,5/20, sous le seuil de 80 %",
+);
+check(
+  lms.gradeQuiz([1, 0, 1], [1, 0, 1], 80).passed && lms.gradeQuiz([1, 0, 1], [1, 0, 1], 80).score === 20,
+  "quiz parfait : 20/20, réussi",
+);
+check(
+  lms.lessonProgress(2, 5) === 40 && lms.lessonProgress(9, 5) === 100 && lms.lessonProgress(1, 0) === 0,
+  "progression par leçons bornée",
+);
+check(
+  !!lms.checkSubmission({ kind: "QUIZ", alreadySubmitted: true, graded: true, hasContent: false, quizComplete: true }),
+  "quiz : une seule tentative",
+);
+check(
+  !!lms.checkSubmission({ kind: "DEVOIR", alreadySubmitted: false, graded: false, hasContent: false }),
+  "devoir vide refusé",
+);
+check(
+  lms.checkSubmission({ kind: "DEVOIR", alreadySubmitted: true, graded: false, hasContent: true }) === null,
+  "devoir non corrigé : modifiable",
+);
+check(!!lms.checkGrade(21, 20) && lms.checkGrade(15.5, 20) === null, "note bornée au barème");
+
+console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
+process.exit(failed ? 1 : 0);

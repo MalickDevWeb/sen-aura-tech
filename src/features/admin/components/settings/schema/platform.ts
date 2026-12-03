@@ -1,0 +1,95 @@
+/** Sections « Plateforme » : Academy, Notifications, Sécurité et maintenance. */
+import { Bell, GraduationCap, ShieldCheck } from "lucide-react";
+import type { SectionDef } from "../types";
+import { NOT_WIRED } from "./business";
+
+export const academySection: SectionDef = {
+  id: "academy",
+  label: "Academy et certificats",
+  icon: GraduationCap,
+  description: "Signataire des certificats et règles de validation des formations.",
+  roots: ["academy"],
+  groups: [
+    {
+      title: "Certificats",
+      description:
+        "Le signataire figure sur les certificats d'une formation sans formateur désigné. Le seuil de réussite s'applique aux quiz et évaluations. La délivrance automatique crée le certificat dès 100 % de progression.",
+      fields: [
+        { kind: "text", path: "academy.certificateSignerName", label: "Nom du signataire" },
+        { kind: "text", path: "academy.certificateSignerRole", label: "Fonction du signataire" },
+        {
+          kind: "number",
+          path: "academy.passingScorePercent",
+          label: "Seuil de réussite",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "toggle",
+          path: "academy.autoIssueCertificatesOn100Percent",
+          label: "Délivrance automatique",
+          hint: "Certificat généré à 100 % de progression.",
+        },
+      ],
+    },
+  ],
+};
+
+export const notificationsSection: SectionDef = {
+  id: "notifications",
+  label: "Notifications",
+  icon: Bell,
+  description: "Alertes envoyées à l'administration.",
+  roots: ["notifications"],
+  groups: [
+    {
+      title: "Alertes administrateur",
+      note: NOT_WIRED,
+      fields: [
+        {
+          kind: "text",
+          type: "email",
+          path: "notifications.adminNotificationEmail",
+          label: "E-mail destinataire",
+          wide: true,
+        },
+        { kind: "toggle", path: "notifications.notifyAdminOnQuote", label: "Nouveau devis ou projet" },
+        { kind: "toggle", path: "notifications.notifyAdminOnOrder", label: "Nouvelle commande boutique" },
+        { kind: "toggle", path: "notifications.notifyAdminOnAmbassador", label: "Nouvelle candidature ambassadeur" },
+        { kind: "toggle", path: "notifications.notifyAdminOnCv", label: "Nouveau CV / profil RH" },
+      ],
+    },
+  ],
+};
+
+export const securitySection: SectionDef = {
+  id: "security",
+  label: "Sécurité et maintenance",
+  icon: ShieldCheck,
+  description: "Mode maintenance du site et ouverture des inscriptions.",
+  roots: ["security"],
+  groups: [
+    {
+      title: "Mode maintenance",
+      description:
+        "Quand il est actif, les visiteurs voient la page de maintenance ; les administrateurs gardent l'accès.",
+      toggle: { kind: "toggle", path: "security.maintenanceMode", label: "Maintenance active" },
+      fields: [
+        { kind: "textarea", path: "security.maintenanceMessage", label: "Message affiché aux visiteurs", rows: 3 },
+        { kind: "datetime", path: "security.estimatedReopenDate", label: "Réouverture prévue" },
+      ],
+    },
+    {
+      title: "Inscriptions",
+      description:
+        "Une inscription fermée est refusée par le serveur avec le message « Les inscriptions sont momentanément fermées ».",
+      fields: [
+        { kind: "toggle", path: "security.allowClientRegistrations", label: "Clients" },
+        { kind: "toggle", path: "security.allowProRegistrations", label: "Prestataires pros" },
+        { kind: "toggle", path: "security.allowFormateurRegistrations", label: "Formateurs" },
+        { kind: "toggle", path: "security.allowAmbassadorRegistrations", label: "Ambassadeurs" },
+      ],
+    },
+  ],
+};

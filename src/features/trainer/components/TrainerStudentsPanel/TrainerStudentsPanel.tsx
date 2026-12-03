@@ -1,0 +1,97 @@
+/**
+ * Inscrits & certifications du formateur connecté (GET /api/trainer/students : SES formations uniquement).
+ * Actions : mettre à jour la progression (PUT /api/trainer/enrollments/:id) et délivrer le certificat
+ * d'un apprenant ayant terminé (POST /api/trainer/enrollments/:id/certificate) — vérifiable publiquement ensuite.
+ */
+import React, { useMemo, useState } from "react";
+import { Users } from "lucide-react";
+import { StudentFileDialog } from "@/features/classroom";
+import { DataTable, Notice } from "@/shared/ui";
+import { TabHeader } from "@/shared/components/workspace";
+import type { TrainerEnrollmentDTO } from "@/services/api/endpoints/trainer";
+import { studentColumns, buildStudentActions } from "./studentColumns";
+import { ProgressDialog } from "./ProgressDialog";
+import { CertificateDialog } from "./CertificateDialog";
+
+interface TrainerStudentsPanelProps {
+  enrollments: TrainerEnrollmentDTO[];
+  loading: boolean;
+  onChanged: (enrollment: TrainerEnrollmentDTO) => void;
+}
+
+export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enrollments, loading, onChanged }) => {
+  const [progressFor, setProgressFor] = useState<TrainerEnrollmentDTO | null>(null);
+  const [certFor, setCertFor] = useState<TrainerEnrollmentDTO | null>(null);
+  const [issued, setIssued] = useState<{ number: string; student: string } | null>(null);
+  /** Fiche de l'apprenant (coordonnées, progression, travaux et notes) */
+  const [fileFor, setFileFor] = useState<string | null>(null);
+
+  const columns = studentColumns;
+  const actions = buildStudentActions({
+    onFile: (s) => setFileFor(s.id),
+    onCertificate: (s) => setCertFor(s),
+    onProgress: (s) => setProgressFor(s),
+  });
+
+  const completedWithoutCert = useMemo(
+    () => enrollments.filter((e) => e.progressPercent >= 100 && !e.certificateId).length,
+    [enrollments],
+  );
+
+  return (
+    <>
+      <TabHeader
+        title="Inscrits & certifications"
+        count={enrollments.length}
+        subtitle="Les apprenants inscrits à vos formations, leur progression et leurs certificats."
+      />
+
+      {issued && (
+        <Notice tone="success" onClose={() => setIssued(null)} title={`Certificat ${issued.number} délivré`}>
+          Délivré à {issued.student}. Il est vérifiable dès maintenant sur l'Academy, rubrique « Vérifier un certificat
+          ».
+        </Notice>
+      )}
+      {completedWithoutCert > 0 && !issued && (
+        <Notice tone="info">
+          {completedWithoutCert} apprenant{completedWithoutCert > 1 ? "s ont" : " a"} terminé une formation sans
+          certificat : utilisez « Délivrer le certificat ».
+        </Notice>
+      )}
+
+      <DataTable
+        label="Apprenants inscrits"
+        rows={enrollments}
+        columns={columns}
+        rowKey={(s) => s.id}
+        actions={actions}
+        loading={loading}
+        searchText={(s) => `${s.studentName} ${s.phone} ${s.courseTitle} ${s.certificateId || ""}`}
+        searchPlaceholder="Rechercher un apprenant…"
+        filters={[
+          { id: "all", label: "Tous" },
+          { id: "progress", label: "En cours", match: (s) => s.progressPercent < 100 },
+          { id: "done", label: "Terminé", match: (s) => s.progressPercent >= 100 },
+          { id: "cert", label: "Certifiés", match: (s) => !!s.certificateId },
+        ]}
+        pageSize={10}
+        empty={{
+          icon: <Users className="h-5 w-5" />,
+          title: "Aucun apprenant inscrit pour le moment",
+          text: "Les inscriptions à vos formations apparaîtront ici.",
+        }}
+      />
+
+      <ProgressDialog enrollment={progressFor} onClose={() => setProgressFor(null)} onSaved={onChanged} />
+      <CertificateDialog
+        enrollment={certFor}
+        onClose={() => setCertFor(null)}
+        onIssued={(e) => {
+          onChanged(e);
+          setIssued({ number: e.certificateId!, student: e.studentName });
+        }}
+      />
+      <StudentFileDialog enrollmentId={fileFor} onClose={() => setFileFor(null)} />
+    </>
+  );
+};

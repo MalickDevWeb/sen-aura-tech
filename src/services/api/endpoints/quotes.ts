@@ -1,0 +1,43 @@
+/**
+ * Devis — fonctions typées (contrat : contract/domains/quotes.ts). Réponses passées par ../mappers/quotes.ts.
+ * Client : ses devis ; admin : tous, proposition commerciale ; propriétaire : acceptation / refus.
+ */
+import type { QuoteDecisionInput, QuoteDTO, QuoteProposalInput, QuoteSubmitInput } from "../contract/domains/quotes";
+import { request } from "../transport";
+import { f, mapped, shape } from "../mappers/core";
+import { toQuote } from "../mappers/quotes";
+
+const enc = encodeURIComponent;
+
+const oneQuote = shape({ quote: f.obj(toQuote) });
+const quoteList = shape({ quotes: f.list(toQuote), count: f.num() });
+
+export const quotesApi = {
+  /** POST /api/quotes/submit — 201 { quoteId, quote } (200 + duplicate si renvoi de la même demande). */
+  submit(input: QuoteSubmitInput) {
+    return mapped(
+      request("POST", "/api/quotes/submit", { body: input }),
+      shape({ quoteId: f.str(), quote: f.obj(toQuote), duplicate: f.optBool(), referrerAccepted: f.optBool() }),
+    );
+  },
+  /** GET /api/quotes — client : ses devis ; admin : tous. */
+  list(status?: QuoteDTO["status"]) {
+    return mapped(request("GET", "/api/quotes", { query: { status } }), quoteList);
+  },
+  /** GET /api/db/quotes — admin. */
+  listAll() {
+    return mapped(request("GET", "/api/db/quotes"), quoteList);
+  },
+  /** PUT /api/quotes/:id/proposal — admin. */
+  publishProposal(id: string, proposal: QuoteProposalInput) {
+    return mapped(request("PUT", `/api/quotes/${enc(id)}/proposal`, { body: proposal }), oneQuote);
+  },
+  /** PUT /api/quotes/:id/decision — propriétaire (ou admin pour le compte du client). */
+  decide(id: string, decision: QuoteDecisionInput["decision"], notes?: string) {
+    return mapped(request("PUT", `/api/quotes/${enc(id)}/decision`, { body: { decision, notes } }), oneQuote);
+  },
+  /** DELETE /api/quotes/:id — admin, ou propriétaire tant que la demande est EN_ATTENTE. */
+  remove(id: string) {
+    return mapped(request("DELETE", `/api/quotes/${enc(id)}`), shape({ deleted: f.str() }));
+  },
+};

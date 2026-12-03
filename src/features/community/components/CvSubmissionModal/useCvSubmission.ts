@@ -1,0 +1,123 @@
+import type React from "react";
+import { getSession } from "@/shared/shell";
+import { useState } from "react";
+import { uploadToCloudinary } from "@/services/api/cloudinary";
+import { communityApi } from "@/services/api/endpoints/community";
+import { cvSubmissionSchema } from "@/services/api/contract/domains/quotes";
+import { useValidatedForm, validate } from "@/shared/validation";
+import { useStableHandler } from "@/shared/hooks/useStableHandler";
+import { SPECIALITIES, cvFileSchema, safeFileName } from "./constants";
+
+/** État du formulaire de dépôt de CV, validation, téléversement et envoi. */
+export function useCvSubmission(onClose: () => void) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [speciality, setSpeciality] = useState(SPECIALITIES[0].value);
+  const [experienceLevel, setExperienceLevel] = useState("Intermédiaire (2-4 ans)");
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [bioSkills, setBioSkills] = useState("");
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const { errors, submit: runValidated, clearError, setServerErrors } = useValidatedForm(cvSubmissionSchema);
+  const [fileError, setFileError] = useState<string | undefined>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [uploadWarning, setUploadWarning] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const handleClose = useStableHandler(onClose);
+
+  const loggedIn = Boolean(getSession().isLoggedIn && getSession().user && getSession().user.id !== "guest");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitError(null);
+    setUploadWarning(null);
+    const fileCheck = cvFile ? validate(cvFileSchema, cvFile) : null;
+    setFileError(fileCheck && !fileCheck.ok ? Object.values(fileCheck.errors)[0] : undefined);
+    if (fileCheck && !fileCheck.ok) return;
+
+    const values = { fullName, email, phone, speciality, experienceLevel, linkedinUrl, bioSkills };
+    await runValidated(values, async (data) => {
+      setIsSubmitting(true);
+      try {
+        let cvUrl: string | undefined;
+        if (cvFile && loggedIn) {
+          const upload = await uploadToCloudinary(cvFile, "community_cv", "auto");
+          // Mode démo : un petit fichier revient en data URL (gardée dans le navigateur) → seule la référence est transmise.
+          if (upload.success && upload.secure_url)
+            cvUrl = /^(https:\/\/|blob:)/.test(upload.secure_url) ? upload.secure_url : undefined;
+          else
+            setUploadWarning(
+              `Votre CV n'a pas pu être joint (${upload.message || "téléversement refusé"}). Vous pourrez l'envoyer plus tard.`,
+            );
+        }
+        const res = await communityApi.submitCv({
+          ...data,
+          cvUrl,
+          cvFileName: cvFile && loggedIn ? safeFileName(cvFile.name) : undefined,
+        });
+        if (!res.ok) {
+          setServerErrors((res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors);
+          setSubmitError(
+            res.status === 0
+              ? "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez."
+              : res.error || "Votre profil n'a pas pu être enregistré. Réessayez dans un instant.",
+          );
+          return;
+        }
+        setIsSuccess(true);
+      } finally {
+        setIsSubmitting(false);
+      }
+    });
+  };
+
+  const handleReset = () => {
+    setIsSuccess(false);
+    setFullName("");
+    setEmail("");
+    setPhone("");
+    setLinkedinUrl("");
+    setBioSkills("");
+    setCvFile(null);
+    setServerErrors(null);
+    setFileError(undefined);
+    setUploadWarning(null);
+    handleClose();
+  };
+  const onDialogClose = useStableHandler(() => (isSuccess ? handleReset() : handleClose()));
+
+  return {
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    phone,
+    setPhone,
+    speciality,
+    setSpeciality,
+    experienceLevel,
+    setExperienceLevel,
+    linkedinUrl,
+    setLinkedinUrl,
+    bioSkills,
+    setBioSkills,
+    cvFile,
+    setCvFile,
+    errors,
+    clearError,
+    fileError,
+    setFileError,
+    isSubmitting,
+    submitError,
+    uploadWarning,
+    isSuccess,
+    handleClose,
+    loggedIn,
+    handleSubmit,
+    handleReset,
+    onDialogClose,
+  };
+}
+
+export type CvSubmissionState = ReturnType<typeof useCvSubmission>;

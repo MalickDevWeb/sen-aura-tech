@@ -1,0 +1,54 @@
+/**
+ * Configuration du site pilotée par l'administration (identité, contenus, modules, finances…).
+ * Point d'entrée unique : le code est rangé par sujet dans ./system-config/
+ *   types.ts / types-showcase.ts  formes des données · modules.ts  services et sections activables
+ *   media.ts  photos par défaut · defaults.ts  valeurs d'usine · store.ts  chargement, sauvegarde, abonnement
+ */
+export { SEN_LEADERSHIP_DEFAULT_PHOTOS, PRESET_SEN_AVATARS } from "./system-config/media";
+export type {
+  TopBannerConfig,
+  ContactConfig,
+  SocialsConfig,
+  LegalConfig,
+  CommissionConfig,
+  PaymentGatewayItem,
+  FinanceConfig,
+  LogisticsConfig,
+  PromoConfig,
+  AcademyConfig,
+  SecurityConfig,
+  NotificationsConfig,
+  SystemConfig,
+} from "./system-config/types";
+export type {
+  ShowcaseProItem,
+  ShowcaseProductItem,
+  ShowcaseCourseItem,
+  ShowcaseProgramItem,
+  EcosystemPartnerItem,
+  EcosystemConfig,
+  TestimonialItem,
+  HomeShowcaseConfig,
+  TeamMemberItem,
+  LeadershipConfig,
+} from "./system-config/types-showcase";
+export type {
+  ModuleKey,
+  ModulesConfig,
+  HomeSectionKey,
+  HomeSectionConfig,
+  HomeSectionsConfig,
+} from "./system-config/modules";
+export { TAB_MODULES, isModuleOn, isTabOpen, DEFAULT_MODULES, DEFAULT_HOME_SECTIONS } from "./system-config/modules";
+export { DEFAULT_SYSTEM_CONFIG } from "./system-config/defaults";
+export {
+  loadSystemConfig,
+  getLastConfigSync,
+  hydrateSystemConfigFromServer,
+  saveSystemConfig,
+  resetSystemConfigToDefaults,
+  subscribeSystemConfig,
+  getActiveSystemConfig,
+  useSystemConfig,
+  documentLogoUrl,
+} from "./system-config/store";

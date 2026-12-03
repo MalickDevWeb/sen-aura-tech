@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Mode sombre SEN AURA TECH
+   --------------------------------------------------------------------------
+   Les écrans utilisent la palette de la charte (navy, gold, ink, white).
+   Ici, chaque couleur reçoit une valeur PAR RÔLE (fond / texte / bordure),
+   qui change quand <html data-theme="dark">. Aucun composant n'est à réécrire.
+
+   Exceptions volontaires (identiques dans les deux thèmes) :
+     - text-on-strong (texte blanc sur fond plein) ;
+     - text-navy-950 (texte sur bouton or) ;
+     - bg-gold-500 / bg-gold-400 (boutons or) ;
+     - couleurs d'état (success, danger) et marques tierces (WhatsApp…).
+   Variante `dark:` disponible pour les cas particuliers (images, ombres).
+   ========================================================================== */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* --- Rôles : les utilitaires lisent ces variables (thème clair = valeurs de la charte) --- */
+@theme {
+  /* Fonds */
+  --background-color-white: var(--sat-bg-white);
+  --background-color-ink-50: var(--sat-bg-ink-50);
+  --background-color-ink-100: var(--sat-bg-ink-100);
+  --background-color-ink-200: var(--sat-bg-ink-200);
+  --background-color-navy-50: var(--sat-bg-navy-50);
+  --background-color-navy-800: var(--sat-bg-navy-800);
+  --background-color-navy-900: var(--sat-bg-navy-900);
+  --background-color-gold-50: var(--sat-bg-gold-50);
+  --background-color-gold-100: var(--sat-bg-gold-100);
+
+  /* Textes */
+  --text-color-navy-900: var(--sat-tx-navy-900);
+  --text-color-navy-800: var(--sat-tx-navy-800);
+  --text-color-navy-700: var(--sat-tx-navy-700);
+  --text-color-navy-600: var(--sat-tx-navy-600);
+  --text-color-ink-700: var(--sat-tx-ink-700);
+  --text-color-ink-600: var(--sat-tx-ink-600);
+  --text-color-ink-500: var(--sat-tx-ink-500);
+  --text-color-ink-400: var(--sat-tx-ink-400);
+  --text-color-gold-800: var(--sat-tx-gold-800);
+  --text-color-gold-700: var(--sat-tx-gold-700);
+  --text-color-gold-600: var(--sat-tx-gold-600);
+
+  /* Bordures et séparateurs */
+  --border-color-ink-100: var(--sat-bd-ink-100);
+  --border-color-ink-200: var(--sat-bd-ink-200);
+  --border-color-ink-300: var(--sat-bd-ink-300);
+  --border-color-navy-900: var(--sat-bd-navy-900);
+  --border-color-navy-100: var(--sat-bd-navy-100);
+  --divide-color-ink-100: var(--sat-bd-ink-100);
+  --divide-color-ink-200: var(--sat-bd-ink-200);
+}
+
+/* --- Thème clair (par défaut) : valeurs de la charte --- */
+:root,
+/* Îlot « papier » (facture, certificat…) : reste clair même en mode sombre */
+[data-theme="light"] {
+  --sat-bg-white: #ffffff;
+  --sat-bg-ink-50: var(--color-ink-50);
+  --sat-bg-ink-100: var(--color-ink-100);
+  --sat-bg-ink-200: var(--color-ink-200);
+  --sat-bg-navy-50: var(--color-navy-50);
+  --sat-bg-navy-800: var(--color-navy-800);
+  --sat-bg-navy-900: var(--color-navy-900);
+  --sat-bg-gold-50: var(--color-gold-50);
+  --sat-bg-gold-100: var(--color-gold-100);
+
+  --sat-tx-navy-900: var(--color-navy-900);
+  --sat-tx-navy-800: var(--color-navy-800);
+  --sat-tx-navy-700: var(--color-navy-700);
+  --sat-tx-navy-600: var(--color-navy-600);
+  --sat-tx-ink-700: var(--color-ink-700);
+  --sat-tx-ink-600: var(--color-ink-600);
+  --sat-tx-ink-500: var(--color-ink-500);
+  --sat-tx-ink-400: var(--color-ink-400);
+  --sat-tx-gold-800: var(--color-gold-800);
+  --sat-tx-gold-700: var(--color-gold-700);
+  --sat-tx-gold-600: var(--color-gold-600);
+
+  --sat-bd-ink-100: var(--color-ink-100);
+  --sat-bd-ink-200: var(--color-ink-200);
+  --sat-bd-ink-300: var(--color-ink-300);
+  --sat-bd-navy-900: var(--color-navy-900);
+  --sat-bd-navy-100: var(--color-navy-100);
+
+  color-scheme: light;
+}
+
+/* --- Thème sombre --- */
+[data-theme="dark"] {
+  /* page et surfaces : marine profond, surfaces légèrement plus claires */
+  --sat-bg: #061428;
+  --sat-bg-white: #0b1d38;
+  --sat-bg-ink-50: #0e2240;
+  --sat-bg-ink-100: #112847;
+  --sat-bg-ink-200: #183258;
+  --sat-bg-navy-50: rgb(255 255 255 / 0.06);
+  --sat-bg-navy-800: #1f4a7f;
+  --sat-bg-navy-900: #173f70; /* bandeaux, boutons principaux : se détachent du fond */
+  --sat-bg-gold-50: rgb(244 185 23 / 0.1);
+  --sat-bg-gold-100: rgb(244 185 23 / 0.16);
+
+  --sat-tx-navy-900: #eef3fa;
+  --sat-tx-navy-800: #dde6f3;
+  --sat-tx-navy-700: #c8d6ea;
+  --sat-tx-navy-600: #a9bfdd;
+  --sat-tx-ink-700: #c5cedb;
+  --sat-tx-ink-600: #aab5c6;
+  --sat-tx-ink-500: #8e9bb0;
+  --sat-tx-ink-400: #75839a;
+  --sat-tx-gold-800: var(--color-gold-300);
+  --sat-tx-gold-700: var(--color-gold-400);
+  --sat-tx-gold-600: var(--color-gold-400);
+
+  --sat-bd-ink-100: rgb(255 255 255 / 0.08);
+  --sat-bd-ink-200: rgb(255 255 255 / 0.12);
+  --sat-bd-ink-300: rgb(255 255 255 / 0.2);
+  --sat-bd-navy-900: #dde6f3; /* boutons contour : contour clair */
+  --sat-bd-navy-100: rgb(255 255 255 / 0.12);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  --shadow-raised: 0 8px 32px rgb(0 0 0 / 0.45);
+
+  color-scheme: dark;
+}

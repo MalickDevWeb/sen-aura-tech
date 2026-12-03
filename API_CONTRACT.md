@@ -1,0 +1,1452 @@
+# Contrat de l'API SEN AURA TECH
+
+> Fichier généré par `npm run contract` depuis `src/services/api/contract/endpoints.ts` — ne pas modifier à la main.
+> C'est la spécification que le backend Rust doit respecter, et celle que simule le mode démo du frontend.
+
+## Modes du frontend
+
+| `NEXT_PUBLIC_API_MODE` | Comportement |
+| --- | --- |
+| `mock` (défaut) | Aucun backend. Un faux serveur tourne dans le navigateur (`src/services/api/transport/mock/`) avec des données de démonstration persistées dans le localStorage (`sat_mock_db_v1`). Badge « Mode démo » dans le pied de page et la barre des espaces ; un clic dessus réinitialise les données. |
+| `http` | Les appels partent vers `/api/*` (vrai backend). |
+
+Toute communication réseau passe par `src/services/api` : `request(method, path, { body, query, headers })` → `{ ok, status, data, error }`.
+Le code pas encore migré utilise `authFetch` (même signature que `fetch`) ; en mode démo il est servi par le faux serveur.
+
+## Conventions
+
+- Corps JSON. Succès : `{ "success": true, ...données }`. Échec : `{ "success": false, "error": "message en français" }`.
+- Authentification : en-tête `Authorization: Bearer <jeton>` (jeton gardé **en mémoire** côté navigateur) ou cookie de session httpOnly
+  (même origine), relu par `GET /api/auth/session` après un rechargement.
+- Jeton (JWT) : `{ sub, role, activeProfile, readOnly?, impersonatedBy?, exp }`. `role` = profil actif.
+- Colonne « Accès » : `public`, `connecté` (toute session valide) ou liste de rôles — **l'ADMIN passe toujours**.
+- Jeton « Voir comme » (`readOnly`, 15 min, journalisé) : toute méthode autre que GET → **403** (sauf `POST /api/auth/logout`).
+- Codes : 400 invalide · 401 pas de session · 403 rôle / propriétaire / lecture seule · 404 introuvable · 409 doublon · 413 trop lourd · 415 type refusé.
+- Cloisonnement : chacun ne voit que ses données (vendeur → ses produits et les commandes qui les contiennent ; formateur → ses formations ;
+  client, prestataire, ambassadeur, partenaire → les leurs). L'admin voit tout. La configuration du site est **globale**.
+- Paiements Wave / Orange Money : jamais de faux « payé » (EN_ATTENTE → PAYÉ par action admin). IA : réponses simulées marquées « mode démo ».
+
+## Domaines et futurs microservices
+
+Chaque route appartient à un domaine métier (`src/services/api/contexts.ts`). Aujourd'hui tout est servi par la même adresse ;
+chaque domaine pourra devenir un service indépendant (sa base de données, ses règles) : il suffira de renseigner
+`NEXT_PUBLIC_API_URL_<DOMAINE>` (ex. `NEXT_PUBLIC_API_URL_COMMERCE`), ou de router par préfixe dans une passerelle.
+Un service ne lit jamais la base d'un autre ; le jeton de session émis par « identite » est accepté par tous.
+
+| Domaine | Futur service | Préfixes | Routes |
+| --- | --- | --- | --- |
+| Identité & accès (`identite`) | `identity-service` | `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 26 |
+| Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 18 |
+| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
+| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 34 |
+| Devis & projets (`devis`) | `quotes-service` | `/api/quotes`, `/api/db/quotes` | 6 |
+| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 19 |
+| Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 9 |
+| Support, notifications & documents (`support`) | `support-service` | `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
+| Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
+
+## Comptes TEST (mode démo uniquement)
+
+En mode démo, la fenêtre de connexion (« Espace client ») affiche un bouton par compte (« Comptes de démonstration ») : un clic passe par la connexion normale téléphone + PIN. On peut aussi saisir le numéro et le PIN à la main. Ces comptes n'existent pas sur le vrai backend.
+
+| Rôle | Nom | Téléphone | PIN | Données |
+| --- | --- | --- | --- | --- |
+| Client (`CLIENT`) | Awa Ndiaye | 77 100 00 01 | `1111` | 2 devis (1 à chiffrer, 1 proposition à accepter), 3 commandes dont 1 multi-vendeurs, 2 réservations, 1 formation en cours, 1 ticket. |
+| Prestataire Pro (`PROFESSIONAL`) | Moussa Diop | 77 100 00 02 | `2222` | Électricien validé : 4 missions (nouvelle, acceptée, en cours, terminée) + 2 missions ouvertes, 2 réalisations, 2 retraits (1 payé, 1 en attente). |
+| Vendeur A (`VENDEUR`) | Fatou Sall | 77 100 00 03 | `3333` | « Sall Tech Store » : 4 produits ; 4 commandes les contenant (dont 2 mixtes avec Vendeur B). |
+| Vendeur B (`VENDEUR`) | Ibrahima Fall | 77 100 00 04 | `4444` | « Fall Énergie Solaire » : 4 produits ; 3 commandes les contenant (dont 2 mixtes avec Vendeur A). |
+| Formateur A (`FORMATEUR`) | Aminata Sy | 77 100 00 05 | `5555` | « Aminata Sy Academy » : 2 formations publiées, 5 apprenants inscrits (1 certifié). |
+| Formateur B (`FORMATEUR`) | Cheikh Ba | 77 100 00 06 | `6666` | « Ba Réseaux & Sécurité » : 2 formations publiées + 1 brouillon, 4 apprenants (1 certifié). |
+| Ambassadeur (`AMBASSADOR`) | Ousmane Gueye | 77 100 00 07 | `7777` | Code SAT-AMB-0007 : 3 prospects (1 projet signé), 2 commissions, 1 retrait en attente, 1 commande. |
+| Partenaire (`CLIENT`) | Mariama Diallo | 77 100 00 08 | `8888` | « Teranga Digital SARL » (partenaire validé) : 3 projets partenaires, 1 devis validé, 1 commande, 1 certificat. Compte CLIENT : pas de rôle PARTENAIRE dans le contrat. |
+| Administrateur (`ADMIN`) | Admin SEN AURA (TEST) | 77 100 00 09 | `9999` | Voit tout : devis, commandes, comptes, config du site ; à valider : 1 pro, 1 vendeur, 2 candidatures ambassadeur, 1 partenaire, retraits en attente. |
+| Pro en attente (`PROFESSIONAL`) | Lamine Faye | 77 100 00 10 | `1010` | Inscription pro non encore validée par l'admin (bandeau « en attente »). |
+| Vendeur en attente (`VENDEUR`) | Rokhaya Sène | 77 100 00 11 | `1212` | Boutique « Sène Mode & Tech » en attente de validation (abonnement non payé). |
+
+Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__satMock.reset()` dans la console.
+5 PIN faux de suite bloquent le compte 15 minutes (comme en production).
+
+## Socle — contrat figé (simulé en mode démo)
+
+### `POST /api/auth/verify-pin`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : public
+- **Requête** : { phone: string (9 chiffres ou +221…), pin: string (4–6 chiffres) }
+- **Réponse** : { account: AccountDTO, token: string } + cookie de session
+- **Erreurs** : 400 Téléphone ou PIN manquant ; 401 PIN incorrect ; 403 Compte suspendu, ou bloqué 15 min après 5 échecs ; 404 Numéro sans compte (« Ce numéro n'a pas encore de compte configuré. »)
+- **Notes** : Le jeton porte { sub, role, activeProfile, exp }. Le frontend le garde en mémoire uniquement.
+
+### `GET /api/auth/session`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : public
+- **Requête** : Cookie de session uniquement
+- **Réponse** : SessionDTO { account, token, activeProfile, readOnly?, impersonatedBy?, expiresAt? }
+- **Erreurs** : 401 Pas de cookie ou cookie invalide/expiré (le cookie est alors effacé)
+- **Notes** : Restauration après rechargement : le serveur relit le cookie httpOnly et rend le jeton.
+
+### `POST /api/auth/logout`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : public
+- **Réponse** : {}
+- **Notes** : Efface le cookie de session. Autorisé même en lecture seule.
+
+### `POST /api/auth/update-pin`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Requête** : pinUpdateSchema : { currentPin: 4 chiffres, newPin: 4 chiffres, pas de suite triviale (1111, 1234…), différent de l'actuel } → 400 + fieldErrors
+- **Réponse** : { message }
+- **Erreurs** : 400 Champs manquants, format, ou nouveau = ancien ; 401 PIN actuel incorrect ; 401 Pas de session valide
+
+### `POST /api/auth/check-uniqueness`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : public
+- **Requête** : { phone: string, email?: string }
+- **Réponse** : { available: boolean, isPhoneTaken: boolean, isEmailTaken: boolean }
+
+### `POST /api/db/users/sync`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : public
+- **Requête** : { user: { fullName, phone, email?, role, region }, pin } — visiteur ; { user: { id, …champs } } — connecté
+- **Réponse** : Visiteur : 201 { user: AccountDTO, account: AccountDTO, token } + cookie. Connecté : { user: AccountDTO }
+- **Erreurs** : 400 Données manquantes / nom absent ; 401 Visiteur sans numéro valide ou PIN ; 403 Utilisateur non admin modifiant un autre compte ; 404 Compte à modifier introuvable ; 409 Numéro ou email déjà utilisé (inscription)
+- **Notes** : Inscription : rôle demandé accepté parmi CLIENT / PROFESSIONAL / VENDEUR / FORMATEUR (jamais ADMIN ni AMBASSADOR) ; un rôle pro démarre EN_ATTENTE (proApproved=false) avec un profil PENDING. Un utilisateur ne modifie que nom / email / région ; l'admin peut tout modifier (rôle, statut pro, PIN). Email jamais inventé : vide si non fourni. Écart avec l'ancien backend Express : 409 (au lieu de 401) pour un numéro déjà inscrit ; rôle pro conservé (au lieu de forcé CLIENT). Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair.
+
+### `GET /api/profiles`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Réponse** : { profiles: ProfileRowDTO[] } (profils de l'utilisateur, abonnements du plus récent au plus ancien)
+- **Erreurs** : 401 Pas de session valide
+
+### `POST /api/profiles`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Requête** : ProfileActivationRequestDTO { profile: { profileType: VENDEUR|PROFESSIONAL|FORMATEUR|AMBASSADOR, … }, subscription: { planId, planName, … } }
+- **Réponse** : 201 { profile: ProfileRowDTO, subscription: ProfileSubscriptionRowDTO }
+- **Erreurs** : 400 CLIENT/ADMIN, type inconnu, formule invalide ; 401 Pas de session valide
+- **Notes** : Le profil reste PENDING et l'abonnement PENDING_PAYMENT jusqu'à validation par l'admin (jamais de faux « payé »).
+
+### `POST /api/profiles/:id/switch`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Requête** : :id = id d'un profil de l'utilisateur, ou "CLIENT", ou le rôle principal du compte
+- **Réponse** : { activeProfile: ProfileType, profile: ProfileRowDTO | null, token } + cookie mis à jour
+- **Erreurs** : 403 Profil d'un autre utilisateur, non ACTIVE ou sans abonnement ACTIVE/TRIAL ; 401 Pas de session valide
+- **Notes** : Le nouveau jeton porte role = activeProfile = profil choisi ; la session rechargée garde ce profil.
+
+### `GET /api/config`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : public
+- **Réponse** : { config: SystemConfig | null } (null = valeurs par défaut du frontend)
+- **Notes** : Configuration GLOBALE du site (textes, contacts, cofondateurs, vitrine, maintenance) : identique pour tous les visiteurs.
+
+### `PUT /api/admin/config`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Requête** : { config: SystemConfig }
+- **Réponse** : { updatedAt: string }
+- **Erreurs** : 400 Config absente ou non objet ; 413 > 1 Mo ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `GET /api/health`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : public
+- **Réponse** : { service, mode?: 'mock'|'http', databaseConfigured: boolean, timestamp }
+
+### `GET /api/db/products`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : public
+- **Réponse** : { products: ProductDTO[] } — produits PUBLIÉS de tous les vendeurs (vendorId, vendorName)
+- **Notes** : Lecture publique uniquement ; écritures = domaine b.
+
+### `GET /api/courses`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : public
+- **Réponse** : { courses: CourseDTO[], count } — formations PUBLIÉES (alias GET /api/db/courses)
+
+### `GET /api/db/providers`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : public
+- **Réponse** : { providers: ProfessionalDTO[] }
+
+### `POST /api/upload`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : connecté
+- **Requête** : { file: data URL base64, filename, folder (liste MEDIA_FOLDERS), resourceType: image|video|auto }
+- **Réponse** : UploadResultDTO { secure_url, public_id, format, bytes, original_filename, resource_type }
+- **Erreurs** : 400 Fichier non data URL ou dossier non autorisé ; 413 Image > 10 Mo, vidéo > 50 Mo, PDF > 20 Mo ; 415 Type non accepté (jpeg/png/webp/gif, mp4/webm/quicktime, pdf) ; 401 Pas de session valide
+- **Notes** : Règles dans contract/media.ts. Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).
+
+### `GET /api/upload/config`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : public
+- **Réponse** : { configured: boolean, cloudName?, provider }
+
+### `POST /api/quotes/submit`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : connecté
+- **Requête** : QuoteSubmitInput { pole, serviceTitle, projectType?, description, options?, budgetFCFA?, timeframe?, region, userName, userPhone, userEmail?, referrerCode? }. Règles (quoteSubmitSchema) : pole ∈ POLE ; serviceTitle 2–150 ; projectType ≤ 80 ; description 10–3000 (texte brut, HTML refusé) ; options ≤ 12 × 60 ; budgetFCFA entier 0–500 000 000 ; timeframe ≤ 60 ; region 2–60 ; userName lettres 2–80 ; userPhone sénégalais (→ « +221 XX XXX XX XX ») ; userEmail facultatif ; referrerCode [A-Z0-9-] 5–30 facultatif. Champs courts : HTML et séquences SQL refusés.
+- **Réponse** : 201 { quoteId: string, quote: QuoteDTO } — 200 { quoteId, quote, duplicate: true } si la même demande (même compte, intitulé et description) a déjà été reçue il y a moins de 10 min (envoi idempotent).
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Le serveur génère l'identifiant (DEV-AAAA-NNNN), fixe status EN_ATTENTE et createdAt ; il ignore userId/status/id envoyés. Non-admin : le devis appartient TOUJOURS au compte de la session (userName/userPhone par défaut = ceux du compte). Admin : création pour le compte d'un client — rattaché à l'utilisateur dont le téléphone correspond, sinon à un contact externe « ext-<9 chiffres> ». Parrainage : referrerCode conservé (avec referrerName) seulement si c'est le matricule d'un ambassadeur VALIDE et qu'il ne s'agit pas d'auto-parrainage ; sinon ignoré sans erreur (réponse `referrerAccepted: false`).
+
+### `GET /api/quotes`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : connecté
+- **Requête** : Query facultative : status ∈ EN_ATTENTE | EN_ETUDE | PROPOSITION_ENVOYEE | VALIDE | REFUSE
+- **Réponse** : { quotes: QuoteDTO[], count: number } triés du plus récent au plus ancien
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Client / pro / partenaire… : uniquement SES devis (userId = session). Admin : tous les devis.
+
+### `GET /api/db/quotes`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : ADMIN
+- **Réponse** : { quotes: QuoteDTO[], count: number }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Lecture admin de tous les devis (tableau de bord admin).
+
+### `PUT /api/quotes/:id/proposal`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : ADMIN
+- **Requête** : QuoteProposalInput { proposalAmountFCFA: entier 1–1 000 000 000, items?: { description 2–200, quantity 1–100 000, unitPriceFCFA, totalFCFA }[] (≤ 50), adminNotes? ≤ 3000, validUntil? (date ISO), assignedExpertName? ≤ 80, assignedExpertPhone? ≤ 30 }
+- **Réponse** : { quote: QuoteDTO } — status PROPOSITION_ENVOYEE, clientDecision PENDING, publishedAt = maintenant
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Devis introuvable ; 409 Devis déjà accepté par le client (VALIDE) : proposition figée
+- **Notes** : Re-publication possible tant que le client n'a pas accepté (y compris après un refus : nouvelle proposition). Journalisé (auditLog).
+
+### `PUT /api/quotes/:id/decision`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : connecté
+- **Requête** : QuoteDecisionInput { decision: ACCEPTE | REFUSE (ACCEPTED | REJECTED acceptés), notes? ≤ 1000 }
+- **Réponse** : { quote: QuoteDTO } — ACCEPTE → status VALIDE, clientDecision ACCEPTED ; REFUSE → status REFUSE, clientDecision REJECTED ; decidedAt
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Devis d'un autre compte (seul le propriétaire — ou l'admin pour le compte du client — décide) ; jeton « Voir comme » ; 404 Devis introuvable ; 409 Aucune proposition en attente (pas encore chiffré, ou décision déjà enregistrée) ou proposition expirée (validUntil dépassé)
+
+### `DELETE /api/quotes/:id`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : connecté
+- **Réponse** : { deleted: string }
+- **Erreurs** : 401 Pas de session valide ; 403 Devis d'un autre compte ; jeton « Voir comme » ; 404 Devis introuvable ; 409 Propriétaire non admin : seule une demande EN_ATTENTE (pas encore étudiée) peut être annulée
+- **Notes** : Admin : suppression de tout devis (journalisée). Client : annulation de sa propre demande non traitée.
+
+### `GET /api/tickets`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Réponse** : { tickets: SupportTicketDTO[], count }
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Utilisateur : SES tickets ; admin : tous.
+
+### `POST /api/tickets`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Requête** : TicketCreateInput { subject 2–150, description 10–3000, category? ≤ 60, priority? ∈ Basse|Moyenne|Haute|Urgente } (ticketCreateSchema)
+- **Réponse** : 201 { ticket: SupportTicketDTO } — status OUVERT ; le premier message = description
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Le ticket appartient au compte de la session (userId/userName envoyés ignorés). pole déduit de category si c'est un pôle, sinon SOLUTIONS_NUMERIQUES.
+
+### `POST /api/tickets/:id/messages`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Requête** : { text: 2–3000 } (ticketMessageSchema)
+- **Réponse** : { ticket: SupportTicketDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Ticket d'un autre compte ; lecture seule ; 404 Ticket introuvable ; 409 Ticket résolu (le rouvrir via le statut)
+- **Notes** : Propriétaire ou admin. Réponse de l'admin → ticket EN_COURS.
+
+### `PUT /api/tickets/:id/status`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : ADMIN
+- **Requête** : { status: OUVERT | EN_COURS | RESOLU }
+- **Réponse** : { ticket: SupportTicketDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Ticket introuvable
+
+### `POST /api/community/cv-submission`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : public
+- **Requête** : CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160 }
+- **Réponse** : 201 { submissionId } — 200 { submissionId, updated: true } si un profil existe déjà avec ce même e-mail (mise à jour)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ)
+- **Notes** : Vivier de talents (lecture admin). Ouvert aux visiteurs ; userId rattaché si une session est présente.
+
+### `POST /api/partners/apply`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : public
+- **Requête** : PartnerApplyInput { name lettres 2–80, email, phone sénégalais, company? ≤ 120, city ≤ 60, domain ≤ 60, motivation? ≤ 2000 }
+- **Réponse** : 201 { partnerId } — fiche partenaire EN_ATTENTE (validée par l'admin)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 409 Une candidature EN_ATTENTE ou un partenariat VALIDE existe déjà pour ce téléphone ou cet e-mail
+- **Notes** : Pas de rôle PARTENAIRE : un partenaire est un compte (CLIENT en général) relié à une fiche partenaire (userId) — rattachée à la session si présente.
+
+### `GET /api/partners/me`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : connecté
+- **Réponse** : { partner: PartnerDTO }
+- **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire liée à ce compte
+
+### `GET /api/partners/projects`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : connecté
+- **Requête** : Admin uniquement : ?partnerId= pour filtrer
+- **Réponse** : { projects: PartnerProjectDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire liée à ce compte
+- **Notes** : Cloisonnement : le partenaire ne voit QUE les projets de sa fiche ; admin : tous (ou ceux de partnerId).
+
+### `GET /api/partners/stats`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : connecté
+- **Requête** : Admin : ?partnerId= obligatoire
+- **Réponse** : { stats: PartnerStatsDTO }
+- **Erreurs** : 401 Pas de session valide ; 400 Admin sans partnerId ; 404 Aucune fiche partenaire
+- **Notes** : Commission acquise quand le projet est PAYE (client a payé) ; LIVRE = en attente ; EN_COURS = prévisionnel. availableFCFA = acquis − (versé + demandé).
+
+### `GET /api/partners/payouts`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : connecté
+- **Réponse** : { payouts: PartnerPayoutDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire
+- **Notes** : Partenaire : ses retraits ; admin : tous.
+
+### `POST /api/partners/payouts/request`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : connecté
+- **Requête** : PartnerPayoutRequestInput { amountFCFA entier 5 000–50 000 000, method ∈ WAVE | ORANGE_MONEY | VIREMENT, phone sénégalais }
+- **Réponse** : 201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais simulé « payé »)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Fiche partenaire non validée ; lecture seule ; 404 Aucune fiche partenaire ; 409 Montant supérieur au disponible, ou une demande est déjà EN_ATTENTE
+
+### `GET /api/partners/verify/:partnerId`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : public
+- **Requête** : partnerVerifySchema : partnerId = PART-[A-Z0-9-]{3,20} (majuscules)
+- **Réponse** : { partner: PartnerPublicCardDTO } — fiche publique (jamais de téléphone ni d'e-mail) ; active = statut VALIDE
+- **Erreurs** : 404 Numéro inconnu, invalide, partenaire en attente ou refusé
+- **Notes** : Ouverte par le QR code du badge partenaire (/ecosysteme?partenaire=<ID>, ancien format /?tab=ecosystem&partenaire=<ID> accepté). SUSPENDU → active=false (carte non valable).
+
+### `GET /api/partners`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : ADMIN
+- **Réponse** : { partners: PartnerDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `PUT /api/partners/:id/status`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : ADMIN
+- **Requête** : { status: EN_ATTENTE | VALIDE | REFUSE | SUSPENDU } (VALIDE enregistre validatedAt la première fois)
+- **Réponse** : { partner: PartnerDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Fiche introuvable
+
+### `POST /api/invoices/generate`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Requête** : InvoiceGenerateInput { items: { description 2–200, quantity? 1–100 000, unitPriceFCFA?, totalFCFA }[] (1–100), clientName?, clientPhone?, clientEmail?, clientAddress? ≤ 200, paymentMethod? ≤ 30, documentType? ≤ 40, includeVAT?: boolean (TVA 18 %), sourceId? }
+- **Réponse** : 201 { invoice: InvoiceDocumentDTO } — numéro FAC-AAAA-NNNN, statut EN_ATTENTE, totaux recalculés par le serveur (jamais ceux du navigateur)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Non-admin : le client du document est TOUJOURS le compte de la session (nom/téléphone imposés ; e-mail/adresse facultatifs). Admin : client libre. Facture enregistrée (vérifiable par son numéro).
+
+### `POST /api/documents/archive`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Requête** : DocumentArchiveInput { documentType: certificate | invoice | quote, documentId ≤ 80, url (https:// Cloudinary ; le mode démo accepte blob:/data:), publicId? ≤ 200 }
+- **Réponse** : 201 { archiveId }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Référence du PDF archivé (après POST /api/upload). Étape facultative : le frontend ne bloque JAMAIS un téléchargement sur cet appel.
+
+### `POST /api/email/send`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Requête** : EmailSendInput { to (e-mail), subject 2–200, body 2–10 000 (texte brut), invoiceNumber? }
+- **Réponse** : 202 { messageId, queued: true, message } — e-mail mis en file d'attente (mode démo : boîte d'envoi simulée, aucun envoi réel)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Non-admin : destinataire différent de l'e-mail de son propre compte ; lecture seule ; 429 Plus de 10 e-mails en 10 min pour ce compte
+
+### `POST /api/whatsapp/send-template`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : ADMIN
+- **Requête** : WhatsAppTemplateInput { phone sénégalais, templateName ∈ WELCOME_ACTIVATION_PRO | ACCOUNT_PENDING | QUOTE_PROPOSAL_READY | INVOICE_PAYMENT_REMINDER, fullName?, role?, status? }
+- **Réponse** : 202 { messageId, queued: true, message }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Modèles WhatsApp Business pré-approuvés uniquement (jamais de texte libre).
+
+### `POST /api/notifications/pro-receipt`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : public
+- **Requête** : ProReceiptInput { phone sénégalais, fullName ≤ 120, email?, role ∈ PROFESSIONAL | FORMATEUR | VENDEUR, status? }
+- **Réponse** : 202 { queued: true } — 200 { queued: false, duplicate: true } si un accusé a déjà été envoyé à ce numéro dans l'heure
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ)
+- **Notes** : Accusé de réception d'une inscription pro (WhatsApp/e-mail). Limité à 1 par numéro et par heure (anti-abus).
+
+### `POST /api/ai/chat`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : public
+- **Requête** : AiChatInput { message: 2–25 000 caractères (question + document texte joint éventuel), HTML refusé }
+- **Réponse** : AiChatResponseDTO { response: string (Markdown léger : **gras**, puces), demo?: boolean, suggestedPole?, suggestedServiceTitle? }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 429 Trop de questions (20 / 10 min par session ou IP) ; 503 Service d'IA indisponible
+- **Notes** : Mode démo : réponses simulées en français, clairement marquées « Mode démo », orientées vers les services et la demande de devis. Le vrai backend appelle le modèle côté serveur (jamais de clé dans le navigateur).
+
+### `GET /api/vendor/products`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Réponse** : { count: number, products: VendorProductDTO[] } (plus récents d'abord, tous statuts)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Uniquement les produits dont vendorId = utilisateur du jeton. ADMIN : tout le catalogue.
+
+### `POST /api/vendor/products`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Requête** : ProductInputDTO (name, category, priceFCFA, stock, mainMediaUrl obligatoires ; status PUBLIE|BROUILLON, défaut PUBLIE). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Réponse** : 201 { product: VendorProductDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle, lecture seule, ou boutique en attente de validation (« Votre boutique est en attente de validation… »)
+- **Notes** : id généré par le serveur ; vendorId = sub ; vendorName = nom de la fiche boutique. Un produit PUBLIE apparaît aussitôt dans GET /api/db/products (boutique publique).
+
+### `PUT /api/vendor/products/:id`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Requête** : ProductInputDTO partiel (ex. { stock }). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Réponse** : { product: VendorProductDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Produit d'un autre vendeur (« Ce produit appartient à une autre boutique. ») ou produit SUSPENDU par l'admin ; 404 Produit introuvable
+
+### `DELETE /api/vendor/products/:id`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Produit d'un autre vendeur ; 404 Produit introuvable
+- **Notes** : Les commandes passées gardent leur instantané du produit.
+
+### `GET /api/vendor/orders`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Réponse** : { count: number, orders: VendorOrderDTO[] } (plus récentes d'abord)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Commandes contenant au moins une ligne dont product.vendorId = sub. `items` = SES lignes seulement, `vendorSubtotalFCFA` = leur somme ; `isShared` vrai si d'autres vendeurs sont présents ; `canUpdateStatus` = !isShared && statut non terminal. Le total global n'est jamais renvoyé.
+
+### `PUT /api/vendor/orders/:id/status`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Requête** : { status: EN_ATTENTE | EN_PREPARATION | EXPEDIEE | LIVREE | ANNULEE }
+- **Réponse** : { order: VendorOrderDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Commande partagée avec d'autres vendeurs (« Cette commande contient aussi des articles d'autres boutiques : son statut est géré par SEN AURA TECH. ») ; 404 Commande introuvable ou ne contenant aucun produit du vendeur ; 409 Commande déjà LIVREE / ANNULEE, ou annulation d'une commande déjà expédiée
+- **Notes** : ANNULEE restitue le stock des lignes. Journalisé (auditLog).
+
+### `GET /api/vendor/profile`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Réponse** : { profile: VendorShopProfileDTO | null }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Fiche de la boutique du vendeur du jeton uniquement.
+
+### `POST /api/vendor/profile`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : VENDEUR
+- **Requête** : VendorShopProfileInputDTO — shopName 2–120 (obligatoire) ; category ≤ 150 ; region ≤ 60 ; address ≤ 200 ; phone vide ou sénégalais (9 chiffres, 70/71/75/76/77/78/33) ; description ≤ 3000 ; guarantees ≤ 2000 (une par ligne) ; logo vide ou média (mêmes formats que mainMediaUrl) ; isOpen booléen.
+- **Réponse** : { profile: VendorShopProfileDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Le nouveau shopName est recopié dans vendorName de ses produits. isOpen=false : ses produits ne peuvent plus être commandés (409 au paiement).
+
+### `POST /api/checkout/process`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : public
+- **Requête** : CheckoutRequestDTO { items: [{ productId (A-Z a-z 0-9 _ -, ≤ 80), quantity 1–99 }] (1–50 lignes), paymentMethod: wave | orange_money, customer: { fullName? (lettres, 2–80), phone? (sénégalais), address 3–200, region? ≤ 60 }, channel?: PANIER | EXPRESS }. Sans session : fullName et phone obligatoires (commande invité).
+- **Réponse** : 201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference } }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 403 Jeton « Voir comme » (lecture seule) ; 404 Produit introuvable ou non publié (fieldErrors["items.N.productId"]) ; 409 Stock insuffisant, ou boutique du vendeur fermée
+- **Notes** : Prix relus côté serveur ; chaque ligne porte product.vendorId / vendorName (instantané) ; stock décrémenté. Commande EN_ATTENTE, paiement EN_ATTENTE (jamais « payé » : le client règle par Wave / Orange Money en rappelant la référence, l'admin confirme via PUT /api/db/orders/:id). Avec session : userId = sub → visible dans GET /api/orders et GET /api/client/orders (domaine d). Sans session : guest = true.
+
+### `GET /api/orders`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : connecté
+- **Réponse** : { count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Commandes dont userId = sub (toutes lignes, tous vendeurs). ADMIN : toutes. Même forme que GET /api/client/orders.
+
+### `GET /api/orders/:id`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : connecté
+- **Réponse** : { order: ShopOrderDTO }
+- **Erreurs** : 401 Pas de session valide ; 404 Commande introuvable ou d'un autre client (pas de distinction, pour ne rien révéler)
+
+### `POST /api/db/orders`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : connecté
+- **Requête** : OrderDTO hérité { id?, items: CartItemDTO[], paymentMethod, shippingAddress, region } — converti en CheckoutRequestDTO (mêmes règles).
+- **Réponse** : 201 { order: ShopOrderDTO } — ou 200 { order, duplicate: true } si `id` existe déjà pour ce client (idempotent)
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 404 Produit introuvable ; 409 id déjà utilisé par un autre compte, ou stock insuffisant
+- **Notes** : Compatibilité (store.placeOrder). Les nouveaux écrans utilisent POST /api/checkout/process.
+
+### `GET /api/db/orders`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : ADMIN
+- **Réponse** : { count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `PUT /api/db/orders/:id`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : ADMIN
+- **Requête** : AdminOrderUpdateDTO { status?: EN_ATTENTE|EN_PREPARATION|EXPEDIEE|LIVREE|ANNULEE, paymentStatus?: EN_ATTENTE|SUCCES|ECHEC } (au moins un)
+- **Réponse** : { order: ShopOrderDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Commande introuvable
+- **Notes** : Confirmation du paiement Wave / Orange Money (paymentStatus SUCCES) ; ANNULEE restitue le stock. Journalisé.
+
+### `POST /api/db/products`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : ADMIN
+- **Requête** : ProductInputDTO (name, category, priceFCFA, stock obligatoires ; mainMediaUrl facultatif ; featured ; status PUBLIE|BROUILLON|SUSPENDU). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Réponse** : 201 { product: VendorProductDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : Produit officiel : vendorId = "sat-official", vendorName = "SEN AURA TECH".
+
+### `PUT /api/db/products/:id`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : ADMIN
+- **Requête** : ProductInputDTO partiel. Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Réponse** : { product: VendorProductDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Produit introuvable
+- **Notes** : L'admin peut modifier tout produit (y compris d'un vendeur) et le SUSPENDRE (masqué de la boutique, non modifiable par le vendeur).
+
+### `DELETE /api/db/products/:id`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : ADMIN
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Produit introuvable
+
+### `POST /api/marketplace/book`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : BookingRequestDTO { proId (A-Z a-z 0-9 _ -, ≤ 80), date AAAA-MM-JJ (aujourd'hui ou après), time HH:MM entre 07:00 et 20:00, address 5–200, description? ≤ 1000 }
+- **Réponse** : 201 { booking: MarketplaceBookingDTO, bookingId }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Lecture seule, ou réservation de sa propre fiche ; 404 Professionnel introuvable ; 409 Professionnel indisponible, ou même créneau déjà demandé par ce client
+- **Notes** : Client = utilisateur du jeton (nom, téléphone relus côté serveur) ; proName / proCategory / region / estimatedFCFA (= taux horaire × 2) relus depuis la fiche. Statut EN_ATTENTE (confirmation par le pro). Visible du client (GET /api/client/bookings, GET /api/marketplace/bookings) et du pro (GET /api/pro/bookings).
+
+### `GET /api/marketplace/bookings`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Réponse** : { bookings: MyBookingDTO[] } — `as: "CLIENT"` (clientId = sub) ou `as: "PRO"` (fiche du pro rattachée à sub)
+- **Erreurs** : 401 Pas de session valide
+
+### `POST /api/db/bookings`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : BookingDTO hérité { id?, proId, date, time, address, description? } — mêmes règles que POST /api/marketplace/book
+- **Réponse** : 201 { booking } — ou 200 { booking, duplicate: true } si `id` existe déjà pour ce client (idempotent)
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 404 Professionnel introuvable ; 409 id déjà utilisé par un autre compte
+- **Notes** : Compatibilité (store.addBooking). Les nouveaux écrans utilisent POST /api/marketplace/book.
+
+### `GET /api/db/bookings`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : ADMIN
+- **Réponse** : { count: number, bookings: MarketplaceBookingDTO[] } (plus récentes d'abord)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `POST /api/courses/enroll`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Requête** : { courseId: string }
+- **Réponse** : { enrollmentId: string, enrollment: MyEnrollmentDTO, message } (201)
+- **Erreurs** : 400 courseId manquant ; 401 Pas de session valide ; 403 Le formateur s'inscrit à sa propre formation, ou jeton « Voir comme » ; 404 Formation introuvable ou non publiée ; 409 Déjà inscrit à cette formation (le corps contient aussi `enrollmentId`)
+- **Notes** : Crée l'inscription { userId, studentName = nom du compte, progressPercent: 0, paymentStatus: EN_ATTENTE (payante) | GRATUIT } et incrémente le compteur public de la formation. Visible ensuite dans GET /api/courses/my-enrollments (« Mes formations ») et dans GET /api/trainer/students du formateur propriétaire.
+
+### `GET /api/courses/my-enrollments`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Réponse** : { enrollments: MyEnrollmentDTO[], count } — du plus récent au plus ancien
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Uniquement les inscriptions de l'utilisateur connecté (aussi pour l'admin). Source de « Mes formations » dans l'espace client : chaque ligne embarque le résumé de la formation (titre, catégorie, niveau, formateur, bannière, durée, prix) et, s'il existe, le numéro de certificat.
+
+### `GET /api/certificates/verify/:certificateId`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : public
+- **Requête** : certificateId : numéro inscrit sur le certificat (ex. SAT-CERT-2026-0042), insensible à la casse
+- **Réponse** : { valid: true, certificate: VerifiedCertificateDTO }
+- **Erreurs** : 404 Aucun certificat délivré sous ce numéro → { valid: false, error }
+- **Notes** : Ne renvoie que des informations publiques (titulaire, formation, date, mention, formateur, volume horaire). Jamais de téléphone.
+
+### `GET /api/trainer/courses`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { courses: TrainerCourseDTO[] (avec enrollmentsCount), count }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
+- **Notes** : Formateur : ses formations (publiées ET brouillons). Admin : toutes, ou celles d'un formateur avec ?ownerId=.
+
+### `POST /api/trainer/courses`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : CourseWriteDTO (title, duration, priceFCFA et un média principal obligatoires)
+- **Réponse** : { course: TrainerCourseDTO } (201)
+- **Erreurs** : 400 Validation : titre (2–160 car.), durée, frais ≥ 0 (entier), niveau parmi Débutant / Intermédiaire / Avancé / Tous niveaux, ≤ 3 supports, ≤ 40 modules, URL de média http(s) ou /chemin ; 400 Aucun média principal (bannière ou vidéo) ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
+- **Notes** : ownerId = compte connecté (jamais lu du corps, sauf admin). Statut par défaut PUBLIE : la formation apparaît aussitôt dans GET /api/courses. Champs stockés : title, category, level, description, duration (+ durationHours déduit), priceFCFA, thumbnail/coverImage ou videoUrl, mainMediaUrl, attachmentImages (≤ 3), curriculum (modules, ≤ 40), status. instructorName = nom affiché du profil FORMATEUR du propriétaire. lessonsCount = nombre de modules.
+
+### `PUT /api/trainer/courses/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : CourseWriteDTO partiel (seuls les champs présents sont modifiés ; status pour publier / dépublier)
+- **Réponse** : { course: TrainerCourseDTO }
+- **Erreurs** : 400 Validation : titre (2–160 car.), durée, frais ≥ 0 (entier), niveau parmi Débutant / Intermédiaire / Avancé / Tous niveaux, ≤ 3 supports, ≤ 40 modules, URL de média http(s) ou /chemin ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Formation introuvable
+
+### `DELETE /api/trainer/courses/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Formation introuvable ; 409 Des apprenants sont inscrits : passer la formation en brouillon plutôt que la supprimer
+
+### `GET /api/trainer/students`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : ?courseId= (facultatif, doit être une formation du formateur)
+- **Réponse** : { enrollments: TrainerEnrollmentDTO[], count }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur
+- **Notes** : Inscriptions aux formations du formateur connecté uniquement (admin : toutes). Téléphone de l'apprenant inclus pour le suivi pédagogique.
+
+### `PUT /api/trainer/enrollments/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : { progressPercent: entier 0–100 }
+- **Réponse** : { enrollment: TrainerEnrollmentDTO }
+- **Erreurs** : 400 Progression hors 0–100 ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Inscription introuvable ; 409 Certificat déjà délivré : progression figée
+
+### `POST /api/trainer/enrollments/:id/certificate`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : { mention?: string (≤ 80 car., ex. « Mention Bien ») }
+- **Réponse** : { certificate: VerifiedCertificateDTO, enrollment: TrainerEnrollmentDTO } (201)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Inscription introuvable ; 409 Formation non terminée (progression < 100 %) ou certificat déjà délivré
+- **Notes** : Attribue un numéro unique SAT-CERT-<année>-<NNNN>, journalisé (auditLog). Le certificat devient aussitôt vérifiable via GET /api/certificates/verify/:id.
+
+### `GET /api/trainer/profile`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { profile: TrainerProfileDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Aucun profil FORMATEUR pour ce compte
+
+### `PUT /api/trainer/profile`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : TrainerProfileDTO partiel (sans status)
+- **Réponse** : { profile: TrainerProfileDTO }
+- **Erreurs** : 400 Nom affiché < 2 car., tarif horaire négatif, > 20 certifications ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Aucun profil FORMATEUR
+- **Notes** : Met à jour le profil FORMATEUR (GET /api/profiles le reflète) ; le nouveau nom affiché est repris sur les fiches de SES formations.
+
+### `GET /api/trainer/earnings`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { earnings: TrainerEarningsDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
+- **Notes** : Calculé sur les inscriptions PAYE de SES formations × part formateur (70 %). Les inscriptions EN_ATTENTE ne sont pas disponibles.
+
+### `POST /api/trainer/payouts/request`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : { amountFCFA: entier ≥ 5 000, method: WAVE | ORANGE_MONEY | VIREMENT, phone: string }
+- **Réponse** : { payout: TrainerPayoutDTO } (201) — statut EN_ATTENTE jusqu'au traitement par l'admin
+- **Erreurs** : 400 Montant < 5 000, supérieur au solde disponible, moyen ou téléphone invalide ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
+
+### `POST /api/courses`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Requête** : CourseWriteDTO (+ ownerId facultatif : compte formateur ; sinon formation « SEN AURA Academy »). Média principal facultatif.
+- **Réponse** : { course: TrainerCourseDTO } (201)
+- **Erreurs** : 400 Validation : titre (2–160 car.), durée, frais ≥ 0 (entier), niveau parmi Débutant / Intermédiaire / Avancé / Tous niveaux, ≤ 3 supports, ≤ 40 modules, URL de média http(s) ou /chemin ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 ownerId inconnu
+- **Notes** : Statut par défaut BROUILLON côté admin. Champs stockés : title, category, level, description, duration (+ durationHours déduit), priceFCFA, thumbnail/coverImage ou videoUrl, mainMediaUrl, attachmentImages (≤ 3), curriculum (modules, ≤ 40), status. instructorName = nom affiché du profil FORMATEUR du propriétaire. lessonsCount = nombre de modules.
+
+### `PUT /api/courses/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Requête** : CourseWriteDTO partiel (ex. { status: "PUBLIE" } pour publier)
+- **Réponse** : { course: TrainerCourseDTO }
+- **Erreurs** : 400 Validation : titre (2–160 car.), durée, frais ≥ 0 (entier), niveau parmi Débutant / Intermédiaire / Avancé / Tous niveaux, ≤ 3 supports, ≤ 40 modules, URL de média http(s) ou /chemin ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Formation introuvable
+
+### `DELETE /api/courses/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Formation introuvable ; 409 Des apprenants sont inscrits (passer en brouillon)
+
+### `GET /api/client/quotes`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
+- **Réponse** : { quotes: QuoteRequestDTO[] } (plus récents d'abord)
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Devis dont userId = utilisateur du jeton. La décision sur une proposition passe par PUT /api/quotes/:id/decision (domaine devis).
+
+### `GET /api/client/orders`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
+- **Réponse** : { orders: ClientOrderDTO[] } (plus récentes d'abord)
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Commandes dont userId = utilisateur du jeton, avec toutes leurs lignes (multi-vendeurs) et le statut logistique.
+
+### `GET /api/client/bookings`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
+- **Réponse** : { bookings: BookingDTO[] } (plus récentes d'abord)
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Réservations de techniciens dont clientId = utilisateur du jeton.
+
+### `GET /api/client/courses`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
+- **Réponse** : { courses: ClientCourseDTO[] } — fiche formation + { enrollmentId, progressPercent, certificateId?, enrolledAt }
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Formations auxquelles l'utilisateur du jeton est inscrit (inscriptions dont userId = lui).
+
+### `GET /api/client/tickets`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
+- **Réponse** : { tickets: ClientTicketDTO[] } (plus récents d'abord)
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Tickets de support dont userId = utilisateur du jeton. Création : POST /api/tickets (domaine support), corps validé par ticketCreateSchema (contract/domains/quotes.ts) ; l'espace client propose les catégories CLIENT_TICKET_CATEGORIES.
+
+### `GET /api/client/stats`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : Aucun paramètre (l'utilisateur est celui du jeton)
+- **Réponse** : { stats: ClientStatsDTO }
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Compteurs calculés sur les seules données de l'utilisateur du jeton (aucun chiffre inventé).
+
+### `GET /api/pro/profile`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Réponse** : { profile: ProProfileDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL
+- **Notes** : Fiche du compte connecté (providers.userId = lui). Sans fiche enregistrée : profil construit depuis le compte et le profil Prestataire (`exists: false`). Seule route /api/pro/* ouverte à un prestataire en attente de validation (lecture).
+
+### `POST /api/pro/profile`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category ∈ PRO_CATEGORIES ; region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; avatar URL de média téléversé (https://, /…, ou data:/blob: en démo) ; hourlyRateFCFA entier 500–1 000 000 ; skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.
+- **Réponse** : { profile: ProProfileDTO }
+- **Erreurs** : 400 Corps invalide selon le schéma : { error, fieldErrors: { <champ>: message } } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Jeton « Voir comme » (lecture seule)
+- **Notes** : Crée ou met à jour (upsert) la fiche Marketplace du compte connecté. rating, reviewsCount, verified, completedJobs, id et userId sont gérés par la plateforme et ignorés s'ils sont envoyés. La fiche publique (GET /api/catalog…) reflète immédiatement les changements.
+
+### `PUT /api/pro/profile`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : proProfileUpdateSchema (mêmes règles que POST, tous les champs facultatifs) — ex. { isOnline: false } ou { coverageAreas: [...] }
+- **Réponse** : { profile: ProProfileDTO }
+- **Erreurs** : 400 Corps invalide : { error, fieldErrors } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Jeton « Voir comme » (lecture seule) ; 404 Aucune fiche enregistrée (utiliser POST)
+- **Notes** : Mise à jour partielle (interrupteur de disponibilité, zones…). Mêmes champs ignorés que POST.
+
+### `POST /api/db/providers/sync`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : { provider: { id?, ...champs de proProfileSchema } } — mêmes règles que POST /api/pro/profile
+- **Réponse** : { provider: ProProfileDTO }
+- **Erreurs** : 400 Corps sans `provider` ou champ invalide ; 401 Pas de session valide ; 403 provider.id d'une autre fiche que la sienne (sauf admin), rôle, profil en attente, ou lecture seule ; 404 Admin : fiche provider.id introuvable
+- **Notes** : Héritage de l'ancien backend : équivalent à POST /api/pro/profile, restreint à SA fiche. L'admin peut synchroniser une fiche existante en donnant provider.id. Le frontend n'en a plus besoin (POST /api/pro/profile suffit).
+
+### `GET /api/pro/missions`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Réponse** : { missions: ProMissionDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
+- **Notes** : Missions ouvertes (non assignées, statut DISPONIBLE) de SA spécialité + missions qui lui sont adressées ou assignées (tous statuts). Le téléphone du client n'est communiqué qu'au prestataire assigné après acceptation. Admin : toutes les missions.
+
+### `POST /api/pro/missions/:id/accept`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : Aucun corps requis
+- **Réponse** : { mission: ProMissionDTO } (statut ACCEPTEE, assignée au prestataire)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Mission adressée à un autre prestataire, ou hors de sa spécialité ; 404 Mission introuvable ; 409 Mission déjà acceptée (par lui ou un autre), terminée ou annulée
+- **Notes** : Premier arrivé, premier servi : une mission ouverte n'est assignée qu'une fois.
+
+### `PUT /api/pro/missions/:id/status`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : proMissionStatusSchema : status ∈ EN_ROUTE | SUR_SITE | TRAVAUX_EN_COURS | TERMINEE ; technicianReport texte ≤ 3000 (HTML refusé) ; completionPhoto URL de média téléversé (POST /api/upload, dossier sen_aura_pro_missions)
+- **Réponse** : { mission: ProMissionDTO }
+- **Erreurs** : 400 Corps invalide selon le schéma : { error, fieldErrors } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Mission non assignée à ce prestataire ; 404 Mission introuvable ; 409 Étape hors séquence ACCEPTEE → EN_ROUTE → SUR_SITE → TRAVAUX_EN_COURS → TERMINEE, ou mission close
+- **Notes** : Prestataire assigné uniquement. TERMINEE enregistre completedAt, crédite la rémunération dans ses gains et incrémente completedJobs.
+
+### `GET /api/pro/stats`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Réponse** : { stats: ProStatsDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
+- **Notes** : Compteurs du seul prestataire connecté.
+
+### `GET /api/pro/earnings`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Réponse** : { earnings: ProEarningsDTO, payoutHistory: ProPayoutDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
+- **Notes** : Gains = missions TERMINEE du prestataire ; solde disponible = gains − retraits (hors rejetés).
+
+### `POST /api/pro/payouts/request`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : proPayoutSchema : amountFCFA entier 5 000–5 000 000 ; paymentMethod ∈ WAVE | ORANGE_MONEY | FREE_MONEY ; phone numéro sénégalais 9 chiffres (+221 facultatif)
+- **Réponse** : 201 { payout: ProPayoutDTO (EN_ATTENTE), earnings: ProEarningsDTO }
+- **Erreurs** : 400 Corps invalide selon le schéma : { error, fieldErrors } ; 400 Montant supérieur au solde disponible : { error, fieldErrors: { amountFCFA }, availableBalanceFCFA } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Jeton « Voir comme » (lecture seule)
+- **Notes** : Plafonné au solde disponible calculé par le serveur. Traitement (PAYE / REJETE) par l'admin.
+
+### `GET /api/pro/bookings`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Réponse** : { bookings: BookingDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
+- **Notes** : Réservations Marketplace adressées à SA fiche (bookings.proId = id de sa fiche prestataire).
+
+### `PUT /api/pro/bookings/:id/status`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : proBookingStatusSchema : { status ∈ CONFIRMEE | EN_COURS | TERMINEE | ANNULEE }
+- **Réponse** : { booking: MarketplaceBookingDTO }
+- **Erreurs** : 400 Corps invalide : { error, fieldErrors } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Réservation adressée à un autre prestataire ; 403 Jeton « Voir comme » (lecture seule) ; 404 Réservation introuvable ; 409 Transition refusée : EN_ATTENTE → CONFIRMEE | ANNULEE ; CONFIRMEE → EN_COURS | ANNULEE ; EN_COURS → TERMINEE
+- **Notes** : Le pro réservé (bookings.proId = sa fiche) accepte (CONFIRMEE) ou refuse (ANNULEE) une demande EN_ATTENTE reçue via la Marketplace, puis en déclare l'avancement. Lecture des réservations : GET /api/marketplace/bookings (domaine boutique, `as: "PRO"`).
+
+### `GET /api/pro/portfolio`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : ?proId= (facultatif : id de compte ou id de fiche prestataire)
+- **Réponse** : { portfolio: PortfolioItemDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Sans proId : rôle autre que PROFESSIONAL ou profil en attente ; 404 proId inconnu
+- **Notes** : Sans proId (ou proId = soi) : toutes SES réalisations, masquées comprises. Avec le proId d'un autre prestataire : ses réalisations visibles uniquement (l'admin voit aussi les masquées).
+
+### `POST /api/pro/portfolio`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : portfolioSchema : title texte 3–120 ; location texte 2–120 ; description texte ≤ 2000 ; specialty ≤ 80 ; estimatedCostFCFA entier 0–100 000 000 (vide = sur devis) ; executionTime, guaranteePeriod ≤ 60 ; mainMediaUrl requis et galleryImages (≤ 3) : URL de médias téléversés via POST /api/upload (dossiers sen_aura_pro_portfolio / sen_aura_pro_gallery) ; mainMediaType image | video ; isActive booléen. HTML/scripts et séquences d'injection SQL refusés.
+- **Réponse** : 201 { portfolio: PortfolioItemDTO }
+- **Erreurs** : 400 Corps invalide selon le schéma : { error, fieldErrors } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Jeton « Voir comme » (lecture seule) ; 409 Limite de 30 réalisations atteinte
+- **Notes** : proId / proName éventuellement envoyés sont ignorés : la réalisation appartient au compte du jeton.
+
+### `PUT /api/pro/portfolio/:id`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Requête** : portfolioUpdateSchema (mêmes règles, champs facultatifs) — ex. { isActive: false } pour masquer
+- **Réponse** : { portfolio: PortfolioItemDTO }
+- **Erreurs** : 400 Corps invalide : { error, fieldErrors } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Réalisation d'un autre prestataire ; 403 Jeton « Voir comme » (lecture seule) ; 404 Réalisation introuvable
+
+### `DELETE /api/pro/portfolio/:id`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : PROFESSIONAL
+- **Réponse** : { deletedId }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Réalisation d'un autre prestataire ; 403 Jeton « Voir comme » (lecture seule) ; 404 Réalisation introuvable
+
+### `POST /api/ambassadors/apply`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : public
+- **Requête** : ambassadorApplySchema : { fullName (lettres/espaces/'/-, 2–80), email (≤160), phone (8–15 chiffres, + facultatif), country (2–60), city (2–80), profession (2–120), experience (10–3000), skills?: ≤15 × 1–40 car., contactDomains: 1–12 × ≤60, socialNetworks?: Record<≤20, ≤300>, motivation (20–3000), cvUrl? / linkedinUrl? / portfolioUrl? / githubUrl? / avatarUrl? (https://, ≤500) } — textes sans HTML/script ni séquence SQL, caractères de contrôle retirés
+- **Réponse** : { application: AmbassadorApplicationDTO (status EN_ATTENTE, sans matricule), message }
+- **Erreurs** : 400 Champ invalide : corps { error, fieldErrors: { champ: message } } ; 409 Une candidature EN_ATTENTE / VALIDE / SUSPENDU existe déjà pour ce téléphone ou cet email
+- **Notes** : Route ouverte. Si une session est présente, la candidature est rattachée au compte (userId). status, ambassadorCode et userId du corps sont ignorés.
+
+### `GET /api/ambassadors/applications`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Réponse** : { applications: AmbassadorApplicationDTO[] } (plus récentes d'abord ; inclut validatedAt et le matricule des validées)
+- **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
+
+### `POST /api/ambassadors/applications/:id/status`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Requête** : applicationDecisionSchema : { status: 'VALIDE' | 'REFUSE' | 'COMPLEMENT_DEMANDE' | 'SUSPENDU', ambassadorCode? (A-Z 0-9 -, 4–24, majuscules), tier?: BRONZE|SILVER|GOLD|ELITE, commissionRatePercent? (entier 1–100), feedbackNotes? (≤1000 ; ≥5 obligatoire pour REFUSE / SUSPENDU) }
+- **Réponse** : { application: AmbassadorApplicationDTO, message }
+- **Erreurs** : 400 Statut inconnu, matricule mal formé (lettres, chiffres, tirets ; 4–24), taux hors 1–100, motif de refus/suspension manquant ; 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable ; 409 Matricule déjà attribué à un autre ambassadeur, ou transition interdite (ex. refuser un ambassadeur validé : utiliser SUSPENDU)
+- **Notes** : VALIDE : attribue le matricule (fourni, sinon le suivant SAT-AMB-NNNN), le palier et le taux ; rattache le compte par téléphone puis email ; une réactivation (SUSPENDU → VALIDE) conserve le matricule. SUSPENDU (depuis VALIDE) : la carte et le QR code s'affichent « inactif » à la vérification et l'espace est fermé. Journalisé (auditLog).
+
+### `GET /api/ambassadors/me`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Réponse** : { ambassador: AmbassadorMeDTO }
+- **Erreurs** : 401 Pas de session valide ; 404 Pas (encore) ambassadeur validé : corps { error, applicationStatus: statut de la candidature | null }
+- **Notes** : Lu par l'espace ambassadeur pour obtenir SON matricule (et construire son lien / QR code).
+
+### `GET /api/ambassadors/directory`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : public
+- **Réponse** : { ambassadors: AmbassadorPublicCardDTO[] } — ambassadeurs actifs (48 au plus), les plus anciens d'abord
+- **Notes** : Page « Partenaires & écosystème » (section Nos ambassadeurs). Mêmes champs publics que la carte vérifiée : jamais téléphone ni e-mail.
+
+### `GET /api/ambassadors/verify/:code`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : public
+- **Requête** : matricule (matriculeSchema : A-Z 0-9 -, 4–24, insensible à la casse ; formulaire ambassadorVerifySchema)
+- **Réponse** : { ambassador: AmbassadorPublicCardDTO } — nom, initiales/photo, ville, matricule, actif ; jamais téléphone ni email
+- **Erreurs** : 404 Aucun ambassadeur pour ce matricule (« Ambassadeur introuvable »)
+- **Notes** : Anti-fraude : ouvert par le QR code / lien `/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté). Matricule insensible à la casse. Un ambassadeur suspendu renvoie 200 avec active=false (carte « inactif »). Le frontend ne mémorise le parrain (sessionStorage « sat_referrer ») que si active=true.
+
+### `GET /api/ambassadors/prospects/:ambassadorCode`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Réponse** : { prospects: AmbassadorProspectDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Matricule de l'URL différent de celui de la session (non admin)
+- **Notes** : Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session. Admin : filtre par matricule.
+
+### `GET /api/ambassadors/prospects`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Requête** : query ?ambassadorCode= (facultatif)
+- **Réponse** : { prospects: AmbassadorProspectDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
+
+### `POST /api/ambassadors/prospects`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Requête** : prospectCreateSchema : { companyName (2–120), contactName (nom, 2–80), phone (sénégalais 70/71/75/76/77/78/33 + 7 chiffres), email?, sector (2–60), city (2–80), clientNeed (5–2000), estimatedBudgetFCFA? (entier 0–5 Md), source? (2–60), notes? (≤2000) } ; admin : adminProspectCreateSchema = + ambassadorCode (matricule d'un ambassadeur VALIDE)
+- **Réponse** : { prospect: AmbassadorProspectDTO (status NOUVEAU, id SAT-P-…), message }
+- **Erreurs** : 400 Champs invalides ; admin sans ambassadorCode valide ; 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 409 Prospect déjà enregistré (même téléphone ou même entreprise) : corps AmbassadorProspectConflictDTO
+- **Notes** : Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session. Le prospect est horodaté et attribué au matricule de la session (identifiants du corps ignorés pour un ambassadeur).
+
+### `PUT /api/ambassadors/prospects/:id`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Requête** : prospectUpdateSchema (prospectCreateSchema partiel). Modifiables : contactName, phone, email, sector, city, clientNeed, estimatedBudgetFCFA, notes (companyName : admin uniquement)
+- **Réponse** : { prospect: AmbassadorProspectDTO, message }
+- **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Prospect d'un autre ambassadeur ; 404 Prospect introuvable ; 400 Valeur invalide
+- **Notes** : Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session. Statut, matricule et montants signés ne sont jamais modifiables par cette route.
+
+### `DELETE /api/ambassadors/prospects/:id`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Réponse** : { message }
+- **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Prospect d'un autre ambassadeur ; 404 Prospect introuvable ; 409 Projet signé ou payé (commission liée) : suppression refusée
+- **Notes** : Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session.
+
+### `PUT /api/ambassadors/prospects/:id/status`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Requête** : prospectStatusSchema : { status: NOUVEAU|CONTACTE|PROPOSITION_ENVOYEE|NEGOCIATION|PROJET_SIGNE|PAYE|PERDU, signedAmountFCFA? (entier ≥1), commissionRatePercent? (entier 1–100) } (montant/taux : admin, formulaire signDealSchema)
+- **Réponse** : { prospect: AmbassadorProspectDTO, commission?: AmbassadorCommissionDTO, message }
+- **Erreurs** : 400 Statut inconnu, montant/taux invalide ; 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Prospect d'un autre ambassadeur ; PROJET_SIGNE / PAYE demandé par un non-admin ; prospect déjà signé/payé modifié par un non-admin ; 404 Prospect introuvable
+- **Notes** : Ambassadeur : ses prospects, étapes commerciales uniquement. Admin : PROJET_SIGNE crée (ou met à jour) la commission du prospect en EN_ATTENTE_PAIEMENT_CLIENT (montant = signedAmountFCFA sinon budget estimé ; taux = commissionRatePercent sinon celui de l'ambassadeur) ; PAYE la passe en COMMISSION_VALIDEE ; PERDU l'annule (ANNULEE).
+
+### `GET /api/ambassadors/commissions/:ambassadorCode`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Réponse** : { commissions: AmbassadorCommissionDTO[], payouts: AmbassadorPayoutDTO[], summary: AmbassadorCommissionSummaryDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture) ; 403 Matricule de l'URL différent de celui de la session (non admin)
+- **Notes** : Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session. Inclut l'historique de SES retraits.
+
+### `GET /api/ambassadors/commissions`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Réponse** : { commissions: AmbassadorCommissionDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
+
+### `POST /api/ambassadors/payouts/request`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Requête** : payoutRequestSchema : { amountFCFA (entier 5 000–100 M), payoutMethod: 'WAVE' | 'ORANGE_MONEY' | 'VIREMENT', payoutPhone (numéro sénégalais pour WAVE/OM ; IBAN/RIB 10–40 lettres/chiffres pour VIREMENT) }
+- **Réponse** : { payout: AmbassadorPayoutDTO (EN_ATTENTE), summary: AmbassadorCommissionSummaryDTO, message }
+- **Erreurs** : 400 Montant invalide, inférieur à 5 000 FCFA ou SUPÉRIEUR au solde disponible ; moyen ou numéro invalide ; 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture)
+- **Notes** : Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session. Plafond : solde disponible (commissions acquises − retraits versés − retraits en attente).
+
+### `GET /api/ambassadors/payouts`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Réponse** : { payouts: AmbassadorPayoutDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
+
+### `POST /api/ambassadors/payouts/:id/process`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Requête** : payoutProcessSchema : { decision?: 'PAYE' (défaut) | 'REJETE', transactionRef (obligatoire si PAYE : 4–60, lettres/chiffres . _ / -, unique), notes? (≤1000 ; ≥5 obligatoire si REJETE) }
+- **Réponse** : { payout: AmbassadorPayoutDTO, message }
+- **Erreurs** : 400 Référence de transaction manquante (PAYE) ou motif manquant (REJETE) ; 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture) ; 404 Demande de retrait introuvable ; 409 Demande déjà traitée, ou référence de transaction déjà utilisée pour un autre versement
+- **Notes** : La plateforme n'envoie pas l'argent : l'admin enregistre la référence du versement effectué. Un rejet libère le montant dans le solde. Journalisé.
+
+### `GET /api/ambassadors/leaderboard`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Réponse** : { leaderboard: AmbassadorLeaderboardRowDTO[] } — ambassadeurs ACTIFS uniquement, sans coordonnées
+- **Erreurs** : 401 Pas de session valide ; 403 Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture)
+- **Notes** : Classement par commissions acquises puis projets signés.
+
+### `GET /api/ambassadors/stats`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Réponse** : { stats: AmbassadorStatsDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
+
+### `GET /api/db/users`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : ?role=<UserRole>&q=<texte ≤ 60> (facultatifs)
+- **Réponse** : { users: AdminUserDTO[] } — du plus récent au plus ancien, sans empreinte de PIN
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/users`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : adminUserCreateSchema { fullName: lettres/espaces/'/- 2–80, phone: n° sénégalais 9 chiffres (70/71/75/76/77/78/33), email?: e-mail ≤ 160, role: CLIENT|PROFESSIONAL|FORMATEUR|VENDEUR|AMBASSADOR|ADMIN, region?: texte 2–60 sans HTML/SQL }
+- **Réponse** : 201 { user: AdminUserDTO, initialPin: string } — PIN initial (4 chiffres non triviaux) généré par le serveur, affiché une seule fois
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 409 Téléphone ou e-mail déjà utilisé
+- **Notes** : Un rôle pro créé par l'admin est validé d'office (proApproved, profil ACTIVE « Attribué par l'administration »).
+
+### `PUT /api/admin/users/:id`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : adminUserUpdateSchema { role?, fullName?, email?, region? } (au moins un champ ; mêmes formats qu'à la création)
+- **Réponse** : { user: AdminUserDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Changement de rôle de son propre compte, ou retrait du dernier admin ; 404 Cible introuvable ; 409 E-mail déjà utilisé
+- **Notes** : Passage à un rôle pro (PROFESSIONAL/VENDEUR/FORMATEUR) : compte validé (proApproved, proStatus ACTIF_ABONNE) et profil du rôle créé/activé. Passage à CLIENT : statut pro effacé (les profils restent). Journalisé USER_ROLE_CHANGED / USER_UPDATED_BY_ADMIN.
+
+### `DELETE /api/admin/users/:id`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Réponse** : {}
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte, ou dernier admin ; 404 Cible introuvable
+- **Notes** : Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé.
+
+### `PUT /api/admin/users/:phone/status`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : :phone = 9 chiffres ; adminUserStatusSchema { status: ACTIVE|PENDING|SUSPENDED }
+- **Réponse** : { user: AdminUserDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte ; 404 Cible introuvable
+- **Notes** : ACTIVE : réactive le compte et, pour un rôle pro, le valide (proApproved, ACTIF_ABONNE, profil + abonnement ACTIVE). PENDING : remet un compte pro en attente. SUSPENDED : plus aucune connexion ni session valide.
+
+### `POST /api/admin/users/reset-pin`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : adminResetPinSchema { phone: n° sénégalais, newPin?: 4 chiffres non triviaux (sinon généré) }
+- **Réponse** : { account: AccountDTO, newPin: string }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Aucun compte pour ce numéro
+- **Notes** : Débloque aussi le compte (compteur d'échecs remis à zéro). Journalisé PIN_RESET_BY_ADMIN sans le PIN.
+
+### `GET /api/admin/profiles`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Réponse** : { profiles: AdminProfileDTO[] } — en attente d'abord, puis du plus récent au plus ancien
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `PUT /api/admin/profiles/:id/status`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : adminProfileStatusSchema { status: ACTIVE|PENDING|SUSPENDED }
+- **Réponse** : { profile: AdminProfileDTO, user: AdminUserDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
+- **Notes** : ACTIVE : profil ACTIVE + dernier abonnement PENDING_PAYMENT/SUSPENDED → ACTIVE (échéance +30 j) ; si c'est le rôle principal du compte : proApproved=true, proStatus=ACTIF_ABONNE (l'espace est utilisable dès la connexion suivante) ; un prestataire activé reçoit une fiche marketplace (non certifiée) s'il n'en a pas. SUSPENDED : abonnement SUSPENDED, rôle principal → SUSPENDU. PENDING : retour en attente (PENDING_PAYMENT, EN_ATTENTE).
+
+### `DELETE /api/admin/profiles/:id`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Réponse** : {}
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
+- **Notes** : Supprime le profil et ses abonnements ; le compte est conservé.
+
+### `GET /api/admin/security/settings`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Réponse** : { settings: SecuritySettingsDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/security/settings`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }
+- **Réponse** : { settings: SecuritySettingsDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+- **Notes** : À appliquer par le backend au verrouillage après échecs de PIN (le faux serveur d'authentification garde 5 essais / 15 min).
+
+### `GET /api/admin/security/blocked-ips`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Réponse** : { blockedIps: BlockedIpDTO[] } — entrées expirées exclues
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/security/unblock`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : unblockIpSchema { ip: IPv4 ou IPv6 }
+- **Réponse** : {}
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Adresse absente de la liste
+
+### `PUT /api/admin/providers/:id/verify`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : ADMIN
+- **Requête** : providerVerifySchema { verified: boolean }
+- **Réponse** : { provider: ProfessionalDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
+- **Notes** : Certification d'un prestataire de la marketplace (badge « Certifié »). Journalisé.
+
+### `GET /api/admin/academy/enrollments`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Requête** : ?status=EN_ATTENTE|PAYE|GRATUIT|ALL (EN_ATTENTE par défaut) — academyListQuerySchema
+- **Réponse** : { enrollments: AdminEnrollmentDTO[] } — avec formation, formateur, montant (prix de la formation)
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/academy/enrollments/:id/decision`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Requête** : enrollmentDecisionSchema { decision: VALIDER|REFUSER }
+- **Réponse** : { enrollment: AdminEnrollmentDTO | null } (null si refusée : l'inscription est supprimée)
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Inscription déjà payée ou gratuite
+- **Notes** : Seul moyen de passer une inscription payante EN_ATTENTE → PAYE (paiement Wave / Orange Money constaté). Les honoraires du formateur ne comptent que les inscriptions PAYE. Journalisé ENROLLMENT_PAID / ENROLLMENT_REFUSED.
+
+### `GET /api/admin/academy/payouts`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Requête** : ?status=EN_ATTENTE|PAYE|REJETE|ALL (EN_ATTENTE par défaut) — academyListQuerySchema
+- **Réponse** : { payouts: AdminTrainerPayoutDTO[] } — demandes de retrait des formateurs (collection trainerPayouts)
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/academy/payouts/:id/process`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Requête** : trainerPayoutProcessSchema { decision: PAYE|REJETE, note?: texte ≤ 200 sans HTML/SQL }
+- **Réponse** : { payout: AdminTrainerPayoutDTO }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Demande déjà traitée
+- **Notes** : EN_ATTENTE → PAYE (virement effectué) ou REJETE (le montant redevient disponible au formateur). Journalisé TRAINER_PAYOUT_PAID / _REJECTED.
+
+### `GET /api/admin/audit-log`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : auditQuerySchema ?limit=1–500 (100 par défaut)&action=CODE_ACTION
+- **Réponse** : { entries: AuditEntryDTO[] } — du plus récent au plus ancien
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `GET /api/admin/spaces`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Réponse** : { spaces: SpaceEntryDTO[] } — Client, Prestataire Pro, Vendeur, Formateur, Ambassadeur, Partenaire ; pour chacun les comptes qui l'ouvrent (comptes TEST d'abord, puis comptes réels ; jamais un admin)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+- **Notes** : Alimente « Parcourir les espaces » : chaque entrée s'ouvre via POST /api/admin/view-as/:userId.
+
+### `POST /api/admin/view-as/:userId`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Requête** : :userId = id du compte à consulter (pathIdSchema)
+- **Réponse** : ViewAsSessionDTO { token (lecture seule, 15 min), account, activeProfile, readOnly: true, impersonatedBy, expiresAt }
+- **Erreurs** : 400 Son propre compte ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Compte cible administrateur ; 404 Cible introuvable ; 409 Compte cible suspendu
+- **Notes** : Ne touche PAS au cookie de session de l'admin. Journalisé VIEW_AS_START (cible, rôle). Le jeton ne donne accès qu'aux lectures de l'espace de la cible ; toute écriture → 403 « Mode consultation ».
+
+### `POST /api/admin/view-as/stop`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Requête** : Jeton « Voir comme » en Authorization: Bearer
+- **Réponse** : ViewAsStopDTO { account (admin), token (admin, neuf) }
+- **Erreurs** : 400 Le jeton n'est pas un jeton « Voir comme » ; 401 Pas de session valide ; 403 L'admin d'origine n'est plus admin ou est suspendu
+- **Notes** : Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Si le jeton a expiré (401), le navigateur restaure la session admin via le cookie.
+
+### `GET /api/reviews/pending`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : connecté
+- **Réponse** : { items: ReviewableItemDTO[] } — interventions / réservations terminées, commandes livrées, formations suivies à ≥ 50 %, pas encore notées
+- **Erreurs** : 401 Pas de session valide
+
+### `GET /api/reviews/mine`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : connecté
+- **Réponse** : { reviews: ReviewDTO[] } — avis donnés par le compte connecté
+- **Erreurs** : 401 Pas de session valide
+
+### `POST /api/reviews`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : connecté
+- **Requête** : reviewCreateSchema { subjectType, subjectId, rating 1–5, criteria?, comment? (600 car. max, sans HTML) }
+- **Réponse** : { review: ReviewDTO } (201)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 L'élément n'appartient pas au client connecté ; 404 Élément introuvable ; 409 Déjà noté, ou pas encore terminé (règle checkReviewable du domaine avis)
+- **Notes** : Recalcule la note publique du professionnel (fiche marketplace : rating, reviewsCount ; formation : rating).
+
+### `GET /api/reviews/received`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : PROFESSIONAL, VENDEUR, FORMATEUR
+- **Réponse** : { reviews: ReviewDTO[] (publiés), summary: ReliabilitySummaryDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `GET /api/admin/reliability`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : ADMIN
+- **Réponse** : { rows: ReliabilityRowDTO[] } — du moins fiable au plus fiable
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `GET /api/admin/reviews`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : ADMIN
+- **Requête** : ?userId= (professionnel noté)
+- **Réponse** : { reviews: ReviewDTO[] } — avis masqués compris
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `PUT /api/admin/reviews/:id/status`
+
+- **Domaine** : Avis clients & fiabilité → `reviews-service`
+- **Accès** : ADMIN
+- **Requête** : adminReviewStatusSchema { status: PUBLIE | MASQUE }
+- **Réponse** : { review: ReviewDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Avis introuvable
+- **Notes** : Un avis masqué ne compte plus dans la note publique ni dans l'indice de fiabilité.
+
+### `GET /api/trainer/courses/:id/classroom`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { classroom: TrainerClassroomDTO } — quiz avec bonnes réponses
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `PUT /api/trainer/courses/:id/modules`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : modulesSaveSchema { modules: [{ id?, title, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure
+- **Réponse** : { modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+- **Notes** : Les progressions des apprenants sont recalculées (leçons supprimées retirées).
+
+### `POST /api/trainer/courses/:id/sessions`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : sessionCreateSchema { title, startsAt (futur), durationMin 15–480, link (Meet/Zoom/Jitsi/Teams, https), notes? }
+- **Réponse** : { session: LiveSessionDTO } (201)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `DELETE /api/trainer/sessions/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `POST /api/trainer/courses/:id/assignments`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : assignmentCreateSchema { kind DEVOIR|EXERCICE|QUIZ, title, instructions, moduleId?, dueAt?, maxScore 1–100 (20), questions[] (quiz) }
+- **Réponse** : { assignment: AssignmentDTO } (201)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `DELETE /api/trainer/assignments/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Des apprenants ont déjà rendu ce travail
+
+### `GET /api/trainer/courses/:id/submissions`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { submissions: SubmissionDTO[] } — rendus des apprenants de la formation
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `PUT /api/trainer/submissions/:id/grade`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : gradeSchema { score (0–barème), feedback? }
+- **Réponse** : { submission: SubmissionDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `GET /api/trainer/enrollments/:id/file`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { file: StudentFileDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+- **Notes** : Téléphone et e-mail uniquement pour un apprenant de SES formations.
+
+### `GET /api/classroom/:courseId`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Réponse** : { classroom: ClassroomDTO } — sans les bonnes réponses des quiz non passés
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `POST /api/classroom/:courseId/lessons/:lessonId/complete`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Réponse** : { progressPercent, completedLessonIds, certificateId? }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+- **Notes** : La progression ne diminue jamais. À 100 %, certificat délivré automatiquement si le réglage Academy l'autorise.
+
+### `POST /api/classroom/assignments/:id/submit`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Requête** : submissionSchema { answerText?, link? (https), quizAnswers? }
+- **Réponse** : { submission: SubmissionDTO } (201) — quiz corrigé immédiatement (seuil de réussite Academy)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Quiz déjà passé, ou travail déjà corrigé
+
+Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
+Règles des médias : `src/services/api/contract/media.ts`.
+
+## À spécifier par domaine (appelés aujourd'hui par le frontend)
+
+Chaque agent de domaine : compléter l'entrée (requête, réponse, erreurs) dans `endpoints.ts`, ajouter le handler simulé dans
+`transport/mock/handlers/`, créer `endpoints/<domaine>.ts`, migrer les fichiers listés, puis relancer `npm run contract`.
+
+### a. Devis, contact, communauté, partenaires, documents, IA, notifications (0)
+
+| Méthode | Chemin | Accès | Appelé par | Notes |
+| --- | --- | --- | --- | --- |
+
+
+### b. Boutique, marketplace multi-vendeurs, panier, espace vendeur, réservations (0)
+
+| Méthode | Chemin | Accès | Appelé par | Notes |
+| --- | --- | --- | --- | --- |
+
+
+### c. Academy, espace formateur, certificats (0)
+
+| Méthode | Chemin | Accès | Appelé par | Notes |
+| --- | --- | --- | --- | --- |
+
+
+### d. Espace client, espace prestataire (0)
+
+| Méthode | Chemin | Accès | Appelé par | Notes |
+| --- | --- | --- | --- | --- |
+
+
+### e. Ambassadeurs (0)
+
+| Méthode | Chemin | Accès | Appelé par | Notes |
+| --- | --- | --- | --- | --- |
+
+
+### f. Administration (0)
+
+| Méthode | Chemin | Accès | Appelé par | Notes |
+| --- | --- | --- | --- | --- |
+

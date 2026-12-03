@@ -1,0 +1,155 @@
+/**
+ * Administration : comptes, profils métier, sécurité, commandes, prestataires, journal d'audit,
+ * « Parcourir les espaces » et « Voir comme ». Contrat : contract/domains/admin.ts.
+ * Les fonctions renvoient un `ApiResult` : `ok` seulement si le serveur (réel ou simulé) a confirmé.
+ * Réponses passées par ../mappers/admin.ts. Les objets renvoyés après une écriture sont optionnels
+ * (`f.optObj`) : un écran qui vérifie `res.data?.user` ne voit jamais un objet vide inventé.
+ */
+import type { SecuritySettingsDTO } from "../contract/domains/admin";
+import { request } from "../transport";
+import type { ApiResult } from "../transport/types";
+import { f, mapped, shape } from "../mappers/core";
+import { toAccount } from "../mappers/account";
+import { toProfessional } from "../mappers/shop";
+import {
+  toAdminEnrollment,
+  toAdminProfile,
+  toAdminTrainerPayout,
+  toAdminUser,
+  toAuditEntry,
+  toBlockedIp,
+  toSecuritySettings,
+  toSpaceEntry,
+  toViewAsSession,
+  toViewAsStop,
+} from "../mappers/admin";
+
+/** Champs invalides renvoyés par le serveur (400). */
+export type FieldErrorsBody = { fieldErrors?: Record<string, string> };
+
+const id = (value: string) => encodeURIComponent(value);
+
+const empty = shape({});
+const oneUser = shape({ user: f.optObj(toAdminUser) });
+const settings = shape({ settings: f.optObj(toSecuritySettings) });
+
+export const adminApi = {
+  /* ---------- Comptes ---------- */
+  listUsers(params: { role?: string; q?: string } = {}) {
+    return mapped(request("GET", "/api/db/users", { query: params }), shape({ users: f.list(toAdminUser) }));
+  },
+  createUser(body: { fullName: string; phone: string; email?: string; role: string; region?: string }) {
+    return mapped(
+      request("POST", "/api/admin/users", { body }),
+      shape({ user: f.optObj(toAdminUser), initialPin: f.str() }),
+    );
+  },
+  updateUser(userId: string, body: { role?: string; fullName?: string; email?: string; region?: string }) {
+    return mapped(request("PUT", `/api/admin/users/${id(userId)}`, { body }), oneUser);
+  },
+  deleteUser(userId: string) {
+    return mapped(request("DELETE", `/api/admin/users/${id(userId)}`), empty);
+  },
+  /** `phone` : 9 chiffres. ACTIVE = valider / réactiver, PENDING = remettre en attente, SUSPENDED = bloquer. */
+  setUserStatus(phone: string, status: "ACTIVE" | "PENDING" | "SUSPENDED") {
+    const digits = String(phone)
+      .replace(/\D/g, "")
+      .replace(/^221(?=\d{9}$)/, "");
+    return mapped(request("PUT", `/api/admin/users/${id(digits)}/status`, { body: { status } }), oneUser);
+  },
+  /** Nouveau PIN (généré par le serveur si `newPin` est absent). */
+  resetPin(body: { phone: string; newPin?: string }) {
+    return mapped(
+      request("POST", "/api/admin/users/reset-pin", { body }),
+      shape({ account: f.optObj(toAccount), newPin: f.str() }),
+    );
+  },
+
+  /* ---------- Profils métier ---------- */
+  listProfiles() {
+    return mapped(request("GET", "/api/admin/profiles"), shape({ profiles: f.list(toAdminProfile) }));
+  },
+  setProfileStatus(profileId: string, status: "ACTIVE" | "PENDING" | "SUSPENDED") {
+    return mapped(
+      request("PUT", `/api/admin/profiles/${id(profileId)}/status`, { body: { status } }),
+      shape({ profile: f.optObj(toAdminProfile), user: f.optObj(toAdminUser) }),
+    );
+  },
+  deleteProfile(profileId: string) {
+    return mapped(request("DELETE", `/api/admin/profiles/${id(profileId)}`), empty);
+  },
+
+  /* ---------- Sécurité ---------- */
+  getSecuritySettings() {
+    return mapped(request("GET", "/api/admin/security/settings"), settings);
+  },
+  saveSecuritySettings(body: SecuritySettingsDTO) {
+    return mapped(request("POST", "/api/admin/security/settings", { body }), settings);
+  },
+  listBlockedIps() {
+    return mapped(request("GET", "/api/admin/security/blocked-ips"), shape({ blockedIps: f.list(toBlockedIp) }));
+  },
+  unblockIp(ip: string) {
+    return mapped(request("POST", "/api/admin/security/unblock", { body: { ip } }), empty);
+  },
+
+  /* ---------- Prestataires, audit ---------- */
+  verifyProvider(providerId: string, verified: boolean) {
+    return mapped(
+      request("PUT", `/api/admin/providers/${id(providerId)}/verify`, { body: { verified } }),
+      shape({ provider: f.optObj(toProfessional) }),
+    );
+  },
+  auditLog(params: { limit?: number; action?: string } = {}) {
+    return mapped(request("GET", "/api/admin/audit-log", { query: params }), shape({ entries: f.list(toAuditEntry) }));
+  },
+
+  /* ---------- Academy : encaissements, retraits formateurs ---------- */
+  listAcademyEnrollments(status: "EN_ATTENTE" | "PAYE" | "GRATUIT" | "ALL" = "EN_ATTENTE") {
+    return mapped(
+      request("GET", "/api/admin/academy/enrollments", { query: { status } }),
+      shape({ enrollments: f.list(toAdminEnrollment) }),
+    );
+  },
+  /** `enrollment` vaut null quand l'inscription est refusée (elle est supprimée). */
+  decideEnrollment(enrollmentId: string, decision: "VALIDER" | "REFUSER") {
+    return mapped(
+      request("POST", `/api/admin/academy/enrollments/${id(enrollmentId)}/decision`, { body: { decision } }),
+      shape({ enrollment: f.nullable(toAdminEnrollment) }),
+    );
+  },
+  listTrainerPayouts(status: "EN_ATTENTE" | "PAYE" | "REJETE" | "ALL" = "EN_ATTENTE") {
+    return mapped(
+      request("GET", "/api/admin/academy/payouts", { query: { status } }),
+      shape({ payouts: f.list(toAdminTrainerPayout) }),
+    );
+  },
+  processTrainerPayout(payoutId: string, body: { decision: "PAYE" | "REJETE"; note?: string }) {
+    return mapped(
+      request("POST", `/api/admin/academy/payouts/${id(payoutId)}/process`, { body }),
+      shape({ payout: f.optObj(toAdminTrainerPayout) }),
+    );
+  },
+
+  /* ---------- Parcourir les espaces / Voir comme ---------- */
+  listSpaces() {
+    return mapped(request("GET", "/api/admin/spaces"), shape({ spaces: f.list(toSpaceEntry) }));
+  },
+  /**
+   * Ouvre une consultation en lecture seule. Ne modifie PAS le jeton courant : c'est le `store`
+   * qui met le jeton admin de côté et installe celui-ci.
+   */
+  startViewAs(userId: string) {
+    return mapped(request("POST", `/api/admin/view-as/${id(userId)}`), toViewAsSession);
+  },
+  /** À appeler AVEC le jeton de consultation : journalise la fin et rend un jeton admin. */
+  stopViewAs() {
+    return mapped(request("POST", "/api/admin/view-as/stop"), toViewAsStop);
+  },
+};
+
+/** Erreurs par champ d'une réponse 400/409 (pour `setServerErrors`). */
+export function fieldErrorsOf(res: ApiResult<unknown>): Record<string, string> | null {
+  const data = res.data as FieldErrorsBody | null;
+  return !res.ok && data?.fieldErrors && typeof data.fieldErrors === "object" ? data.fieldErrors : null;
+}

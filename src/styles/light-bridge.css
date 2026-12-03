@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Passerelle « thème clair » — TRANSITOIRE
+   --------------------------------------------------------------------------
+   Le site a été construit en sombre avec les couleurs Tailwind par défaut
+   (slate, amber, indigo…). Ce fichier les redirige vers la charte
+   SEN AURA TECH en clair, rôle par rôle (fond / texte / bordure) :
+
+     bg-slate-950   → blanc            text-white      → marine
+     bg-slate-900   → gris très clair  text-slate-300  → gris texte
+     border-slate-800 → filet gris     text-amber-400  → or foncé lisible
+     bg-amber-500   → or de marque     bg-indigo-600   → marine
+
+   Nouveau code : NE PAS utiliser slate/amber/indigo, mais les tokens
+   (bg-surface, text-fg, bg-navy-900, text-gold-500… cf. tokens.css).
+   Quand un écran est migré vers les tokens, ce fichier n'agit plus dessus.
+   Retirer l'import dans index.css annule toute la passerelle.
+   ========================================================================== */
+
+@theme {
+  /* ---------- Fonds (bg-*, et dégradés from-/via-/to-*) ---------- */
+  --background-color-slate-950: #ffffff;
+  --background-color-slate-900: var(--color-ink-50);
+  --background-color-slate-800: var(--color-ink-100);
+  --background-color-slate-700: var(--color-ink-200);
+  --background-color-slate-600: var(--color-ink-300);
+
+  --background-color-amber-50: var(--color-gold-50);
+  --background-color-amber-100: var(--color-gold-100);
+  --background-color-amber-200: var(--color-gold-200);
+  --background-color-amber-300: var(--color-gold-300);
+  --background-color-amber-400: var(--color-gold-400);
+  --background-color-amber-500: var(--color-gold-500);
+  --background-color-amber-600: var(--color-gold-600);
+  --background-color-amber-700: var(--color-gold-700);
+  --background-color-amber-800: var(--color-gold-800);
+  --background-color-amber-900: var(--color-gold-900);
+  --background-color-amber-950: var(--color-gold-950);
+  --background-color-yellow-400: var(--color-gold-400);
+  --background-color-yellow-500: var(--color-gold-500);
+  --background-color-yellow-600: var(--color-gold-600);
+
+  /* Indigo / bleu / ciel → marine : une seule couleur froide, comme la charte */
+  --background-color-indigo-400: var(--color-navy-400);
+  --background-color-indigo-500: var(--color-navy-600);
+  --background-color-indigo-600: var(--color-navy-700);
+  --background-color-indigo-700: var(--color-navy-800);
+  --background-color-indigo-900: var(--color-navy-900);
+  --background-color-blue-500: var(--color-navy-600);
+  --background-color-blue-600: var(--color-navy-700);
+  --background-color-blue-700: var(--color-navy-800);
+  --background-color-sky-400: var(--color-navy-400);
+  --background-color-sky-500: var(--color-navy-500);
+  --background-color-sky-600: var(--color-navy-600);
+
+  /* ---------- Textes ---------- */
+  --text-color-white: var(--color-navy-900);
+  --text-color-slate-50: var(--color-navy-900);
+  --text-color-slate-100: var(--color-navy-900);
+  --text-color-slate-200: var(--color-navy-800);
+  --text-color-slate-300: var(--color-ink-700);
+  --text-color-slate-400: var(--color-ink-600);
+  --text-color-slate-500: var(--color-ink-500);
+  --text-color-slate-600: var(--color-ink-400);
+  --text-color-slate-700: var(--color-ink-300);
+  --text-color-slate-800: var(--color-ink-300);
+  --text-color-slate-900: var(--color-navy-950);
+  --text-color-slate-950: var(--color-navy-950);
+
+  /* L'or clair est illisible sur blanc en petit corps : on fonce */
+  --text-color-amber-100: var(--color-gold-700);
+  --text-color-amber-200: var(--color-gold-700);
+  --text-color-amber-300: var(--color-gold-700);
+  --text-color-amber-400: var(--color-gold-700);
+  --text-color-amber-500: var(--color-gold-600);
+  --text-color-amber-600: var(--color-gold-700);
+  --text-color-yellow-300: var(--color-gold-700);
+  --text-color-yellow-400: var(--color-gold-700);
+  --text-color-yellow-500: var(--color-gold-600);
+
+  --text-color-emerald-200: #047857;
+  --text-color-emerald-300: #047857;
+  --text-color-emerald-400: #047857;
+  --text-color-emerald-500: #059669;
+  --text-color-green-400: #15803d;
+
+  --text-color-indigo-200: var(--color-navy-600);
+  --text-color-indigo-300: var(--color-navy-600);
+  --text-color-indigo-400: var(--color-navy-600);
+  --text-color-indigo-500: var(--color-navy-600);
+  --text-color-blue-300: var(--color-navy-500);
+  --text-color-blue-400: var(--color-navy-500);
+  --text-color-sky-300: var(--color-navy-500);
+  --text-color-sky-400: var(--color-navy-500);
+  --text-color-sky-500: var(--color-navy-500);
+  --text-color-cyan-400: #0e7490;
+  --text-color-purple-400: #7e22ce;
+  --text-color-violet-400: #6d28d9;
+
+  --text-color-red-300: #dc2626;
+  --text-color-red-400: #dc2626;
+  --text-color-rose-300: #e11d48;
+  --text-color-rose-400: #e11d48;
+  --text-color-orange-400: #c2410c;
+
+  /* ---------- Bordures, séparateurs, anneaux ---------- */
+  --border-color-white: var(--color-navy-900); /* border-white/10 → filet marine léger */
+  --border-color-slate-950: var(--color-ink-100);
+  --border-color-slate-900: var(--color-ink-100);
+  --border-color-slate-800: var(--color-ink-200);
+  --border-color-slate-700: var(--color-ink-200);
+  --border-color-slate-600: var(--color-ink-300);
+  --border-color-slate-500: var(--color-ink-400);
+  --border-color-amber-300: var(--color-gold-400);
+  --border-color-amber-400: var(--color-gold-500);
+  --border-color-amber-500: var(--color-gold-500);
+  --border-color-indigo-400: var(--color-navy-400);
+  --border-color-indigo-500: var(--color-navy-500);
+
+  --divide-color-white: var(--color-navy-900);
+  --divide-color-slate-900: var(--color-ink-100);
+  --divide-color-slate-800: var(--color-ink-200);
+  --divide-color-slate-700: var(--color-ink-200);
+
+  --ring-color-slate-900: var(--color-ink-100);
+  --ring-color-slate-800: var(--color-ink-200);
+  --ring-color-slate-700: var(--color-ink-200);
+  --ring-color-amber-500: var(--color-gold-500);
+  --ring-color-amber-400: var(--color-gold-500);
+
+  --outline-color-amber-500: var(--color-gold-500);
+  --placeholder-color-slate-500: var(--color-ink-400);
+  --placeholder-color-slate-600: var(--color-ink-400);
+}

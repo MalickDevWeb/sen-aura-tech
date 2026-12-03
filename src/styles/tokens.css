@@ -1,0 +1,181 @@
+/* ==========================================================================
+   SEN AURA TECH — Design tokens
+   Source : maquette du site + charte (logo, polos, affiches). Couleurs mesurées sur la maquette.
+   Marine profond + or, sur fond blanc / gris clair.
+
+   Niveaux :
+   1. @theme        → palette brute + typo + rayons, exposés à Tailwind
+                      (bg-navy-900, text-gold-500, font-display, rounded-card…)
+   2. :root          → tokens sémantiques (--sat-*) : à utiliser dans les composants
+   3. [data-theme]   → variante sombre des tokens sémantiques
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Palette & échelles (Tailwind v4)
+   -------------------------------------------------------------------------- */
+@theme static {
+  /* Marine — couleur principale (logo « A », bandeaux, badges d'icônes) */
+  --color-navy-50: #eef3f9;
+  --color-navy-100: #d8e2ef;
+  --color-navy-200: #b1c4de;
+  --color-navy-300: #7f9dc6;
+  --color-navy-400: #4d74a8;
+  --color-navy-500: #2c5689;
+  --color-navy-600: #1c426f;
+  --color-navy-700: #13365e;
+  --color-navy-800: #0d2f57;
+  --color-navy-900: #082850; /* marine de marque */
+  --color-navy-950: #051c3a;
+
+  /* Or — couleur d'accent (« AURA », swoosh du logo, filets, étoile) */
+  --color-gold-50: #fffaeb;
+  --color-gold-100: #fef1c7;
+  --color-gold-200: #fde38a;
+  --color-gold-300: #fbd14d;
+  --color-gold-400: #f8c42c;
+  --color-gold-500: #f4b917; /* or de marque */
+  --color-gold-600: #d99a06;
+  --color-gold-700: #a8740a;
+  --color-gold-800: #87590f;
+  --color-gold-900: #6f4911;
+  --color-gold-950: #402605;
+
+  /* Neutres — fonds gris clair des affiches, textes secondaires */
+  --color-ink-50: #f7f8fa;
+  --color-ink-100: #eff1f5; /* fond de page clair */
+  --color-ink-200: #dfe3ea; /* bordures */
+  --color-ink-300: #c3c9d4;
+  --color-ink-400: #969fb0;
+  --color-ink-500: #6b7488;
+  --color-ink-600: #4f586b; /* texte secondaire */
+  --color-ink-700: #3a4253;
+  --color-ink-800: #252c3b;
+  --color-ink-900: #161c29;
+  --color-ink-950: #0b0f19;
+
+  /* Texte sur fond plein coloré (boutons marine, verts, rouges) — toujours blanc */
+  --color-on-strong: #ffffff;
+
+  /* États */
+  --color-success-500: #16a34a;
+  --color-warning-500: #f4b917;
+  --color-danger-500: #dc2626;
+  --color-info-500: #2d5299;
+
+  /* Couleurs externes (réseaux, drapeau) — usage ponctuel uniquement */
+  --color-whatsapp: #25d366;
+  --color-facebook: #1877f2;
+  --color-linkedin: #0a66c2;
+  --color-senegal-green: #00853f;
+  --color-senegal-yellow: #fdef42;
+  --color-senegal-red: #e31b23;
+
+  /* Typographie (maquette site)
+     display : titres (Plus Jakarta Sans 800)
+     brand   : logotype « SEN AURA TECH »
+     body    : texte courant */
+  --font-display: var(--font-jakarta), var(--font-jakarta-ext), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-brand: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  --font-body:
+    var(--font-jakarta), var(--font-jakarta-ext), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+
+  --tracking-brand: 0.18em; /* « SEN AURA TECH » */
+  --tracking-eyebrow: 0.12em; /* sur-titres en capitales */
+
+  /* Rayons — cartes et pastilles arrondies des visuels */
+  --radius-chip: 0.5rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  /* Ombres teintées marine */
+  --shadow-card: 0 1px 2px rgb(8 40 80 / 0.06), 0 4px 16px rgb(8 40 80 / 0.08);
+  --shadow-raised: 0 8px 32px rgb(8 40 80 / 0.16);
+  --shadow-gold: 0 0 0 1px rgb(244 185 23 / 0.6), 0 8px 24px rgb(244 185 23 / 0.18);
+
+  /* Mouvement */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Utilitaires sémantiques : suivent le thème clair/sombre (bg-surface, text-fg…) */
+@theme inline {
+  --color-page: var(--sat-bg);
+  --color-surface: var(--sat-surface);
+  --color-surface-strong: var(--sat-surface-strong);
+  --color-fg: var(--sat-text);
+  --color-fg-muted: var(--sat-text-muted);
+  --color-line: var(--sat-border);
+  --color-primary: var(--sat-primary);
+  --color-primary-fg: var(--sat-primary-fg);
+  --color-accent: var(--sat-accent);
+  --color-accent-fg: var(--sat-accent-fg);
+}
+
+/* --------------------------------------------------------------------------
+   2. Tokens sémantiques — thème clair (charte par défaut)
+   -------------------------------------------------------------------------- */
+:root {
+  --sat-bg: var(--color-ink-100);
+  --sat-surface: #ffffff;
+  --sat-surface-strong: var(--color-navy-900); /* blocs marine (« CE QUE NOUS PARTAGEONS ») */
+  --sat-text: var(--color-navy-900);
+  --sat-text-muted: var(--color-ink-600);
+  --sat-text-on-strong: #ffffff;
+  --sat-border: var(--color-ink-200);
+
+  --sat-primary: var(--color-navy-900);
+  --sat-primary-hover: var(--color-navy-800);
+  --sat-primary-fg: #ffffff;
+
+  --sat-accent: var(--color-gold-500);
+  --sat-accent-hover: var(--color-gold-400);
+  --sat-accent-fg: var(--color-navy-950);
+
+  --sat-focus-ring: var(--color-gold-500);
+
+  /* Espacements */
+  --sat-space-1: 0.25rem;
+  --sat-space-2: 0.5rem;
+  --sat-space-3: 0.75rem;
+  --sat-space-4: 1rem;
+  --sat-space-6: 1.5rem;
+  --sat-space-8: 2rem;
+  --sat-space-12: 3rem;
+  --sat-space-16: 4rem;
+
+  /* Mise en page */
+  --sat-container: 80rem;
+  --sat-header-height: 4.5rem;
+
+  /* Durées */
+  --sat-duration-fast: 150ms;
+  --sat-duration-base: 250ms;
+  --sat-duration-slow: 400ms;
+
+  /* Superpositions */
+  --sat-z-header: 40;
+  --sat-z-drawer: 50;
+  --sat-z-modal: 60;
+  --sat-z-toast: 70;
+}
+
+/* --------------------------------------------------------------------------
+   3. Thème sombre — marine profond + or
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --sat-bg: var(--color-navy-950);
+  --sat-surface: var(--color-navy-900);
+  --sat-surface-strong: var(--color-navy-800);
+  --sat-text: #f5f7fb;
+  --sat-text-muted: var(--color-navy-200);
+  --sat-text-on-strong: #ffffff;
+  --sat-border: rgb(255 255 255 / 0.1);
+
+  --sat-primary: var(--color-gold-500);
+  --sat-primary-hover: var(--color-gold-400);
+  --sat-primary-fg: var(--color-navy-950);
+
+  --sat-accent: var(--color-gold-500);
+  --sat-accent-hover: var(--color-gold-400);
+  --sat-accent-fg: var(--color-navy-950);
+}
