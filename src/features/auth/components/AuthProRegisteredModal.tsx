@@ -22,7 +22,16 @@ const roleLabel = (role: UserRole, labels: [formateur: string, vendeur: string, 
  * Étape affichée après l'inscription d'un professionnel (prestataire, formateur, vendeur),
  * dans le volet formulaire de la fenêtre de connexion (pas de fenêtre supplémentaire).
  */
-export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({ isOpen, phone, fullName, role, isTrial, onClose, onSuccess, setProRegisteredModal }) => {
+export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({
+  isOpen,
+  phone,
+  fullName,
+  role,
+  isTrial,
+  onClose,
+  onSuccess,
+  setProRegisteredModal,
+}) => {
   if (!isOpen) return null;
 
   const finish = () => {
@@ -34,7 +43,11 @@ export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({ 
   return (
     <div className="flex flex-col gap-5" role="status">
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-100 text-gold-700">
-        {isTrial ? <Sparkles className="h-6 w-6" aria-hidden="true" /> : <ShieldAlert className="h-6 w-6" aria-hidden="true" />}
+        {isTrial ? (
+          <Sparkles className="h-6 w-6" aria-hidden="true" />
+        ) : (
+          <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+        )}
       </span>
 
       <h3 className="font-display text-[20px] font-extrabold leading-snug text-navy-900">
@@ -47,7 +60,10 @@ export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({ 
         <div className="space-y-4 text-[14px] leading-relaxed text-ink-700">
           <p>
             Bienvenue <strong className="text-navy-900">{fullName}</strong> ! Vous bénéficiez de l'accès{" "}
-            <strong className="text-navy-900">{roleLabel(role, ["Formateur Découverte", "Boutique Découverte", "Pro Découverte"])}</strong> gratuit pour{" "}
+            <strong className="text-navy-900">
+              {roleLabel(role, ["Formateur Découverte", "Boutique Découverte", "Pro Découverte"])}
+            </strong>{" "}
+            gratuit pour{" "}
             {roleLabel(role, [
               "publier vos formations, gérer vos apprenants et être visible sur l'Academy.",
               "mettre en ligne vos équipements, recevoir des commandes directes et tester la Marketplace Shop.",
@@ -76,16 +92,19 @@ export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({ 
         <div className="space-y-4 text-[14px] leading-relaxed text-ink-700">
           <p>
             Merci <strong className="text-navy-900">{fullName}</strong>. Votre dossier d'inscription en tant que{" "}
-            <strong className="text-navy-900">{roleLabel(role, ["formateur académique", "vendeur / boutique agréée", "prestataire professionnel"])}</strong> a bien été
-            transmis à la direction SEN AURA TECH.
+            <strong className="text-navy-900">
+              {roleLabel(role, ["formateur académique", "vendeur / boutique agréée", "prestataire professionnel"])}
+            </strong>{" "}
+            a bien été transmis à la direction SEN AURA TECH.
           </p>
           <div className="rounded-2xl border border-ink-200 bg-ink-50 p-4">
             <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-navy-900">
               <Phone className="h-4 w-4 text-gold-600" aria-hidden="true" /> Notification de validation automatique
             </p>
             <p className="mt-1.5 text-[13px] text-ink-600">
-              Dès que votre profil aura été validé par la direction, vous recevrez automatiquement un message officiel par{" "}
-              <strong className="text-navy-900">WhatsApp (+221 {phone})</strong> et par <strong className="text-navy-900">e-mail</strong> avec vos accès complets.
+              Dès que votre profil aura été validé par la direction, vous recevrez automatiquement un message officiel
+              par <strong className="text-navy-900">WhatsApp (+221 {phone})</strong> et par{" "}
+              <strong className="text-navy-900">e-mail</strong> avec vos accès complets.
             </p>
           </div>
         </div>
@@ -93,8 +112,18 @@ export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({ 
 
       <div className="flex flex-col gap-2.5 pt-1">
         {isTrial ? (
-          <Button variant="secondary" size="lg" fullWidth iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />} onClick={finish}>
-            {roleLabel(role, ["Accéder à mon espace Formateur", "Accéder à mon espace Vendeur", "Accéder à mon espace Prestataire"])}
+          <Button
+            variant="secondary"
+            size="lg"
+            fullWidth
+            iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            onClick={finish}
+          >
+            {roleLabel(role, [
+              "Accéder à mon espace Formateur",
+              "Accéder à mon espace Vendeur",
+              "Accéder à mon espace Prestataire",
+            ])}
           </Button>
         ) : (
           <>

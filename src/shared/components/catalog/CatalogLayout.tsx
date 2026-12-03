@@ -65,7 +65,8 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
   const activeFilters = filterGroups.filter((g) => g.value !== "").length + (search.value.trim() ? 1 : 0);
   const resultsId = "catalog-results";
 
-  const scrollToResults = () => document.getElementById(resultsId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToResults = () =>
+    document.getElementById(resultsId)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <div className="bg-ink-50 pb-16">
@@ -99,7 +100,14 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
               className="sticky top-24"
               footer={
                 activeFilters > 0 && (
-                  <Button variant="ghost" size="sm" fullWidth className="mt-3" icon={<X className="h-4 w-4" />} onClick={onResetFilters}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    fullWidth
+                    className="mt-3"
+                    icon={<X className="h-4 w-4" />}
+                    onClick={onResetFilters}
+                  >
                     Effacer les filtres
                   </Button>
                 )
@@ -110,7 +118,10 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
           <section id={resultsId} aria-labelledby="catalog-heading" className="min-w-0 scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="catalog-heading" className="font-display text-[20px] font-extrabold text-navy-900 sm:text-[24px]">
+                <h2
+                  id="catalog-heading"
+                  className="font-display text-[20px] font-extrabold text-navy-900 sm:text-[24px]"
+                >
                   {heading}
                 </h2>
                 <p className="text-[13.5px] text-ink-600" aria-live="polite">
@@ -201,7 +212,13 @@ interface CatalogCardProps {
   children: React.ReactNode;
 }
 
-export const CatalogCard: React.FC<CatalogCardProps> = ({ media, footer, orientation = "stack", className = "", children }) => {
+export const CatalogCard: React.FC<CatalogCardProps> = ({
+  media,
+  footer,
+  orientation = "stack",
+  className = "",
+  children,
+}) => {
   const row = orientation === "row";
   return (
     <article
@@ -210,7 +227,9 @@ export const CatalogCard: React.FC<CatalogCardProps> = ({ media, footer, orienta
       } ${className}`}
     >
       {media}
-      <div className={`flex min-w-0 flex-1 flex-col ${row ? "sm:px-5 sm:pt-4" : "px-3 pt-3 sm:px-4 sm:pt-4"}`}>{children}</div>
+      <div className={`flex min-w-0 flex-1 flex-col ${row ? "sm:px-5 sm:pt-4" : "px-3 pt-3 sm:px-4 sm:pt-4"}`}>
+        {children}
+      </div>
       {footer && <div className={row ? "shrink-0 sm:mt-auto sm:p-5 sm:pt-4" : "mt-auto p-3 pt-3 sm:p-4"}>{footer}</div>}
     </article>
   );
@@ -229,13 +248,16 @@ export const CatalogSkeleton: React.FC = () => (
 
 /* ---------------- Confirmation ---------------- */
 
-export const CatalogNotice: React.FC<{ title: React.ReactNode; text?: React.ReactNode; action?: React.ReactNode; onDismiss?: () => void }> = ({
-  title,
-  text,
-  action,
-  onDismiss,
-}) => (
-  <div role="status" className="flex flex-col gap-3 rounded-2xl border border-gold-200 bg-gold-50 p-4 sm:flex-row sm:items-center">
+export const CatalogNotice: React.FC<{
+  title: React.ReactNode;
+  text?: React.ReactNode;
+  action?: React.ReactNode;
+  onDismiss?: () => void;
+}> = ({ title, text, action, onDismiss }) => (
+  <div
+    role="status"
+    className="flex flex-col gap-3 rounded-2xl border border-gold-200 bg-gold-50 p-4 sm:flex-row sm:items-center"
+  >
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-950">
       <CheckCircle2 className="h-5 w-5" />
     </span>
@@ -246,7 +268,12 @@ export const CatalogNotice: React.FC<{ title: React.ReactNode; text?: React.Reac
     <div className="flex items-center gap-2">
       {action}
       {onDismiss && (
-        <button type="button" onClick={onDismiss} aria-label="Fermer" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-gold-100 hover:text-navy-900">
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Fermer"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-gold-100 hover:text-navy-900"
+        >
           <X className="h-4 w-4" />
         </button>
       )}
@@ -263,7 +290,9 @@ export const InlineSelect: React.FC<{
   prefix?: string;
   className?: string;
 }> = ({ value, onChange, options, label, prefix, className = "" }) => (
-  <label className={`relative inline-flex h-9 items-center gap-1 rounded-full border border-ink-200 bg-white pl-4 pr-2 text-[13px] text-navy-900 ${className}`}>
+  <label
+    className={`relative inline-flex h-9 items-center gap-1 rounded-full border border-ink-200 bg-white pl-4 pr-2 text-[13px] text-navy-900 ${className}`}
+  >
     {prefix && <span className="hidden whitespace-nowrap text-ink-600 sm:inline">{prefix}</span>}
     <select
       value={value}

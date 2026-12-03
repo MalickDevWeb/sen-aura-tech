@@ -29,7 +29,16 @@ export interface ClientDataState {
   tickets: ClientTicketDTO[];
 }
 
-const EMPTY: ClientDataState = { userId: null, loaded: false, loading: false, error: "", quotes: [], orders: [], bookings: [], tickets: [] };
+const EMPTY: ClientDataState = {
+  userId: null,
+  loaded: false,
+  loading: false,
+  error: "",
+  quotes: [],
+  orders: [],
+  bookings: [],
+  tickets: [],
+};
 
 let state: ClientDataState = EMPTY;
 let inflight: Promise<void> | null = null;
@@ -72,7 +81,9 @@ export function reloadClientData(): Promise<void> {
     const next: Partial<ClientDataState> = {
       loaded: true,
       loading: false,
-      error: failed.length ? failed[0].error || "Certaines données n'ont pas pu être chargées. Réessayez dans un instant." : "",
+      error: failed.length
+        ? failed[0].error || "Certaines données n'ont pas pu être chargées. Réessayez dans un instant."
+        : "",
     };
     if (quotes.ok) next.quotes = (quotes.data?.quotes ?? []) as unknown as QuoteRequestDTO[];
     if (orders.ok) next.orders = orders.data?.orders ?? [];
@@ -102,7 +113,13 @@ function bindBus() {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => void reloadClientData(), 900);
   };
-  [EVENTS.QUOTE_CREATED, EVENTS.ORDER_COMPLETED, EVENTS.PRO_BOOKED, EVENTS.COURSE_ENROLLED, EVENTS.TICKET_CREATED].forEach((e) => eventBus.subscribe(e, later));
+  [
+    EVENTS.QUOTE_CREATED,
+    EVENTS.ORDER_COMPLETED,
+    EVENTS.PRO_BOOKED,
+    EVENTS.COURSE_ENROLLED,
+    EVENTS.TICKET_CREATED,
+  ].forEach((e) => eventBus.subscribe(e, later));
   eventBus.subscribe(EVENTS.USER_LOGGED_OUT, () => setState(EMPTY));
   // Connexion / restauration de session : les données d'un compte précédent ne sont jamais réutilisées.
   eventBus.subscribe(EVENTS.USER_LOGGED_IN, () => {

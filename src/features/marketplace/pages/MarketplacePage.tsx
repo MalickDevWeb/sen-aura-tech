@@ -41,7 +41,9 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
 
   const regions = Array.from(new Set([...(BRAND_CONFIG.regions || []), ...regionsInData]));
   // Panneau latéral : villes où des pros sont inscrits + grandes villes (la liste complète reste dans la recherche).
-  const panelRegions = Array.from(new Set([...regionsInData, ...regions.slice(0, 6), ...(filters.selectedRegion ? [filters.selectedRegion] : [])]));
+  const panelRegions = Array.from(
+    new Set([...regionsInData, ...regions.slice(0, 6), ...(filters.selectedRegion ? [filters.selectedRegion] : [])]),
+  );
 
   const closeBooking = () => {
     booking.setBookingProId(null);
@@ -82,7 +84,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
         booking.setBookingDescription("");
         closeBooking();
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -99,7 +101,8 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
       <CatalogLayout
         hero={{
           title: "Marketplace des Pros",
-          subtitle: "Trouvez des professionnels vérifiés près de chez vous : plombiers, électriciens, développeurs, artisans…",
+          subtitle:
+            "Trouvez des professionnels vérifiés près de chez vous : plombiers, électriciens, développeurs, artisans…",
           image: "/images/pages/marketplace.webp",
           imageAlt: "Artisan professionnel vérifié par SEN AURA TECH",
           crumb: "Marketplace",
@@ -150,7 +153,12 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
             onChange: filters.setSelectedMetier,
             options: METIERS.map((m) => {
               const Icon = m.icon;
-              return { value: m.id, label: m.label, count: metierCounts[m.id] ?? 0, icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
+              return {
+                value: m.id,
+                label: m.label,
+                count: metierCounts[m.id] ?? 0,
+                icon: <Icon className="h-4 w-4" aria-hidden="true" />,
+              };
             }),
           },
           {
@@ -161,15 +169,34 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
             searchPlaceholder: "Rechercher une ville…",
             value: filters.selectedRegion,
             onChange: filters.setSelectedRegion,
-            options: panelRegions.map((r) => ({ value: r, label: r, count: pros.filter((p) => p.region === r).length })),
+            options: panelRegions.map((r) => ({
+              value: r,
+              label: r,
+              count: pros.filter((p) => p.region === r).length,
+            })),
           },
-          { id: "rating", title: "Évaluation", icon: <Star className="h-4 w-4" aria-hidden="true" />, value: filters.minRating, onChange: filters.setMinRating, options: RATING_FILTERS },
+          {
+            id: "rating",
+            title: "Évaluation",
+            icon: <Star className="h-4 w-4" aria-hidden="true" />,
+            value: filters.minRating,
+            onChange: filters.setMinRating,
+            options: RATING_FILTERS,
+          },
         ]}
         onResetFilters={filters.resetFilters}
         heading="Pros vérifiés"
         resultCount={filteredPros.length}
         resultNoun={["professionnel disponible", "professionnels disponibles"]}
-        toolbar={<InlineSelect value={filters.sortBy} onChange={filters.setSortBy} options={PRO_SORTS} label="Trier les professionnels" prefix="Trier :" />}
+        toolbar={
+          <InlineSelect
+            value={filters.sortBy}
+            onChange={filters.setSortBy}
+            options={PRO_SORTS}
+            label="Trier les professionnels"
+            prefix="Trier :"
+          />
+        }
         notice={
           booking.bookingSuccess && (
             <CatalogNotice
@@ -182,14 +209,21 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
         loading={loading}
         empty={{
           icon: <Users className="h-6 w-6" />,
-          title: pros.length === 0 ? "Aucun professionnel inscrit pour le moment" : "Aucun professionnel ne correspond à votre recherche",
+          title:
+            pros.length === 0
+              ? "Aucun professionnel inscrit pour le moment"
+              : "Aucun professionnel ne correspond à votre recherche",
           text:
             pros.length === 0
               ? "Notre réseau de pros vérifiés s'agrandit chaque semaine. Décrivez votre besoin et nous vous mettons en relation."
               : "Essayez un autre métier, une autre ville ou une évaluation moins exigeante.",
           action:
             pros.length === 0 ? (
-              <Button variant="secondary" size="sm" onClick={() => openQuote("MARKETPLACE", "Recherche d'un professionnel")}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => openQuote("MARKETPLACE", "Recherche d'un professionnel")}
+              >
                 Décrire mon besoin
               </Button>
             ) : undefined,
@@ -201,7 +235,10 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
             title="Vous êtes un professionnel ?"
             text="Rejoignez la Marketplace, recevez des demandes qualifiées et développez votre activité."
             action={
-              <Button variant="secondary" onClick={() => openQuote("MARKETPLACE", "Inscription professionnel Marketplace")}>
+              <Button
+                variant="secondary"
+                onClick={() => openQuote("MARKETPLACE", "Inscription professionnel Marketplace")}
+              >
                 Devenir pro partenaire
               </Button>
             }

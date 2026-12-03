@@ -4,8 +4,28 @@
  * La décision reste humaine : l'indice et le conseil ne font qu'orienter.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Ban, Eye, EyeOff, MessageSquareQuote, RefreshCw, RotateCcw, ShieldCheck, Users } from "lucide-react";
-import { Badge, Button, Card, CardHeader, DataTable, Dialog, Notice, StatCard, type DataTableColumn } from "@/shared/ui";
+import {
+  AlertTriangle,
+  Ban,
+  Eye,
+  EyeOff,
+  MessageSquareQuote,
+  RefreshCw,
+  RotateCcw,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  DataTable,
+  Dialog,
+  Notice,
+  StatCard,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { RELIABILITY_ADVICE, RELIABILITY_LABELS, REVIEW_SUBJECT_LABELS, REVIEW_TARGET_LABELS } from "@/domains/avis";
 import type { ReliabilityRowDTO, ReviewDTO } from "@/services/api/contract/domains/reviews";
 import { reviewsApi } from "@/services/api/endpoints/reviews";
@@ -51,7 +71,10 @@ export const AdminReliabilityTab: React.FC = () => {
       return;
     }
     setList((l) => l.map((x) => (x.id === r.id ? { ...x, status: next } : x)));
-    setNotice({ tone: "success", text: next === "MASQUE" ? "Avis masqué : il ne compte plus dans la note." : "Avis de nouveau publié." });
+    setNotice({
+      tone: "success",
+      text: next === "MASQUE" ? "Avis masqué : il ne compte plus dans la note." : "Avis de nouveau publié.",
+    });
     void load();
   };
 
@@ -65,7 +88,13 @@ export const AdminReliabilityTab: React.FC = () => {
       setNotice({ tone: "error", text: res.error || "Le statut du compte n'a pas pu être modifié." });
       return;
     }
-    setNotice({ tone: "success", text: next === "SUSPENDED" ? `Compte de ${row.name} suspendu : il ne peut plus se connecter.` : `Compte de ${row.name} réactivé.` });
+    setNotice({
+      tone: "success",
+      text:
+        next === "SUSPENDED"
+          ? `Compte de ${row.name} suspendu : il ne peut plus se connecter.`
+          : `Compte de ${row.name} réactivé.`,
+    });
     void load();
   };
 
@@ -79,7 +108,9 @@ export const AdminReliabilityTab: React.FC = () => {
       render: (r) => (
         <span className="block min-w-0 max-w-[15rem]">
           <span className="block truncate font-semibold text-navy-900">{r.name}</span>
-          <span className="block truncate text-[12.5px] text-ink-600">{r.roles.map((x) => REVIEW_TARGET_LABELS[x]).join(" · ")}</span>
+          <span className="block truncate text-[12.5px] text-ink-600">
+            {r.roles.map((x) => REVIEW_TARGET_LABELS[x]).join(" · ")}
+          </span>
         </span>
       ),
     },
@@ -90,7 +121,8 @@ export const AdminReliabilityTab: React.FC = () => {
         <span className="block whitespace-nowrap">
           <StarRating value={r.average} size={14} />
           <span className="block text-[12.5px] text-ink-600">
-            {r.average.toLocaleString("fr-FR")} / 5 · {r.count} avis{r.lowCount ? ` · ${r.lowCount} négatif${r.lowCount > 1 ? "s" : ""}` : ""}
+            {r.average.toLocaleString("fr-FR")} / 5 · {r.count} avis
+            {r.lowCount ? ` · ${r.lowCount} négatif${r.lowCount > 1 ? "s" : ""}` : ""}
           </span>
         </span>
       ),
@@ -109,7 +141,14 @@ export const AdminReliabilityTab: React.FC = () => {
     {
       key: "account",
       header: "Compte",
-      render: (r) => (!r.hasAccount ? <span className="text-[12.5px] text-ink-500">Fiche sans compte</span> : <Badge tone={r.accountStatus === "SUSPENDED" ? "danger" : "success"}>{r.accountStatus === "SUSPENDED" ? "Suspendu" : "Actif"}</Badge>),
+      render: (r) =>
+        !r.hasAccount ? (
+          <span className="text-[12.5px] text-ink-500">Fiche sans compte</span>
+        ) : (
+          <Badge tone={r.accountStatus === "SUSPENDED" ? "danger" : "success"}>
+            {r.accountStatus === "SUSPENDED" ? "Suspendu" : "Actif"}
+          </Badge>
+        ),
     },
   ];
 
@@ -117,7 +156,10 @@ export const AdminReliabilityTab: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h2 className="font-display text-[24px] font-extrabold text-navy-900">Avis & fiabilité</h2>
-        <p className="mt-1 text-[14px] text-ink-600">Les notes des clients pour chaque prestataire, vendeur et formateur. Lisez les avis avant toute décision ; la suspension empêche la connexion au compte.</p>
+        <p className="mt-1 text-[14px] text-ink-600">
+          Les notes des clients pour chaque prestataire, vendeur et formateur. Lisez les avis avant toute décision ; la
+          suspension empêche la connexion au compte.
+        </p>
       </div>
 
       {notice && (
@@ -129,7 +171,12 @@ export const AdminReliabilityTab: React.FC = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={<Users className="h-5 w-5" />} value={rows.length} label="Professionnels notés" tone="navy" />
         <StatCard icon={<ShieldCheck className="h-5 w-5" />} value={count("FIABLE")} label="Fiables" tone="success" />
-        <StatCard icon={<AlertTriangle className="h-5 w-5" />} value={count("A_SURVEILLER")} label="À surveiller" tone="gold" />
+        <StatCard
+          icon={<AlertTriangle className="h-5 w-5" />}
+          value={count("A_SURVEILLER")}
+          label="À surveiller"
+          tone="gold"
+        />
         <StatCard icon={<Ban className="h-5 w-5" />} value={count("RISQUE")} label="Risque élevé" tone="info" />
       </div>
 
@@ -137,12 +184,22 @@ export const AdminReliabilityTab: React.FC = () => {
         <CardHeader
           title="Indice de fiabilité"
           action={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className="h-4 w-4" />} loading={loading} onClick={() => void load()}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={loading}
+              onClick={() => void load()}
+            >
               Actualiser
             </Button>
           }
         />
-        {error && <Notice tone="error" className="mb-4">{error}</Notice>}
+        {error && (
+          <Notice tone="error" className="mb-4">
+            {error}
+          </Notice>
+        )}
         <DataTable
           frame="inset"
           label="Fiabilité des professionnels"
@@ -160,7 +217,11 @@ export const AdminReliabilityTab: React.FC = () => {
             { id: "FIABLE", label: "Fiables", match: (r) => r.level === "FIABLE" },
           ]}
           actions={[
-            { label: "Voir les avis", icon: <MessageSquareQuote className="h-4 w-4" />, onClick: (r) => void openReviews(r) },
+            {
+              label: "Voir les avis",
+              icon: <MessageSquareQuote className="h-4 w-4" />,
+              onClick: (r) => void openReviews(r),
+            },
             {
               label: (r) => (r.accountStatus === "SUSPENDED" ? "Réactiver le compte" : "Suspendre le compte"),
               icon: <Ban className="h-4 w-4" />,
@@ -169,12 +230,24 @@ export const AdminReliabilityTab: React.FC = () => {
               onClick: (r) => setConfirm(r),
             },
           ]}
-          empty={{ icon: <MessageSquareQuote className="h-5 w-5" />, title: "Aucun avis pour le moment", text: "Les avis des clients apparaîtront ici après les premières prestations." }}
+          empty={{
+            icon: <MessageSquareQuote className="h-5 w-5" />,
+            title: "Aucun avis pour le moment",
+            text: "Les avis des clients apparaîtront ici après les premières prestations.",
+          }}
         />
       </Card>
 
       {/* Avis d'un professionnel */}
-      <Dialog open={!!open} onClose={() => setOpen(null)} size="lg" title={open ? `Avis sur ${open.name}` : ""} description={open ? `${open.count} avis publiés · moyenne ${open.average.toLocaleString("fr-FR")} / 5` : undefined}>
+      <Dialog
+        open={!!open}
+        onClose={() => setOpen(null)}
+        size="lg"
+        title={open ? `Avis sur ${open.name}` : ""}
+        description={
+          open ? `${open.count} avis publiés · moyenne ${open.average.toLocaleString("fr-FR")} / 5` : undefined
+        }
+      >
         {list.length === 0 ? (
           <p className="text-[14px] text-ink-500">Chargement…</p>
         ) : (
@@ -183,18 +256,30 @@ export const AdminReliabilityTab: React.FC = () => {
               <li key={r.id} className={`py-3 ${r.status === "MASQUE" ? "opacity-60" : ""}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-navy-900">
-                    {r.authorName} <span className="font-normal text-ink-600">· {REVIEW_SUBJECT_LABELS[r.subjectType]} : {r.subjectLabel}</span>
+                    {r.authorName}{" "}
+                    <span className="font-normal text-ink-600">
+                      · {REVIEW_SUBJECT_LABELS[r.subjectType]} : {r.subjectLabel}
+                    </span>
                   </p>
                   <span className="flex items-center gap-2">
                     <StarRating value={r.rating} size={14} />
-                    <Button size="sm" variant="ghost" icon={r.status === "PUBLIE" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} onClick={() => void toggleReview(r)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={r.status === "PUBLIE" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      onClick={() => void toggleReview(r)}
+                    >
                       {r.status === "PUBLIE" ? "Masquer" : "Republier"}
                     </Button>
                   </span>
                 </div>
                 {r.comment && <p className="mt-1 text-[14px] text-ink-700">« {r.comment} »</p>}
                 <p className="mt-1 text-[12px] text-ink-500">
-                  {new Date(r.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
+                  {new Date(r.createdAt).toLocaleDateString("fr-FR", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
                   {r.status === "MASQUE" ? " · masqué (ne compte plus)" : ""}
                 </p>
               </li>
@@ -208,7 +293,11 @@ export const AdminReliabilityTab: React.FC = () => {
         open={!!confirm}
         onClose={() => setConfirm(null)}
         size="sm"
-        title={confirm?.accountStatus === "SUSPENDED" ? `Réactiver le compte de ${confirm?.name} ?` : `Suspendre le compte de ${confirm?.name} ?`}
+        title={
+          confirm?.accountStatus === "SUSPENDED"
+            ? `Réactiver le compte de ${confirm?.name} ?`
+            : `Suspendre le compte de ${confirm?.name} ?`
+        }
         description={
           confirm?.accountStatus === "SUSPENDED"
             ? "La personne pourra de nouveau se connecter et recevoir des demandes."
@@ -222,7 +311,9 @@ export const AdminReliabilityTab: React.FC = () => {
             <Button
               variant={confirm?.accountStatus === "SUSPENDED" ? "secondary" : "danger"}
               loading={busy}
-              icon={confirm?.accountStatus === "SUSPENDED" ? <RotateCcw className="h-4 w-4" /> : <Ban className="h-4 w-4" />}
+              icon={
+                confirm?.accountStatus === "SUSPENDED" ? <RotateCcw className="h-4 w-4" /> : <Ban className="h-4 w-4" />
+              }
               onClick={() => confirm && void toggleAccount(confirm)}
             >
               {confirm?.accountStatus === "SUSPENDED" ? "Réactiver" : "Suspendre"}
@@ -232,7 +323,8 @@ export const AdminReliabilityTab: React.FC = () => {
       >
         {confirm && (
           <p className="text-[14px] text-ink-700">
-            Fiabilité : <strong>{RELIABILITY_LABELS[confirm.level]}</strong> — {confirm.average.toLocaleString("fr-FR")} / 5 sur {confirm.count} avis.
+            Fiabilité : <strong>{RELIABILITY_LABELS[confirm.level]}</strong> — {confirm.average.toLocaleString("fr-FR")}{" "}
+            / 5 sur {confirm.count} avis.
           </p>
         )}
       </Dialog>

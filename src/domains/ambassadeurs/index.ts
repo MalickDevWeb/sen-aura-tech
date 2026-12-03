@@ -39,7 +39,8 @@ export const isActiveAmbassador = (status: ApplicationStatus | string) => status
 
 /* ---------------- Prospects ---------------- */
 
-export type ProspectStatus = "NOUVEAU" | "CONTACTE" | "PROPOSITION_ENVOYEE" | "NEGOCIATION" | "PROJET_SIGNE" | "PAYE" | "PERDU";
+export type ProspectStatus =
+  "NOUVEAU" | "CONTACTE" | "PROPOSITION_ENVOYEE" | "NEGOCIATION" | "PROJET_SIGNE" | "PAYE" | "PERDU";
 
 export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
   NOUVEAU: "Nouveau",
@@ -57,22 +58,35 @@ export const ADMIN_ONLY_PROSPECT_STATUSES: readonly ProspectStatus[] = ["PROJET_
 /** Statuts qu'un ambassadeur peut choisir lui-même (jamais une fois le projet signé ou payé). */
 export function ambassadorSelectableStatuses(current: ProspectStatus): ProspectStatus[] {
   if (ADMIN_ONLY_PROSPECT_STATUSES.includes(current)) return [];
-  return (Object.keys(PROSPECT_STATUS_LABELS) as ProspectStatus[]).filter((s) => !ADMIN_ONLY_PROSPECT_STATUSES.includes(s));
+  return (Object.keys(PROSPECT_STATUS_LABELS) as ProspectStatus[]).filter(
+    (s) => !ADMIN_ONLY_PROSPECT_STATUSES.includes(s),
+  );
 }
 
-export function checkProspectStatusChange(current: ProspectStatus, next: ProspectStatus, byAdmin: boolean): string | null {
+export function checkProspectStatusChange(
+  current: ProspectStatus,
+  next: ProspectStatus,
+  byAdmin: boolean,
+): string | null {
   if (byAdmin) return null;
-  if (ADMIN_ONLY_PROSPECT_STATUSES.includes(next)) return `Le statut « ${PROSPECT_STATUS_LABELS[next]} » est réservé à l'équipe SEN AURA TECH.`;
-  if (ADMIN_ONLY_PROSPECT_STATUSES.includes(current)) return "Ce projet est signé : seule l'équipe SEN AURA TECH peut encore le modifier.";
+  if (ADMIN_ONLY_PROSPECT_STATUSES.includes(next))
+    return `Le statut « ${PROSPECT_STATUS_LABELS[next]} » est réservé à l'équipe SEN AURA TECH.`;
+  if (ADMIN_ONLY_PROSPECT_STATUSES.includes(current))
+    return "Ce projet est signé : seule l'équipe SEN AURA TECH peut encore le modifier.";
   return null;
 }
 
 /* ---------------- Commissions ---------------- */
 
-export type CommissionStatus = "EN_ATTENTE_PAIEMENT_CLIENT" | "COMMISSION_VALIDEE" | "PAIEMENT_DEMANDE" | "PAYE" | "ANNULEE";
+export type CommissionStatus =
+  "EN_ATTENTE_PAIEMENT_CLIENT" | "COMMISSION_VALIDEE" | "PAIEMENT_DEMANDE" | "PAYE" | "ANNULEE";
 
 /** Commissions acquises (comptent dans le solde). */
-export const EARNED_COMMISSION_STATUSES: readonly CommissionStatus[] = ["COMMISSION_VALIDEE", "PAIEMENT_DEMANDE", "PAYE"];
+export const EARNED_COMMISSION_STATUSES: readonly CommissionStatus[] = [
+  "COMMISSION_VALIDEE",
+  "PAIEMENT_DEMANDE",
+  "PAYE",
+];
 
 /** Barème par défaut selon le montant signé (si l'ambassadeur n'a pas de taux personnel). */
 export function defaultCommissionRate(projectAmountFCFA: number): number {
@@ -89,7 +103,10 @@ export function commissionAmount(projectAmountFCFA: number, ratePercent: number)
  * Effet d'un statut de prospect sur sa commission :
  * PROJET_SIGNE → commission créée « en attente du paiement client » ; PAYE → validée ; PERDU → annulée.
  */
-export function commissionStatusAfter(prospect: ProspectStatus, current?: CommissionStatus): CommissionStatus | undefined {
+export function commissionStatusAfter(
+  prospect: ProspectStatus,
+  current?: CommissionStatus,
+): CommissionStatus | undefined {
   if (prospect === "PROJET_SIGNE") return current ?? "EN_ATTENTE_PAIEMENT_CLIENT";
   if (prospect === "PAYE") return !current || current === "EN_ATTENTE_PAIEMENT_CLIENT" ? "COMMISSION_VALIDEE" : current;
   if (prospect === "PERDU" && current === "EN_ATTENTE_PAIEMENT_CLIENT") return "ANNULEE";
@@ -111,17 +128,33 @@ export interface AmbassadorBalance {
 /** Solde = commissions acquises − retraits payés − retraits demandés. */
 export function ambassadorBalance(
   commissions: readonly { commissionAmountFCFA: number; status: CommissionStatus | string }[],
-  payouts: readonly { amountFCFA: number; status: string }[]
+  payouts: readonly { amountFCFA: number; status: string }[],
 ): AmbassadorBalance {
-  const totalEarnedFCFA = sumFcfa(commissions.filter((c) => (EARNED_COMMISSION_STATUSES as readonly string[]).includes(c.status)).map((c) => c.commissionAmountFCFA));
-  const pendingFCFA = sumFcfa(commissions.filter((c) => c.status === "EN_ATTENTE_PAIEMENT_CLIENT").map((c) => c.commissionAmountFCFA));
+  const totalEarnedFCFA = sumFcfa(
+    commissions
+      .filter((c) => (EARNED_COMMISSION_STATUSES as readonly string[]).includes(c.status))
+      .map((c) => c.commissionAmountFCFA),
+  );
+  const pendingFCFA = sumFcfa(
+    commissions.filter((c) => c.status === "EN_ATTENTE_PAIEMENT_CLIENT").map((c) => c.commissionAmountFCFA),
+  );
   const paidFCFA = sumFcfa(payouts.filter((p) => p.status === "PAYE").map((p) => p.amountFCFA));
   const requestedFCFA = sumFcfa(payouts.filter((p) => p.status === "EN_ATTENTE").map((p) => p.amountFCFA));
-  return { totalEarnedFCFA, pendingFCFA, paidFCFA, requestedFCFA, availableForWithdrawalFCFA: availableBalance(totalEarnedFCFA, paidFCFA, requestedFCFA) };
+  return {
+    totalEarnedFCFA,
+    pendingFCFA,
+    paidFCFA,
+    requestedFCFA,
+    availableForWithdrawalFCFA: availableBalance(totalEarnedFCFA, paidFCFA, requestedFCFA),
+  };
 }
 
 /** `minimum` : réglage de l'admin (Paramètres → Commissions → Retraits), sinon MIN_AMBASSADOR_PAYOUT_FCFA. */
-export function checkAmbassadorPayout(amount: number, balance: number, minimum: number = MIN_AMBASSADOR_PAYOUT_FCFA): string | null {
+export function checkAmbassadorPayout(
+  amount: number,
+  balance: number,
+  minimum: number = MIN_AMBASSADOR_PAYOUT_FCFA,
+): string | null {
   return withdrawalError(amount, balance, minimum);
 }
 

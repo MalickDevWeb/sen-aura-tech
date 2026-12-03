@@ -24,37 +24,46 @@ export const docDate = (d: Date | string) =>
 
 /* ---------------- Feuille ---------------- */
 
-export const DocSheet = forwardRef<HTMLElement, { id?: string; children: React.ReactNode; footer: React.ReactNode }>(({ id, children, footer }, ref) => (
-  <article
-    ref={ref}
-    id={id}
-    data-theme="light"
-    style={{ width: A4_WIDTH, minHeight: A4_HEIGHT }}
-    className="flex flex-col bg-white px-[56px] pb-6 pt-10 text-[12px] leading-snug text-navy-900 shadow-card"
-  >
-    <div className="flex-1">{children}</div>
-    {footer}
-  </article>
-));
+export const DocSheet = forwardRef<HTMLElement, { id?: string; children: React.ReactNode; footer: React.ReactNode }>(
+  ({ id, children, footer }, ref) => (
+    <article
+      ref={ref}
+      id={id}
+      data-theme="light"
+      style={{ width: A4_WIDTH, minHeight: A4_HEIGHT }}
+      className="flex flex-col bg-white px-[56px] pb-6 pt-10 text-[12px] leading-snug text-navy-900 shadow-card"
+    >
+      <div className="flex-1">{children}</div>
+      {footer}
+    </article>
+  ),
+);
 DocSheet.displayName = "DocSheet";
 
 /* ---------------- En-tête ---------------- */
 
-export const DocHeader: React.FC<{ kind: string; number: string; date: string; subtitle?: React.ReactNode; extra?: React.ReactNode }> = ({
-  kind,
-  number,
-  date,
-  subtitle,
-  extra,
-}) => {
+export const DocHeader: React.FC<{
+  kind: string;
+  number: string;
+  date: string;
+  subtitle?: React.ReactNode;
+  extra?: React.ReactNode;
+}> = ({ kind, number, date, subtitle, extra }) => {
   const config = useSystemConfig();
   return (
     <header>
       <div className="flex items-start justify-between gap-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo configurable (Cloudinary) capturé dans le PDF */}
-        <img src={documentLogoUrl(config)} alt={config.branding?.name || "SEN AURA TECH"} crossOrigin="anonymous" className="h-[132px] w-auto max-w-[240px] object-contain" />
+        <img
+          src={documentLogoUrl(config)}
+          alt={config.branding?.name || "SEN AURA TECH"}
+          crossOrigin="anonymous"
+          className="h-[132px] w-auto max-w-[240px] object-contain"
+        />
         <div className="pt-3 text-right">
-          <h2 className="font-display text-[38px] font-extrabold uppercase leading-none tracking-wide text-navy-900">{kind}</h2>
+          <h2 className="font-display text-[38px] font-extrabold uppercase leading-none tracking-wide text-navy-900">
+            {kind}
+          </h2>
           <p className="mt-5 text-[12.5px] font-bold text-ink-500">N° {number}</p>
           <p className="mt-1.5 text-[12.5px] text-ink-500">{date}</p>
           {subtitle && <p className="mt-1.5 text-[12.5px] text-ink-500">{subtitle}</p>}
@@ -77,7 +86,9 @@ export const DocParties: React.FC<{ seller: DocParty; client: DocParty }> = ({ s
   <section className="mt-9 grid grid-cols-2 border border-ink-200 text-[12px]">
     {[seller, client].map((p, i) => (
       <div key={p.label} className={i ? "border-l border-ink-200" : ""}>
-        <p className="border-b border-ink-200 bg-[#f3f6fa] px-3 py-2.5 text-[10.5px] font-bold uppercase tracking-wide text-ink-500">{p.label}</p>
+        <p className="border-b border-ink-200 bg-[#f3f6fa] px-3 py-2.5 text-[10.5px] font-bold uppercase tracking-wide text-ink-500">
+          {p.label}
+        </p>
         <div className="space-y-0.5 px-3 py-3">
           {p.lines.filter(Boolean).map((l, j) => (
             <p key={j} className={j === 0 ? "font-medium" : ""}>
@@ -92,14 +103,20 @@ export const DocParties: React.FC<{ seller: DocParty; client: DocParty }> = ({ s
 
 export const DocObjet: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <section className="mt-3 flex border border-ink-200 text-[12.5px]">
-    <p className="flex w-[78px] shrink-0 items-center justify-center bg-[#f3f6fa] text-[10.5px] font-bold uppercase tracking-wide text-ink-500">Objet</p>
+    <p className="flex w-[78px] shrink-0 items-center justify-center bg-[#f3f6fa] text-[10.5px] font-bold uppercase tracking-wide text-ink-500">
+      Objet
+    </p>
     <div className="px-3 py-2.5 leading-relaxed">{children}</div>
   </section>
 );
 
 /* ---------------- Sections et tableaux ---------------- */
 
-export const DocSection: React.FC<{ n?: number; title: React.ReactNode; children: React.ReactNode }> = ({ n, title, children }) => (
+export const DocSection: React.FC<{ n?: number; title: React.ReactNode; children: React.ReactNode }> = ({
+  n,
+  title,
+  children,
+}) => (
   <section className="mt-5">
     <h3 className="mb-1.5 text-[14px] font-extrabold uppercase tracking-[0.01em] text-navy-900">
       {n ? `${n}. ` : ""}
@@ -122,12 +139,21 @@ const TONE = {
   gold: { head: "bg-gold-600 text-on-strong", zebra: "bg-[#faf6ec]" },
 } as const;
 
-export const DocTable: React.FC<{ columns: DocColumn[]; rows: React.ReactNode[][]; tone?: keyof typeof TONE; empty?: string }> = ({ columns, rows, tone = "navy", empty = "Aucune ligne" }) => (
+export const DocTable: React.FC<{
+  columns: DocColumn[];
+  rows: React.ReactNode[][];
+  tone?: keyof typeof TONE;
+  empty?: string;
+}> = ({ columns, rows, tone = "navy", empty = "Aucune ligne" }) => (
   <table className="w-full border-collapse text-[12px]">
     <thead>
       <tr className={TONE[tone].head}>
         {columns.map((c, i) => (
-          <th key={i} style={c.width ? { width: c.width } : undefined} className={`border-r border-white/40 px-2 py-1.5 text-[12px] font-bold last:border-r-0 ${ALIGN[c.align ?? "left"]}`}>
+          <th
+            key={i}
+            style={c.width ? { width: c.width } : undefined}
+            className={`border-r border-white/40 px-2 py-1.5 text-[12px] font-bold last:border-r-0 ${ALIGN[c.align ?? "left"]}`}
+          >
             {c.header}
           </th>
         ))}
@@ -144,7 +170,10 @@ export const DocTable: React.FC<{ columns: DocColumn[]; rows: React.ReactNode[][
       {rows.map((cells, r) => (
         <tr key={r} className={r % 2 ? TONE[tone].zebra : "bg-white"}>
           {cells.map((cell, i) => (
-            <td key={i} className={`border border-ink-200 px-2 py-[5px] tabular-nums ${ALIGN[columns[i]?.align ?? "left"]}`}>
+            <td
+              key={i}
+              className={`border border-ink-200 px-2 py-[5px] tabular-nums ${ALIGN[columns[i]?.align ?? "left"]}`}
+            >
               {cell}
             </td>
           ))}
@@ -155,7 +184,9 @@ export const DocTable: React.FC<{ columns: DocColumn[]; rows: React.ReactNode[][
 );
 
 /** Ligne explicative grise sous un tableau */
-export const DocNote: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="mt-1.5 px-2 text-[11.5px] text-ink-500">{children}</p>;
+export const DocNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="mt-1.5 px-2 text-[11.5px] text-ink-500">{children}</p>
+);
 
 /* ---------------- Récapitulatif et total ---------------- */
 
@@ -182,7 +213,11 @@ export const DocTotal: React.FC<{ label: string; value: React.ReactNode }> = ({ 
 
 /* ---------------- Conditions, mentions finales, pied ---------------- */
 
-export const DocConditions: React.FC<{ n?: number; title?: string; items: (string | false | null | undefined)[] }> = ({ n, title = "Conditions et périmètre", items }) => {
+export const DocConditions: React.FC<{ n?: number; title?: string; items: (string | false | null | undefined)[] }> = ({
+  n,
+  title = "Conditions et périmètre",
+  items,
+}) => {
   const list = items.filter(Boolean) as string[];
   if (!list.length) return null;
   const half = Math.ceil(list.length / 2);
@@ -202,7 +237,12 @@ export const DocConditions: React.FC<{ n?: number; title?: string; items: (strin
 };
 
 /** « Arrêtée à la somme de : … » + remerciement, centrés (comme la référence). */
-export const DocClosing: React.FC<{ amount: number; verb?: "Arrêtée" | "Arrêté"; company: string; phone?: string }> = ({ amount, verb = "Arrêtée", company, phone }) => {
+export const DocClosing: React.FC<{ amount: number; verb?: "Arrêtée" | "Arrêté"; company: string; phone?: string }> = ({
+  amount,
+  verb = "Arrêtée",
+  company,
+  phone,
+}) => {
   const words = numberToFrenchWords(amount).replace(/\.\s*$/, "");
   return (
     <div className="mt-5 space-y-1 text-center text-[12.5px] text-ink-500">
@@ -226,10 +266,14 @@ export const DocFooter: React.FC<{ left: React.ReactNode; right: React.ReactNode
 /** Prestataire : réglages de l'administration (Informations légales, Contacts). Rien d'inventé : vide = non affiché. */
 export function useDocumentCompany() {
   const c = useSystemConfig();
-  const name = [c.legal?.companyName || c.branding?.name || "SEN AURA TECH", c.legal?.legalForm].filter(Boolean).join(" ");
+  const name = [c.legal?.companyName || c.branding?.name || "SEN AURA TECH", c.legal?.legalForm]
+    .filter(Boolean)
+    .join(" ");
   const phone = c.contacts?.phone || c.contacts?.whatsapp || "";
   const address = c.legal?.headOffice || c.contacts?.address || "Sénégal";
-  const legal = [c.legal?.ninea && `NINEA : ${c.legal.ninea}`, c.legal?.rccm && `RCCM : ${c.legal.rccm}`].filter(Boolean).join(" · ");
+  const legal = [c.legal?.ninea && `NINEA : ${c.legal.ninea}`, c.legal?.rccm && `RCCM : ${c.legal.rccm}`]
+    .filter(Boolean)
+    .join(" · ");
   return {
     name,
     phone,

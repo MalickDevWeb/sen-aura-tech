@@ -54,8 +54,14 @@ export const PublishingProcessModal: React.FC<PublishingProcessModalProps> = ({
 
   // 0 = médias, 1 = enregistrement, 2 = mise en ligne
   const steps = [
-    { label: "Médias téléversés", desc: productData.mainMediaUrl ? "Fichiers hébergés sur Cloudinary" : "Aucun média joint" },
-    { label: "Enregistrement", desc: status === "error" ? error || "L'enregistrement a échoué." : "Sauvegarde de la fiche sur le serveur" },
+    {
+      label: "Médias téléversés",
+      desc: productData.mainMediaUrl ? "Fichiers hébergés sur Cloudinary" : "Aucun média joint",
+    },
+    {
+      label: "Enregistrement",
+      desc: status === "error" ? error || "L'enregistrement a échoué." : "Sauvegarde de la fiche sur le serveur",
+    },
     { label: `Visible sur ${kind.place}`, desc: "Disponible pour les clients" },
   ];
   const stateOf = (i: number): "done" | "active" | "error" | "todo" => {
@@ -65,7 +71,12 @@ export const PublishingProcessModal: React.FC<PublishingProcessModalProps> = ({
     return "todo";
   };
 
-  const title = status === "success" ? `Votre ${kind.noun} est en ligne` : status === "error" ? "Publication interrompue" : "Publication en cours…";
+  const title =
+    status === "success"
+      ? `Votre ${kind.noun} est en ligne`
+      : status === "error"
+        ? "Publication interrompue"
+        : "Publication en cours…";
   const busy = status === "publishing";
   const price = Number(productData.priceFCFA);
 
@@ -95,16 +106,25 @@ export const PublishingProcessModal: React.FC<PublishingProcessModalProps> = ({
               <video src={productData.mainMediaUrl} className="h-full w-full object-cover" muted playsInline />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={productData.mainMediaUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+              <img
+                src={productData.mainMediaUrl}
+                alt=""
+                className="h-full w-full object-cover"
+                referrerPolicy="no-referrer"
+              />
             )
           ) : (
             <Package className="h-6 w-6 text-ink-400" aria-hidden="true" />
           )}
         </span>
         <div className="min-w-0">
-          {productData.category && <p className="truncate text-[12px] font-semibold text-gold-700">{productData.category}</p>}
+          {productData.category && (
+            <p className="truncate text-[12px] font-semibold text-gold-700">{productData.category}</p>
+          )}
           <p className="truncate text-[15px] font-bold text-navy-900">{productData.title}</p>
-          <p className="text-[13px] font-semibold text-navy-900">{price > 0 ? formatCurrency(price) : price === 0 ? "Gratuit" : "Sur devis"}</p>
+          <p className="text-[13px] font-semibold text-navy-900">
+            {price > 0 ? formatCurrency(price) : price === 0 ? "Gratuit" : "Sur devis"}
+          </p>
         </div>
       </div>
 
@@ -114,22 +134,37 @@ export const PublishingProcessModal: React.FC<PublishingProcessModalProps> = ({
           const last = i === steps.length - 1;
           return (
             <li key={s.label} className="relative flex gap-3 pb-5 last:pb-0">
-              {!last && <span className={`absolute left-[15px] top-8 h-[calc(100%-2rem)] w-0.5 ${st === "done" ? "bg-success-500" : "bg-ink-100"}`} aria-hidden="true" />}
+              {!last && (
+                <span
+                  className={`absolute left-[15px] top-8 h-[calc(100%-2rem)] w-0.5 ${st === "done" ? "bg-success-500" : "bg-ink-100"}`}
+                  aria-hidden="true"
+                />
+              )}
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
                   st === "done"
                     ? "bg-success-500 text-on-strong"
                     : st === "active"
-                    ? "bg-gold-500 text-navy-950"
-                    : st === "error"
-                    ? "bg-danger-500 text-on-strong"
-                    : "bg-ink-100 text-ink-500"
+                      ? "bg-gold-500 text-navy-950"
+                      : st === "error"
+                        ? "bg-danger-500 text-on-strong"
+                        : "bg-ink-100 text-ink-500"
                 }`}
               >
-                {st === "done" ? <Check className="h-4 w-4" /> : st === "active" ? <Loader2 className="h-4 w-4 animate-spin" /> : st === "error" ? <AlertCircle className="h-4 w-4" /> : i + 1}
+                {st === "done" ? (
+                  <Check className="h-4 w-4" />
+                ) : st === "active" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : st === "error" ? (
+                  <AlertCircle className="h-4 w-4" />
+                ) : (
+                  i + 1
+                )}
               </span>
               <div className="min-w-0 pt-1">
-                <p className={`text-[14px] font-semibold ${st === "todo" ? "text-ink-500" : "text-navy-900"}`}>{s.label}</p>
+                <p className={`text-[14px] font-semibold ${st === "todo" ? "text-ink-500" : "text-navy-900"}`}>
+                  {s.label}
+                </p>
                 <p className={`text-[12.5px] ${st === "error" ? "text-danger-500" : "text-ink-600"}`}>{s.desc}</p>
               </div>
             </li>

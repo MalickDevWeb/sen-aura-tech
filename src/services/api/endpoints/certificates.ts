@@ -7,6 +7,9 @@ export type { VerifiedCertificateDTO } from "../contract/domains/academy";
 export const certificatesApi = {
   /** GET /api/certificates/verify/:id — 200 { valid, certificate } ; 404 si aucun certificat sous ce numéro. */
   verify(certificateId: string) {
-    return request<{ valid: boolean; certificate?: VerifiedCertificateDTO }>("GET", `/api/certificates/verify/${encodeURIComponent(certificateId)}`);
+    return request<{ valid: boolean; certificate?: VerifiedCertificateDTO }>(
+      "GET",
+      `/api/certificates/verify/${encodeURIComponent(certificateId)}`,
+    );
   },
 };

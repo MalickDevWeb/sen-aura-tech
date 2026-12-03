@@ -2,7 +2,10 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button, Dialog, Textarea } from "@/shared/ui";
 import type { AmbassadorApplicationDTO } from "@/services/api/contracts";
-import { applicationDecisionSchema, type ApplicationDecisionInput } from "@/services/api/contract/domains/ambassadors.schemas";
+import {
+  applicationDecisionSchema,
+  type ApplicationDecisionInput,
+} from "@/services/api/contract/domains/ambassadors.schemas";
 import { useValidatedForm } from "@/shared/validation";
 import type { AdminActionResult } from "../../types";
 
@@ -15,7 +18,12 @@ interface AdminRejectionModalProps {
 }
 
 /** Refus motivé d'une candidature, ou suspension motivée d'un ambassadeur. */
-export const AdminRejectionModal: React.FC<AdminRejectionModalProps> = ({ app, mode = "reject", onClose, onConfirm }) => {
+export const AdminRejectionModal: React.FC<AdminRejectionModalProps> = ({
+  app,
+  mode = "reject",
+  onClose,
+  onConfirm,
+}) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const suspend = mode === "suspend";
@@ -45,7 +53,7 @@ export const AdminRejectionModal: React.FC<AdminRejectionModalProps> = ({ app, m
           setError(res.error || "L'opération a échoué.");
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -74,7 +82,10 @@ export const AdminRejectionModal: React.FC<AdminRejectionModalProps> = ({ app, m
       }
     >
       {error && (
-        <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900">
+        <p
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />
           {error}
         </p>

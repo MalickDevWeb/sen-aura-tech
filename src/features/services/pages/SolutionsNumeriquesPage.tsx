@@ -9,4 +9,6 @@ export interface SolutionsNumeriquesPageProps {
   currency?: "FCFA" | "EUR";
 }
 
-export const SolutionsNumeriquesPage: React.FC<SolutionsNumeriquesPageProps> = () => <PolePage data={POLES.solutions} />;
+export const SolutionsNumeriquesPage: React.FC<SolutionsNumeriquesPageProps> = () => (
+  <PolePage data={POLES.solutions} />
+);

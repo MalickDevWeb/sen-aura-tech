@@ -25,12 +25,13 @@ export const ContactPage: React.FC = () => {
   const [sent, setSent] = useState(false);
   const { errors, submit: validateAndRun, clearError } = useValidatedForm(contactSchema);
   const formRef = useRef<HTMLFormElement>(null);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const value = k === "phone" ? formatSenegalPhone(sanitizeSenegalPhoneInput(e.target.value)) : e.target.value;
-    setForm((f) => ({ ...f, [k]: value }));
-    clearError(k);
-    setSent(false);
-  };
+  const set =
+    (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      const value = k === "phone" ? formatSenegalPhone(sanitizeSenegalPhoneInput(e.target.value)) : e.target.value;
+      setForm((f) => ({ ...f, [k]: value }));
+      clearError(k);
+      setSent(false);
+    };
 
   const text = (v: Pick<ContactValues, "name" | "phone" | "message"> & { service?: string } = form) =>
     ["Bonjour SEN AURA TECH,", v.service ? `Service : ${v.service}` : "", v.message, "", `${v.name} — ${v.phone}`]
@@ -46,7 +47,7 @@ export const ContactPage: React.FC = () => {
         window.open(whatsappLink(text(data)), "_blank", "noopener,noreferrer");
         setSent(true);
       },
-      formRef.current
+      formRef.current,
     );
   };
   const mailHref = `${SOCIAL_LINKS.email}?subject=${encodeURIComponent("Demande de devis")}&body=${encodeURIComponent(text())}`;
@@ -117,7 +118,14 @@ export const ContactPage: React.FC = () => {
             placeholder="Ex : Fatou Ndiaye"
             autoComplete="name"
           />
-          <PhoneInput label="Téléphone / WhatsApp" name="phone" required value={form.phone} onChange={set("phone")} error={errors.phone} />
+          <PhoneInput
+            label="Téléphone / WhatsApp"
+            name="phone"
+            required
+            value={form.phone}
+            onChange={set("phone")}
+            error={errors.phone}
+          />
           <Select
             label="Service concerné"
             name="service"
@@ -150,7 +158,8 @@ export const ContactPage: React.FC = () => {
           </p>
           {sent && (
             <p role="status" className="flex items-center gap-2 rounded-xl bg-ink-100 p-3 text-[13.5px] text-navy-900">
-              <CheckCircle2 className="h-5 w-5 text-success-500" /> WhatsApp s'est ouvert avec votre message : il ne reste qu'à l'envoyer.
+              <CheckCircle2 className="h-5 w-5 text-success-500" /> WhatsApp s'est ouvert avec votre message : il ne
+              reste qu'à l'envoyer.
             </p>
           )}
         </form>

@@ -53,7 +53,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
     });
   }, [isOpen]);
   const goRegister = (phone: string, pin?: string) => {
-    setPrefill((p) => ({ ...p, ...(phone ? { phone: toLocalPhone(phone) } : {}), ...(pin ? { pin } : {}), unknownPhone: true }));
+    setPrefill((p) => ({
+      ...p,
+      ...(phone ? { phone: toLocalPhone(phone) } : {}),
+      ...(pin ? { pin } : {}),
+      unknownPhone: true,
+    }));
     setError("");
     setIsRegisterMode(true);
   };
@@ -69,10 +74,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} size="xl" bare ariaLabel={isRegisterMode ? "Créer un compte SEN AURA TECH" : "Connexion à votre espace SEN AURA TECH"}>
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      size="xl"
+      bare
+      ariaLabel={isRegisterMode ? "Créer un compte SEN AURA TECH" : "Connexion à votre espace SEN AURA TECH"}
+    >
       <div
         className={`flex min-h-[92dvh] flex-col sm:min-h-0 md:grid md:h-[min(88dvh,760px)] md:min-h-0 ${
-          isRegisterMode ? "md:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]"
+          isRegisterMode
+            ? "md:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)]"
+            : "md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]"
         }`}
       >
         {/* Volet marine — desktop */}
@@ -103,7 +116,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
             </p>
           </div>
           <div className="relative mt-auto h-56 w-full lg:h-64" aria-hidden="true">
-            <Image src="/images/hero-dakar.webp" alt="" fill sizes="400px" className="object-cover object-center opacity-80" />
+            <Image
+              src="/images/hero-dakar.webp"
+              alt=""
+              fill
+              sizes="400px"
+              className="object-cover object-center opacity-80"
+            />
             <div className="absolute inset-0 bg-gradient-to-b from-navy-900 via-navy-900/40 to-navy-900/10" />
           </div>
         </aside>
@@ -111,7 +130,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
         {/* Bandeau marine — mobile */}
         <header className="relative shrink-0 rounded-t-3xl bg-navy-900 px-5 pb-6 pt-5 text-on-strong md:hidden">
           {/* Pastille claire derrière le bouton « Fermer » du Dialog (lisible sur marine) */}
-          <span className="pointer-events-none absolute right-3 top-3 h-9 w-9 rounded-full bg-on-strong" aria-hidden="true" />
+          <span
+            className="pointer-events-none absolute right-3 top-3 h-9 w-9 rounded-full bg-on-strong"
+            aria-hidden="true"
+          />
           <BrandMark compact />
           <h2 className="mt-5 font-display text-[24px] font-extrabold leading-tight">{panelTitle}</h2>
           <p className="mt-1 text-[13.5px] text-on-strong/75">Accédez à vos services en toute sécurité.</p>
@@ -161,7 +183,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
           <div className="mt-6 flex-1 md:mt-7">
             {proRegisteredModal?.isOpen ? (
-              <AuthProRegisteredModal {...proRegisteredModal} onClose={onClose} onSuccess={onSuccess} setProRegisteredModal={setProRegisteredModal} />
+              <AuthProRegisteredModal
+                {...proRegisteredModal}
+                onClose={onClose}
+                onSuccess={onSuccess}
+                setProRegisteredModal={setProRegisteredModal}
+              />
             ) : showRegister ? (
               <AuthRegisterForm
                 onSuccess={onSuccess}

@@ -44,7 +44,12 @@ interface AdminPinResetConsoleProps {
   onReset?: (account: AccountDTO) => void;
 }
 
-export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embedded, initialPhone = "", initialName = "", onReset }) => {
+export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({
+  embedded,
+  initialPhone = "",
+  initialName = "",
+  onReset,
+}) => {
   const [phone, setPhone] = useState(() => formatSenegalPhone(sanitizeSenegalPhoneInput(initialPhone)));
   const [generatedPin, setGeneratedPin] = useState<string | null>(null);
   const [updatedAccount, setUpdatedAccount] = useState<AccountDTO | null>(null);
@@ -92,7 +97,7 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
           setIsLoading(false);
         }
       },
-      rootRef.current
+      rootRef.current,
     );
   };
 
@@ -104,7 +109,11 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
   };
 
   const sendWhatsApp = (name: string, phoneNumber: string, pin: string, r: UserRole) => {
-    window.open(getWhatsAppLink(phoneNumber, generateResetPinWhatsAppMsg(name, phoneNumber, pin, r)), "_blank", "noopener,noreferrer");
+    window.open(
+      getWhatsAppLink(phoneNumber, generateResetPinWhatsAppMsg(name, phoneNumber, pin, r)),
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const body = (
@@ -123,7 +132,9 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
           required
           value={phone}
           maxLength={12}
-          hint={initialName ? `Compte : ${initialName}` : carrier ? `Opérateur : ${carrier.name}` : "Numéro à 9 chiffres"}
+          hint={
+            initialName ? `Compte : ${initialName}` : carrier ? `Opérateur : ${carrier.name}` : "Numéro à 9 chiffres"
+          }
           error={form.errors.phone || undefined}
           onChange={(e) => {
             setPhone(formatSenegalPhone(sanitizeSenegalPhoneInput(e.target.value)));
@@ -132,17 +143,31 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
         />
 
         {error && (
-          <p role="alert" className="rounded-xl border border-danger-500/40 bg-danger-500/10 px-4 py-3 text-[13.5px] text-navy-900">
+          <p
+            role="alert"
+            className="rounded-xl border border-danger-500/40 bg-danger-500/10 px-4 py-3 text-[13.5px] text-navy-900"
+          >
             {error}
           </p>
         )}
 
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="secondary" icon={<KeyRound className="h-4 w-4" />} loading={isLoading} disabled={!phone.trim()}>
+          <Button
+            type="submit"
+            variant="secondary"
+            icon={<KeyRound className="h-4 w-4" />}
+            loading={isLoading}
+            disabled={!phone.trim()}
+          >
             Générer un nouveau code PIN
           </Button>
           {generatedPin && (
-            <Button variant="outline" icon={<RefreshCw className="h-4 w-4" />} disabled={isLoading} onClick={() => void handleGenerateAndReset()}>
+            <Button
+              variant="outline"
+              icon={<RefreshCw className="h-4 w-4" />}
+              disabled={isLoading}
+              onClick={() => void handleGenerateAndReset()}
+            >
               Régénérer
             </Button>
           )}
@@ -150,22 +175,30 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
       </form>
 
       {generatedPin && updatedAccount && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-gold-300 bg-gold-50 p-5 md:flex-row md:items-center md:justify-between" role="status">
+        <div
+          className="flex flex-col gap-4 rounded-2xl border border-gold-300 bg-gold-50 p-5 md:flex-row md:items-center md:justify-between"
+          role="status"
+        >
           <div>
             <p className="text-[12.5px] font-semibold text-gold-800">Nouveau code PIN enregistré</p>
             <div className="mt-1 flex items-center gap-3">
-              <span className="rounded-xl border border-gold-300 bg-surface px-4 py-1.5 text-[30px] font-extrabold tracking-[0.3em] text-navy-900">{generatedPin}</span>
+              <span className="rounded-xl border border-gold-300 bg-surface px-4 py-1.5 text-[30px] font-extrabold tracking-[0.3em] text-navy-900">
+                {generatedPin}
+              </span>
               <Button variant="ghost" size="icon" onClick={handleCopyPin} aria-label="Copier le code PIN">
                 {copied ? <Check className="h-4 w-4 text-success-500" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
             <p className="mt-1 text-[12.5px] text-ink-600">
-              Compte : <strong className="text-navy-900">{updatedAccount.fullName}</strong> ({updatedAccount.phone}) · {ROLE_LABELS[updatedAccount.role] ?? updatedAccount.role}
+              Compte : <strong className="text-navy-900">{updatedAccount.fullName}</strong> ({updatedAccount.phone}) ·{" "}
+              {ROLE_LABELS[updatedAccount.role] ?? updatedAccount.role}
             </p>
           </div>
           <Button
             icon={<MessageCircle className="h-4 w-4" />}
-            onClick={() => sendWhatsApp(updatedAccount.fullName, updatedAccount.cleanPhone, generatedPin, updatedAccount.role)}
+            onClick={() =>
+              sendWhatsApp(updatedAccount.fullName, updatedAccount.cleanPhone, generatedPin, updatedAccount.role)
+            }
           >
             Envoyer par WhatsApp
           </Button>
@@ -175,7 +208,8 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
       {resetLogs.length > 0 && (
         <div>
           <h4 className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-navy-900">
-            <Clock className="h-4 w-4 text-gold-600" aria-hidden="true" /> Réinitialisations de cette session ({resetLogs.length})
+            <Clock className="h-4 w-4 text-gold-600" aria-hidden="true" /> Réinitialisations de cette session (
+            {resetLogs.length})
           </h4>
           <ul className="divide-y divide-ink-100 rounded-2xl border border-ink-100">
             {resetLogs.map((log) => (
@@ -188,7 +222,12 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   <Badge tone="gold">{log.newPin}</Badge>
-                  <Button variant="ghost" size="icon" aria-label={`Renvoyer le code à ${log.fullName} par WhatsApp`} onClick={() => sendWhatsApp(log.fullName, log.phone, log.newPin, log.role)}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Renvoyer le code à ${log.fullName} par WhatsApp`}
+                    onClick={() => sendWhatsApp(log.fullName, log.phone, log.newPin, log.role)}
+                  >
                     <MessageCircle className="h-4 w-4" />
                   </Button>
                 </span>
@@ -210,7 +249,9 @@ export const AdminPinResetConsole: React.FC<AdminPinResetConsoleProps> = ({ embe
         </span>
         <div>
           <h3 className="text-[16px] font-bold text-navy-900">Réinitialisation des codes PIN</h3>
-          <p className="mt-0.5 text-[13.5px] text-ink-600">Traitez une demande de code oublié : un nouveau code est enregistré puis envoyé par WhatsApp.</p>
+          <p className="mt-0.5 text-[13.5px] text-ink-600">
+            Traitez une demande de code oublié : un nouveau code est enregistré puis envoyé par WhatsApp.
+          </p>
         </div>
       </div>
       {body}

@@ -6,7 +6,17 @@
  * Progression réelle remontée par uploadToCloudinary ; erreurs affichées avec « Réessayer ».
  */
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, FileText, Image as ImageIcon, Loader2, Maximize2, RefreshCw, Trash2, Upload, Video } from "lucide-react";
+import {
+  AlertTriangle,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  Maximize2,
+  RefreshCw,
+  Trash2,
+  Upload,
+  Video,
+} from "lucide-react";
 import { uploadToCloudinary, CloudinaryUploadResult } from "@/services/api/cloudinary";
 import { Button, Dialog } from "@/shared/ui";
 
@@ -44,7 +54,8 @@ const HINT: Record<NonNullable<CloudinaryDropzoneProps["acceptedTypes"]>, string
   all: "Image, vidéo ou document",
 };
 
-const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`);
+const formatSize = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
 const looksVideo = (url?: string) => /\.(mp4|webm|mov)(\?|$)/i.test(url || "") || (url || "").includes("/video/");
 const looksPdf = (url?: string) => /\.pdf(\?|$)/i.test(url || "");
 
@@ -73,9 +84,12 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
   const [meta, setMeta] = useState<CloudinaryUploadResult | null>(null);
   const [zoom, setZoom] = useState(false);
 
-  useEffect(() => () => {
-    if (localPreview) URL.revokeObjectURL(localPreview);
-  }, [localPreview]);
+  useEffect(
+    () => () => {
+      if (localPreview) URL.revokeObjectURL(localPreview);
+    },
+    [localPreview],
+  );
 
   const isVideo = meta?.resource_type === "video" || looksVideo(value);
   const isPdf = meta?.format === "pdf" || looksPdf(value);
@@ -162,17 +176,34 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
     />
   );
 
-  const zoneTone = dragOver ? "border-gold-500 bg-gold-50" : error ? "border-danger-500/50 bg-white" : "border-ink-200 bg-ink-50 hover:border-navy-900 hover:bg-white";
+  const zoneTone = dragOver
+    ? "border-gold-500 bg-gold-50"
+    : error
+      ? "border-danger-500/50 bg-white"
+      : "border-ink-200 bg-ink-50 hover:border-navy-900 hover:bg-white";
 
   const progressBar = (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progression du téléversement">
+    <div
+      className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progress}
+      aria-label="Progression du téléversement"
+    >
       <div className="h-full rounded-full bg-gold-500 transition-all duration-300" style={{ width: `${progress}%` }} />
     </div>
   );
 
   const renderMedia = (cls: string, controls = false) =>
     isVideo ? (
-      <video src={value} className={`${cls} bg-navy-950 object-cover`} controls={controls} playsInline muted={!controls} />
+      <video
+        src={value}
+        className={`${cls} bg-navy-950 object-cover`}
+        controls={controls}
+        playsInline
+        muted={!controls}
+      />
     ) : isPdf ? (
       <span className={`${cls} flex flex-col items-center justify-center bg-ink-50 text-navy-900`}>
         <FileText className="h-6 w-6" aria-hidden="true" />
@@ -192,10 +223,20 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
           <div className="group relative aspect-square overflow-hidden rounded-2xl border border-ink-100 bg-ink-50">
             {renderMedia("h-full w-full")}
             <div className="absolute inset-x-1.5 bottom-1.5 flex justify-end gap-1">
-              <button type="button" onClick={openPicker} aria-label="Remplacer" className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-navy-900 shadow-card hover:bg-ink-100">
+              <button
+                type="button"
+                onClick={openPicker}
+                aria-label="Remplacer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-navy-900 shadow-card hover:bg-ink-100"
+              >
                 <RefreshCw className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={clear} aria-label="Retirer" className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-danger-500 shadow-card hover:bg-ink-100">
+              <button
+                type="button"
+                onClick={clear}
+                aria-label="Retirer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-danger-500 shadow-card hover:bg-ink-100"
+              >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -236,7 +277,14 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
   }
 
   /* ---------- Mode complet ---------- */
-  const Icon = acceptedTypes === "video" ? Video : acceptedTypes === "document" ? FileText : acceptedTypes === "image" ? ImageIcon : Upload;
+  const Icon =
+    acceptedTypes === "video"
+      ? Video
+      : acceptedTypes === "document"
+        ? FileText
+        : acceptedTypes === "image"
+          ? ImageIcon
+          : Upload;
 
   return (
     <div id={id} className={`space-y-3 ${className}`}>
@@ -275,12 +323,18 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
             </div>
           ) : (
             <>
-              <span className={`flex h-12 w-12 items-center justify-center rounded-full ${dragOver ? "bg-gold-500 text-navy-950" : "bg-white text-navy-950 shadow-card"}`}>
+              <span
+                className={`flex h-12 w-12 items-center justify-center rounded-full ${dragOver ? "bg-gold-500 text-navy-950" : "bg-white text-navy-950 shadow-card"}`}
+              >
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="mt-3 text-[14.5px] font-semibold text-navy-900">{dragOver ? "Relâchez pour téléverser" : label || "Glissez-déposez votre fichier ici"}</span>
+              <span className="mt-3 text-[14.5px] font-semibold text-navy-900">
+                {dragOver ? "Relâchez pour téléverser" : label || "Glissez-déposez votre fichier ici"}
+              </span>
               <span className="mt-1 text-[12.5px] text-ink-600">
-                ou <span className="font-semibold text-gold-700 underline underline-offset-2">parcourez vos fichiers</span> — {subLabel || `${HINT[acceptedTypes]}, ${maxSizeMB} Mo max`}
+                ou{" "}
+                <span className="font-semibold text-gold-700 underline underline-offset-2">parcourez vos fichiers</span>{" "}
+                — {subLabel || `${HINT[acceptedTypes]}, ${maxSizeMB} Mo max`}
               </span>
             </>
           )}
@@ -303,13 +357,29 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-navy-900">{isVideo ? "Vidéo prête" : isPdf ? "Document prêt" : "Image prête"}</p>
-            <p className="truncate text-[12.5px] text-ink-600">{meta?.original_filename || fileInfo?.name || value.split("/").pop()}</p>
+            <p className="text-[14px] font-semibold text-navy-900">
+              {isVideo ? "Vidéo prête" : isPdf ? "Document prêt" : "Image prête"}
+            </p>
+            <p className="truncate text-[12.5px] text-ink-600">
+              {meta?.original_filename || fileInfo?.name || value.split("/").pop()}
+            </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={openPicker} loading={uploading}>
+              <Button
+                size="sm"
+                variant="outline"
+                icon={<RefreshCw className="h-3.5 w-3.5" />}
+                onClick={openPicker}
+                loading={uploading}
+              >
                 Remplacer
               </Button>
-              <Button size="sm" variant="ghost" icon={<Trash2 className="h-3.5 w-3.5" />} onClick={clear} className="text-danger-500">
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Trash2 className="h-3.5 w-3.5" />}
+                onClick={clear}
+                className="text-danger-500"
+              >
                 Retirer
               </Button>
             </div>
@@ -319,7 +389,10 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
       )}
 
       {error && (
-        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-danger-500/30 bg-danger-500/5 px-4 py-3 text-[13px] text-danger-500">
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-danger-500/30 bg-danger-500/5 px-4 py-3 text-[13px] text-danger-500"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p className="min-w-0 flex-1 font-medium">{error}</p>
           <button type="button" onClick={openPicker} className="shrink-0 font-semibold underline underline-offset-2">
@@ -331,7 +404,12 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
       <Dialog open={zoom && !!value} onClose={() => setZoom(false)} size="xl" ariaLabel="Aperçu de l'image" bare>
         <div className="flex max-h-[85dvh] items-center justify-center bg-ink-50 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Aperçu agrandi" className="max-h-[80dvh] max-w-full rounded-xl object-contain" referrerPolicy="no-referrer" />
+          <img
+            src={value}
+            alt="Aperçu agrandi"
+            className="max-h-[80dvh] max-w-full rounded-xl object-contain"
+            referrerPolicy="no-referrer"
+          />
         </div>
       </Dialog>
     </div>

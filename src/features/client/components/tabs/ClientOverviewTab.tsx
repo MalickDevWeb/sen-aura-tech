@@ -1,5 +1,16 @@
 import React, { useMemo } from "react";
-import { FileText, ShoppingBag, Calendar, GraduationCap, MessageSquare, Headphones, Sparkles, ArrowRight, Plus, Users } from "lucide-react";
+import {
+  FileText,
+  ShoppingBag,
+  Calendar,
+  GraduationCap,
+  MessageSquare,
+  Headphones,
+  Sparkles,
+  ArrowRight,
+  Plus,
+  Users,
+} from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import { store } from "@/shared/state/store";
 import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
@@ -69,7 +80,9 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
         at: ts(o.createdAt),
         icon: <ShoppingBag className="h-5 w-5" />,
         title: `Commande #${o.id}`,
-        subtitle: [timeAgo(o.createdAt), o.totalFCFA ? formatCurrency(o.totalFCFA, currency) : ""].filter(Boolean).join(" · "),
+        subtitle: [timeAgo(o.createdAt), o.totalFCFA ? formatCurrency(o.totalFCFA, currency) : ""]
+          .filter(Boolean)
+          .join(" · "),
         meta: <BusinessStatus status={o.paymentStatus} />,
         onClick: () => setClientTab("orders"),
       })),
@@ -78,7 +91,9 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
         at: ts(b.createdAt),
         icon: <Calendar className="h-5 w-5" />,
         title: `Réservation — ${b.proCategory || b.description || "Technicien"}`,
-        subtitle: [b.date ? `Prévue le ${formatDate(b.date)}${b.time ? ` à ${b.time}` : ""}` : "", b.region || ""].filter(Boolean).join(" · "),
+        subtitle: [b.date ? `Prévue le ${formatDate(b.date)}${b.time ? ` à ${b.time}` : ""}` : "", b.region || ""]
+          .filter(Boolean)
+          .join(" · "),
         meta: <BusinessStatus status={b.status} />,
         onClick: () => setClientTab("bookings"),
       })),
@@ -103,19 +118,41 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard icon={<FileText className="h-5 w-5" />} value={myQuotes.length} label="Devis" tone="navy" onClick={() => setClientTab("quotes")} />
-        <StatCard icon={<ShoppingBag className="h-5 w-5" />} value={myOrders.length} label="Commandes" tone="gold" onClick={() => setClientTab("orders")} />
-        <StatCard icon={<GraduationCap className="h-5 w-5" />} value={coursesCount} label="Formations" tone="success" onClick={() => setClientTab("courses")} />
-        <StatCard icon={<MessageSquare className="h-5 w-5" />} value={ticketsCount} label="Messages" tone="info" onClick={() => setClientTab("messages")} />
+        <StatCard
+          icon={<FileText className="h-5 w-5" />}
+          value={myQuotes.length}
+          label="Devis"
+          tone="navy"
+          onClick={() => setClientTab("quotes")}
+        />
+        <StatCard
+          icon={<ShoppingBag className="h-5 w-5" />}
+          value={myOrders.length}
+          label="Commandes"
+          tone="gold"
+          onClick={() => setClientTab("orders")}
+        />
+        <StatCard
+          icon={<GraduationCap className="h-5 w-5" />}
+          value={coursesCount}
+          label="Formations"
+          tone="success"
+          onClick={() => setClientTab("courses")}
+        />
+        <StatCard
+          icon={<MessageSquare className="h-5 w-5" />}
+          value={ticketsCount}
+          label="Messages"
+          tone="info"
+          onClick={() => setClientTab("messages")}
+        />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <Card className="min-w-0 lg:col-span-2">
           <CardHeader
             title="Mes dernières activités"
-            action={
-activities.length > 0 && <SeeAllLink onClick={() => setClientTab("quotes")} />
-            }
+            action={activities.length > 0 && <SeeAllLink onClick={() => setClientTab("quotes")} />}
           />
           <ActivityList
             items={activities}
@@ -142,8 +179,16 @@ activities.length > 0 && <SeeAllLink onClick={() => setClientTab("quotes")} />
               <Headphones className="h-5 w-5" />
             </span>
             <h3 className="mt-3 text-[16px] font-bold text-navy-900">Besoin d'aide ?</h3>
-            <p className="mt-1 text-[13.5px] text-ink-600">Notre équipe vous répond rapidement pour vos devis, commandes et interventions.</p>
-            <Button className="mt-4" size="sm" fullWidth iconRight={<ArrowRight className="h-4 w-4" />} onClick={() => setClientTab("messages")}>
+            <p className="mt-1 text-[13.5px] text-ink-600">
+              Notre équipe vous répond rapidement pour vos devis, commandes et interventions.
+            </p>
+            <Button
+              className="mt-4"
+              size="sm"
+              fullWidth
+              iconRight={<ArrowRight className="h-4 w-4" />}
+              onClick={() => setClientTab("messages")}
+            >
               Contacter le support
             </Button>
           </Card>
@@ -153,8 +198,18 @@ activities.length > 0 && <SeeAllLink onClick={() => setClientTab("quotes")} />
               <Sparkles className="h-5 w-5" />
             </span>
             <h3 className="mt-3 text-[16px] font-bold text-on-strong">Passez au Profil Pro</h3>
-            <p className="mt-1 text-[13.5px] text-navy-100">Prestataire, vendeur ou formateur : proposez vos services sur SEN AURA TECH avec le même compte.</p>
-            <Button className="mt-4" variant="secondary" size="sm" fullWidth iconRight={<ArrowRight className="h-4 w-4" />} onClick={onOpenActivationModal} disabled={!onOpenActivationModal}>
+            <p className="mt-1 text-[13.5px] text-navy-100">
+              Prestataire, vendeur ou formateur : proposez vos services sur SEN AURA TECH avec le même compte.
+            </p>
+            <Button
+              className="mt-4"
+              variant="secondary"
+              size="sm"
+              fullWidth
+              iconRight={<ArrowRight className="h-4 w-4" />}
+              onClick={onOpenActivationModal}
+              disabled={!onOpenActivationModal}
+            >
               Activer
             </Button>
             <button

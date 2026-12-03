@@ -6,9 +6,23 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Ban, Lock, RefreshCw, ShieldCheck, Unlock } from "lucide-react";
 import { adminApi, fieldErrorsOf } from "@/services/api/endpoints/admin";
-import { securitySettingsSchema, type BlockedIpDTO, type SecuritySettingsDTO } from "@/services/api/contract/domains/admin";
+import {
+  securitySettingsSchema,
+  type BlockedIpDTO,
+  type SecuritySettingsDTO,
+} from "@/services/api/contract/domains/admin";
 import { useValidatedForm } from "@/shared/validation";
-import { Badge, Button, Card, CardHeader, Input, StatCard, DataTable, type DataTableColumn, useNotice } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  Input,
+  StatCard,
+  DataTable,
+  type DataTableColumn,
+  useNotice,
+} from "@/shared/ui";
 
 type BlockedIp = BlockedIpDTO;
 type SecuritySettings = SecuritySettingsDTO;
@@ -25,7 +39,10 @@ const remaining = (unlocksAt: string | null) => {
 export const SecurityFirewallPanel: React.FC = () => {
   const [blockedIps, setBlockedIps] = useState<BlockedIp[]>([]);
   const [settings, setSettings] = useState<SecuritySettings | null>(null);
-  const [edit, setEdit] = useState<{ maxAttempts: string; lockDurationMinutes: string }>({ maxAttempts: "5", lockDurationMinutes: "15" });
+  const [edit, setEdit] = useState<{ maxAttempts: string; lockDurationMinutes: string }>({
+    maxAttempts: "5",
+    lockDurationMinutes: "15",
+  });
   const formRef = useRef<HTMLFormElement>(null);
   const form = useValidatedForm(securitySettingsSchema);
   const [loading, setLoading] = useState(true);
@@ -46,7 +63,8 @@ export const SecurityFirewallPanel: React.FC = () => {
         const saved = conf.data.settings;
         setSettings((prev) => {
           // Ne pas écraser une saisie en cours lors de l'actualisation automatique.
-          if (!prev) setEdit({ maxAttempts: String(saved.maxAttempts), lockDurationMinutes: String(saved.lockDurationMinutes) });
+          if (!prev)
+            setEdit({ maxAttempts: String(saved.maxAttempts), lockDurationMinutes: String(saved.lockDurationMinutes) });
           return saved;
         });
       }
@@ -104,33 +122,62 @@ export const SecurityFirewallPanel: React.FC = () => {
           setSaving(false);
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
   const columns: DataTableColumn<BlockedIp>[] = [
-    { key: "ip", header: "Adresse IP", primary: true, render: (b) => <span className="font-semibold text-navy-900">{b.ipAddress}</span> },
+    {
+      key: "ip",
+      header: "Adresse IP",
+      primary: true,
+      render: (b) => <span className="font-semibold text-navy-900">{b.ipAddress}</span>,
+    },
     { key: "reason", header: "Motif", render: (b) => <span className="line-clamp-2">{b.reason || "—"}</span> },
     {
       key: "attempts",
       header: "Tentatives",
-      render: (b) => <Badge tone={settings && b.attempts >= settings.maxAttempts ? "danger" : "warning"}>{b.attempts} ×</Badge>,
+      render: (b) => (
+        <Badge tone={settings && b.attempts >= settings.maxAttempts ? "danger" : "warning"}>{b.attempts} ×</Badge>
+      ),
     },
-    { key: "status", header: "Statut", render: (b) => (b.status === "BLOCKED" ? <Badge tone="danger">Bloquée</Badge> : <Badge tone="warning">Alerte</Badge>) },
+    {
+      key: "status",
+      header: "Statut",
+      render: (b) =>
+        b.status === "BLOCKED" ? <Badge tone="danger">Bloquée</Badge> : <Badge tone="warning">Alerte</Badge>,
+    },
     { key: "unlock", header: "Déblocage auto", className: "whitespace-nowrap", render: (b) => remaining(b.unlocksAt) },
   ];
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-3 gap-3">
-        <StatCard icon={<Ban className="h-5 w-5" />} value={loadError ? "—" : blockedIps.filter((b) => b.status === "BLOCKED").length} label="IP bloquées" />
-        <StatCard icon={<AlertTriangle className="h-5 w-5" />} value={loadError ? "—" : blockedIps.filter((b) => b.status === "WARNING").length} label="Alertes" tone="gold" />
-        <StatCard icon={<Lock className="h-5 w-5" />} value={settings?.maxAttempts ?? "—"} label="Tentatives max." tone="info" />
+        <StatCard
+          icon={<Ban className="h-5 w-5" />}
+          value={loadError ? "—" : blockedIps.filter((b) => b.status === "BLOCKED").length}
+          label="IP bloquées"
+        />
+        <StatCard
+          icon={<AlertTriangle className="h-5 w-5" />}
+          value={loadError ? "—" : blockedIps.filter((b) => b.status === "WARNING").length}
+          label="Alertes"
+          tone="gold"
+        />
+        <StatCard
+          icon={<Lock className="h-5 w-5" />}
+          value={settings?.maxAttempts ?? "—"}
+          label="Tentatives max."
+          tone="info"
+        />
       </div>
 
       {noticeEl}
       {loadError && !loading && (
-        <div className="flex flex-col items-start gap-3 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900 sm:flex-row sm:items-center sm:justify-between" role="alert">
+        <div
+          className="flex flex-col items-start gap-3 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900 sm:flex-row sm:items-center sm:justify-between"
+          role="alert"
+        >
           <span>Le service de sécurité ne répond pas : {loadError}</span>
           <Button size="sm" variant="outline" icon={<RefreshCw className="h-4 w-4" />} onClick={fetchData}>
             Réessayer
@@ -140,7 +187,12 @@ export const SecurityFirewallPanel: React.FC = () => {
 
       <Card padding="lg">
         <CardHeader title="Réglages anti-intrusion" />
-        <form ref={formRef} noValidate onSubmit={handleSave} className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={handleSave}
+          className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[1fr_1fr_auto]"
+        >
           <Input
             name="maxAttempts"
             label="Tentatives avant blocage"
@@ -181,7 +233,13 @@ export const SecurityFirewallPanel: React.FC = () => {
         <CardHeader
           title={loadError ? "Adresses IP surveillées" : `Adresses IP surveillées (${blockedIps.length})`}
           action={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className="h-4 w-4" />} loading={loading} onClick={fetchData}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={loading}
+              onClick={fetchData}
+            >
               Actualiser
             </Button>
           }
@@ -211,8 +269,16 @@ export const SecurityFirewallPanel: React.FC = () => {
           ]}
           empty={
             loadError
-              ? { icon: <AlertTriangle className="h-5 w-5" />, title: "Liste indisponible", text: "La liste des adresses surveillées n'a pas pu être chargée." }
-              : { icon: <ShieldCheck className="h-5 w-5" />, title: "Aucune adresse suspecte", text: "Aucune tentative d'intrusion n'a été détectée." }
+              ? {
+                  icon: <AlertTriangle className="h-5 w-5" />,
+                  title: "Liste indisponible",
+                  text: "La liste des adresses surveillées n'a pas pu être chargée.",
+                }
+              : {
+                  icon: <ShieldCheck className="h-5 w-5" />,
+                  title: "Aucune adresse suspecte",
+                  text: "Aucune tentative d'intrusion n'a été détectée.",
+                }
           }
         />
       </Card>

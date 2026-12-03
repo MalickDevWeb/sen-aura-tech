@@ -17,7 +17,13 @@ export const ClientBookingsTab: React.FC<ClientBookingsTabProps> = ({ myBookings
       key: "pro",
       header: "Technicien",
       primary: true,
-      render: (b) => <CellText icon={<Wrench className="h-4 w-4" />} title={b.proName || "Technicien"} sub={b.proCategory || b.description} />,
+      render: (b) => (
+        <CellText
+          icon={<Wrench className="h-4 w-4" />}
+          title={b.proName || "Technicien"}
+          sub={b.proCategory || b.description}
+        />
+      ),
     },
     {
       key: "date",
@@ -25,7 +31,16 @@ export const ClientBookingsTab: React.FC<ClientBookingsTabProps> = ({ myBookings
       render: (b) => [formatDate(b.date), b.time].filter(Boolean).join(" à ") || "À planifier",
     },
     { key: "place", header: "Lieu", render: (b) => b.address || b.region || "—" },
-    { key: "estimate", header: "Estimation", render: (b) => (b.estimatedFCFA ? <PriceDisplay amountFcfa={b.estimatedFCFA} /> : <span className="text-ink-500">Sur devis</span>) },
+    {
+      key: "estimate",
+      header: "Estimation",
+      render: (b) =>
+        b.estimatedFCFA ? (
+          <PriceDisplay amountFcfa={b.estimatedFCFA} />
+        ) : (
+          <span className="text-ink-500">Sur devis</span>
+        ),
+    },
     { key: "status", header: "Statut", aside: true, render: (b) => <BusinessStatus status={b.status} /> },
   ];
 
@@ -37,7 +52,12 @@ export const ClientBookingsTab: React.FC<ClientBookingsTabProps> = ({ myBookings
         subtitle="Vos demandes d'intervention à domicile ou sur site, et leur avancement."
         actions={
           onNavigate && (
-            <Button variant="secondary" size="sm" icon={<Search className="h-4 w-4" />} onClick={() => onNavigate("marketplace")}>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Search className="h-4 w-4" />}
+              onClick={() => onNavigate("marketplace")}
+            >
               Réserver un pro
             </Button>
           )

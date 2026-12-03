@@ -79,11 +79,16 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
   }, []);
 
   const rate = Number(hourlyRate) || 0;
-  const domains = (ACADEMY_DOMAINS.includes(domain) ? ACADEMY_DOMAINS : [domain, ...ACADEMY_DOMAINS]).map((d) => ({ value: d, label: d }));
-  const change = (name: string, set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    set(e.target.value);
-    clearError(name);
-  };
+  const domains = (ACADEMY_DOMAINS.includes(domain) ? ACADEMY_DOMAINS : [domain, ...ACADEMY_DOMAINS]).map((d) => ({
+    value: d,
+    label: d,
+  }));
+  const change =
+    (name: string, set: (v: string) => void) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      set(e.target.value);
+      clearError(name);
+    };
 
   const onSubmit = (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
@@ -113,7 +118,7 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
         setMessage({ tone: "success", text: "Profil enregistré : il est visible par les apprenants sur l'Academy." });
         onSaved?.();
       },
-      ev.currentTarget
+      ev.currentTarget,
     );
   };
 
@@ -122,7 +127,13 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
       <TabHeader
         title="Profil formateur"
         subtitle="Votre fiche telle que la voient les apprenants sur SEN AURA Academy."
-        actions={status ? <Badge tone={status === "ACTIVE" ? "success" : "warning"}>{status === "ACTIVE" ? "Profil actif" : "En attente de validation"}</Badge> : undefined}
+        actions={
+          status ? (
+            <Badge tone={status === "ACTIVE" ? "success" : "warning"}>
+              {status === "ACTIVE" ? "Profil actif" : "En attente de validation"}
+            </Badge>
+          ) : undefined
+        }
       />
 
       {message && (
@@ -152,18 +163,60 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
                 {errors.avatar && <p className="mt-1.5 text-[12.5px] text-danger-500">{errors.avatar}</p>}
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input label="Nom affiché" name="displayName" required maxLength={80} value={fullName} onChange={change("displayName", setFullName)} error={errors.displayName} />
-                <Input label="Nom de l'académie" name="academyName" maxLength={120} value={academyName} onChange={change("academyName", setAcademyName)} error={errors.academyName} placeholder="Ex. Aminata Sy Academy" />
-                <Select label="Domaine d'enseignement" name="domain" value={domain} onChange={change("domain", setDomain)} options={domains} error={errors.domain} />
-                <ToggleField label="Disponibilité" checked={available} onChange={setAvailable} onText="Accepte de nouveaux apprenants" offText="Sessions complètes" />
+                <Input
+                  label="Nom affiché"
+                  name="displayName"
+                  required
+                  maxLength={80}
+                  value={fullName}
+                  onChange={change("displayName", setFullName)}
+                  error={errors.displayName}
+                />
+                <Input
+                  label="Nom de l'académie"
+                  name="academyName"
+                  maxLength={120}
+                  value={academyName}
+                  onChange={change("academyName", setAcademyName)}
+                  error={errors.academyName}
+                  placeholder="Ex. Aminata Sy Academy"
+                />
+                <Select
+                  label="Domaine d'enseignement"
+                  name="domain"
+                  value={domain}
+                  onChange={change("domain", setDomain)}
+                  options={domains}
+                  error={errors.domain}
+                />
+                <ToggleField
+                  label="Disponibilité"
+                  checked={available}
+                  onChange={setAvailable}
+                  onText="Accepte de nouveaux apprenants"
+                  offText="Sessions complètes"
+                />
               </div>
             </div>
           </FormSection>
 
           <FormSection step={2} title="Coordonnées & tarif">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Select label="Région" name="region" value={region} onChange={change("region", setRegion)} options={(BRAND_CONFIG.regions as string[]).map((r) => ({ value: r, label: r }))} error={errors.region} />
-              <PhoneInput label="WhatsApp apprenants" name="whatsapp" value={phone} onChange={change("whatsapp", setPhone)} error={errors.whatsapp} />
+              <Select
+                label="Région"
+                name="region"
+                value={region}
+                onChange={change("region", setRegion)}
+                options={(BRAND_CONFIG.regions as string[]).map((r) => ({ value: r, label: r }))}
+                error={errors.region}
+              />
+              <PhoneInput
+                label="WhatsApp apprenants"
+                name="whatsapp"
+                value={phone}
+                onChange={change("whatsapp", setPhone)}
+                error={errors.whatsapp}
+              />
               <Input
                 label="Tarif horaire coaching (FCFA)"
                 name="hourlyRateFCFA"
@@ -180,7 +233,16 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
 
           <FormSection step={3} title="Parcours & certifications">
             <div className="space-y-4">
-              <Textarea label="Présentation" name="bio" rows={4} maxLength={2000} value={bio} onChange={change("bio", setBio)} placeholder="Parcours, diplômes, méthode pédagogique…" error={errors.bio} />
+              <Textarea
+                label="Présentation"
+                name="bio"
+                rows={4}
+                maxLength={2000}
+                value={bio}
+                onChange={change("bio", setBio)}
+                placeholder="Parcours, diplômes, méthode pédagogique…"
+                error={errors.bio}
+              />
               <div>
                 <TagListInput
                   label="Certifications & habilitations"
@@ -192,7 +254,9 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
                   placeholder="Ex. Cisco CCNA, Habilitation BR"
                   icon={<Award className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
-                {errors.certifications && <p className="mt-1.5 text-[12.5px] text-danger-500">{errors.certifications}</p>}
+                {errors.certifications && (
+                  <p className="mt-1.5 text-[12.5px] text-danger-500">{errors.certifications}</p>
+                )}
               </div>
             </div>
           </FormSection>
@@ -204,7 +268,12 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
             <div className="flex items-start gap-3">
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatar} alt={fullName} className="h-14 w-14 shrink-0 rounded-2xl object-cover" referrerPolicy="no-referrer" />
+                <img
+                  src={avatar}
+                  alt={fullName}
+                  className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                  referrerPolicy="no-referrer"
+                />
               ) : (
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-50 text-navy-700">
                   <User className="h-6 w-6" />
@@ -231,7 +300,9 @@ export const FormateurProfileEditor: React.FC<FormateurProfileEditorProps> = ({ 
             )}
             <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-3">
               <Badge tone={available ? "success" : "neutral"}>{available ? "Disponible" : "Complet"}</Badge>
-              {rate > 0 && <span className="text-[13.5px] font-bold text-navy-900">{formatCurrency(rate, currency)} / h</span>}
+              {rate > 0 && (
+                <span className="text-[13.5px] font-bold text-navy-900">{formatCurrency(rate, currency)} / h</span>
+              )}
             </div>
           </Card>
         </aside>

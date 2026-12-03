@@ -100,7 +100,14 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
       {rows.map((c) => (
         <Card as="li" key={c.id} padding="sm" className="flex gap-4">
           {c.cover ? (
-            <Image src={c.cover} alt="" width={96} height={96} unoptimized className="h-24 w-24 shrink-0 rounded-xl object-cover" />
+            <Image
+              src={c.cover}
+              alt=""
+              width={96}
+              height={96}
+              unoptimized
+              className="h-24 w-24 shrink-0 rounded-xl object-cover"
+            />
           ) : (
             <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
               <GraduationCap className="h-8 w-8" aria-hidden="true" />
@@ -112,15 +119,27 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
               {c.pendingPayment && <Badge tone="warning">Paiement en attente</Badge>}
             </div>
             <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-navy-900">{c.title}</h3>
-            {c.instructorName && <p className="mt-0.5 truncate text-[12.5px] text-ink-600">Formateur : {c.instructorName}</p>}
+            {c.instructorName && (
+              <p className="mt-0.5 truncate text-[12.5px] text-ink-600">Formateur : {c.instructorName}</p>
+            )}
             {c.progress !== null && (
               <div className="mt-2">
                 <div className="flex justify-between text-[12px] text-ink-600">
                   <span>Progression</span>
                   <span className="font-semibold text-navy-900">{c.progress} %</span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={c.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progression ${c.title}`}>
-                  <div className={`h-full rounded-full ${c.progress >= 100 ? "bg-success-500" : "bg-gold-500"}`} style={{ width: `${c.progress}%` }} />
+                <div
+                  className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"
+                  role="progressbar"
+                  aria-valuenow={c.progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`Progression ${c.title}`}
+                >
+                  <div
+                    className={`h-full rounded-full ${c.progress >= 100 ? "bg-success-500" : "bg-gold-500"}`}
+                    style={{ width: `${c.progress}%` }}
+                  />
                 </div>
               </div>
             )}
@@ -131,7 +150,13 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
               </p>
             )}
             {onOpenCourse && (
-              <Button size="sm" variant="ghost" className="-ml-4 mt-auto self-start" icon={<PlayCircle className="h-4 w-4" />} onClick={() => onOpenCourse(c.id)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="-ml-4 mt-auto self-start"
+                icon={<PlayCircle className="h-4 w-4" />}
+                onClick={() => onOpenCourse(c.id)}
+              >
                 Continuer
               </Button>
             )}

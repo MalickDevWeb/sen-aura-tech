@@ -26,7 +26,11 @@ export const HomeMobileHighlights: React.FC<HomeMobileHighlightsProps> = ({ stat
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     // Même nettoyage que la recherche de l'en-tête : texte brut, 100 caractères max
-    const clean = query.replace(/[<>\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+    const clean = query
+      .replace(/[<>\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 100);
     if (!clean) return;
     onNavigate(routeSearch(clean));
   };
@@ -34,7 +38,10 @@ export const HomeMobileHighlights: React.FC<HomeMobileHighlightsProps> = ({ stat
   return (
     <div className="lg:hidden mx-auto max-w-[640px] px-4 pt-4 sm:px-6">
       <form onSubmit={submit} role="search" className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400"
+          aria-hidden="true"
+        />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -51,7 +58,10 @@ export const HomeMobileHighlights: React.FC<HomeMobileHighlightsProps> = ({ stat
           {shown.map((s) => {
             const Icon = STAT_ICONS[s.icon];
             return (
-              <li key={s.label} className="flex flex-col items-center rounded-2xl border border-ink-100 bg-white px-2 py-3 text-center shadow-card">
+              <li
+                key={s.label}
+                className="flex flex-col items-center rounded-2xl border border-ink-100 bg-white px-2 py-3 text-center shadow-card"
+              >
                 <Icon className="h-5 w-5 text-navy-900" strokeWidth={ICON_STROKE} aria-hidden="true" />
                 <span className="mt-1 text-[18px] font-extrabold leading-tight text-navy-900">{s.value}</span>
                 <span className="text-[11.5px] leading-tight text-ink-600">{s.label}</span>

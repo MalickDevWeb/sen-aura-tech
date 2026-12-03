@@ -76,11 +76,7 @@ export class SecurityPinService {
    * Vérifie rigoureusement l'unicité du numéro de téléphone et de l'email
    * à travers 3 couches : Cache Local, Base Cloud Firestore et Base Neon PostgreSQL.
    */
-  static async checkUniqueness(params: {
-    phone: string;
-    email?: string;
-    excludePhone?: string;
-  }): Promise<{
+  static async checkUniqueness(params: { phone: string; email?: string; excludePhone?: string }): Promise<{
     available: boolean;
     isPhoneTaken: boolean;
     isEmailTaken: boolean;
@@ -111,7 +107,8 @@ export class SecurityPinService {
         available: false,
         isPhoneTaken: true,
         isEmailTaken: false,
-        error: "Ce numéro de téléphone est déjà associé à un compte existant. Veuillez vous connecter ou réinitialiser votre code PIN.",
+        error:
+          "Ce numéro de téléphone est déjà associé à un compte existant. Veuillez vous connecter ou réinitialiser votre code PIN.",
       };
     }
 
@@ -196,7 +193,7 @@ export class SecurityPinService {
       console.log(
         `%c[NOTIFICATION: APPLICATION RECEIVED]%c Confirmation of receipt sent to Pro: Application received for ${params.fullName.trim() || cleanPhone} (+221 ${cleanPhone}) - Role: ${params.role}. Status: 'PENDING'. Under review by SEN AURA TECH Admin.`,
         "background: #f59e0b; color: #000; font-weight: bold; padding: 2px 6px; border-radius: 4px;",
-        "color: #f59e0b; font-weight: bold;"
+        "color: #f59e0b; font-weight: bold;",
       );
     }
 
@@ -281,8 +278,8 @@ export class SecurityPinService {
       params.role === "FORMATEUR"
         ? "Formateur Academy"
         : params.role === "VENDEUR"
-        ? "Boutique & Vendeur"
-        : "Prestataire Pro";
+          ? "Boutique & Vendeur"
+          : "Prestataire Pro";
 
     // 1. Statut enregistré par le serveur (PUT /api/admin/users/:phone/status) : rien n'est notifié sinon.
     const res = await adminApi.setUserStatus(cleanPhone, params.status);
@@ -332,7 +329,10 @@ export class SecurityPinService {
   /**
    * Authentifie un utilisateur avec son numéro et son Code PIN secret
    */
-  static async authenticate(phone: string, pin: string): Promise<{
+  static async authenticate(
+    phone: string,
+    pin: string,
+  ): Promise<{
     success: boolean;
     error?: string;
     account?: UserAccountSecurity;
@@ -371,19 +371,16 @@ export class SecurityPinService {
     // Le serveur vérifie l'ancien PIN (avec la même protection anti-force brute que la connexion).
     void phone;
     const res = await authApi.updatePin(oldPin, newPin);
-    return res.ok ? { success: true } : { success: false, error: res.error || "Erreur lors de la mise à jour du code PIN." };
+    return res.ok
+      ? { success: true }
+      : { success: false, error: res.error || "Erreur lors de la mise à jour du code PIN." };
   }
 
   /**
    * Réinitialisation Administrative d'un Code PIN (Suite à demande WhatsApp)
-  * Génère un nouveau PIN et le réinitialise via le serveur administrateur.
+   * Génère un nouveau PIN et le réinitialise via le serveur administrateur.
    */
-  static async adminResetPin(params: {
-    phone: string;
-    newPin?: string;
-    fullName?: string;
-    role?: UserRole;
-  }): Promise<{
+  static async adminResetPin(params: { phone: string; newPin?: string; fullName?: string; role?: UserRole }): Promise<{
     success: boolean;
     newPin: string;
     account: UserAccountSecurity;
@@ -403,6 +400,11 @@ export class SecurityPinService {
     const res = await adminApi.resetPin({ phone: cleanPhone, newPin: params.newPin || undefined });
     return res.ok && res.data?.account && res.data.newPin
       ? { success: true, newPin: res.data.newPin, account: fromServerAccount(res.data.account) }
-      : { success: false, newPin: "", account: {} as UserAccountSecurity, error: res.error || "Réinitialisation impossible." };
+      : {
+          success: false,
+          newPin: "",
+          account: {} as UserAccountSecurity,
+          error: res.error || "Réinitialisation impossible.",
+        };
   }
 }

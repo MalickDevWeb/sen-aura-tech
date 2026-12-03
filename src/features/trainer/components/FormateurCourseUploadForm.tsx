@@ -40,29 +40,44 @@ const COURSE_CATEGORIES = [
 
 const LEVELS: string[] = [...COURSE_LEVELS];
 
-export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps> = ({ onCourseCreated, onCancel, currency = "FCFA", course }) => {
+export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps> = ({
+  onCourseCreated,
+  onCancel,
+  currency = "FCFA",
+  course,
+}) => {
   const editing = !!course?.id;
   const initialVideo = courseVideo(course);
   const initialCover = courseCover(course);
 
   const [mediaType, setMediaType] = useState<"image" | "video">(initialVideo && !initialCover ? "video" : "image");
-  const [mainMediaUrl, setMainMediaUrl] = useState<string>((initialVideo && !initialCover ? initialVideo : initialCover) || "");
-  const [attachments, setAttachments] = useState<string[]>(Array.isArray(course?.attachmentImages) ? course.attachmentImages.slice(0, 3) : []);
+  const [mainMediaUrl, setMainMediaUrl] = useState<string>(
+    (initialVideo && !initialCover ? initialVideo : initialCover) || "",
+  );
+  const [attachments, setAttachments] = useState<string[]>(
+    Array.isArray(course?.attachmentImages) ? course.attachmentImages.slice(0, 3) : [],
+  );
   const [title, setTitle] = useState<string>(course?.title || "");
   const [category, setCategory] = useState<string>(course?.category || COURSE_CATEGORIES[0]);
   const [level, setLevel] = useState<string>(course?.level || LEVELS[0]);
   const [duration, setDuration] = useState<string>(course?.duration || "");
   const [price, setPrice] = useState<string>(course ? String(coursePrice(course)) : "");
   const [description, setDescription] = useState<string>(course?.description || "");
-  const [curriculum, setCurriculum] = useState<string[]>(Array.isArray(course?.curriculum) ? course.curriculum.map(String) : []);
+  const [curriculum, setCurriculum] = useState<string[]>(
+    Array.isArray(course?.curriculum) ? course.curriculum.map(String) : [],
+  );
   const [status, setStatus] = useState<string>(course?.status === "BROUILLON" ? "BROUILLON" : "PUBLIE");
 
   const { errors, submit, clearError, setServerErrors } = useValidatedForm(courseCreateSchema);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [publish, setPublish] = useState<{ open: boolean; status: PublishStatus; error?: string }>({ open: false, status: "publishing" });
+  const [publish, setPublish] = useState<{ open: boolean; status: PublishStatus; error?: string }>({
+    open: false,
+    status: "publishing",
+  });
 
-  const withCurrent = (list: string[], v: string) => (list.includes(v) ? list : [v, ...list]).map((x) => ({ value: x, label: x }));
+  const withCurrent = (list: string[], v: string) =>
+    (list.includes(v) ? list : [v, ...list]).map((x) => ({ value: x, label: x }));
 
   const reset = () => {
     setMainMediaUrl("");
@@ -109,15 +124,17 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
         onCourseCreated(normalizeCourse(r.data.course));
         if (!editing) setPublish({ open: true, status: "success" });
       },
-      ev.currentTarget
+      ev.currentTarget,
     );
   };
 
   const fieldError = (name: string) => errors[name] || undefined;
-  const change = (name: string, set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    set(e.target.value);
-    clearError(name);
-  };
+  const change =
+    (name: string, set: (v: string) => void) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      set(e.target.value);
+      clearError(name);
+    };
 
   const previewPrice = Number(price) || 0;
 
@@ -144,8 +161,22 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
                 placeholder="Ex. Dimensionnement d'une installation solaire autonome"
                 error={fieldError("title")}
               />
-              <Select label="Pôle / spécialité" name="category" value={category} onChange={change("category", setCategory)} options={withCurrent(COURSE_CATEGORIES, category)} error={fieldError("category")} />
-              <Select label="Niveau" name="level" value={level} onChange={change("level", setLevel)} options={withCurrent(LEVELS, level)} error={fieldError("level")} />
+              <Select
+                label="Pôle / spécialité"
+                name="category"
+                value={category}
+                onChange={change("category", setCategory)}
+                options={withCurrent(COURSE_CATEGORIES, category)}
+                error={fieldError("category")}
+              />
+              <Select
+                label="Niveau"
+                name="level"
+                value={level}
+                onChange={change("level", setLevel)}
+                options={withCurrent(LEVELS, level)}
+                error={fieldError("level")}
+              />
               <Textarea
                 className="sm:col-span-2"
                 label="Programme & objectifs"
@@ -167,7 +198,9 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
                   }}
                   placeholder="Ex. Dimensionner les panneaux"
                 />
-                {fieldError("curriculum") && <p className="mt-1.5 text-[12.5px] text-danger-500">{fieldError("curriculum")}</p>}
+                {fieldError("curriculum") && (
+                  <p className="mt-1.5 text-[12.5px] text-danger-500">{fieldError("curriculum")}</p>
+                )}
               </div>
             </div>
           </FormSection>
@@ -197,13 +230,22 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
               folder="sen_aura_academy_courses"
               acceptedTypes={mediaType}
               maxSizeMB={mediaType === "video" ? 50 : 10}
-              label={mediaType === "video" ? "Glissez-déposez la vidéo de présentation" : "Glissez-déposez la bannière du cours"}
+              label={
+                mediaType === "video"
+                  ? "Glissez-déposez la vidéo de présentation"
+                  : "Glissez-déposez la bannière du cours"
+              }
             />
-            {fieldError("mainMediaUrl") && <p className="mt-2 text-[12.5px] text-danger-500">{fieldError("mainMediaUrl")}</p>}
-            {fieldError("attachmentImages") && <p className="mt-2 text-[12.5px] text-danger-500">{fieldError("attachmentImages")}</p>}
+            {fieldError("mainMediaUrl") && (
+              <p className="mt-2 text-[12.5px] text-danger-500">{fieldError("mainMediaUrl")}</p>
+            )}
+            {fieldError("attachmentImages") && (
+              <p className="mt-2 text-[12.5px] text-danger-500">{fieldError("attachmentImages")}</p>
+            )}
 
             <p className="mb-2 mt-5 text-[13px] font-semibold text-navy-900">
-              Supports complémentaires <span className="font-normal text-ink-500">({attachments.filter(Boolean).length}/3)</span>
+              Supports complémentaires{" "}
+              <span className="font-normal text-ink-500">({attachments.filter(Boolean).length}/3)</span>
             </p>
             <div className="grid max-w-md grid-cols-3 gap-3">
               {[0, 1, 2].map((i) => (
@@ -229,7 +271,16 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
 
           <FormSection step={3} title="Durée & tarif">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Input label="Durée" name="duration" required maxLength={40} value={duration} onChange={change("duration", setDuration)} placeholder="Ex. 25 heures" error={fieldError("duration")} />
+              <Input
+                label="Durée"
+                name="duration"
+                required
+                maxLength={40}
+                value={duration}
+                onChange={change("duration", setDuration)}
+                placeholder="Ex. 25 heures"
+                error={fieldError("duration")}
+              />
               <Input
                 label="Frais d'inscription (FCFA)"
                 name="priceFCFA"
@@ -285,7 +336,9 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   {duration || "—"}
                 </span>
-                <span className="text-[16px] font-extrabold text-navy-900">{price === "" ? "—" : previewPrice === 0 ? "Gratuit" : formatCurrency(previewPrice, currency)}</span>
+                <span className="text-[16px] font-extrabold text-navy-900">
+                  {price === "" ? "—" : previewPrice === 0 ? "Gratuit" : formatCurrency(previewPrice, currency)}
+                </span>
               </div>
             </div>
           </Card>
@@ -298,8 +351,17 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
             Annuler
           </Button>
         )}
-        <Button type="submit" variant="secondary" loading={saving} icon={editing ? <Send className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}>
-          {editing ? "Enregistrer les modifications" : status === "PUBLIE" ? "Publier la formation" : "Enregistrer le brouillon"}
+        <Button
+          type="submit"
+          variant="secondary"
+          loading={saving}
+          icon={editing ? <Send className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}
+        >
+          {editing
+            ? "Enregistrer les modifications"
+            : status === "PUBLIE"
+              ? "Publier la formation"
+              : "Enregistrer le brouillon"}
         </Button>
       </div>
 
@@ -313,7 +375,14 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
             setPublish({ open: false, status: "publishing" });
             if (done) reset();
           }}
-          productData={{ title: title.trim() || "Nouvelle formation", category, priceFCFA: Number(price), mainMediaUrl, mediaType, type: "course" }}
+          productData={{
+            title: title.trim() || "Nouvelle formation",
+            category,
+            priceFCFA: Number(price),
+            mainMediaUrl,
+            mediaType,
+            type: "course",
+          }}
           viewLabel="Voir mes formations"
           onViewProduct={() => {
             setPublish({ open: false, status: "publishing" });

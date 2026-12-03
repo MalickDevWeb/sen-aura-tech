@@ -14,10 +14,16 @@ interface PrivateLayoutProps {
  * est le DashboardLayout partagé (src/shared/layouts), rendu par la page du tableau de bord
  * qui connaît le rôle et son menu ; ici on ne fait que fournir les services du shell.
  */
-export const PrivateLayout: React.FC<PrivateLayoutProps> = ({ onNavigateToPublic, currency, setCurrency, onOpenAiDrawer, children }) => {
+export const PrivateLayout: React.FC<PrivateLayoutProps> = ({
+  onNavigateToPublic,
+  currency,
+  setCurrency,
+  onOpenAiDrawer,
+  children,
+}) => {
   const shell = useMemo(
     () => ({ onNavigateToPublic, currency, setCurrency, onOpenAiDrawer }),
-    [onNavigateToPublic, currency, setCurrency, onOpenAiDrawer]
+    [onNavigateToPublic, currency, setCurrency, onOpenAiDrawer],
   );
 
   return (

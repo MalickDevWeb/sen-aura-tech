@@ -34,13 +34,18 @@ export function fieldSchema(def: FieldDef): z.ZodTypeAny | null {
     case "image":
       return optional(link(label));
     case "number": {
-      let n = z.coerce.number({ message: `${label} doit être un nombre.` }).refine(Number.isFinite, `${label} doit être un nombre.`);
+      let n = z.coerce
+        .number({ message: `${label} doit être un nombre.` })
+        .refine(Number.isFinite, `${label} doit être un nombre.`);
       if (def.min !== undefined) n = n.refine((v) => v >= def.min!, `${label} : minimum ${def.min}.`);
       if (def.max !== undefined) n = n.refine((v) => v <= def.max!, `${label} : maximum ${def.max}.`);
       return n;
     }
     case "list":
-      return z.array(shortText(label, { min: 1, max: 120 })).max(100, `${label} : 100 éléments maximum.`).optional();
+      return z
+        .array(shortText(label, { min: 1, max: 120 }))
+        .max(100, `${label} : 100 éléments maximum.`)
+        .optional();
     default:
       return null;
   }
@@ -78,7 +83,12 @@ export function configIssues(config: unknown, sections: SectionDef[]): ConfigIss
         (Array.isArray(items) ? items : []).forEach((item, i) => {
           for (const def of group.collection!.fields) {
             const err = fieldError(def, getAt(item, def.path));
-            if (err) issues.push({ sectionId: section.id, label: `${group.collection!.itemName} n° ${i + 1} — ${def.label}`, message: err });
+            if (err)
+              issues.push({
+                sectionId: section.id,
+                label: `${group.collection!.itemName} n° ${i + 1} — ${def.label}`,
+                message: err,
+              });
           }
         });
       }

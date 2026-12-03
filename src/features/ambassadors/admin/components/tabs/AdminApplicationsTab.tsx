@@ -15,7 +15,13 @@ interface AdminApplicationsTabProps {
 type Filter = "ALL" | "EN_ATTENTE" | "VALIDE" | "REFUSE";
 
 /** Candidatures au programme : filtre par statut, recherche, validation / refus. */
-export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({ applications, isLoading, onDetails, onValidate, onReject }) => {
+export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
+  applications,
+  isLoading,
+  onDetails,
+  onValidate,
+  onReject,
+}) => {
   const [filter, setFilter] = useState<Filter>("EN_ATTENTE");
   const [query, setQuery] = useState("");
   const count = (s: Filter) => (s === "ALL" ? applications.length : applications.filter((a) => a.status === s).length);
@@ -24,7 +30,13 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({ appl
     const q = query.trim().toLowerCase();
     return applications
       .filter((a) => filter === "ALL" || a.status === filter)
-      .filter((a) => !q || [a.fullName, a.phone, a.email, a.city, a.profession, a.ambassadorCode].some((v) => v?.toLowerCase().includes(q)));
+      .filter(
+        (a) =>
+          !q ||
+          [a.fullName, a.phone, a.email, a.city, a.profession, a.ambassadorCode].some((v) =>
+            v?.toLowerCase().includes(q),
+          ),
+      );
   }, [applications, filter, query]);
 
   return (
@@ -47,7 +59,13 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({ appl
         <EmptyState
           icon={<Users className="h-5 w-5" />}
           title={isLoading ? "Chargement des candidatures…" : "Aucune candidature"}
-          text={isLoading ? undefined : filter === "EN_ATTENTE" && !query ? "Toutes les candidatures ont été traitées." : "Modifiez le filtre ou la recherche."}
+          text={
+            isLoading
+              ? undefined
+              : filter === "EN_ATTENTE" && !query
+                ? "Toutes les candidatures ont été traitées."
+                : "Modifiez le filtre ou la recherche."
+          }
         />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -72,7 +90,9 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({ appl
                   <span className="truncate">{app.email}</span>
                 </li>
               </ul>
-              {app.motivation && <p className="mt-3 line-clamp-2 text-[13px] italic text-ink-600">« {app.motivation} »</p>}
+              {app.motivation && (
+                <p className="mt-3 line-clamp-2 text-[13px] italic text-ink-600">« {app.motivation} »</p>
+              )}
               {app.status === "VALIDE" && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {app.ambassadorCode && <Badge tone="navy">{app.ambassadorCode}</Badge>}
@@ -82,31 +102,31 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({ appl
                 </div>
               )}
               <div className="mt-auto pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
-                <Button size="sm" variant="ghost" onClick={() => onDetails(app)} icon={<Eye className="h-4 w-4" />}>
-                  Dossier
-                </Button>
-                {app.status === "EN_ATTENTE" && (
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => onReject(app)}>
-                      Refuser
-                    </Button>
-                    <Button size="sm" onClick={() => onValidate(app)}>
-                      Valider
-                    </Button>
-                  </div>
-                )}
-                {app.status === "VALIDE" && (
-                  <a
-                    href={`https://wa.me/${app.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${app.fullName}, votre compte ambassadeur SEN AURA TECH est actif. Bienvenue dans le réseau !`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonClass("soft", "sm")}
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
-                  </a>
-                )}
-              </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
+                  <Button size="sm" variant="ghost" onClick={() => onDetails(app)} icon={<Eye className="h-4 w-4" />}>
+                    Dossier
+                  </Button>
+                  {app.status === "EN_ATTENTE" && (
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => onReject(app)}>
+                        Refuser
+                      </Button>
+                      <Button size="sm" onClick={() => onValidate(app)}>
+                        Valider
+                      </Button>
+                    </div>
+                  )}
+                  {app.status === "VALIDE" && (
+                    <a
+                      href={`https://wa.me/${app.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${app.fullName}, votre compte ambassadeur SEN AURA TECH est actif. Bienvenue dans le réseau !`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonClass("soft", "sm")}
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
+                    </a>
+                  )}
+                </div>
               </div>
             </Card>
           ))}

@@ -72,7 +72,12 @@ export interface RoleMenuConfig {
 
 export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
   CLIENT: {
-    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "quotes", label: "Devis" }, { id: "orders", label: "Commandes" }, { id: "courses", label: "Formations" }],
+    mobileTabs: [
+      { id: "overview", label: "Accueil" },
+      { id: "quotes", label: "Devis" },
+      { id: "orders", label: "Commandes" },
+      { id: "courses", label: "Formations" },
+    ],
     spaceLabel: "Espace Client",
     roleLabel: "Client",
     items: [
@@ -92,7 +97,12 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   PROFESSIONAL: {
-    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "missions", label: "Demandes" }, { id: "active", label: "En cours" }, { id: "payouts", label: "Portefeuille" }],
+    mobileTabs: [
+      { id: "overview", label: "Accueil" },
+      { id: "missions", label: "Demandes" },
+      { id: "active", label: "En cours" },
+      { id: "payouts", label: "Portefeuille" },
+    ],
     spaceLabel: "Espace Prestataire Pro",
     roleLabel: "Prestataire Pro",
     items: [
@@ -107,7 +117,12 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   FORMATEUR: {
-    mobileTabs: [{ id: "courses", label: "Formations" }, { id: "students", label: "Inscrits" }, { id: "assignments", label: "Publier" }, { id: "earnings", label: "Honoraires" }],
+    mobileTabs: [
+      { id: "courses", label: "Formations" },
+      { id: "students", label: "Inscrits" },
+      { id: "assignments", label: "Publier" },
+      { id: "earnings", label: "Honoraires" },
+    ],
     spaceLabel: "Espace Formateur Academy",
     roleLabel: "Formateur",
     items: [
@@ -120,7 +135,12 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   VENDEUR: {
-    mobileTabs: [{ id: "stock", label: "Produits" }, { id: "orders", label: "Commandes" }, { id: "analytics", label: "Ventes" }, { id: "profile", label: "Boutique" }],
+    mobileTabs: [
+      { id: "stock", label: "Produits" },
+      { id: "orders", label: "Commandes" },
+      { id: "analytics", label: "Ventes" },
+      { id: "profile", label: "Boutique" },
+    ],
     spaceLabel: "Espace Vendeur",
     roleLabel: "Vendeur",
     items: [
@@ -133,7 +153,12 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   ADMIN: {
-    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "quotes", label: "Devis" }, { id: "users", label: "Comptes" }, { id: "support", label: "Support" }],
+    mobileTabs: [
+      { id: "overview", label: "Accueil" },
+      { id: "quotes", label: "Devis" },
+      { id: "users", label: "Comptes" },
+      { id: "support", label: "Support" },
+    ],
     spaceLabel: "Administration",
     roleLabel: "Administrateur",
     items: [
@@ -155,7 +180,12 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   AMBASSADOR: {
-    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "prospects", label: "Prospects" }, { id: "commissions", label: "Commissions" }, { id: "profile", label: "QR code" }],
+    mobileTabs: [
+      { id: "overview", label: "Accueil" },
+      { id: "prospects", label: "Prospects" },
+      { id: "commissions", label: "Commissions" },
+      { id: "profile", label: "QR code" },
+    ],
     spaceLabel: "Espace Ambassadeur",
     roleLabel: "Ambassadeur",
     items: [
@@ -176,7 +206,10 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
 };
 
 /** Ajoute des compteurs (données réelles) aux entrées ; 0 / undefined = pas de badge. */
-export function withBadges(items: DashboardMenuItem[], badges: Record<string, number | undefined>): DashboardMenuItem[] {
+export function withBadges(
+  items: DashboardMenuItem[],
+  badges: Record<string, number | undefined>,
+): DashboardMenuItem[] {
   return items.map((item) => {
     const n = badges[item.id];
     return n ? { ...item, badge: n } : item;
@@ -185,7 +218,12 @@ export function withBadges(items: DashboardMenuItem[], badges: Record<string, nu
 
 /** Espace Partenaire (compte relié à une fiche partenaire) — ouvert depuis le sélecteur d'espace ou le menu Client. */
 export const PARTNER_MENU: RoleMenuConfig = {
-  mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "projects", label: "Projets" }, { id: "payouts", label: "Commissions" }, { id: "badge", label: "Badge" }],
+  mobileTabs: [
+    { id: "overview", label: "Accueil" },
+    { id: "projects", label: "Projets" },
+    { id: "payouts", label: "Commissions" },
+    { id: "badge", label: "Badge" },
+  ],
   spaceLabel: "Espace Partenaire",
   roleLabel: "Partenaire officiel",
   items: [
@@ -199,4 +237,8 @@ export const PARTNER_MENU: RoleMenuConfig = {
 };
 
 /** Raccourci ajouté au menu Client d'un compte partenaire */
-export const PARTNER_SHORTCUT: DashboardMenuItem = { id: "action:partner", label: "Espace partenaire", icon: Handshake };
+export const PARTNER_SHORTCUT: DashboardMenuItem = {
+  id: "action:partner",
+  label: "Espace partenaire",
+  icon: Handshake,
+};

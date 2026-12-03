@@ -55,7 +55,10 @@ export const DemoAccountsPanel: React.FC<DemoAccountsPanelProps> = ({ onPick, di
   );
 
   return (
-    <section aria-labelledby="demo-accounts-title" className="mt-6 rounded-2xl border border-dashed border-gold-300 bg-gold-50 p-4">
+    <section
+      aria-labelledby="demo-accounts-title"
+      className="mt-6 rounded-2xl border border-dashed border-gold-300 bg-gold-50 p-4"
+    >
       <h3 id="demo-accounts-title" className="flex items-center gap-2 text-[13.5px] font-bold text-navy-900">
         <FlaskConical className="h-4 w-4 text-gold-700" aria-hidden="true" />
         Comptes de démonstration
@@ -66,7 +69,9 @@ export const DemoAccountsPanel: React.FC<DemoAccountsPanelProps> = ({ onPick, di
       {renderGroup("principal")}
       {accounts.some((a) => a.group === "attente") && (
         <>
-          <p className="mb-2 mt-3 text-[12px] font-semibold text-ink-600">Comptes en attente de validation (à valider depuis l'espace admin)</p>
+          <p className="mb-2 mt-3 text-[12px] font-semibold text-ink-600">
+            Comptes en attente de validation (à valider depuis l'espace admin)
+          </p>
           {renderGroup("attente")}
         </>
       )}

@@ -114,7 +114,10 @@ export const CustomDialog: React.FC<CustomDialogProps> = ({
       size="sm"
       title={
         <span className="flex items-center gap-2">
-          <Icon className={`h-5 w-5 ${danger ? "text-danger-500" : type === "alert" ? "text-success-500" : "text-navy-700"}`} aria-hidden="true" />
+          <Icon
+            className={`h-5 w-5 ${danger ? "text-danger-500" : type === "alert" ? "text-success-500" : "text-navy-700"}`}
+            aria-hidden="true"
+          />
           {title}
         </span>
       }
@@ -167,7 +170,9 @@ export function useDialog() {
 
   const { resolve: _resolve, ...props } = state;
 
-  const dialog = <CustomDialog {...props} onConfirm={(value) => settle(value ?? "")} onCancel={() => settle(undefined)} />;
+  const dialog = (
+    <CustomDialog {...props} onConfirm={(value) => settle(value ?? "")} onCancel={() => settle(undefined)} />
+  );
 
   return { openDialog, dialog };
 }

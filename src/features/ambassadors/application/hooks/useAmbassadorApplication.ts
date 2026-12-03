@@ -11,10 +11,29 @@ import { validate } from "@/shared/validation";
 export const APPLICATION_STEPS = ["Identité", "Expérience", "Réseau", "Motivation"] as const;
 
 const INITIAL_FORM = {
-  firstName: "", lastName: "", email: "", phone: "", country: "Sénégal", city: "Dakar", termsAccepted: false,
-  profession: "", experience: "", skills: [] as string[], cvUrl: "", linkedinUrl: "", portfolioUrl: "", githubUrl: "", avatarUrl: "",
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  country: "Sénégal",
+  city: "Dakar",
+  termsAccepted: false,
+  profession: "",
+  experience: "",
+  skills: [] as string[],
+  cvUrl: "",
+  linkedinUrl: "",
+  portfolioUrl: "",
+  githubUrl: "",
+  avatarUrl: "",
   contactDomains: [] as string[],
-  tiktok: "", instagram: "", facebook: "", linkedin: "", youtube: "", whatsapp: "", motivation: "",
+  tiktok: "",
+  instagram: "",
+  facebook: "",
+  linkedin: "",
+  youtube: "",
+  whatsapp: "",
+  motivation: "",
 };
 
 export type ApplicationForm = typeof INITIAL_FORM;
@@ -22,7 +41,9 @@ export type ApplicationErrors = Partial<Record<keyof ApplicationForm, string>>;
 
 /** Schéma de chaque étape : sous-ensemble du schéma du formulaire (mêmes briques que l'API). */
 const STEP_SCHEMAS = APPLICATION_STEP_FIELDS.map((fields) =>
-  ambassadorApplicationFormSchema.pick(Object.fromEntries(fields.map((f) => [f, true])) as Record<(typeof fields)[number], true>)
+  ambassadorApplicationFormSchema.pick(
+    Object.fromEntries(fields.map((f) => [f, true])) as Record<(typeof fields)[number], true>,
+  ),
 );
 
 /** Erreur de l'API (champ du corps) → champ du formulaire. */
@@ -43,7 +64,9 @@ function stepOf(field: keyof ApplicationForm): number {
 function focusField(name: string) {
   setTimeout(() => {
     const sel = `[name="${CSS.escape(name)}"]`;
-    (document.querySelector<HTMLElement>(`[role="dialog"] ${sel}`) ?? document.querySelector<HTMLElement>(sel))?.focus();
+    (
+      document.querySelector<HTMLElement>(`[role="dialog"] ${sel}`) ?? document.querySelector<HTMLElement>(sel)
+    )?.focus();
   }, 0);
 }
 
@@ -78,16 +101,24 @@ export const useAmbassadorApplication = (onSuccess?: (app: AmbassadorApplication
 
   const handleDomainToggle = (domainId: string) => {
     const exists = formData.contactDomains.includes(domainId);
-    update("contactDomains", exists ? formData.contactDomains.filter((d) => d !== domainId) : [...formData.contactDomains, domainId]);
+    update(
+      "contactDomains",
+      exists ? formData.contactDomains.filter((d) => d !== domainId) : [...formData.contactDomains, domainId],
+    );
   };
 
   const handleAddSkill = () => {
     const skill = skillInput.trim();
-    if (skill && !formData.skills.includes(skill) && formData.skills.length < 15) update("skills", [...formData.skills, skill]);
+    if (skill && !formData.skills.includes(skill) && formData.skills.length < 15)
+      update("skills", [...formData.skills, skill]);
     setSkillInput("");
   };
 
-  const handleRemoveSkill = (skill: string) => update("skills", formData.skills.filter((s) => s !== skill));
+  const handleRemoveSkill = (skill: string) =>
+    update(
+      "skills",
+      formData.skills.filter((s) => s !== skill),
+    );
 
   const reset = () => {
     setStep(1);
@@ -125,7 +156,14 @@ export const useAmbassadorApplication = (onSuccess?: (app: AmbassadorApplication
     }
 
     const phone = formData.phone.trim();
-    const social = { tiktok: formData.tiktok, instagram: formData.instagram, facebook: formData.facebook, linkedin: formData.linkedin, youtube: formData.youtube, whatsapp: formData.whatsapp || phone };
+    const social = {
+      tiktok: formData.tiktok,
+      instagram: formData.instagram,
+      facebook: formData.facebook,
+      linkedin: formData.linkedin,
+      youtube: formData.youtube,
+      whatsapp: formData.whatsapp || phone,
+    };
     const payload = {
       fullName: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
       email: formData.email,
@@ -159,13 +197,28 @@ export const useAmbassadorApplication = (onSuccess?: (app: AmbassadorApplication
     }
     if (res.status === 400 && res.data?.fieldErrors) return showFieldErrors(res.data.fieldErrors);
     setSubmitError(
-      res.status === 0 ? "Connexion au serveur impossible. Veuillez réessayer dans un instant." : res.error || "Votre candidature n'a pas pu être enregistrée. Vérifiez vos informations et réessayez."
+      res.status === 0
+        ? "Connexion au serveur impossible. Veuillez réessayer dans un instant."
+        : res.error || "Votre candidature n'a pas pu être enregistrée. Vérifiez vos informations et réessayez.",
     );
   };
 
   return {
-    step, goNext, goBack, isSubmitting, submittedApp, submitError,
-    formData, update, errors, skillInput, setSkillInput,
-    handleDomainToggle, handleAddSkill, handleRemoveSkill, handleSubmit, reset,
+    step,
+    goNext,
+    goBack,
+    isSubmitting,
+    submittedApp,
+    submitError,
+    formData,
+    update,
+    errors,
+    skillInput,
+    setSkillInput,
+    handleDomainToggle,
+    handleAddSkill,
+    handleRemoveSkill,
+    handleSubmit,
+    reset,
   };
 };

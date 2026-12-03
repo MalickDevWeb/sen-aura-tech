@@ -16,7 +16,12 @@ interface AdminProspectsTabProps {
 const norm = (s?: string) => (s || "").toLowerCase().replace(/\s+/g, "");
 
 /** Pipeline des prospects du réseau : vérification d'antériorité, filtre, changement d'étape. */
-export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects, isLoading, onCreate, onChangeStatus }) => {
+export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
+  prospects,
+  isLoading,
+  onCreate,
+  onChangeStatus,
+}) => {
   const [status, setStatus] = useState("");
   const [query, setQuery] = useState("");
   const [check, setCheck] = useState("");
@@ -26,14 +31,24 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
     const q = query.trim().toLowerCase();
     return prospects
       .filter((p) => !status || p.status === status)
-      .filter((p) => !q || [p.companyName, p.contactName, p.phone, p.ambassadorName, p.ambassadorCode, p.sector, p.id].some((v) => v?.toLowerCase().includes(q)))
+      .filter(
+        (p) =>
+          !q ||
+          [p.companyName, p.contactName, p.phone, p.ambassadorName, p.ambassadorCode, p.sector, p.id].some((v) =>
+            v?.toLowerCase().includes(q),
+          ),
+      )
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   }, [prospects, status, query]);
 
   const runCheck = () => {
     const q = norm(check);
     if (!q) return;
-    setCheckResult({ found: prospects.find((p) => norm(p.companyName).includes(q) || norm(p.phone).includes(q) || norm(p.contactName).includes(q)) });
+    setCheckResult({
+      found: prospects.find(
+        (p) => norm(p.companyName).includes(q) || norm(p.phone).includes(q) || norm(p.contactName).includes(q),
+      ),
+    });
   };
 
   return (
@@ -46,7 +61,9 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
             </span>
             <div>
               <p className="text-[15px] font-bold text-navy-900">Vérifier l'antériorité d'un prospect</p>
-              <p className="text-[13px] text-ink-600">Un prospect reste attribué au premier ambassadeur qui l'a déclaré.</p>
+              <p className="text-[13px] text-ink-600">
+                Un prospect reste attribué au premier ambassadeur qui l'a déclaré.
+              </p>
             </div>
           </div>
           <form
@@ -72,11 +89,15 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
           </form>
         </div>
         {checkResult && (
-          <div role="status" className={`mt-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[13.5px] text-navy-900 ${checkResult.found ? "border-danger-500/30 bg-white" : "border-success-500/30 bg-white"}`}>
+          <div
+            role="status"
+            className={`mt-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[13.5px] text-navy-900 ${checkResult.found ? "border-danger-500/30 bg-white" : "border-success-500/30 bg-white"}`}
+          >
             <span>
               {checkResult.found ? (
                 <>
-                  <strong>Déjà enregistré :</strong> {checkResult.found.companyName} est attribué à <strong>{checkResult.found.ambassadorName || checkResult.found.ambassadorCode}</strong>
+                  <strong>Déjà enregistré :</strong> {checkResult.found.companyName} est attribué à{" "}
+                  <strong>{checkResult.found.ambassadorName || checkResult.found.ambassadorCode}</strong>
                   {checkResult.found.createdAt && <> depuis le {formatDate(checkResult.found.createdAt)}</>}.
                 </>
               ) : (
@@ -85,7 +106,12 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
                 </>
               )}
             </span>
-            <button type="button" onClick={() => setCheckResult(null)} aria-label="Fermer le résultat" className="rounded-full p-1 text-ink-500 hover:bg-ink-100">
+            <button
+              type="button"
+              onClick={() => setCheckResult(null)}
+              aria-label="Fermer le résultat"
+              className="rounded-full p-1 text-ink-500 hover:bg-ink-100"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -97,12 +123,23 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <Select
               aria-label="Filtrer par étape"
-              options={[{ value: "", label: `Toutes les étapes (${prospects.length})` }, ...PROSPECT_STATUSES.map((s) => ({ value: s.value, label: `${s.label} (${prospects.filter((p) => p.status === s.value).length})` }))]}
+              options={[
+                { value: "", label: `Toutes les étapes (${prospects.length})` },
+                ...PROSPECT_STATUSES.map((s) => ({
+                  value: s.value,
+                  label: `${s.label} (${prospects.filter((p) => p.status === s.value).length})`,
+                })),
+              ]}
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="sm:w-60"
             />
-            <SearchBar value={query} onChange={setQuery} placeholder="Client, ambassadeur, secteur…" className="sm:w-72" />
+            <SearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder="Client, ambassadeur, secteur…"
+              className="sm:w-72"
+            />
           </div>
           <Button variant="secondary" onClick={onCreate} icon={<Plus className="h-4 w-4" />} className="shrink-0">
             Nouveau prospect
@@ -137,8 +174,20 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
                 </div>
               ),
             },
-            { key: "need", header: "Besoin", hideOnMobile: true, render: (p) => <span className="line-clamp-2 max-w-[16rem] text-ink-700">{p.clientNeed || "—"}</span> },
-            { key: "budget", header: "Budget estimé", align: "right", render: (p) => <PriceDisplay variant="amount" amountFcfa={p.estimatedBudgetFCFA} className="whitespace-nowrap" /> },
+            {
+              key: "need",
+              header: "Besoin",
+              hideOnMobile: true,
+              render: (p) => <span className="line-clamp-2 max-w-[16rem] text-ink-700">{p.clientNeed || "—"}</span>,
+            },
+            {
+              key: "budget",
+              header: "Budget estimé",
+              align: "right",
+              render: (p) => (
+                <PriceDisplay variant="amount" amountFcfa={p.estimatedBudgetFCFA} className="whitespace-nowrap" />
+              ),
+            },
             {
               key: "status",
               header: "Étape",
@@ -164,8 +213,20 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({ prospects,
           empty={
             <EmptyState
               icon={<Target className="h-5 w-5" />}
-              title={isLoading ? "Chargement…" : prospects.length ? "Aucun prospect ne correspond" : "Aucun prospect dans le réseau"}
-              text={isLoading ? undefined : prospects.length ? "Modifiez le filtre ou la recherche." : "Les prospects déclarés par les ambassadeurs apparaîtront ici."}
+              title={
+                isLoading
+                  ? "Chargement…"
+                  : prospects.length
+                    ? "Aucun prospect ne correspond"
+                    : "Aucun prospect dans le réseau"
+              }
+              text={
+                isLoading
+                  ? undefined
+                  : prospects.length
+                    ? "Modifiez le filtre ou la recherche."
+                    : "Les prospects déclarés par les ambassadeurs apparaîtront ici."
+              }
             />
           }
         />

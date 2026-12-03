@@ -71,7 +71,12 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Academy" }]}
         onNavigate={navigate}
       >
-        <Button variant="secondary" size="lg" iconRight={<ArrowRight className="h-4 w-4" />} onClick={() => goTo("formations")}>
+        <Button
+          variant="secondary"
+          size="lg"
+          iconRight={<ArrowRight className="h-4 w-4" />}
+          onClick={() => goTo("formations")}
+        >
           Explorer les formations
         </Button>
       </PageHero>
@@ -82,7 +87,14 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
         </div>
 
         <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
-          {tab === "formations" && <FormationsTab courses={courses} isLoading={isLoading} enrolledIds={enrolledIds} onOpenCourse={setActiveCourse} />}
+          {tab === "formations" && (
+            <FormationsTab
+              courses={courses}
+              isLoading={isLoading}
+              enrolledIds={enrolledIds}
+              onOpenCourse={setActiveCourse}
+            />
+          )}
           {tab === "bootcamps" && <BootcampsTab />}
           {tab === "certifications" && <CertifsTab />}
           {tab === "carriere" && <CarriereTab />}
@@ -95,7 +107,11 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
             title="Prêt à vous lancer ?"
             text="Choisissez une formation certifiante et progressez à votre rythme."
             action={
-              <Button variant="secondary" onClick={() => goTo("formations")} iconRight={<ArrowRight className="h-4 w-4" />}>
+              <Button
+                variant="secondary"
+                onClick={() => goTo("formations")}
+                iconRight={<ArrowRight className="h-4 w-4" />}
+              >
                 Voir les formations
               </Button>
             }
@@ -107,7 +123,11 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
             title="Obtenez votre certificat"
             text="Vérifiez son authenticité par numéro."
             action={
-              <Button variant="secondary" onClick={() => goTo("certifications", CERTIF_INPUT_ID)} iconRight={<ArrowRight className="h-4 w-4" />}>
+              <Button
+                variant="secondary"
+                onClick={() => goTo("certifications", CERTIF_INPUT_ID)}
+                iconRight={<ArrowRight className="h-4 w-4" />}
+              >
                 Vérifier un certificat
               </Button>
             }

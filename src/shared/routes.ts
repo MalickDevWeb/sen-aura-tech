@@ -26,7 +26,9 @@ export const TAB_PATHS: Record<string, string> = {
   conditions_generales: "/conditions-generales",
 };
 
-const PATH_TABS: Record<string, string> = Object.fromEntries(Object.entries(TAB_PATHS).map(([tab, path]) => [path, tab]));
+const PATH_TABS: Record<string, string> = Object.fromEntries(
+  Object.entries(TAB_PATHS).map(([tab, path]) => [path, tab]),
+);
 
 /** Chemin public d'un onglet, avec paramètres facultatifs (ex. { id: "cf-1" }). */
 export function pathForTab(tab: string, query?: Record<string, string | undefined | null>): string {

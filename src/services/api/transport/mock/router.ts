@@ -57,7 +57,10 @@ export interface MockIncomingRequest {
 
 /* ---------------- Helpers de réponse ---------------- */
 
-export const ok = (body: Record<string, any> = {}, status = 200): MockResponse => ({ status, body: { success: true, ...body } });
+export const ok = (body: Record<string, any> = {}, status = 200): MockResponse => ({
+  status,
+  body: { success: true, ...body },
+});
 export const fail = (status: number, error: string, extra: Record<string, any> = {}): MockResponse => ({
   status,
   body: { success: false, error, ...extra },
@@ -117,9 +120,7 @@ export async function dispatch(req: MockIncomingRequest): Promise<MockResponse> 
   const method = req.method;
   const headers = lowerHeaders(req.headers);
 
-  const pathMatches = routes
-    .map((route) => ({ route, match: route.regex.exec(path) }))
-    .filter((m) => m.match);
+  const pathMatches = routes.map((route) => ({ route, match: route.regex.exec(path) })).filter((m) => m.match);
   const found = pathMatches.find((m) => m.route.method === method);
 
   if (!found) {

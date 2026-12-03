@@ -9,4 +9,6 @@ export interface InfrastructuresTechniquesPageProps {
   currency?: "FCFA" | "EUR";
 }
 
-export const InfrastructuresTechniquesPage: React.FC<InfrastructuresTechniquesPageProps> = () => <PolePage data={POLES.infrastructures} />;
+export const InfrastructuresTechniquesPage: React.FC<InfrastructuresTechniquesPageProps> = () => (
+  <PolePage data={POLES.infrastructures} />
+);

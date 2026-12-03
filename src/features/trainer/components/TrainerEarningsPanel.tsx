@@ -5,7 +5,19 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Send, Wallet } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
-import { Badge, Button, Card, CardHeader, DataTable, EmptyState, Input, Notice, PhoneInput, Select, type DataTableColumn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  DataTable,
+  EmptyState,
+  Input,
+  Notice,
+  PhoneInput,
+  Select,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate } from "@/shared/utils/format";
 import { useValidatedForm } from "@/shared/validation";
@@ -13,7 +25,11 @@ import { store } from "@/shared/state/store";
 import { PAYOUT_METHODS, payoutRequestSchema } from "@/services/api/contract/domains/academy.schemas";
 import { trainerApi, type TrainerEarningsDTO, type TrainerPayoutDTO } from "@/services/api/endpoints/trainer";
 
-const METHOD_LABEL: Record<TrainerPayoutDTO["method"], string> = { WAVE: "Wave", ORANGE_MONEY: "Orange Money", VIREMENT: "Virement bancaire" };
+const METHOD_LABEL: Record<TrainerPayoutDTO["method"], string> = {
+  WAVE: "Wave",
+  ORANGE_MONEY: "Orange Money",
+  VIREMENT: "Virement bancaire",
+};
 const STATUS: Record<TrainerPayoutDTO["status"], { tone: "success" | "warning" | "danger"; label: string }> = {
   PAYE: { tone: "success", label: "Versé" },
   EN_ATTENTE: { tone: "warning", label: "En attente" },
@@ -22,7 +38,10 @@ const STATUS: Record<TrainerPayoutDTO["status"], { tone: "success" | "warning" |
 
 const nationalPhone = (p?: string) => (p || "").replace(/^\s*\+?221\s*/, "");
 
-export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalance?: (balance: number) => void }> = ({ currency, onBalance }) => {
+export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalance?: (balance: number) => void }> = ({
+  currency,
+  onBalance,
+}) => {
   const [earnings, setEarnings] = useState<TrainerEarningsDTO | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
@@ -54,33 +73,57 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
       { amountFCFA: amount === "" ? undefined : amount, method, phone },
       async (data) => {
         setSaving(true);
-        const r = await trainerApi.requestPayout({ amountFCFA: data.amountFCFA, method: data.method, phone: data.phone ?? "" });
+        const r = await trainerApi.requestPayout({
+          amountFCFA: data.amountFCFA,
+          method: data.method,
+          phone: data.phone ?? "",
+        });
         setSaving(false);
         if (!r.ok || !r.data?.payout) {
           if (r.data?.fieldErrors) setServerErrors(r.data.fieldErrors);
           setFormError(r.error || "Demande non enregistrée.");
           return;
         }
-        setSuccess(`Demande de versement de ${formatCurrency(r.data.payout.amountFCFA, currency)} enregistrée (${METHOD_LABEL[r.data.payout.method]}). Elle sera traitée par l'équipe SEN AURA Academy.`);
+        setSuccess(
+          `Demande de versement de ${formatCurrency(r.data.payout.amountFCFA, currency)} enregistrée (${METHOD_LABEL[r.data.payout.method]}). Elle sera traitée par l'équipe SEN AURA Academy.`,
+        );
         setAmount("");
         void load();
       },
-      ev.currentTarget
+      ev.currentTarget,
     );
   };
 
   const payoutColumns: DataTableColumn<TrainerPayoutDTO>[] = [
-    { key: "date", header: "Demande", primary: true, render: (p) => <span className="font-semibold text-navy-900">{formatDate(p.requestedAt)}</span> },
-    { key: "amount", header: "Montant", align: "right", render: (p) => <span className="font-semibold">{formatCurrency(p.amountFCFA, currency)}</span> },
+    {
+      key: "date",
+      header: "Demande",
+      primary: true,
+      render: (p) => <span className="font-semibold text-navy-900">{formatDate(p.requestedAt)}</span>,
+    },
+    {
+      key: "amount",
+      header: "Montant",
+      align: "right",
+      render: (p) => <span className="font-semibold">{formatCurrency(p.amountFCFA, currency)}</span>,
+    },
     { key: "method", header: "Moyen", render: (p) => `${METHOD_LABEL[p.method]} · ${p.phone}` },
-    { key: "status", header: "Statut", aside: true, render: (p) => <Badge tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Badge> },
+    {
+      key: "status",
+      header: "Statut",
+      aside: true,
+      render: (p) => <Badge tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Badge>,
+    },
   ];
 
   const balance = earnings?.balanceFCFA ?? 0;
 
   return (
     <>
-      <TabHeader title="Portefeuille & honoraires" subtitle={`Vos honoraires sur les inscriptions payées (part formateur : ${earnings?.sharePercent ?? 70} %).`} />
+      <TabHeader
+        title="Portefeuille & honoraires"
+        subtitle={`Vos honoraires sur les inscriptions payées (part formateur : ${earnings?.sharePercent ?? 70} %).`}
+      />
       {loadError && <Notice tone="error">{loadError}</Notice>}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
@@ -165,10 +208,21 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
                 }}
                 error={errors.phone}
               />
-              <Button type="submit" variant="secondary" className="w-full" loading={saving} disabled={!earnings || balance < 5000} icon={<Send className="h-4 w-4" />}>
+              <Button
+                type="submit"
+                variant="secondary"
+                className="w-full"
+                loading={saving}
+                disabled={!earnings || balance < 5000}
+                icon={<Send className="h-4 w-4" />}
+              >
                 Demander le versement
               </Button>
-              {earnings && balance < 5000 && <p className="text-[12.5px] text-ink-500">Solde insuffisant : un versement nécessite au moins 5 000 FCFA disponibles.</p>}
+              {earnings && balance < 5000 && (
+                <p className="text-[12.5px] text-ink-500">
+                  Solde insuffisant : un versement nécessite au moins 5 000 FCFA disponibles.
+                </p>
+              )}
             </form>
           </Card>
         </div>
@@ -183,7 +237,8 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
                     <span className="min-w-0">
                       <span className="block truncate font-semibold text-navy-900">{c.title}</span>
                       <span className="text-[12.5px] text-ink-500">
-                        {c.paidEnrollments} inscription{c.paidEnrollments > 1 ? "s" : ""} payée{c.paidEnrollments > 1 ? "s" : ""}
+                        {c.paidEnrollments} inscription{c.paidEnrollments > 1 ? "s" : ""} payée
+                        {c.paidEnrollments > 1 ? "s" : ""}
                       </span>
                     </span>
                     <span className="shrink-0 font-bold text-navy-900">{formatCurrency(c.earnedFCFA, currency)}</span>
@@ -191,7 +246,11 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
                 ))}
               </ul>
             ) : (
-              <EmptyState icon={<Wallet className="h-5 w-5" />} title="Aucun honoraire pour le moment" text="Vos honoraires apparaîtront ici dès les premières inscriptions payées." />
+              <EmptyState
+                icon={<Wallet className="h-5 w-5" />}
+                title="Aucun honoraire pour le moment"
+                text="Vos honoraires apparaîtront ici dès les premières inscriptions payées."
+              />
             )}
           </Card>
           <DataTable
@@ -200,7 +259,11 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
             columns={payoutColumns}
             rowKey={(p) => p.id}
             loading={!earnings && !loadError}
-            empty={{ icon: <Wallet className="h-5 w-5" />, title: "Aucun versement enregistré", text: "Vos demandes de versement apparaîtront ici." }}
+            empty={{
+              icon: <Wallet className="h-5 w-5" />,
+              title: "Aucun versement enregistré",
+              text: "Vos demandes de versement apparaîtront ici.",
+            }}
           />
         </div>
       </div>

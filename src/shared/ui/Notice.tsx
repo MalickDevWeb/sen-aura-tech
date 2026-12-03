@@ -10,10 +10,22 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
 export type NoticeTone = "success" | "error" | "info" | "warning";
 
 const TONES: Record<NoticeTone, { box: string; icon: React.ReactNode }> = {
-  success: { box: "border-success-500/30 bg-success-500/10", icon: <CheckCircle2 className="h-5 w-5 shrink-0 text-success-500" aria-hidden="true" /> },
-  error: { box: "border-danger-500/30 bg-danger-500/10", icon: <AlertCircle className="h-5 w-5 shrink-0 text-danger-500" aria-hidden="true" /> },
-  info: { box: "border-navy-100 bg-navy-50", icon: <Info className="h-5 w-5 shrink-0 text-navy-700" aria-hidden="true" /> },
-  warning: { box: "border-gold-200 bg-gold-50", icon: <AlertTriangle className="h-5 w-5 shrink-0 text-gold-700" aria-hidden="true" /> },
+  success: {
+    box: "border-success-500/30 bg-success-500/10",
+    icon: <CheckCircle2 className="h-5 w-5 shrink-0 text-success-500" aria-hidden="true" />,
+  },
+  error: {
+    box: "border-danger-500/30 bg-danger-500/10",
+    icon: <AlertCircle className="h-5 w-5 shrink-0 text-danger-500" aria-hidden="true" />,
+  },
+  info: {
+    box: "border-navy-100 bg-navy-50",
+    icon: <Info className="h-5 w-5 shrink-0 text-navy-700" aria-hidden="true" />,
+  },
+  warning: {
+    box: "border-gold-200 bg-gold-50",
+    icon: <AlertTriangle className="h-5 w-5 shrink-0 text-gold-700" aria-hidden="true" />,
+  },
 };
 
 export interface NoticeProps {
@@ -76,14 +88,14 @@ export function useNotice(autoHideMs?: number) {
       if (timer.current) clearTimeout(timer.current);
       if (autoHideMs) timer.current = setTimeout(() => setNotice(null), autoHideMs);
     },
-    [autoHideMs]
+    [autoHideMs],
   );
 
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
     },
-    []
+    [],
   );
 
   const noticeEl = notice ? (

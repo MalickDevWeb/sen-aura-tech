@@ -55,18 +55,13 @@ export function useSWRInstant<T>(
   key: string,
   fetcher: () => Promise<T>,
   fallbackData: T,
-  options: SWROptions<T> = {}
+  options: SWROptions<T> = {},
 ): {
   data: T;
   isRevalidating: boolean;
   mutate: (newData: T | ((curr: T) => T), shouldRevalidate?: boolean) => void;
 } {
-  const {
-    revalidateOnMount = true,
-    revalidateInterval = 0,
-    dedupingInterval = 5000,
-    onSuccess,
-  } = options;
+  const { revalidateOnMount = true, revalidateInterval = 0, dedupingInterval = 5000, onSuccess } = options;
 
   const [data, setData] = useState<T>(fallbackData);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
@@ -108,7 +103,7 @@ export function useSWRInstant<T>(
         if (mountedRef.current) setIsRevalidating(false);
       }
     },
-    [key, dedupingInterval]
+    [key, dedupingInterval],
   );
 
   // 3. Start background sync without persisting data on the device
@@ -127,7 +122,7 @@ export function useSWRInstant<T>(
           () => {
             if (isMounted) void revalidate();
           },
-          { timeout: 300 }
+          { timeout: 300 },
         );
       } else {
         timeoutId = setTimeout(() => {
@@ -162,7 +157,7 @@ export function useSWRInstant<T>(
         revalidate(true);
       }
     },
-    [data, key, revalidate]
+    [data, key, revalidate],
   );
 
   return { data, isRevalidating, mutate };

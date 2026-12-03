@@ -2,8 +2,17 @@
 import React, { useId } from "react";
 import { Star } from "lucide-react";
 
-export const StarRating: React.FC<{ value: number; size?: number; className?: string; label?: string }> = ({ value, size = 16, className = "", label }) => (
-  <span className={`inline-flex items-center gap-0.5 ${className}`} role="img" aria-label={label ?? `${value.toLocaleString("fr-FR")} sur 5`}>
+export const StarRating: React.FC<{ value: number; size?: number; className?: string; label?: string }> = ({
+  value,
+  size = 16,
+  className = "",
+  label,
+}) => (
+  <span
+    className={`inline-flex items-center gap-0.5 ${className}`}
+    role="img"
+    aria-label={label ?? `${value.toLocaleString("fr-FR")} sur 5`}
+  >
     {[1, 2, 3, 4, 5].map((n) => {
       const fill = Math.max(0, Math.min(1, value - (n - 1)));
       return (
@@ -21,7 +30,13 @@ export const StarRating: React.FC<{ value: number; size?: number; className?: st
 const WORDS = ["", "Très décevant", "Décevant", "Correct", "Bien", "Excellent"];
 
 /** Choix d'une note de 1 à 5 (groupe de boutons radio). */
-export const StarInput: React.FC<{ value: number; onChange: (v: number) => void; label: string; size?: number; error?: string }> = ({ value, onChange, label, size = 30, error }) => {
+export const StarInput: React.FC<{
+  value: number;
+  onChange: (v: number) => void;
+  label: string;
+  size?: number;
+  error?: string;
+}> = ({ value, onChange, label, size = 30, error }) => {
   const id = useId();
   return (
     <div>
@@ -43,7 +58,10 @@ export const StarInput: React.FC<{ value: number; onChange: (v: number) => void;
             }}
             className="rounded-md p-0.5 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-gold-500"
           >
-            <Star className={n <= value ? "fill-gold-500 text-gold-500" : "text-ink-300"} style={{ width: size, height: size }} />
+            <Star
+              className={n <= value ? "fill-gold-500 text-gold-500" : "text-ink-300"}
+              style={{ width: size, height: size }}
+            />
           </button>
         ))}
         {value > 0 && <span className="ml-2 text-[13px] font-semibold text-ink-600">{WORDS[value]}</span>}

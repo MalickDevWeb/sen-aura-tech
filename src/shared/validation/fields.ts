@@ -16,13 +16,21 @@ const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 /** Balises HTML / scripts : refusés dans tous les champs texte (le site n'accepte que du texte brut). */
 const HTML_TAG = /<\s*\/?\s*[a-z!][^>]*>|javascript:|on\w+\s*=/i;
 /** Séquences typiques d'injection SQL : refusées dans les champs courts (noms, titres, codes…). */
-const SQL_PATTERN = /(--|\/\*|\*\/|;\s*(drop|delete|insert|update|alter|truncate|exec)\b|\bunion\s+select\b|\bor\s+1\s*=\s*1\b|'\s*or\s*'1'\s*=\s*'1)/i;
+const SQL_PATTERN =
+  /(--|\/\*|\*\/|;\s*(drop|delete|insert|update|alter|truncate|exec)\b|\bunion\s+select\b|\bor\s+1\s*=\s*1\b|'\s*or\s*'1'\s*=\s*'1)/i;
 
 const clean = (v: string) => v.replace(CONTROL_CHARS, "").replace(/\s+/g, " ").trim();
-const cleanMultiline = (v: string) => v.replace(CONTROL_CHARS, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+const cleanMultiline = (v: string) =>
+  v
+    .replace(CONTROL_CHARS, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
-const noHtml = (label: string) => (v: string) => !HTML_TAG.test(v) || `${label} : le code HTML ou les scripts ne sont pas autorisés.`;
-const noSql = (label: string) => (v: string) => !SQL_PATTERN.test(v) || `${label} contient des caractères non autorisés.`;
+const noHtml = (label: string) => (v: string) =>
+  !HTML_TAG.test(v) || `${label} : le code HTML ou les scripts ne sont pas autorisés.`;
+const noSql = (label: string) => (v: string) =>
+  !SQL_PATTERN.test(v) || `${label} contient des caractères non autorisés.`;
 
 function guarded<T extends z.ZodTypeAny>(schema: T, checks: ((v: string) => true | string)[]): T {
   return schema.superRefine((v: unknown, ctx) => {
@@ -45,7 +53,7 @@ export const shortText = (label: string, { min = 2, max = 120, required = true }
     .pipe(
       required
         ? z.string().min(min, `${label} : ${min} caractères minimum.`).max(max, `${label} : ${max} caractères maximum.`)
-        : z.string().max(max, `${label} : ${max} caractères maximum.`)
+        : z.string().max(max, `${label} : ${max} caractères maximum.`),
     );
   return guarded(base, [noHtml(label), noSql(label)]);
 };
@@ -58,7 +66,7 @@ export const longText = (label: string, { min = 10, max = 3000, required = true 
     .pipe(
       required
         ? z.string().min(min, `${label} : ${min} caractères minimum.`).max(max, `${label} : ${max} caractères maximum.`)
-        : z.string().max(max, `${label} : ${max} caractères maximum.`)
+        : z.string().max(max, `${label} : ${max} caractères maximum.`),
     );
   return guarded(base, [noHtml(label)]);
 };
@@ -73,12 +81,18 @@ export const personName = (label = "Le nom") =>
         .string()
         .min(2, `${label} : 2 caractères minimum.`)
         .max(80, `${label} : 80 caractères maximum.`)
-        .regex(/^[\p{L}][\p{L}\p{M}' .-]*$/u, `${label} ne doit contenir que des lettres, espaces, apostrophes ou tirets.`)
+        .regex(
+          /^[\p{L}][\p{L}\p{M}' .-]*$/u,
+          `${label} ne doit contenir que des lettres, espaces, apostrophes ou tirets.`,
+        ),
     );
 
 /** E-mail (optionnel par défaut). */
 export const email = ({ required = false } = {}) => {
-  const e = z.string().transform((v) => v.trim().toLowerCase()).pipe(z.string().max(160, "E-mail trop long.").email("Adresse e-mail invalide."));
+  const e = z
+    .string()
+    .transform((v) => v.trim().toLowerCase())
+    .pipe(z.string().max(160, "E-mail trop long.").email("Adresse e-mail invalide."));
   return required ? e : z.union([z.literal("").transform(() => undefined), e]).optional();
 };
 
@@ -87,14 +101,24 @@ export const phoneSN = (label = "Le téléphone") =>
   z
     .string({ message: `${label} est obligatoire.` })
     .transform((v) => v.replace(/\D/g, "").replace(/^(00)?221/, ""))
-    .pipe(z.string().regex(/^(70|71|75|76|77|78|33)\d{7}$/, `${label} doit être un numéro sénégalais valide (9 chiffres, ex. 77 123 45 67).`))
+    .pipe(
+      z
+        .string()
+        .regex(
+          /^(70|71|75|76|77|78|33)\d{7}$/,
+          `${label} doit être un numéro sénégalais valide (9 chiffres, ex. 77 123 45 67).`,
+        ),
+    )
     .transform((d) => `+221 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7, 9)}`);
 
 /** Code PIN à 4 chiffres, sans suite triviale. */
 export const pin = z
   .string({ message: "Le code PIN est obligatoire." })
   .regex(/^\d{4}$/, "Le code PIN doit contenir exactement 4 chiffres.")
-  .refine((v) => !/^(\d)\1{3}$/.test(v) && !["1234", "4321", "0123", "9876"].includes(v), "Choisissez un code PIN moins prévisible.");
+  .refine(
+    (v) => !/^(\d)\1{3}$/.test(v) && !["1234", "4321", "0123", "9876"].includes(v),
+    "Choisissez un code PIN moins prévisible.",
+  );
 
 /** Montant en FCFA (entier positif, plafond de sécurité). */
 export const amountFCFA = (label = "Le montant", { min = 0, max = 1_000_000_000 } = {}) =>
@@ -106,7 +130,11 @@ export const amountFCFA = (label = "Le montant", { min = 0, max = 1_000_000_000 
 
 /** Quantité / nombre entier borné. */
 export const intRange = (label: string, min: number, max: number) =>
-  z.coerce.number({ message: `${label} doit être un nombre.` }).int(`${label} doit être un nombre entier.`).min(min, `${label} : minimum ${min}.`).max(max, `${label} : maximum ${max}.`);
+  z.coerce
+    .number({ message: `${label} doit être un nombre.` })
+    .int(`${label} doit être un nombre entier.`)
+    .min(min, `${label} : minimum ${min}.`)
+    .max(max, `${label} : maximum ${max}.`);
 
 /** Lien web (https uniquement). */
 export const httpsUrl = (label = "Le lien", { required = false } = {}) => {
@@ -129,7 +157,10 @@ export const code = (label = "Le code", { min = 3, max = 40 } = {}) =>
     .string()
     .trim()
     .toUpperCase()
-    .regex(new RegExp(`^[A-Z0-9-]{${min},${max}}$`), `${label} n'est pas valide (lettres, chiffres et tirets uniquement).`);
+    .regex(
+      new RegExp(`^[A-Z0-9-]{${min},${max}}$`),
+      `${label} n'est pas valide (lettres, chiffres et tirets uniquement).`,
+    );
 
 /** Date (AAAA-MM-JJ ou ISO) dans le futur. */
 export const futureDate = (label = "La date") =>
@@ -146,5 +177,8 @@ export const tagList = (label: string, { max = 15, itemMax = 40 } = {}) =>
 export const fileRule = (accept: string[], maxMb: number, label = "Le fichier") =>
   z
     .custom<File>((f) => typeof File !== "undefined" && f instanceof File, `${label} est obligatoire.`)
-    .refine((f) => accept.some((t) => (t.endsWith("/*") ? f.type.startsWith(t.slice(0, -1)) : f.type === t)), `${label} : format non accepté.`)
+    .refine(
+      (f) => accept.some((t) => (t.endsWith("/*") ? f.type.startsWith(t.slice(0, -1)) : f.type === t)),
+      `${label} : format non accepté.`,
+    )
     .refine((f) => f.size <= maxMb * 1024 * 1024, `${label} : ${maxMb} Mo maximum.`);

@@ -16,11 +16,36 @@ export function commissionFor(amountFcfa: number) {
 }
 
 const PARTNER_TYPES = [
-  { title: "Apporteur d'affaires", text: "Recommandez des PME, écoles ou commerces qui ont besoin de se digitaliser.", reward: "10 à 20 % de commission", Icon: TrendingUp },
-  { title: "Ambassadeur", text: "Représentez SEN AURA TECH dans votre région, université ou réseau.", reward: "Commissions sur recommandations", Icon: Globe },
-  { title: "Créateur de contenu", text: "Vidéos, tutoriels et démonstrations de nos solutions.", reward: "Rémunération par contenu", Icon: Share2 },
-  { title: "Commercial partenaire", text: "Prospectez, participez aux rendez-vous et concluez les contrats.", reward: "Commissions + prime d'objectif", Icon: Target },
-  { title: "Expert partenaire", text: "UI/UX, cybersécurité, IA, IoT : intervenez sur nos missions.", reward: "Honoraires par projet", Icon: Cpu },
+  {
+    title: "Apporteur d'affaires",
+    text: "Recommandez des PME, écoles ou commerces qui ont besoin de se digitaliser.",
+    reward: "10 à 20 % de commission",
+    Icon: TrendingUp,
+  },
+  {
+    title: "Ambassadeur",
+    text: "Représentez SEN AURA TECH dans votre région, université ou réseau.",
+    reward: "Commissions sur recommandations",
+    Icon: Globe,
+  },
+  {
+    title: "Créateur de contenu",
+    text: "Vidéos, tutoriels et démonstrations de nos solutions.",
+    reward: "Rémunération par contenu",
+    Icon: Share2,
+  },
+  {
+    title: "Commercial partenaire",
+    text: "Prospectez, participez aux rendez-vous et concluez les contrats.",
+    reward: "Commissions + prime d'objectif",
+    Icon: Target,
+  },
+  {
+    title: "Expert partenaire",
+    text: "UI/UX, cybersécurité, IA, IoT : intervenez sur nos missions.",
+    reward: "Honoraires par projet",
+    Icon: Cpu,
+  },
 ];
 
 interface PartnersProgrammeProps {
@@ -76,7 +101,10 @@ export const PartnersProgramme: React.FC<PartnersProgrammeProps> = ({ onRegister
               </span>
             }
           />
-          <label htmlFor="eco-amount" className="flex items-baseline justify-between gap-3 text-[13.5px] font-semibold text-navy-900">
+          <label
+            htmlFor="eco-amount"
+            className="flex items-baseline justify-between gap-3 text-[13.5px] font-semibold text-navy-900"
+          >
             Montant du projet signé
             <PriceDisplay amountFcfa={amount} className="text-[16px]" />
           </label>
@@ -100,14 +128,22 @@ export const PartnersProgramme: React.FC<PartnersProgrammeProps> = ({ onRegister
               <PriceDisplay amountFcfa={commission.amount} className="text-[18px] sm:text-[22px]" />
             </div>
           </div>
-          <Button variant="primary" fullWidth className="mt-5" icon={<Send className="h-4 w-4" />} onClick={onSubmitProject}>
+          <Button
+            variant="primary"
+            fullWidth
+            className="mt-5"
+            icon={<Send className="h-4 w-4" />}
+            onClick={onSubmitProject}
+          >
             Soumettre un projet client
           </Button>
         </Card>
 
         <Card padding="lg">
           <CardHeader title="Barème des commissions" />
-          <p className="-mt-2 text-[13.5px] text-ink-600">Versées dès l'encaissement du premier acompte du client, sur votre compte mobile money.</p>
+          <p className="-mt-2 text-[13.5px] text-ink-600">
+            Versées dès l'encaissement du premier acompte du client, sur votre compte mobile money.
+          </p>
           <ul className="mt-4 divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100">
             <li className="flex items-center justify-between bg-ink-50 px-4 py-2.5 text-[12.5px] font-semibold text-ink-600">
               <span>Montant du projet</span>

@@ -24,7 +24,16 @@ import { classroomRoutes } from "./handlers/classroom";
 
 registerRoutes([...authRoutes, ...profileRoutes, ...configRoutes, ...catalogRoutes, ...mediaRoutes]);
 // Domaines (un fichier par domaine, voir handlers/<domaine>.ts)
-registerRoutes([...quotesRoutes, ...shopRoutes, ...academyRoutes, ...workspaceRoutes, ...ambassadorsRoutes, ...adminRoutes, ...reviewsRoutes, ...classroomRoutes]);
+registerRoutes([
+  ...quotesRoutes,
+  ...shopRoutes,
+  ...academyRoutes,
+  ...workspaceRoutes,
+  ...ambassadorsRoutes,
+  ...adminRoutes,
+  ...reviewsRoutes,
+  ...classroomRoutes,
+]);
 
 function headersToRecord(headers?: HeadersInit): Record<string, string> {
   const out: Record<string, string> = {};
@@ -39,7 +48,6 @@ function withAuth(headers: Record<string, string>, token: string | null): Record
   const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
   return token && !hasAuth ? { ...headers, Authorization: `Bearer ${token}` } : headers;
 }
-
 
 export const mockTransport: Transport = {
   kind: "mock",
@@ -57,7 +65,9 @@ export const mockTransport: Transport = {
   async fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     const isRequest = typeof Request !== "undefined" && input instanceof Request;
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : (input as Request).url;
-    const method = ((init?.method || (isRequest ? (input as Request).method : "GET")) as string).toUpperCase() as HttpMethod;
+    const method = (
+      (init?.method || (isRequest ? (input as Request).method : "GET")) as string
+    ).toUpperCase() as HttpMethod;
     let body: any = init?.body;
     if (body === undefined && isRequest && method !== "GET") body = await (input as Request).text();
     if (body !== undefined && typeof body !== "string") {
@@ -68,7 +78,10 @@ export const mockTransport: Transport = {
       method,
       url,
       body,
-      headers: withAuth(headersToRecord(init?.headers || (isRequest ? (input as Request).headers : undefined)), getAuthToken()),
+      headers: withAuth(
+        headersToRecord(init?.headers || (isRequest ? (input as Request).headers : undefined)),
+        getAuthToken(),
+      ),
     });
     return new Response(JSON.stringify(res.body ?? null), {
       status: res.status ?? 200,

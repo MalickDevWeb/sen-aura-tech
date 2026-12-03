@@ -33,25 +33,35 @@ export const trainerApi = {
     return request<{ course: TrainerCourseDTO } & FieldErrorsBody>("POST", "/api/trainer/courses", { body: course });
   },
   updateCourse(id: string, patch: CourseWriteDTO & { mediaType?: "image" | "video" }) {
-    return request<{ course: TrainerCourseDTO } & FieldErrorsBody>("PUT", `/api/trainer/courses/${encodeURIComponent(id)}`, { body: patch });
+    return request<{ course: TrainerCourseDTO } & FieldErrorsBody>(
+      "PUT",
+      `/api/trainer/courses/${encodeURIComponent(id)}`,
+      { body: patch },
+    );
   },
   deleteCourse(id: string) {
     return request<{ id: string }>("DELETE", `/api/trainer/courses/${encodeURIComponent(id)}`);
   },
 
   listStudents(courseId?: string) {
-    return request<{ enrollments: TrainerEnrollmentDTO[]; count: number }>("GET", "/api/trainer/students", { query: { courseId } });
+    return request<{ enrollments: TrainerEnrollmentDTO[]; count: number }>("GET", "/api/trainer/students", {
+      query: { courseId },
+    });
   },
   updateProgress(enrollmentId: string, progressPercent: number) {
-    return request<{ enrollment: TrainerEnrollmentDTO } & FieldErrorsBody>("PUT", `/api/trainer/enrollments/${encodeURIComponent(enrollmentId)}`, {
-      body: { progressPercent },
-    });
+    return request<{ enrollment: TrainerEnrollmentDTO } & FieldErrorsBody>(
+      "PUT",
+      `/api/trainer/enrollments/${encodeURIComponent(enrollmentId)}`,
+      {
+        body: { progressPercent },
+      },
+    );
   },
   issueCertificate(enrollmentId: string, mention?: string) {
     return request<{ certificate: VerifiedCertificateDTO; enrollment: TrainerEnrollmentDTO } & FieldErrorsBody>(
       "POST",
       `/api/trainer/enrollments/${encodeURIComponent(enrollmentId)}/certificate`,
-      { body: mention ? { mention } : {} }
+      { body: mention ? { mention } : {} },
     );
   },
 

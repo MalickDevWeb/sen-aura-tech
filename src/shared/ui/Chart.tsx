@@ -24,7 +24,7 @@ type DateInput = string | number | Date | null | undefined;
 export function dailySeries<T>(
   items: T[],
   getDate: (item: T) => DateInput,
-  { days = 30, value, now = Date.now() }: { days?: number; value?: (item: T) => number; now?: number } = {}
+  { days = 30, value, now = Date.now() }: { days?: number; value?: (item: T) => number; now?: number } = {},
 ): ChartPoint[] {
   const end = new Date(now);
   end.setHours(0, 0, 0, 0);
@@ -109,7 +109,12 @@ export const Chart: React.FC<ChartProps> = ({
     const ticks = niceTicks(Math.max(1, ...points.map((p) => p.value)));
     const yMax = ticks[ticks.length - 1] || 1;
     const tickChars = yAxis ? Math.max(...ticks.map((t) => formatTick(t).length)) : 0;
-    const pad = { top: 12, right: bar ? 4 : 12, bottom: 26, left: yAxis ? Math.round(tickChars * 6.5 + 14) : bar ? 4 : 12 };
+    const pad = {
+      top: 12,
+      right: bar ? 4 : 12,
+      bottom: 26,
+      left: yAxis ? Math.round(tickChars * 6.5 + 14) : bar ? 4 : 12,
+    };
     const iw = Math.max(1, width - pad.left - pad.right);
     const ih = height - pad.top - pad.bottom;
     const slot = iw / Math.max(1, n);
@@ -172,7 +177,14 @@ export const Chart: React.FC<ChartProps> = ({
           {/* Grille + axe Y */}
           {geo.ticks.map((t) => (
             <g key={t}>
-              <line x1={pad.left} x2={width - pad.right} y1={geo.y(t)} y2={geo.y(t)} className={t === 0 ? "stroke-ink-200" : "stroke-ink-100"} strokeWidth={1} />
+              <line
+                x1={pad.left}
+                x2={width - pad.right}
+                y1={geo.y(t)}
+                y2={geo.y(t)}
+                className={t === 0 ? "stroke-ink-200" : "stroke-ink-100"}
+                strokeWidth={1}
+              />
               {yAxis && (
                 <text x={pad.left - 8} y={geo.y(t)} dy="0.32em" textAnchor="end" className="fill-ink-500 text-[11px]">
                   {formatTick(t)}
@@ -214,14 +226,35 @@ export const Chart: React.FC<ChartProps> = ({
           ) : (
             <>
               <path d={geo.area} fill={`url(#${gradId})`} />
-              <path d={geo.line} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              <path
+                d={geo.line}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
             </>
           )}
 
           {hp && hover !== null && !bar && (
             <g pointerEvents="none">
-              <line x1={geo.x(hover)} x2={geo.x(hover)} y1={pad.top} y2={geo.y(0)} className="stroke-ink-300" strokeDasharray="3 3" />
-              <circle cx={geo.x(hover)} cy={geo.y(hp.value)} r={5} fill="currentColor" className="stroke-white" strokeWidth={2} />
+              <line
+                x1={geo.x(hover)}
+                x2={geo.x(hover)}
+                y1={pad.top}
+                y2={geo.y(0)}
+                className="stroke-ink-300"
+                strokeDasharray="3 3"
+              />
+              <circle
+                cx={geo.x(hover)}
+                cy={geo.y(hp.value)}
+                r={5}
+                fill="currentColor"
+                className="stroke-white"
+                strokeWidth={2}
+              />
             </g>
           )}
         </svg>

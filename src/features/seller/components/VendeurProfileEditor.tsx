@@ -32,7 +32,14 @@ interface VendeurProfileEditorProps {
 
 const nationalPhone = (p?: string) => (p || "").replace(/^\s*\+?221\s*/, "");
 const toList = (v: unknown): string[] =>
-  Array.isArray(v) ? v.map(String).filter(Boolean) : typeof v === "string" ? v.split("\n").map((s) => s.trim()).filter(Boolean) : [];
+  Array.isArray(v)
+    ? v.map(String).filter(Boolean)
+    : typeof v === "string"
+      ? v
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
 
 export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSaved }) => {
   const user = store.currentUser;
@@ -126,7 +133,15 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
               <div>
                 <p className="mb-1 text-[13px] font-semibold text-navy-900">Logo</p>
                 {errors.logo && <p className="mb-1 text-[12px] text-danger-500">{errors.logo}</p>}
-                <CloudinaryDropzone compact value={logo} onChange={(url) => setLogo(url)} folder="sen_aura_boutique_logos" acceptedTypes="image" maxSizeMB={5} label="Logo" />
+                <CloudinaryDropzone
+                  compact
+                  value={logo}
+                  onChange={(url) => setLogo(url)}
+                  folder="sen_aura_boutique_logos"
+                  acceptedTypes="image"
+                  maxSizeMB={5}
+                  label="Logo"
+                />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
@@ -143,15 +158,35 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
                   disabled={loading}
                   error={errors.shopName}
                 />
-                <Select label="Gamme principale" name="category" error={errors.category} value={category} onChange={(e) => setCategory(e.target.value)} options={VENDEUR_CATEGORIES.map((c) => ({ value: c, label: c }))} />
-                <ToggleField label="Statut de la boutique" checked={isOpen} onChange={setIsOpen} onText="Ouverte" offText="Fermée temporairement" />
+                <Select
+                  label="Gamme principale"
+                  name="category"
+                  error={errors.category}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  options={VENDEUR_CATEGORIES.map((c) => ({ value: c, label: c }))}
+                />
+                <ToggleField
+                  label="Statut de la boutique"
+                  checked={isOpen}
+                  onChange={setIsOpen}
+                  onText="Ouverte"
+                  offText="Fermée temporairement"
+                />
               </div>
             </div>
           </FormSection>
 
           <FormSection step={2} title="Coordonnées">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Select label="Région du dépôt" name="region" value={region} onChange={(e) => setRegion(e.target.value)} options={regions} error={errors.region} />
+              <Select
+                label="Région du dépôt"
+                name="region"
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                options={regions}
+                error={errors.region}
+              />
               <PhoneInput
                 label="WhatsApp commandes"
                 name="phone"
@@ -209,8 +244,17 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
             <div className="flex items-start gap-3">
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logo} alt={`Logo ${shopName}`} className="h-14 w-14 shrink-0 rounded-2xl object-cover" referrerPolicy="no-referrer" />
-              ) : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-50 text-navy-700"><Store className="h-6 w-6" /></span>}
+                <img
+                  src={logo}
+                  alt={`Logo ${shopName}`}
+                  className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-50 text-navy-700">
+                  <Store className="h-6 w-6" />
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="truncate text-[16px] font-bold text-navy-900">{shopName || "Nom de la boutique"}</p>
                 <p className="truncate text-[12.5px] font-semibold text-gold-700">{category}</p>

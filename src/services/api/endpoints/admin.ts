@@ -40,12 +40,18 @@ export const adminApi = {
   },
   /** `phone` : 9 chiffres. ACTIVE = valider / réactiver, PENDING = remettre en attente, SUSPENDED = bloquer. */
   setUserStatus(phone: string, status: "ACTIVE" | "PENDING" | "SUSPENDED") {
-    const digits = String(phone).replace(/\D/g, "").replace(/^221(?=\d{9}$)/, "");
-    return request<{ user: AdminUserDTO } & FieldErrorsBody>("PUT", `/api/admin/users/${id(digits)}/status`, { body: { status } });
+    const digits = String(phone)
+      .replace(/\D/g, "")
+      .replace(/^221(?=\d{9}$)/, "");
+    return request<{ user: AdminUserDTO } & FieldErrorsBody>("PUT", `/api/admin/users/${id(digits)}/status`, {
+      body: { status },
+    });
   },
   /** Nouveau PIN (généré par le serveur si `newPin` est absent). */
   resetPin(body: { phone: string; newPin?: string }) {
-    return request<{ account: AccountDTO; newPin: string } & FieldErrorsBody>("POST", "/api/admin/users/reset-pin", { body });
+    return request<{ account: AccountDTO; newPin: string } & FieldErrorsBody>("POST", "/api/admin/users/reset-pin", {
+      body,
+    });
   },
 
   /* ---------- Profils métier ---------- */
@@ -53,7 +59,11 @@ export const adminApi = {
     return request<{ profiles: AdminProfileDTO[] }>("GET", "/api/admin/profiles");
   },
   setProfileStatus(profileId: string, status: "ACTIVE" | "PENDING" | "SUSPENDED") {
-    return request<{ profile: AdminProfileDTO; user: AdminUserDTO }>("PUT", `/api/admin/profiles/${id(profileId)}/status`, { body: { status } });
+    return request<{ profile: AdminProfileDTO; user: AdminUserDTO }>(
+      "PUT",
+      `/api/admin/profiles/${id(profileId)}/status`,
+      { body: { status } },
+    );
   },
   deleteProfile(profileId: string) {
     return request<{}>("DELETE", `/api/admin/profiles/${id(profileId)}`);
@@ -64,7 +74,9 @@ export const adminApi = {
     return request<{ settings: SecuritySettingsDTO }>("GET", "/api/admin/security/settings");
   },
   saveSecuritySettings(body: SecuritySettingsDTO) {
-    return request<{ settings: SecuritySettingsDTO } & FieldErrorsBody>("POST", "/api/admin/security/settings", { body });
+    return request<{ settings: SecuritySettingsDTO } & FieldErrorsBody>("POST", "/api/admin/security/settings", {
+      body,
+    });
   },
   listBlockedIps() {
     return request<{ blockedIps: BlockedIpDTO[] }>("GET", "/api/admin/security/blocked-ips");
@@ -75,7 +87,9 @@ export const adminApi = {
 
   /* ---------- Prestataires, audit ---------- */
   verifyProvider(providerId: string, verified: boolean) {
-    return request<{ provider: ProfessionalDTO }>("PUT", `/api/admin/providers/${id(providerId)}/verify`, { body: { verified } });
+    return request<{ provider: ProfessionalDTO }>("PUT", `/api/admin/providers/${id(providerId)}/verify`, {
+      body: { verified },
+    });
   },
   auditLog(params: { limit?: number; action?: string } = {}) {
     return request<{ entries: AuditEntryDTO[] }>("GET", "/api/admin/audit-log", { query: params });
@@ -83,16 +97,26 @@ export const adminApi = {
 
   /* ---------- Academy : encaissements, retraits formateurs ---------- */
   listAcademyEnrollments(status: "EN_ATTENTE" | "PAYE" | "GRATUIT" | "ALL" = "EN_ATTENTE") {
-    return request<{ enrollments: AdminEnrollmentDTO[] }>("GET", "/api/admin/academy/enrollments", { query: { status } });
+    return request<{ enrollments: AdminEnrollmentDTO[] }>("GET", "/api/admin/academy/enrollments", {
+      query: { status },
+    });
   },
   decideEnrollment(enrollmentId: string, decision: "VALIDER" | "REFUSER") {
-    return request<{ enrollment: AdminEnrollmentDTO | null }>("POST", `/api/admin/academy/enrollments/${id(enrollmentId)}/decision`, { body: { decision } });
+    return request<{ enrollment: AdminEnrollmentDTO | null }>(
+      "POST",
+      `/api/admin/academy/enrollments/${id(enrollmentId)}/decision`,
+      { body: { decision } },
+    );
   },
   listTrainerPayouts(status: "EN_ATTENTE" | "PAYE" | "REJETE" | "ALL" = "EN_ATTENTE") {
     return request<{ payouts: AdminTrainerPayoutDTO[] }>("GET", "/api/admin/academy/payouts", { query: { status } });
   },
   processTrainerPayout(payoutId: string, body: { decision: "PAYE" | "REJETE"; note?: string }) {
-    return request<{ payout: AdminTrainerPayoutDTO } & FieldErrorsBody>("POST", `/api/admin/academy/payouts/${id(payoutId)}/process`, { body });
+    return request<{ payout: AdminTrainerPayoutDTO } & FieldErrorsBody>(
+      "POST",
+      `/api/admin/academy/payouts/${id(payoutId)}/process`,
+      { body },
+    );
   },
 
   /* ---------- Parcourir les espaces / Voir comme ---------- */

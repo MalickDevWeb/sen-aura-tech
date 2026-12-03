@@ -52,38 +52,114 @@ export const SERVICE_DETAILS: Record<string, { text: string; benefits: [string, 
 
 /** « À quoi sert SEN AURA TECH ? » : un besoin → notre réponse. */
 export const PROBLEMS: { icon: LucideIcon; need: string; answer: string }[] = [
-  { icon: Search, need: "Trouver un prestataire fiable", answer: "Des professionnels et partenaires vérifiés, avec badge officiel contrôlable en un scan." },
-  { icon: Lightbulb, need: "Digitaliser son activité", answer: "Des experts pour concevoir, installer et maintenir vos solutions numériques et techniques." },
-  { icon: GraduationCap, need: "Monter en compétences", answer: "Des formations pratiques qui débouchent sur un certificat au numéro unique." },
+  {
+    icon: Search,
+    need: "Trouver un prestataire fiable",
+    answer: "Des professionnels et partenaires vérifiés, avec badge officiel contrôlable en un scan.",
+  },
+  {
+    icon: Lightbulb,
+    need: "Digitaliser son activité",
+    answer: "Des experts pour concevoir, installer et maintenir vos solutions numériques et techniques.",
+  },
+  {
+    icon: GraduationCap,
+    need: "Monter en compétences",
+    answer: "Des formations pratiques qui débouchent sur un certificat au numéro unique.",
+  },
 ];
 
 export const VALUES = ["Innovation", "Proximité", "Confiance"];
 
 /** « Comment ça marche ? » : les premiers pas d'un nouvel utilisateur. */
 export const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: UserPlus, title: "Créez votre espace", text: "Gratuit, avec votre numéro de téléphone et un code PIN personnel." },
-  { icon: ClipboardList, title: "Choisissez ou demandez", text: "Un service, une formation, un produit… ou un devis gratuit pour votre projet." },
-  { icon: LayoutDashboard, title: "Suivez tout au même endroit", text: "Devis, commandes, réservations, formations et factures dans votre tableau de bord." },
-  { icon: CreditCard, title: "Payez simplement", text: "Par Wave ou Orange Money ; vos reçus et factures sont disponibles en PDF." },
+  {
+    icon: UserPlus,
+    title: "Créez votre espace",
+    text: "Gratuit, avec votre numéro de téléphone et un code PIN personnel.",
+  },
+  {
+    icon: ClipboardList,
+    title: "Choisissez ou demandez",
+    text: "Un service, une formation, un produit… ou un devis gratuit pour votre projet.",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "Suivez tout au même endroit",
+    text: "Devis, commandes, réservations, formations et factures dans votre tableau de bord.",
+  },
+  {
+    icon: CreditCard,
+    title: "Payez simplement",
+    text: "Par Wave ou Orange Money ; vos reçus et factures sont disponibles en PDF.",
+  },
 ];
 
 /** « Un espace pour chaque profil » : ce que chacun peut faire. */
 export type SpaceAction = "register" | "ambassadeur" | "ecosystem";
 export const SPACES: { icon: LucideIcon; title: string; text: string; action: SpaceAction; cta: string }[] = [
-  { icon: UserRound, title: "Client", text: "Demandez des devis, commandez, réservez un pro, suivez vos formations, factures et demandes de support.", action: "register", cta: "Créer mon espace" },
-  { icon: Wrench, title: "Prestataire Pro", text: "Recevez des missions et des réservations, suivez vos interventions, publiez vos réalisations, gérez vos gains.", action: "register", cta: "Devenir prestataire" },
-  { icon: Store, title: "Vendeur", text: "Ouvrez votre boutique, publiez vos produits, gérez stock et commandes, consultez vos ventes.", action: "register", cta: "Ouvrir ma boutique" },
-  { icon: BriefcaseBusiness, title: "Formateur", text: "Publiez vos formations, suivez vos apprenants, délivrez des certificats et suivez vos honoraires.", action: "register", cta: "Devenir formateur" },
-  { icon: Megaphone, title: "Ambassadeur", text: "Recommandez nos solutions avec votre QR code personnel et touchez une commission sur chaque projet signé.", action: "ambassadeur", cta: "Découvrir le programme" },
-  { icon: Handshake, title: "Partenaire", text: "Apportez des projets, suivez vos commissions et présentez votre badge de partenaire officiel.", action: "ecosystem", cta: "Devenir partenaire" },
+  {
+    icon: UserRound,
+    title: "Client",
+    text: "Demandez des devis, commandez, réservez un pro, suivez vos formations, factures et demandes de support.",
+    action: "register",
+    cta: "Créer mon espace",
+  },
+  {
+    icon: Wrench,
+    title: "Prestataire Pro",
+    text: "Recevez des missions et des réservations, suivez vos interventions, publiez vos réalisations, gérez vos gains.",
+    action: "register",
+    cta: "Devenir prestataire",
+  },
+  {
+    icon: Store,
+    title: "Vendeur",
+    text: "Ouvrez votre boutique, publiez vos produits, gérez stock et commandes, consultez vos ventes.",
+    action: "register",
+    cta: "Ouvrir ma boutique",
+  },
+  {
+    icon: BriefcaseBusiness,
+    title: "Formateur",
+    text: "Publiez vos formations, suivez vos apprenants, délivrez des certificats et suivez vos honoraires.",
+    action: "register",
+    cta: "Devenir formateur",
+  },
+  {
+    icon: Megaphone,
+    title: "Ambassadeur",
+    text: "Recommandez nos solutions avec votre QR code personnel et touchez une commission sur chaque projet signé.",
+    action: "ambassadeur",
+    cta: "Découvrir le programme",
+  },
+  {
+    icon: Handshake,
+    title: "Partenaire",
+    text: "Apportez des projets, suivez vos commissions et présentez votre badge de partenaire officiel.",
+    action: "ecosystem",
+    cta: "Devenir partenaire",
+  },
 ];
 
 /** « Pourquoi SEN AURA TECH ? » */
 export const REASONS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: MapPin, title: "Une équipe locale", text: "Basée au Sénégal, au plus près de vos réalités et de vos contraintes." },
-  { icon: ShieldCheck, title: "Des intervenants vérifiés", text: "Pros validés par notre équipe ; ambassadeurs et partenaires vérifiables par QR code." },
+  {
+    icon: MapPin,
+    title: "Une équipe locale",
+    text: "Basée au Sénégal, au plus près de vos réalités et de vos contraintes.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Des intervenants vérifiés",
+    text: "Pros validés par notre équipe ; ambassadeurs et partenaires vérifiables par QR code.",
+  },
   { icon: CreditCard, title: "Paiement mobile", text: "Wave et Orange Money, avec reçus et factures téléchargeables." },
-  { icon: BadgeCheck, title: "Suivi transparent", text: "Chaque devis, commande ou formation est suivi en temps réel depuis votre espace." },
+  {
+    icon: BadgeCheck,
+    title: "Suivi transparent",
+    text: "Chaque devis, commande ou formation est suivi en temps réel depuis votre espace.",
+  },
 ];
 
 /** Questions fréquentes (réponses conformes aux fonctionnalités disponibles). */

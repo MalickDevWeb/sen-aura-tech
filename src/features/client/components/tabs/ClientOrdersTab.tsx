@@ -1,6 +1,15 @@
 import React, { useCallback, useState } from "react";
 import { ShoppingBag, Eye, FileDown, RefreshCw, MapPin } from "lucide-react";
-import { Button, Dialog, EmptyState, PriceDisplay, CellText, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  PriceDisplay,
+  CellText,
+  DataTable,
+  Notice,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { canOpenInvoice, openOrderInvoice } from "../../utils/orderInvoice";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate, paymentLabel } from "@/shared/utils/format";
@@ -23,7 +32,13 @@ const itemsSummary = (o: any) =>
 
 const itemsCount = (o: any) => (o.items || []).reduce((n: number, it: any) => n + (Number(it.quantity) || 1), 0);
 
-export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNavigate, onRefresh, refreshing, syncError }) => {
+export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({
+  myOrders,
+  onNavigate,
+  onRefresh,
+  refreshing,
+  syncError,
+}) => {
   const [selected, setSelected] = useState<any | null>(null);
   const closeDetail = useCallback(() => setSelected(null), []);
   const invoiceAvailable = canOpenInvoice();
@@ -33,13 +48,24 @@ export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNa
       key: "order",
       header: "Commande",
       primary: true,
-      render: (o) => <CellText icon={<ShoppingBag className="h-4 w-4" />} title={`Commande #${o.id}`} sub={itemsSummary(o) || "Boutique SEN AURA TECH"} />,
+      render: (o) => (
+        <CellText
+          icon={<ShoppingBag className="h-4 w-4" />}
+          title={`Commande #${o.id}`}
+          sub={itemsSummary(o) || "Boutique SEN AURA TECH"}
+        />
+      ),
     },
     { key: "date", header: "Date", render: (o) => formatDate(o.createdAt) || "—" },
     { key: "items", header: "Articles", render: (o) => itemsCount(o) },
     { key: "total", header: "Total", render: (o) => <PriceDisplay amountFcfa={o.totalFCFA} /> },
     { key: "payment", header: "Paiement", hideOnMobile: true, render: (o) => paymentLabel(o.paymentMethod) || "—" },
-    { key: "status", header: "Statut", aside: true, render: (o) => <BusinessStatus status={o.status || o.paymentStatus} /> },
+    {
+      key: "status",
+      header: "Statut",
+      aside: true,
+      render: (o) => <BusinessStatus status={o.status || o.paymentStatus} />,
+    },
   ];
 
   return (
@@ -51,7 +77,13 @@ export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNa
         actions={
           <>
             {onRefresh && (
-              <Button variant="ghost" size="sm" icon={<RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />} onClick={onRefresh} disabled={refreshing}>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />}
+                onClick={onRefresh}
+                disabled={refreshing}
+              >
                 Actualiser
               </Button>
             )}
@@ -78,7 +110,12 @@ export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNa
               Détails
             </Button>
             {invoiceAvailable && (
-              <Button size="sm" variant="ghost" icon={<FileDown className="h-4 w-4" />} onClick={() => openOrderInvoice(o)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<FileDown className="h-4 w-4" />}
+                onClick={() => openOrderInvoice(o)}
+              >
                 Facture
               </Button>
             )}
@@ -109,7 +146,11 @@ export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNa
         footer={
           selected &&
           invoiceAvailable && (
-            <Button variant="secondary" icon={<FileDown className="h-4 w-4" />} onClick={() => openOrderInvoice(selected)}>
+            <Button
+              variant="secondary"
+              icon={<FileDown className="h-4 w-4" />}
+              onClick={() => openOrderInvoice(selected)}
+            >
               Voir la facture (PDF)
             </Button>
           )
@@ -119,21 +160,40 @@ export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNa
           <div className="space-y-4 text-[14px] text-ink-700">
             <div className="flex flex-wrap items-center gap-2">
               <BusinessStatus status={selected.status || selected.paymentStatus} />
-              {selected.paymentMethod && <span className="text-[13px] text-ink-500">Paiement : {paymentLabel(selected.paymentMethod)}</span>}
+              {selected.paymentMethod && (
+                <span className="text-[13px] text-ink-500">Paiement : {paymentLabel(selected.paymentMethod)}</span>
+              )}
             </div>
-            <ul className="divide-y divide-ink-100 rounded-2xl border border-ink-100">
-              {(selected.items || []).map((it: any, i: number) => (
-                <li key={it.product?.id ?? i} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <span className="min-w-0">
-                    <span className="font-semibold text-navy-900">{it.product?.name ?? it.name}</span>
-                    <span className="text-ink-500"> × {it.quantity}</span>
-                  </span>
-                  <PriceDisplay amountFcfa={(it.product?.priceFCFA ?? it.priceFCFA ?? 0) * (it.quantity || 1)} className="shrink-0" />
-                </li>
-              ))}
+            <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-100">
+              {(selected.items || []).map((it: any, i: number) => {
+                const qty = it.quantity || 1;
+                const unit = it.product?.priceFCFA ?? it.priceFCFA ?? 0;
+                return (
+                  <li
+                    key={`${it.product?.id ?? it.name ?? "ligne"}-${i}`}
+                    className="flex items-start justify-between gap-3 px-4 py-3"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-semibold leading-snug text-navy-900">
+                        {it.product?.name ?? it.name}
+                      </span>
+                      <span className="mt-0.5 block text-[12.5px] text-ink-500">
+                        Qté {qty}
+                        {qty > 1 && (
+                          <>
+                            {" × "}
+                            <PriceDisplay amountFcfa={unit} className="!font-medium !text-ink-500" />
+                          </>
+                        )}
+                      </span>
+                    </span>
+                    <PriceDisplay amountFcfa={unit * qty} className="shrink-0 whitespace-nowrap" />
+                  </li>
+                );
+              })}
               <li className="flex items-center justify-between gap-3 bg-ink-50 px-4 py-3">
                 <span className="font-semibold text-navy-900">Total</span>
-                <PriceDisplay amountFcfa={selected.totalFCFA} className="text-[17px]" />
+                <PriceDisplay amountFcfa={selected.totalFCFA} className="whitespace-nowrap text-[17px]" />
               </li>
             </ul>
             {selected.shippingAddress && (
@@ -141,7 +201,10 @@ export const ClientOrdersTab: React.FC<ClientOrdersTabProps> = ({ myOrders, onNa
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
                 <span>
                   Livraison : {selected.shippingAddress}
-                  {selected.region ? ` — ${selected.region}` : ""}
+                  {selected.region &&
+                  !String(selected.shippingAddress).toLowerCase().includes(String(selected.region).toLowerCase())
+                    ? ` — ${selected.region}`
+                    : ""}
                 </span>
               </p>
             )}

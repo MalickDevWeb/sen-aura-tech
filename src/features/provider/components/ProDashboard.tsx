@@ -33,14 +33,21 @@ interface ProDashboardProps {
   onAvailableCountChange?: (count: number) => void;
 }
 
-export const ProDashboard: React.FC<ProDashboardProps> = ({ proTab, setProTab, setAcceptedMissions, onAvailableCountChange }) => {
+export const ProDashboard: React.FC<ProDashboardProps> = ({
+  proTab,
+  setProTab,
+  setAcceptedMissions,
+  onAvailableCountChange,
+}) => {
   const pro = useProDashboard();
   const availableCount = pro.availableMissions.length;
   useEffect(() => {
     onAvailableCountChange?.(availableCount);
   }, [availableCount, onAvailableCountChange]);
   const user = store.currentUser;
-  const [portfolioView, setPortfolioView] = useState<{ mode: "list" | "form"; item?: any; notice?: string }>({ mode: "list" });
+  const [portfolioView, setPortfolioView] = useState<{ mode: "list" | "form"; item?: any; notice?: string }>({
+    mode: "list",
+  });
 
   // Badge « Interventions en cours » du menu = missions réellement actives.
   const activeIds = pro.activeMissions.map((m) => m.id).join("|");
@@ -52,8 +59,10 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({ proTab, setProTab, s
   const { setFeedback } = pro;
   useEffect(() => setFeedback(null), [proTab, setFeedback]);
 
-
-  const recentMissions = useMemo(() => [...pro.availableMissions, ...pro.activeMissions, ...pro.completedMissions], [pro.availableMissions, pro.activeMissions, pro.completedMissions]);
+  const recentMissions = useMemo(
+    () => [...pro.availableMissions, ...pro.activeMissions, ...pro.completedMissions],
+    [pro.availableMissions, pro.activeMissions, pro.completedMissions],
+  );
   const subscription = user.profiles?.PROFESSIONAL?.subscription;
   const onTrial = subscription?.status === "TRIAL" || user.proStatus === "ESSAI_GRATUIT";
   const trialEnd = subscription?.trialEndsAt || user.trialExpiresAt;
@@ -67,8 +76,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({ proTab, setProTab, s
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[14.5px] font-semibold text-navy-900">Essai gratuit en cours{trialEnd ? ` jusqu'au ${formatDate(trialEnd)}` : ""}</p>
-              <p className="text-[13px] text-ink-600">Choisissez une formule avant la fin de l'essai pour rester visible des clients.</p>
+              <p className="text-[14.5px] font-semibold text-navy-900">
+                Essai gratuit en cours{trialEnd ? ` jusqu'au ${formatDate(trialEnd)}` : ""}
+              </p>
+              <p className="text-[13px] text-ink-600">
+                Choisissez une formule avant la fin de l'essai pour rester visible des clients.
+              </p>
             </div>
           </div>
           <Button size="sm" variant="secondary" onClick={() => setProTab("profile")}>
@@ -91,7 +104,12 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({ proTab, setProTab, s
       )}
 
       {(proTab === "missions" || proTab === "active") && (
-        <ProHeaderBanner isOnline={pro.isOnline} certified={!!user.proApproved} busy={pro.actionLoading === "online"} onToggle={pro.handleToggleOnline} />
+        <ProHeaderBanner
+          isOnline={pro.isOnline}
+          certified={!!user.proApproved}
+          busy={pro.actionLoading === "online"}
+          onToggle={pro.handleToggleOnline}
+        />
       )}
 
       {proTab === "missions" && (
@@ -105,7 +123,13 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({ proTab, setProTab, s
       )}
 
       {proTab === "bookings" && (
-        <ProBookingsTab bookings={pro.bookings} loading={pro.loading} actionLoading={pro.actionLoading} onSetStatus={pro.handleBookingStatus} onRefresh={pro.reload} />
+        <ProBookingsTab
+          bookings={pro.bookings}
+          loading={pro.loading}
+          actionLoading={pro.actionLoading}
+          onSetStatus={pro.handleBookingStatus}
+          onRefresh={pro.reload}
+        />
       )}
 
       {proTab === "active" && (
@@ -131,12 +155,21 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({ proTab, setProTab, s
           <ProPortfolioUploadForm
             editItem={portfolioView.item}
             onCancel={() => setPortfolioView({ mode: "list" })}
-            onServiceCreated={(s) => setPortfolioView({ mode: "list", notice: `Réalisation « ${s?.title ?? ""} » publiée sur votre profil.` })}
+            onServiceCreated={(s) =>
+              setPortfolioView({ mode: "list", notice: `Réalisation « ${s?.title ?? ""} » publiée sur votre profil.` })
+            }
             onServiceUpdated={() => setPortfolioView({ mode: "list", notice: "Réalisation mise à jour." })}
           />
         ))}
 
-      {proTab === "payouts" && <ProPayoutsTab earnings={pro.earnings} payouts={pro.payouts} loading={pro.loading} onRequestPayout={pro.requestPayout} />}
+      {proTab === "payouts" && (
+        <ProPayoutsTab
+          earnings={pro.earnings}
+          payouts={pro.payouts}
+          loading={pro.loading}
+          onRequestPayout={pro.requestPayout}
+        />
+      )}
 
       {proTab === "profile" && (
         <ProProfileEditor

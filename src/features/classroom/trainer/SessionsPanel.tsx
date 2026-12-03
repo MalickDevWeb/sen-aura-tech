@@ -15,7 +15,11 @@ export const SESSION_LABEL: Record<SessionState, { text: string; tone: BadgeTone
   TERMINEE: { text: "Terminée", tone: "neutral" },
 };
 
-export const SessionsPanel: React.FC<{ courseId: string; sessions: LiveSessionDTO[]; onChange: (s: LiveSessionDTO[]) => void }> = ({ courseId, sessions, onChange }) => {
+export const SessionsPanel: React.FC<{
+  courseId: string;
+  sessions: LiveSessionDTO[];
+  onChange: (s: LiveSessionDTO[]) => void;
+}> = ({ courseId, sessions, onChange }) => {
   const [form, setForm] = useState({ title: "", startsAt: "", durationMin: "60", link: "", notes: "" });
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -28,19 +32,22 @@ export const SessionsPanel: React.FC<{ courseId: string; sessions: LiveSessionDT
 
   const create = (e: React.FormEvent) => {
     e.preventDefault();
-    void submit({ ...form, startsAt: fromLocalInput(form.startsAt) ?? "", notes: form.notes || undefined }, async (data) => {
-      setSaving(true);
-      const res = await classroomApi.createSession(courseId, data);
-      setSaving(false);
-      if (!res.ok || !res.data) {
-        setServerErrors((res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors);
-        setNotice({ tone: "error", text: res.error || "Séance non créée." });
-        return;
-      }
-      onChange([...sessions, res.data.session].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
-      setForm({ title: "", startsAt: "", durationMin: "60", link: "", notes: "" });
-      setNotice({ tone: "success", text: "Séance programmée : vos apprenants la voient dans leur salle de classe." });
-    });
+    void submit(
+      { ...form, startsAt: fromLocalInput(form.startsAt) ?? "", notes: form.notes || undefined },
+      async (data) => {
+        setSaving(true);
+        const res = await classroomApi.createSession(courseId, data);
+        setSaving(false);
+        if (!res.ok || !res.data) {
+          setServerErrors((res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors);
+          setNotice({ tone: "error", text: res.error || "Séance non créée." });
+          return;
+        }
+        onChange([...sessions, res.data.session].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
+        setForm({ title: "", startsAt: "", durationMin: "60", link: "", notes: "" });
+        setNotice({ tone: "success", text: "Séance programmée : vos apprenants la voient dans leur salle de classe." });
+      },
+    );
   };
 
   const remove = async (s: LiveSessionDTO) => {
@@ -54,7 +61,11 @@ export const SessionsPanel: React.FC<{ courseId: string; sessions: LiveSessionDT
       <Card>
         <CardHeader title={`Séances${sessions.length ? ` (${sessions.length})` : ""}`} />
         {sessions.length === 0 ? (
-          <EmptyState icon={<Video className="h-5 w-5" />} title="Aucune séance programmée" text="Programmez une visioconférence : vos apprenants la rejoindront en un clic depuis leur espace." />
+          <EmptyState
+            icon={<Video className="h-5 w-5" />}
+            title="Aucune séance programmée"
+            text="Programmez une visioconférence : vos apprenants la rejoindront en un clic depuis leur espace."
+          />
         ) : (
           <ul className="divide-y divide-ink-100">
             {sessions.map((s) => {
@@ -72,10 +83,21 @@ export const SessionsPanel: React.FC<{ courseId: string; sessions: LiveSessionDT
                       {fmtDateTime(s.startsAt)} · {s.durationMin} min · {meetingProvider(s.link)}
                     </span>
                   </span>
-                  <a href={s.link} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-200 px-3 text-[13px] font-semibold text-navy-900 hover:bg-ink-100">
+                  <a
+                    href={s.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-200 px-3 text-[13px] font-semibold text-navy-900 hover:bg-ink-100"
+                  >
                     Ouvrir <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                  <button type="button" onClick={() => void remove(s)} title="Supprimer la séance" aria-label={`Supprimer ${s.title}`} className="flex h-9 w-9 items-center justify-center rounded-full text-danger-500 hover:bg-danger-500/10">
+                  <button
+                    type="button"
+                    onClick={() => void remove(s)}
+                    title="Supprimer la séance"
+                    aria-label={`Supprimer ${s.title}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-danger-500 hover:bg-danger-500/10"
+                  >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </li>
@@ -88,10 +110,36 @@ export const SessionsPanel: React.FC<{ courseId: string; sessions: LiveSessionDT
       <Card>
         <CardHeader title="Programmer une séance" />
         <form onSubmit={create} noValidate className="space-y-3">
-          <Input label="Titre" name="title" required maxLength={120} value={form.title} error={errors.title} onChange={set("title")} placeholder="Ex. Questions-réponses du module 2" />
+          <Input
+            label="Titre"
+            name="title"
+            required
+            maxLength={120}
+            value={form.title}
+            error={errors.title}
+            onChange={set("title")}
+            placeholder="Ex. Questions-réponses du module 2"
+          />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input label="Date et heure" name="startsAt" type="datetime-local" required value={form.startsAt} error={errors.startsAt} onChange={set("startsAt")} />
-            <Input label="Durée (min)" name="durationMin" type="number" min={15} max={480} value={form.durationMin} error={errors.durationMin} onChange={set("durationMin")} />
+            <Input
+              label="Date et heure"
+              name="startsAt"
+              type="datetime-local"
+              required
+              value={form.startsAt}
+              error={errors.startsAt}
+              onChange={set("startsAt")}
+            />
+            <Input
+              label="Durée (min)"
+              name="durationMin"
+              type="number"
+              min={15}
+              max={480}
+              value={form.durationMin}
+              error={errors.durationMin}
+              onChange={set("durationMin")}
+            />
           </div>
           <Input
             label="Lien de la visioconférence"
@@ -103,8 +151,20 @@ export const SessionsPanel: React.FC<{ courseId: string; sessions: LiveSessionDT
             placeholder="https://meet.google.com/…"
             hint="Google Meet, Zoom, Jitsi Meet ou Microsoft Teams."
           />
-          <Textarea label="Consignes (facultatif)" name="notes" rows={2} maxLength={600} value={form.notes} error={errors.notes} onChange={set("notes")} />
-          {notice && <Notice tone={notice.tone} onClose={() => setNotice(null)}>{notice.text}</Notice>}
+          <Textarea
+            label="Consignes (facultatif)"
+            name="notes"
+            rows={2}
+            maxLength={600}
+            value={form.notes}
+            error={errors.notes}
+            onChange={set("notes")}
+          />
+          {notice && (
+            <Notice tone={notice.tone} onClose={() => setNotice(null)}>
+              {notice.text}
+            </Notice>
+          )}
           <Button type="submit" variant="secondary" loading={saving} icon={<CalendarPlus className="h-4 w-4" />}>
             Programmer
           </Button>

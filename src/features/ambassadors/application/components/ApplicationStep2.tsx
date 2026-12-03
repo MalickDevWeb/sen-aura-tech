@@ -11,9 +11,18 @@ interface ApplicationStep2Props extends ApplicationStepProps {
 }
 
 /** Étape 2 — profil professionnel et compétences. */
-export const ApplicationStep2: React.FC<ApplicationStep2Props> = ({ formData, errors, update, skillInput, setSkillInput, handleAddSkill, handleRemoveSkill }) => (
+export const ApplicationStep2: React.FC<ApplicationStep2Props> = ({
+  formData,
+  errors,
+  update,
+  skillInput,
+  setSkillInput,
+  handleAddSkill,
+  handleRemoveSkill,
+}) => (
   <div className="space-y-4">
-    <Input name="profession"
+    <Input
+      name="profession"
       label="Profession / poste actuel"
       required
       value={formData.profession}
@@ -21,7 +30,8 @@ export const ApplicationStep2: React.FC<ApplicationStep2Props> = ({ formData, er
       error={errors.profession}
       placeholder="Commercial B2B, consultant, chef d'entreprise, ingénieur…"
     />
-    <Textarea name="experience"
+    <Textarea
+      name="experience"
       label="Résumé de votre expérience"
       required
       rows={3}
@@ -31,7 +41,11 @@ export const ApplicationStep2: React.FC<ApplicationStep2Props> = ({ formData, er
       placeholder="Ex. 5 ans de vente de solutions informatiques auprès des PME à Dakar."
     />
 
-    <Field label="Compétences et atouts" hint="Appuyez sur Entrée ou « Ajouter » pour chaque compétence (15 maximum)." error={errors.skills}>
+    <Field
+      label="Compétences et atouts"
+      hint="Appuyez sur Entrée ou « Ajouter » pour chaque compétence (15 maximum)."
+      error={errors.skills}
+    >
       {(id, d) => (
         <div className="flex gap-2">
           <input
@@ -58,9 +72,17 @@ export const ApplicationStep2: React.FC<ApplicationStep2Props> = ({ formData, er
     {formData.skills.length > 0 && (
       <ul className="flex flex-wrap gap-2" aria-label="Compétences ajoutées">
         {formData.skills.map((sk) => (
-          <li key={sk} className="inline-flex items-center gap-1 rounded-full bg-navy-50 py-1 pl-3 pr-1 text-[13px] font-medium text-navy-900">
+          <li
+            key={sk}
+            className="inline-flex items-center gap-1 rounded-full bg-navy-50 py-1 pl-3 pr-1 text-[13px] font-medium text-navy-900"
+          >
             {sk}
-            <button type="button" onClick={() => handleRemoveSkill(sk)} aria-label={`Retirer ${sk}`} className="rounded-full p-1 text-ink-500 hover:bg-white hover:text-navy-900">
+            <button
+              type="button"
+              onClick={() => handleRemoveSkill(sk)}
+              aria-label={`Retirer ${sk}`}
+              className="rounded-full p-1 text-ink-500 hover:bg-white hover:text-navy-900"
+            >
               <X className="h-3.5 w-3.5" />
             </button>
           </li>
@@ -69,8 +91,26 @@ export const ApplicationStep2: React.FC<ApplicationStep2Props> = ({ formData, er
     )}
 
     <div className="grid gap-4 sm:grid-cols-2">
-      <Input name="linkedinUrl" label="Profil LinkedIn" type="url" value={formData.linkedinUrl} onChange={(e) => update("linkedinUrl", e.target.value)} error={errors.linkedinUrl} placeholder="https://linkedin.com/in/…" hint="Facultatif" />
-      <Input name="portfolioUrl" label="Portfolio / site web" type="url" value={formData.portfolioUrl} onChange={(e) => update("portfolioUrl", e.target.value)} error={errors.portfolioUrl} placeholder="https://…" hint="Facultatif" />
+      <Input
+        name="linkedinUrl"
+        label="Profil LinkedIn"
+        type="url"
+        value={formData.linkedinUrl}
+        onChange={(e) => update("linkedinUrl", e.target.value)}
+        error={errors.linkedinUrl}
+        placeholder="https://linkedin.com/in/…"
+        hint="Facultatif"
+      />
+      <Input
+        name="portfolioUrl"
+        label="Portfolio / site web"
+        type="url"
+        value={formData.portfolioUrl}
+        onChange={(e) => update("portfolioUrl", e.target.value)}
+        error={errors.portfolioUrl}
+        placeholder="https://…"
+        hint="Facultatif"
+      />
     </div>
   </div>
 );

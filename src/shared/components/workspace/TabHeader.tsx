@@ -23,7 +23,10 @@ export const TabHeader: React.FC<{
 );
 
 /** Lien « Voir tout → » des cartes de synthèse. */
-export const SeeAllLink: React.FC<{ onClick: () => void; children?: React.ReactNode }> = ({ onClick, children = "Voir tout" }) => (
+export const SeeAllLink: React.FC<{ onClick: () => void; children?: React.ReactNode }> = ({
+  onClick,
+  children = "Voir tout",
+}) => (
   <button type="button" onClick={onClick} className="text-[13px] font-semibold text-gold-700 hover:text-navy-900">
     {children} →
   </button>

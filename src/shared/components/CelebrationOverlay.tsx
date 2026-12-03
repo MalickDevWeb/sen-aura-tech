@@ -139,14 +139,13 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
         onPointerDown={() => setKept(true)}
       >
         <SuccessPanel title={customerName ? `Merci, ${customerName} !` : "Merci pour votre commande !"}>
-          Votre commande <strong className="font-semibold text-navy-900">SEN AURA TECH</strong> est enregistrée. Finalisez le paiement sur WhatsApp pour lancer la livraison.
+          Votre commande <strong className="font-semibold text-navy-900">SEN AURA TECH</strong> est enregistrée.
+          Finalisez le paiement sur WhatsApp pour lancer la livraison.
         </SuccessPanel>
 
         <SummaryList rows={rows} />
 
-        <FormNotice tone="info">
-          Livraison sous 24 à 48 h après confirmation du paiement.
-        </FormNotice>
+        <FormNotice tone="info">Livraison sous 24 à 48 h après confirmation du paiement.</FormNotice>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" icon={<FileText className="h-4 w-4" />} onClick={openInvoice}>

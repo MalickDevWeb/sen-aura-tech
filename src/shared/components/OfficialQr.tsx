@@ -6,21 +6,27 @@
 import React, { forwardRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 
-export const OfficialQr = forwardRef<HTMLCanvasElement, { value: string; size?: number; className?: string; title?: string }>(
-  ({ value, size = 512, className = "", title }, ref) => (
-    <QRCodeCanvas
-      ref={ref}
-      value={value}
-      size={size}
-      level="H"
-      marginSize={1}
-      title={title}
-      imageSettings={{ src: "/brand/logo-mark.png", height: Math.round(size * 0.22), width: Math.round(size * 0.28), excavate: true }}
-      className={className}
-      style={{ width: "100%", height: "auto" }}
-    />
-  )
-);
+export const OfficialQr = forwardRef<
+  HTMLCanvasElement,
+  { value: string; size?: number; className?: string; title?: string }
+>(({ value, size = 512, className = "", title }, ref) => (
+  <QRCodeCanvas
+    ref={ref}
+    value={value}
+    size={size}
+    level="H"
+    marginSize={1}
+    title={title}
+    imageSettings={{
+      src: "/brand/logo-mark.png",
+      height: Math.round(size * 0.22),
+      width: Math.round(size * 0.28),
+      excavate: true,
+    }}
+    className={className}
+    style={{ width: "100%", height: "auto" }}
+  />
+));
 OfficialQr.displayName = "OfficialQr";
 
 export interface OfficialBadgeInput {
@@ -94,7 +100,8 @@ function renderBadge(input: OfficialBadgeInput): HTMLCanvasElement | null {
   return out;
 }
 
-const fileBase = (input: OfficialBadgeInput) => `${input.filePrefix}_SEN_AURA_TECH_${input.code.replace(/[^A-Z0-9-]/gi, "")}`;
+const fileBase = (input: OfficialBadgeInput) =>
+  `${input.filePrefix}_SEN_AURA_TECH_${input.code.replace(/[^A-Z0-9-]/gi, "")}`;
 
 /** Télécharge le badge en PNG. Renvoie false si l'image n'a pas pu être produite. */
 export function downloadOfficialBadgePng(input: OfficialBadgeInput): boolean {

@@ -6,7 +6,19 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, FileText, Headset, Phone } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { Button, Chips, Container, CtaBand, MOTION_EASE, PageHero, Reveal, RevealItem, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
+import {
+  Button,
+  Chips,
+  Container,
+  CtaBand,
+  MOTION_EASE,
+  PageHero,
+  Reveal,
+  RevealItem,
+  SectionHeading,
+  buttonClass,
+  cardClass,
+} from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { PoleEstimator } from "./PoleEstimator";
 import type { PoleData } from "./poles";
@@ -19,7 +31,12 @@ const onNavyButton =
  * Carte d'offre animée : au survol elle se soulève, l'icône bascule en marine avec un léger rebond, un reflet
  * lumineux traverse la carte et la flèche glisse. Un clic ouvre la demande de devis préremplie.
  */
-const OfferCard: React.FC<{ icon: React.ElementType; title: string; text: string; onClick: () => void }> = ({ icon: Icon, title, text, onClick }) => {
+const OfferCard: React.FC<{ icon: React.ElementType; title: string; text: string; onClick: () => void }> = ({
+  icon: Icon,
+  title,
+  text,
+  onClick,
+}) => {
   const reduce = useReducedMotion();
   const hover = reduce ? undefined : "hover";
   return (
@@ -54,7 +71,11 @@ const OfferCard: React.FC<{ icon: React.ElementType; title: string; text: string
         <span className="mt-1 hidden text-[13.5px] leading-relaxed text-ink-600 sm:block">{text}</span>
         <span className="mt-auto inline-flex items-center justify-center gap-1 pt-3 text-[12.5px] font-semibold text-gold-700 sm:text-[13px]">
           Demander un devis
-          <motion.span className="inline-flex" variants={{ rest: { x: 0 }, hover: { x: 5 } }} transition={{ duration: 0.3, ease: MOTION_EASE }}>
+          <motion.span
+            className="inline-flex"
+            variants={{ rest: { x: 0 }, hover: { x: 5 } }}
+            transition={{ duration: 0.3, ease: MOTION_EASE }}
+          >
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </motion.span>
         </span>
@@ -75,7 +96,8 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
   const [estimatorId, setEstimatorId] = useState(data.estimators[0]?.id ?? "");
   const estimator = data.estimators.find((e) => e.id === estimatorId) ?? data.estimators[0];
   const quote = (title?: string) => openQuote(data.pole, title);
-  const scrollToEstimator = () => document.getElementById("estimation")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToEstimator = () =>
+    document.getElementById("estimation")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <>
@@ -88,7 +110,11 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
           </>
         }
         image={data.hero.image}
-        breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Nos Services", tab: "services" }, { label: data.name }]}
+        breadcrumb={[
+          { label: "Accueil", tab: "home" },
+          { label: "Nos Services", tab: "services" },
+          { label: data.name },
+        ]}
         onNavigate={navigate}
       >
         <div className="flex flex-wrap gap-3">
@@ -117,13 +143,19 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
         </ul>
 
         {/* Pourquoi nous choisir */}
-        <section className="relative mt-12 overflow-hidden rounded-[20px] bg-navy-900 lg:mt-16" aria-labelledby="why-title">
+        <section
+          className="relative mt-12 overflow-hidden rounded-[20px] bg-navy-900 lg:mt-16"
+          aria-labelledby="why-title"
+        >
           <div className="absolute inset-y-0 right-0 hidden w-[45%] md:block">
             <Image src={data.why.image} alt="" fill sizes="45vw" className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/60 to-navy-900/10" />
           </div>
           <div className="relative flex flex-col gap-6 px-6 py-8 sm:px-10 md:max-w-[62%] lg:py-10">
-            <h2 id="why-title" className="font-display text-[22px] font-extrabold leading-tight text-on-strong lg:text-[26px]">
+            <h2
+              id="why-title"
+              className="font-display text-[22px] font-extrabold leading-tight text-on-strong lg:text-[26px]"
+            >
               Pourquoi choisir SEN <span className="text-gold-500">AURA</span> TECH ?
             </h2>
             <ul className="grid gap-3 sm:grid-cols-1">
@@ -135,7 +167,11 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
               ))}
             </ul>
             <div>
-              <Button variant="secondary" iconRight={<ArrowRight className="h-4 w-4" />} onClick={() => navigate("contact")}>
+              <Button
+                variant="secondary"
+                iconRight={<ArrowRight className="h-4 w-4" />}
+                onClick={() => navigate("contact")}
+              >
                 Nous contacter
               </Button>
             </div>
@@ -148,7 +184,13 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
         <Container>
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
             <div className="relative aspect-[16/10] overflow-hidden rounded-2xl shadow-card">
-              <Image src={data.expertise.image} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+              <Image
+                src={data.expertise.image}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 600px, 100vw"
+                className="object-cover"
+              />
             </div>
             <div>
               <SectionHeading align="left" title={data.expertise.title} subtitle={data.expertise.subtitle} />
@@ -166,7 +208,12 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
                   Demander un devis
                 </Button>
                 {data.related.map((r) => (
-                  <button key={r.tab} type="button" onClick={() => navigate(r.tab)} className={buttonClass("outline", "md")}>
+                  <button
+                    key={r.tab}
+                    type="button"
+                    onClick={() => navigate(r.tab)}
+                    className={buttonClass("outline", "md")}
+                  >
                     {r.label}
                   </button>
                 ))}
@@ -179,20 +226,20 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
       {/* Simulateur(s) */}
       {estimator && (
         <section id="estimation" className="scroll-mt-24">
-        <Container className="py-12 lg:py-16">
-          <SectionHeading title={data.estimatorSection.title} subtitle={data.estimatorSection.subtitle} />
-          {data.estimators.length > 1 && (
-            <Chips
-              className="mt-6 justify-center"
-              items={data.estimators.map((e) => ({ id: e.id, label: e.label }))}
-              value={estimator.id}
-              onChange={setEstimatorId}
-            />
-          )}
-          <div className="mt-8">
-            <PoleEstimator key={estimator.id} estimator={estimator} currency={currency} onQuote={quote} />
-          </div>
-        </Container>
+          <Container className="py-12 lg:py-16">
+            <SectionHeading title={data.estimatorSection.title} subtitle={data.estimatorSection.subtitle} />
+            {data.estimators.length > 1 && (
+              <Chips
+                className="mt-6 justify-center"
+                items={data.estimators.map((e) => ({ id: e.id, label: e.label }))}
+                value={estimator.id}
+                onChange={setEstimatorId}
+              />
+            )}
+            <div className="mt-8">
+              <PoleEstimator key={estimator.id} estimator={estimator} currency={currency} onQuote={quote} />
+            </div>
+          </Container>
         </section>
       )}
 

@@ -16,50 +16,42 @@ import { HomePage } from "@/features/home";
 const SolutionsNumeriquesPage = lazy(() =>
   import("@/features/services").then((m) => ({
     default: m.SolutionsNumeriquesPage,
-  }))
+  })),
 );
 const InfrastructuresTechniquesPage = lazy(() =>
   import("@/features/services").then((m) => ({
     default: m.InfrastructuresTechniquesPage,
-  }))
+  })),
 );
-const ConseilPage = lazy(() =>
-  import("@/features/services").then((m) => ({ default: m.ConseilPage }))
-);
-const AcademyView = lazy(() =>
-  import("@/features/academy").then((m) => ({ default: m.AcademyView }))
-);
-const MarketplaceView = lazy(() =>
-  import("@/features/marketplace").then((m) => ({ default: m.MarketplaceView }))
-);
-const BoutiqueView = lazy(() =>
-  import("@/features/shop").then((m) => ({ default: m.BoutiqueView }))
-);
-const DashboardView = lazy(() =>
-  import("@/features/account").then((m) => ({ default: m.DashboardView }))
-);
+const ConseilPage = lazy(() => import("@/features/services").then((m) => ({ default: m.ConseilPage })));
+const AcademyView = lazy(() => import("@/features/academy").then((m) => ({ default: m.AcademyView })));
+const MarketplaceView = lazy(() => import("@/features/marketplace").then((m) => ({ default: m.MarketplaceView })));
+const BoutiqueView = lazy(() => import("@/features/shop").then((m) => ({ default: m.BoutiqueView })));
+const DashboardView = lazy(() => import("@/features/account").then((m) => ({ default: m.DashboardView })));
 const PartnersEcosystemPage = lazy(() =>
   import("@/features/partners").then((m) => ({
     default: m.PartnersEcosystemPage,
-  }))
+  })),
 );
-const CofounderProfilePage = lazy(() => import("@/features/partners").then((m) => ({ default: m.CofounderProfilePage })));
+const CofounderProfilePage = lazy(() =>
+  import("@/features/partners").then((m) => ({ default: m.CofounderProfilePage })),
+);
 const AmbassadorDashboardView = lazy(() =>
-  import("@/features/ambassadors").then((m) => ({ default: m.AmbassadorDashboardPage }))
+  import("@/features/ambassadors").then((m) => ({ default: m.AmbassadorDashboardPage })),
 );
 const AmbassadorPublicPage = lazy(() =>
   import("@/features/ambassadors").then((m) => ({
     default: m.AmbassadorPublicPage,
-  }))
+  })),
 );
 const UneSemaineUneSolutionSection = lazy(() =>
   import("@/features/weekly-apps").then((m) => ({
     default: m.UneSemaineUneSolutionSection,
-  }))
+  })),
 );
 
 const ServicesOverviewPage = lazy(() =>
-  import("@/features/services").then((m) => ({ default: m.ServicesOverviewPage }))
+  import("@/features/services").then((m) => ({ default: m.ServicesOverviewPage })),
 );
 const AboutPage = lazy(() => import("@/features/about").then((m) => ({ default: m.AboutPage })));
 const LegalPage = lazy(() => import("@/features/legal").then((m) => ({ default: m.LegalPage })));
@@ -98,7 +90,8 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
   // Devise choisie conservée après rechargement (lue après le montage : pas d'écart avec le rendu serveur)
   useEffect(() => {
     try {
-      if (CURRENCY_SWITCH_ENABLED && window.localStorage.getItem(CURRENCY_STORAGE_KEY) === "EUR") setCurrencyState("EUR");
+      if (CURRENCY_SWITCH_ENABLED && window.localStorage.getItem(CURRENCY_STORAGE_KEY) === "EUR")
+        setCurrencyState("EUR");
     } catch {
       /* stockage indisponible */
     }
@@ -184,7 +177,7 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
     // Check URL parameters for direct deep-linking
     const urlParams = new URLSearchParams(window.location.search);
     const tabParam = urlParams.get("tab");
-    
+
     // Admin Backdoor (Strict: /maintenance_sat)
     if (window.location.pathname === "/maintenance_sat" || window.location.search.includes("maintenance_sat")) {
       setIsMaintenanceRoute(true);
@@ -294,176 +287,159 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
   return (
     <SmoothScrollProvider>
       <AppErrorBoundary>
-      {/* Contexte global : pages, tableau de bord, panier et fenêtres y ont tous accès */}
-      <SiteNavProvider
-        value={{
+        {/* Contexte global : pages, tableau de bord, panier et fenêtres y ont tous accès */}
+        <SiteNavProvider
+          value={{
             activeTab,
             navigate: setActiveTab,
             openQuote: handleOpenQuoteModal,
             openCart: () => setIsCartOpen(true),
-            openAuth: (opts?: { toDashboard?: boolean }) => (opts?.toDashboard ? openAuthToDashboard() : openAuthFromPage()),
+            openAuth: (opts?: { toDashboard?: boolean }) =>
+              opts?.toDashboard ? openAuthToDashboard() : openAuthFromPage(),
             currency,
             setCurrency,
           }}
-      >
-      {isBackoffice && !authChecked ? (
-        <PageLoadingFallback />
-      ) : isBackoffice ? (
-        <PrivateLayout
-          onNavigateToPublic={() => setActiveTab("home")}
-          currency={currency}
-          setCurrency={setCurrency}
-          onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
         >
-          <Suspense fallback={<PageLoadingFallback />}>
-            <DashboardView
+          {isBackoffice && !authChecked ? (
+            <PageLoadingFallback />
+          ) : isBackoffice ? (
+            <PrivateLayout
+              onNavigateToPublic={() => setActiveTab("home")}
               currency={currency}
-              onNavigate={(tab) => setActiveTab(tab)}
+              setCurrency={setCurrency}
+              onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
+            >
+              <Suspense fallback={<PageLoadingFallback />}>
+                <DashboardView
+                  currency={currency}
+                  onNavigate={(tab) => setActiveTab(tab)}
+                  onOpenQuoteModal={() => handleOpenQuoteModal()}
+                  onOpenAuthModal={openAuthToDashboard}
+                />
+              </Suspense>
+            </PrivateLayout>
+          ) : (
+            <PublicLayout
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              currency={currency}
+              setCurrency={setCurrency}
+              onOpenCart={() => setIsCartOpen(true)}
               onOpenQuoteModal={() => handleOpenQuoteModal()}
+              onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
               onOpenAuthModal={openAuthToDashboard}
-            />
-          </Suspense>
+            >
+              <Suspense fallback={<PageLoadingFallback />}>
+                {/* Service fermé par l'administration (Pilotage du site) : page d'information ; l'admin garde l'accès */}
+                {!isTabOpen(config, activeTab) &&
+                  (store.isLoggedIn && store.currentUser.role === "ADMIN" ? (
+                    <ServiceClosedPage
+                      adminPreview
+                      onNavigateHome={() => setActiveTab("home")}
+                      onContact={() => setActiveTab("contact")}
+                    />
+                  ) : (
+                    <ServiceClosedPage
+                      onNavigateHome={() => setActiveTab("home")}
+                      onContact={() => setActiveTab("contact")}
+                    />
+                  ))}
+                {(isTabOpen(config, activeTab) || (store.isLoggedIn && store.currentUser.role === "ADMIN")) && (
+                  <>
+                    {activeTab === "home" && (
+                      <HomePage
+                        onNavigate={(tab) => setActiveTab(tab)}
+                        onOpenQuoteModal={handleOpenQuoteModal}
+                        onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
+                        currency={currency}
+                      />
+                    )}
 
-        </PrivateLayout>
-      ) : (
-        <PublicLayout
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          currency={currency}
-          setCurrency={setCurrency}
-          onOpenCart={() => setIsCartOpen(true)}
-          onOpenQuoteModal={() => handleOpenQuoteModal()}
-          onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-          onOpenAuthModal={openAuthToDashboard}
-        >
-          <Suspense fallback={<PageLoadingFallback />}>
-            {/* Service fermé par l'administration (Pilotage du site) : page d'information ; l'admin garde l'accès */}
-            {!isTabOpen(config, activeTab) && (store.isLoggedIn && store.currentUser.role === "ADMIN" ? (
-              <ServiceClosedPage adminPreview onNavigateHome={() => setActiveTab("home")} onContact={() => setActiveTab("contact")} />
-            ) : (
-              <ServiceClosedPage onNavigateHome={() => setActiveTab("home")} onContact={() => setActiveTab("contact")} />
-            ))}
-            {(isTabOpen(config, activeTab) || (store.isLoggedIn && store.currentUser.role === "ADMIN")) && (
-            <>
-            {activeTab === "home" && (
-              <HomePage
-                onNavigate={(tab) => setActiveTab(tab)}
-                onOpenQuoteModal={handleOpenQuoteModal}
-                onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-                currency={currency}
-              />
-            )}
+                    {activeTab === "services" && <ServicesOverviewPage />}
+                    {activeTab === "a_propos" && <AboutPage />}
+                    {activeTab === "contact" && <ContactPage />}
 
-            {activeTab === "services" && <ServicesOverviewPage />}
-            {activeTab === "a_propos" && <AboutPage />}
-            {activeTab === "contact" && <ContactPage />}
+                    {(activeTab === "mentions_legales" ||
+                      activeTab === "confidentialite" ||
+                      activeTab === "conditions_generales") && <LegalPage kind={activeTab} />}
 
-            {(activeTab === "mentions_legales" || activeTab === "confidentialite" || activeTab === "conditions_generales") && <LegalPage kind={activeTab} />}
+                    {activeTab === "solutions_numeriques" && (
+                      <SolutionsNumeriquesPage onOpenQuoteModal={handleOpenQuoteModal} currency={currency} />
+                    )}
 
-            {activeTab === "solutions_numeriques" && (
-              <SolutionsNumeriquesPage
-                onOpenQuoteModal={handleOpenQuoteModal}
-                currency={currency}
-              />
-            )}
+                    {activeTab === "infrastructures_techniques" && (
+                      <InfrastructuresTechniquesPage onOpenQuoteModal={handleOpenQuoteModal} currency={currency} />
+                    )}
 
-            {activeTab === "infrastructures_techniques" && (
-              <InfrastructuresTechniquesPage
-                onOpenQuoteModal={handleOpenQuoteModal}
-                currency={currency}
-              />
-            )}
+                    {activeTab === "conseil" && (
+                      <ConseilPage onOpenQuoteModal={handleOpenQuoteModal} currency={currency} />
+                    )}
 
-            {activeTab === "conseil" && (
-              <ConseilPage
-                onOpenQuoteModal={handleOpenQuoteModal}
-                currency={currency}
-              />
-            )}
+                    {activeTab === "academy" && <AcademyView currency={currency} />}
 
-            {activeTab === "academy" && <AcademyView currency={currency} />}
+                    {activeTab === "marketplace" && <MarketplaceView currency={currency} />}
 
-            {activeTab === "marketplace" && <MarketplaceView currency={currency} />}
+                    {activeTab === "boutique" && (
+                      <BoutiqueView onOpenCart={() => setIsCartOpen(true)} currency={currency} />
+                    )}
 
-            {activeTab === "boutique" && (
-              <BoutiqueView
-                onOpenCart={() => setIsCartOpen(true)}
-                currency={currency}
-              />
-            )}
+                    {activeTab === "ecosystem" && (
+                      <PartnersEcosystemPage currency={currency} onOpenQuoteModal={handleOpenQuoteModal} />
+                    )}
 
-            {activeTab === "ecosystem" && (
-              <PartnersEcosystemPage
-                currency={currency}
-                onOpenQuoteModal={handleOpenQuoteModal}
-              />
-            )}
+                    {activeTab === "cofondateur" && <CofounderProfilePage />}
 
-            {activeTab === "cofondateur" && <CofounderProfilePage />}
+                    {activeTab === "ambassadeur" && (
+                      <AmbassadorPublicPage
+                        currency={currency}
+                        onNavigateToDashboard={() => setActiveTab("dashboard")}
+                        onOpenQuoteModal={handleOpenQuoteModal}
+                      />
+                    )}
 
-            {activeTab === "ambassadeur" && (
-              <AmbassadorPublicPage
-                currency={currency}
-                onNavigateToDashboard={() => setActiveTab("dashboard")}
-                onOpenQuoteModal={handleOpenQuoteModal}
-              />
-            )}
+                    {activeTab === "une_semaine_une_solution" && (
+                      <UneSemaineUneSolutionSection
+                        onNavigate={(tab) => setActiveTab(tab)}
+                        onOpenQuoteModal={handleOpenQuoteModal}
+                      />
+                    )}
 
-            {activeTab === "une_semaine_une_solution" && (
-              <UneSemaineUneSolutionSection
-                onNavigate={(tab) => setActiveTab(tab)}
-                onOpenQuoteModal={handleOpenQuoteModal}
-              />
-            )}
+                    {activeTab === "404" && <NotFoundPage onNavigateHome={() => setActiveTab("home")} />}
+                  </>
+                )}
+              </Suspense>
+            </PublicLayout>
+          )}
 
-            {activeTab === "404" && (
-              <NotFoundPage onNavigateHome={() => setActiveTab("home")} />
-            )}
-            </>
-            )}
-          </Suspense>
-        </PublicLayout>
-      )}
+          {/* Global Drawers & Modals (outside layouts to prevent unmounting on navigation) */}
+          <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} currency={currency} />
 
-      {/* Global Drawers & Modals (outside layouts to prevent unmounting on navigation) */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        currency={currency}
-      />
+          <QuoteModal
+            isOpen={isQuoteModalOpen}
+            onClose={() => setIsQuoteModalOpen(false)}
+            defaultPole={quotePole}
+            defaultServiceTitle={quoteTitle}
+            onOpenAuthModal={openAuthToDashboard}
+          />
 
-      <QuoteModal
-        isOpen={isQuoteModalOpen}
-        onClose={() => setIsQuoteModalOpen(false)}
-        defaultPole={quotePole}
-        defaultServiceTitle={quoteTitle}
-        onOpenAuthModal={openAuthToDashboard}
-      />
+          <AIAssistantDrawer
+            isOpen={isAiDrawerOpen && isModuleOn(config, "aiAssistant")}
+            onClose={() => setIsAiDrawerOpen(false)}
+            onOpenQuoteWithPrompt={handleOpenQuoteWithPrompt}
+          />
 
-      <AIAssistantDrawer
-        isOpen={isAiDrawerOpen && isModuleOn(config, "aiAssistant")}
-        onClose={() => setIsAiDrawerOpen(false)}
-        onOpenQuoteWithPrompt={handleOpenQuoteWithPrompt}
-      />
+          <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} onSuccess={handleAuthSuccess} />
 
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={handleAuthSuccess}
-      />
-
-      <QuoteDocumentHost />
-      <CertificateHost />
-      <OfficialInvoiceModal
-        isOpen={isInvoiceModalOpen}
-        onClose={() => setIsInvoiceModalOpen(false)}
-        initialInvoice={invoiceModalData}
-        currency={currency}
-      />
-      </SiteNavProvider>
+          <QuoteDocumentHost />
+          <CertificateHost />
+          <OfficialInvoiceModal
+            isOpen={isInvoiceModalOpen}
+            onClose={() => setIsInvoiceModalOpen(false)}
+            initialInvoice={invoiceModalData}
+            currency={currency}
+          />
+        </SiteNavProvider>
       </AppErrorBoundary>
     </SmoothScrollProvider>
   );
 }
-
-

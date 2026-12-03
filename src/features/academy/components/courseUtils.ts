@@ -57,7 +57,11 @@ export function normalizeCourse(raw: any): AcademyCourse | null {
     : [];
   const reviews = Array.isArray(raw.reviews)
     ? raw.reviews
-        .map((r: any) => ({ author: String(r?.author || r?.studentName || "Apprenant"), rating: num(r?.rating, 5), comment: String(r?.comment || r?.text || "") }))
+        .map((r: any) => ({
+          author: String(r?.author || r?.studentName || "Apprenant"),
+          rating: num(r?.rating, 5),
+          comment: String(r?.comment || r?.text || ""),
+        }))
         .filter((r: { comment: string }) => r.comment)
     : [];
   const reviewsCount = raw.reviewsCount ?? raw.reviews_count ?? (reviews.length ? reviews.length : undefined);
@@ -68,7 +72,8 @@ export function normalizeCourse(raw: any): AcademyCourse | null {
     categoryKey: categoryKeyOf(category),
     instructor: String(raw.instructor || raw.instructorName || "Formateur SEN AURA"),
     instructorRole: raw.instructorRole || undefined,
-    instructorAvatar: raw.instructorAvatar && /^https?:|^\//.test(raw.instructorAvatar) ? raw.instructorAvatar : undefined,
+    instructorAvatar:
+      raw.instructorAvatar && /^https?:|^\//.test(raw.instructorAvatar) ? raw.instructorAvatar : undefined,
     duration: raw.duration || (raw.durationHours ? `${raw.durationHours} h` : undefined),
     level: raw.level || undefined,
     priceFCFA: num(raw.priceFCFA ?? raw.price, 0),

@@ -8,7 +8,8 @@ export const brandingSection: SectionDef = {
   id: "branding",
   label: "Identité de marque",
   icon: Building2,
-  description: "Nom, slogan et vision repris dans l'en-tête, le pied de page, les factures et les pages institutionnelles.",
+  description:
+    "Nom, slogan et vision repris dans l'en-tête, le pied de page, les factures et les pages institutionnelles.",
   roots: ["branding"],
   groups: [
     {
@@ -16,14 +17,21 @@ export const brandingSection: SectionDef = {
       fields: [
         { kind: "text", path: "branding.name", label: "Nom officiel de l'entreprise" },
         { kind: "text", path: "branding.acronym", label: "Acronyme court" },
-        { kind: "text", path: "branding.tagline", label: "Devise", hint: "Ex. INNOVER • CONNECTER • TRANSFORMER", wide: true },
+        {
+          kind: "text",
+          path: "branding.tagline",
+          label: "Devise",
+          hint: "Ex. INNOVER • CONNECTER • TRANSFORMER",
+          wide: true,
+        },
         { kind: "text", path: "branding.slogan", label: "Slogan développé", wide: true },
         { kind: "textarea", path: "branding.vision", label: "Vision et mission", rows: 3 },
       ],
     },
     {
       title: "Logo des documents",
-      description: "Logo imprimé sur les factures, reçus, devis et certificats. Laisser vide pour utiliser le logo officiel.",
+      description:
+        "Logo imprimé sur les factures, reçus, devis et certificats. Laisser vide pour utiliser le logo officiel.",
       fields: [
         {
           kind: "image",
@@ -58,12 +66,23 @@ export const legalSection: SectionDef = {
       title: "Entreprise",
       fields: [
         { kind: "text", path: "legal.companyName", label: "Raison sociale" },
-        { kind: "text", path: "legal.legalForm", label: "Forme juridique", hint: "Ex. SARL, SUARL, entreprise individuelle" },
+        {
+          kind: "text",
+          path: "legal.legalForm",
+          label: "Forme juridique",
+          hint: "Ex. SARL, SUARL, entreprise individuelle",
+        },
         { kind: "text", path: "legal.headOffice", label: "Siège social", wide: true },
         { kind: "text", path: "legal.ninea", label: "NINEA", hint: "Imprimé sur les factures" },
         { kind: "text", path: "legal.rccm", label: "RCCM", hint: "Imprimé sur les factures" },
         { kind: "text", path: "legal.publicationDirector", label: "Directeur de la publication" },
-        { kind: "text", type: "email", path: "legal.dataProtectionEmail", label: "E-mail « données personnelles »", hint: "Pour les demandes d'accès ou de suppression" },
+        {
+          kind: "text",
+          type: "email",
+          path: "legal.dataProtectionEmail",
+          label: "E-mail « données personnelles »",
+          hint: "Pour les demandes d'accès ou de suppression",
+        },
       ],
     },
     {
@@ -104,7 +123,11 @@ export const contactsSection: SectionDef = {
 
 /** Le lien du groupe WhatsApp alimente aussi la chaîne et le bloc Communauté. */
 const setWhatsappGroup = (cfg: SystemConfig, v: string) =>
-  setAt(setAt(setAt(cfg, "socials.whatsappGroup", v), "socials.whatsappChannel", v), "homeShowcase.community.whatsappGroupLink", v);
+  setAt(
+    setAt(setAt(cfg, "socials.whatsappGroup", v), "socials.whatsappChannel", v),
+    "homeShowcase.community.whatsappGroupLink",
+    v,
+  );
 
 export const socialsSection: SectionDef = {
   id: "socials",
@@ -117,7 +140,13 @@ export const socialsSection: SectionDef = {
       title: "Profils officiels",
       fields: [
         { kind: "text", type: "url", path: "socials.linkedin", label: "LinkedIn" },
-        { kind: "text", type: "url", path: "socials.twitter", label: "X (Twitter)", apply: (cfg, v) => setAt(setAt(cfg, "socials.twitter", v), "socials.x", v) },
+        {
+          kind: "text",
+          type: "url",
+          path: "socials.twitter",
+          label: "X (Twitter)",
+          apply: (cfg, v) => setAt(setAt(cfg, "socials.twitter", v), "socials.x", v),
+        },
         { kind: "text", type: "url", path: "socials.instagram", label: "Instagram" },
         { kind: "text", type: "url", path: "socials.youtube", label: "YouTube" },
         { kind: "text", type: "url", path: "socials.facebook", label: "Facebook" },
@@ -125,7 +154,8 @@ export const socialsSection: SectionDef = {
     },
     {
       title: "Communauté WhatsApp",
-      description: "Le lien permet de rejoindre le groupe officiel ; il sert aussi à générer le QR code quand aucune image n'est fournie.",
+      description:
+        "Le lien permet de rejoindre le groupe officiel ; il sert aussi à générer le QR code quand aucune image n'est fournie.",
       fields: [
         {
           kind: "text",
@@ -142,7 +172,8 @@ export const socialsSection: SectionDef = {
           label: "Image du QR code (facultatif)",
           folder: "sen_aura_tech_branding",
           hint: "Sans image, le QR code est généré automatiquement à partir du lien.",
-          apply: (cfg, v) => setAt(setAt(cfg, "socials.whatsappQrCodeImage", v), "homeShowcase.community.whatsappQrCodeImage", v),
+          apply: (cfg, v) =>
+            setAt(setAt(cfg, "socials.whatsappQrCodeImage", v), "homeShowcase.community.whatsappQrCodeImage", v),
         },
       ],
     },
@@ -187,20 +218,64 @@ export const leadershipSection: SectionDef = {
           active: true,
           order: items.length + 1,
         }),
-        summary: (m: TeamMemberItem) => ({ title: m.name, subtitle: [m.role, m.focus].filter(Boolean).join(" — "), image: m.avatar }),
+        summary: (m: TeamMemberItem) => ({
+          title: m.name,
+          subtitle: [m.role, m.focus].filter(Boolean).join(" — "),
+          image: m.avatar,
+        }),
         fields: [
-          { kind: "image", path: "avatar", label: "Photo", folder: "sen_aura_tech_leadership", hint: "Photo réelle du dirigeant (JPG, PNG ou WebP). Elle est envoyée sur Cloudinary." },
+          {
+            kind: "image",
+            path: "avatar",
+            label: "Photo",
+            folder: "sen_aura_tech_leadership",
+            hint: "Photo réelle du dirigeant (JPG, PNG ou WebP). Elle est envoyée sur Cloudinary.",
+          },
           { kind: "text", path: "name", label: "Nom complet", required: true },
           { kind: "text", path: "role", label: "Fonction", required: true },
           { kind: "textarea", path: "focus", label: "Missions et périmètre", rows: 2 },
-          { kind: "textarea", path: "bio", label: "Présentation complète", rows: 6, hint: "Affichée quand on clique sur la carte du membre sur le site.", wide: true },
-          { kind: "list", path: "expertises", label: "Domaines d'expertise", placeholder: "Ex : Architecture cloud", wide: true },
-          { kind: "list", path: "achievements", label: "Parcours & réalisations", placeholder: "Ex : 5 ans d'expérience en cybersécurité", wide: true },
+          {
+            kind: "textarea",
+            path: "bio",
+            label: "Présentation complète",
+            rows: 6,
+            hint: "Affichée quand on clique sur la carte du membre sur le site.",
+            wide: true,
+          },
+          {
+            kind: "list",
+            path: "expertises",
+            label: "Domaines d'expertise",
+            placeholder: "Ex : Architecture cloud",
+            wide: true,
+          },
+          {
+            kind: "list",
+            path: "achievements",
+            label: "Parcours & réalisations",
+            placeholder: "Ex : 5 ans d'expérience en cybersécurité",
+            wide: true,
+          },
           { kind: "text", path: "quote", label: "Citation / vision", wide: true },
-          { kind: "text", path: "tagline", label: "Sous-titre de sa page", hint: "Ex. Ingénieur passionné • Développeur • Innovateur" },
+          {
+            kind: "text",
+            path: "tagline",
+            label: "Sous-titre de sa page",
+            hint: "Ex. Ingénieur passionné • Développeur • Innovateur",
+          },
           { kind: "textarea", path: "vision", label: "Sa vision", rows: 3 },
-          { kind: "list", path: "domains", label: "Grands domaines", hint: "Les 4 premiers sont affichés sur sa page (les suivants restent enregistrés)." },
-          { kind: "list", path: "highlights", label: "Chiffres clés", hint: "Une ligne par chiffre : valeur|libellé (ex. +10 000|Jeunes inspirés). Les 3 premiers sont affichés." },
+          {
+            kind: "list",
+            path: "domains",
+            label: "Grands domaines",
+            hint: "Les 4 premiers sont affichés sur sa page (les suivants restent enregistrés).",
+          },
+          {
+            kind: "list",
+            path: "highlights",
+            label: "Chiffres clés",
+            hint: "Une ligne par chiffre : valeur|libellé (ex. +10 000|Jeunes inspirés). Les 3 premiers sont affichés.",
+          },
           { kind: "text", path: "videoUrl", label: "Vidéo de présentation (lien https, facultatif)" },
           { kind: "text", type: "tel", path: "phone", label: "Téléphone (facultatif)" },
           { kind: "text", type: "email", path: "email", label: "E-mail (facultatif)" },

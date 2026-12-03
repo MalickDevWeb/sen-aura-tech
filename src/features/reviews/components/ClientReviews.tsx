@@ -11,7 +11,8 @@ import { reviewsApi } from "@/services/api/endpoints/reviews";
 import { ReviewDialog } from "./ReviewDialog";
 import { StarRating } from "./Stars";
 
-const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "");
+const fmt = (iso?: string) =>
+  iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
 
 function usePendingReviews() {
   const [items, setItems] = useState<ReviewableItemDTO[]>([]);
@@ -59,13 +60,18 @@ export const PendingReviewsCard: React.FC<{ onSeeAll?: () => void }> = ({ onSeeA
         title={
           // Mobile : le badge passe à la ligne plutôt que de couper le titre en deux
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap lg:gap-2">
-            <MessageSquareHeart className="h-5 w-5 text-gold-700" aria-hidden="true" /> <span className="whitespace-nowrap">Votre avis compte</span>
+            <MessageSquareHeart className="h-5 w-5 text-gold-700" aria-hidden="true" />{" "}
+            <span className="whitespace-nowrap">Votre avis compte</span>
             <Badge tone="gold">{items.length} à noter</Badge>
           </span>
         }
         action={
           onSeeAll && (
-            <button type="button" onClick={onSeeAll} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13.5px] font-semibold text-navy-900 hover:text-gold-700">
+            <button
+              type="button"
+              onClick={onSeeAll}
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13.5px] font-semibold text-navy-900 hover:text-gold-700"
+            >
               Tout voir <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           )
@@ -98,7 +104,10 @@ export const ClientReviewsTab: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h2 className="font-display text-[24px] font-extrabold text-navy-900">Mes avis</h2>
-        <p className="mt-1 text-[14px] text-ink-600">Notez les professionnels après chaque intervention, commande livrée ou formation suivie : vos avis nous aident à garder un réseau fiable.</p>
+        <p className="mt-1 text-[14px] text-ink-600">
+          Notez les professionnels après chaque intervention, commande livrée ou formation suivie : vos avis nous aident
+          à garder un réseau fiable.
+        </p>
       </div>
       {notice && (
         <Notice tone="success" onClose={() => setNotice("")}>
@@ -111,7 +120,11 @@ export const ClientReviewsTab: React.FC = () => {
         {loading ? (
           <p className="text-[14px] text-ink-500">Chargement…</p>
         ) : items.length === 0 ? (
-          <EmptyState icon={<Star className="h-5 w-5" />} title="Rien à noter pour le moment" text="Les interventions terminées, commandes livrées et formations suivies apparaîtront ici." />
+          <EmptyState
+            icon={<Star className="h-5 w-5" />}
+            title="Rien à noter pour le moment"
+            text="Les interventions terminées, commandes livrées et formations suivies apparaîtront ici."
+          />
         ) : (
           <ul className="divide-y divide-ink-100">
             {items.map((it) => (

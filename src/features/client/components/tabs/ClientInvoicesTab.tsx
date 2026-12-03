@@ -20,7 +20,9 @@ export const ClientInvoicesTab: React.FC<ClientInvoicesTabProps> = ({ myInvoices
       key: "invoice",
       header: "Facture",
       primary: true,
-      render: (inv) => <CellText icon={<Receipt className="h-4 w-4" />} title={invoiceNumberForOrder(inv.order)} sub={inv.title} />,
+      render: (inv) => (
+        <CellText icon={<Receipt className="h-4 w-4" />} title={invoiceNumberForOrder(inv.order)} sub={inv.title} />
+      ),
     },
     { key: "date", header: "Date", render: (inv) => formatDate(inv.date) || "—" },
     { key: "amount", header: "Montant", render: (inv) => <PriceDisplay amountFcfa={inv.amountFCFA} /> },
@@ -30,7 +32,11 @@ export const ClientInvoicesTab: React.FC<ClientInvoicesTabProps> = ({ myInvoices
 
   return (
     <div className="space-y-5">
-      <TabHeader title="Mes factures" count={myInvoices.length} subtitle="Consultez et téléchargez vos factures officielles en PDF." />
+      <TabHeader
+        title="Mes factures"
+        count={myInvoices.length}
+        subtitle="Consultez et téléchargez vos factures officielles en PDF."
+      />
 
       <DataTable
         label="Mes factures"
@@ -39,7 +45,12 @@ export const ClientInvoicesTab: React.FC<ClientInvoicesTabProps> = ({ myInvoices
         columns={columns}
         actions={(inv) =>
           invoiceAvailable && (
-            <Button size="sm" variant="outline" icon={<FileDown className="h-4 w-4" />} onClick={() => openOrderInvoice(inv.order)}>
+            <Button
+              size="sm"
+              variant="outline"
+              icon={<FileDown className="h-4 w-4" />}
+              onClick={() => openOrderInvoice(inv.order)}
+            >
               PDF
             </Button>
           )

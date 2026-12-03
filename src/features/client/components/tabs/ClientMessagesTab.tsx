@@ -7,7 +7,20 @@ import { CLIENT_TICKET_CATEGORIES, type ClientTicketDTO } from "@/services/api/c
 import { useValidatedForm } from "@/shared/validation";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
-import { Button, Card, Dialog, EmptyState, Input, Select, Textarea, buttonClass, CellText, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
+import {
+  Button,
+  Card,
+  Dialog,
+  EmptyState,
+  Input,
+  Select,
+  Textarea,
+  buttonClass,
+  CellText,
+  DataTable,
+  Notice,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate } from "@/shared/utils/format";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
@@ -57,7 +70,9 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
             setFormError(res.error || "Votre demande n'a pas pu être envoyée.");
             return;
           }
-          setSuccess(`Ticket ${res.data?.ticket?.id ?? ""} envoyé : notre équipe vous répond rapidement.`.replace("  ", " "));
+          setSuccess(
+            `Ticket ${res.data?.ticket?.id ?? ""} envoyé : notre équipe vous répond rapidement.`.replace("  ", " "),
+          );
           setSubject("");
           setDescription("");
           setFormOpen(false);
@@ -66,7 +81,7 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
           setSending(false);
         }
       },
-      root
+      root,
     );
   };
 
@@ -75,7 +90,13 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
       key: "subject",
       header: "Demande",
       primary: true,
-      render: (t) => <CellText icon={<LifeBuoy className="h-4 w-4" />} title={t.subject || "Demande de support"} sub={[t.id, t.category].filter(Boolean).join(" · ")} />,
+      render: (t) => (
+        <CellText
+          icon={<LifeBuoy className="h-4 w-4" />}
+          title={t.subject || "Demande de support"}
+          sub={[t.id, t.category].filter(Boolean).join(" · ")}
+        />
+      ),
     },
     { key: "date", header: "Date", render: (t) => formatDate(t.createdAt || t.created_at) || "—" },
     { key: "status", header: "Statut", aside: true, render: (t) => <BusinessStatus status={t.status} /> },
@@ -88,11 +109,15 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
         count={myTickets.length}
         subtitle="Posez une question sur un devis, une commande ou une intervention : notre équipe vous répond."
         actions={
-          <Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => {
-            setFormError("");
-            form.setServerErrors(null);
-            setFormOpen(true);
-          }}>
+          <Button
+            size="sm"
+            icon={<Plus className="h-4 w-4" />}
+            onClick={() => {
+              setFormError("");
+              form.setServerErrors(null);
+              setFormOpen(true);
+            }}
+          >
             Nouveau ticket
           </Button>
         }
@@ -137,7 +162,10 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
           <div className="mt-4 space-y-2">
             {contacts?.whatsapp && (
               <a
-                href={getWhatsAppLink(contacts.whatsapp, `Bonjour SEN AURA TECH, je suis ${user.fullName || "client"} et j'ai besoin d'aide.`)}
+                href={getWhatsAppLink(
+                  contacts.whatsapp,
+                  `Bonjour SEN AURA TECH, je suis ${user.fullName || "client"} et j'ai besoin d'aide.`,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonClass("primary", "sm", "w-full")}
@@ -147,7 +175,10 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
               </a>
             )}
             {(contacts?.supportEmail || contacts?.email) && (
-              <a href={`mailto:${contacts.supportEmail || contacts.email}`} className={buttonClass("outline", "sm", "w-full")}>
+              <a
+                href={`mailto:${contacts.supportEmail || contacts.email}`}
+                className={buttonClass("outline", "sm", "w-full")}
+              >
                 <Mail className="h-4 w-4" />
                 {contacts.supportEmail || contacts.email}
               </a>
@@ -213,7 +244,18 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
         </form>
       </Dialog>
 
-      <Dialog open={!!selected} onClose={closeDetail} title={selected?.subject || "Ticket"} description={selected ? [selected.id, selected.category, formatDate(selected.createdAt, { withTime: true })].filter(Boolean).join(" · ") : undefined}>
+      <Dialog
+        open={!!selected}
+        onClose={closeDetail}
+        title={selected?.subject || "Ticket"}
+        description={
+          selected
+            ? [selected.id, selected.category, formatDate(selected.createdAt, { withTime: true })]
+                .filter(Boolean)
+                .join(" · ")
+            : undefined
+        }
+      >
         {selected && (
           <div className="space-y-4 text-[14px] text-ink-700">
             <BusinessStatus status={selected.status} />
@@ -223,7 +265,8 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
                 {selected.messages.map((m: any, i: number) => (
                   <li key={`${m.timestamp}-${i}`} className="rounded-2xl bg-ink-50 px-4 py-3">
                     <p className="text-[12px] font-semibold text-navy-900">
-                      {m.sender} <span className="font-normal text-ink-500">· {formatDate(m.timestamp, { withTime: true })}</span>
+                      {m.sender}{" "}
+                      <span className="font-normal text-ink-500">· {formatDate(m.timestamp, { withTime: true })}</span>
                     </p>
                     <p className="mt-1 whitespace-pre-line">{m.text}</p>
                   </li>

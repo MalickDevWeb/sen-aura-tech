@@ -3,7 +3,9 @@ import { UserRole } from "@/services/api/contracts";
 import { store } from "@/shared/state/store";
 
 export const useDashboardProAccess = (role: UserRole) => {
-  const [proRoleActivations, setProRoleActivations] = useState<Record<string, { active: boolean; paymentInfo: string }>>({
+  const [proRoleActivations, setProRoleActivations] = useState<
+    Record<string, { active: boolean; paymentInfo: string }>
+  >({
     FORMATEUR: { active: true, paymentInfo: "Compte activé & validé par SuperAdmin (Accès Complet)" },
     VENDEUR: { active: true, paymentInfo: "Compte activé & validé par SuperAdmin (Accès Complet)" },
     PROFESSIONAL: { active: true, paymentInfo: "Compte activé & validé par SuperAdmin (Accès Complet)" },

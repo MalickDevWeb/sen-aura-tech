@@ -22,13 +22,21 @@ export const SettingsSectionView: React.FC<Props> = ({ section, config, onChange
   useEffect(() => setTab(section.tabs?.[0]?.id ?? ""), [section]);
 
   const read = (def: FieldDef) => getAt(config, def.path);
-  const write = (def: FieldDef, value: FieldValue) => onChange(def.apply ? def.apply(config, value) : setAt(config, def.path, value));
+  const write = (def: FieldDef, value: FieldValue) =>
+    onChange(def.apply ? def.apply(config, value) : setAt(config, def.path, value));
 
-  const groups = section.tabs ? section.tabs.find((t) => t.id === tab)?.groups ?? [] : section.groups ?? [];
+  const groups = section.tabs ? (section.tabs.find((t) => t.id === tab)?.groups ?? []) : (section.groups ?? []);
 
   return (
     <div>
-      {section.tabs && <Tabs className="mb-2" items={section.tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />}
+      {section.tabs && (
+        <Tabs
+          className="mb-2"
+          items={section.tabs.map((t) => ({ id: t.id, label: t.label }))}
+          value={tab}
+          onChange={setTab}
+        />
+      )}
       <div className="divide-y divide-ink-100">
         {groups.map((g) => (
           <SettingsGroup key={g.title} group={g} config={config} read={read} write={write} onChange={onChange} />
@@ -61,7 +69,11 @@ const SettingsGroup: React.FC<{
         {group.toggle && (
           <label className="flex items-center gap-3 text-[13px] font-semibold text-navy-900">
             <span>{group.toggle.label}</span>
-            <Switch label={group.toggle.label} checked={!!read(group.toggle)} onChange={(v) => write(group.toggle!, v)} />
+            <Switch
+              label={group.toggle.label}
+              checked={!!read(group.toggle)}
+              onChange={(v) => write(group.toggle!, v)}
+            />
           </label>
         )}
       </div>
@@ -77,7 +89,11 @@ const SettingsGroup: React.FC<{
 
       {group.collection && (
         <div className={group.fields?.length ? "mt-5" : ""}>
-          <SettingsCollection def={group.collection} items={getAt(config, group.collection.path)} onChange={(items) => onChange(setAt(config, group.collection!.path, items))} />
+          <SettingsCollection
+            def={group.collection}
+            items={getAt(config, group.collection.path)}
+            onChange={(items) => onChange(setAt(config, group.collection!.path, items))}
+          />
         </div>
       )}
     </section>

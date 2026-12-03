@@ -15,7 +15,7 @@ export const senegalPhoneZod = z
     },
     {
       message: "Numéro invalide. Préfixes autorisés : 77, 78, 76, 70, 75 ou 33 (9 chiffres).",
-    }
+    },
   );
 
 /**
@@ -59,17 +59,9 @@ export const authRegisterSchema = z
  * Quote Request Schema
  */
 export const quoteRequestSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, { message: "Veuillez renseigner votre nom complet (au moins 2 caractères)." }),
+  fullName: z.string().trim().min(2, { message: "Veuillez renseigner votre nom complet (au moins 2 caractères)." }),
   phone: senegalPhoneZod,
-  email: z
-    .string()
-    .trim()
-    .email({ message: "Veuillez saisir une adresse email valide." })
-    .optional()
-    .or(z.literal("")),
+  email: z.string().trim().email({ message: "Veuillez saisir une adresse email valide." }).optional().or(z.literal("")),
   pole: z.string().min(1, { message: "Veuillez sélectionner un pôle d'expertise." }),
   projectDetails: z
     .string()
@@ -83,10 +75,7 @@ export const quoteRequestSchema = z.object({
  * Booking / Reservation Schema
  */
 export const bookingSchema = z.object({
-  clientName: z
-    .string()
-    .trim()
-    .min(2, { message: "Le nom du client est requis (au moins 2 caractères)." }),
+  clientName: z.string().trim().min(2, { message: "Le nom du client est requis (au moins 2 caractères)." }),
   clientPhone: senegalPhoneZod,
   serviceName: z.string().min(1, { message: "Le service ou la prestation est obligatoire." }),
   date: z.string().min(1, { message: "Veuillez sélectionner une date d'intervention." }),
@@ -103,7 +92,6 @@ export const changePinSchema = z.object({
 
 /** @deprecated Utiliser `pinChangeFormSchema` (contract/domains/auth.schemas : mêmes règles que le serveur). */
 export { pinChangeFormSchema as fullChangePinSchema } from "@/services/api/contract/domains/auth.schemas";
-
 
 export interface ValidationSuccess<T> {
   success: true;
@@ -124,10 +112,7 @@ export type ValidationResult<T> = ValidationSuccess<T> | ValidationFailure;
 /**
  * Utility helper to validate any form using Zod schemas
  */
-export function validateWithZod<T>(
-  schema: z.ZodSchema<T>,
-  data: unknown
-): ValidationResult<T> {
+export function validateWithZod<T>(schema: z.ZodSchema<T>, data: unknown): ValidationResult<T> {
   const result = schema.safeParse(data);
   if (result.success) {
     return { success: true, data: result.data, errors: {}, firstError: "" };
@@ -149,4 +134,3 @@ export function validateWithZod<T>(
 
   return { success: false, data: null, errors, firstError };
 }
-

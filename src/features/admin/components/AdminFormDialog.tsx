@@ -40,7 +40,17 @@ export type AdminSubmitResult = string | void | { error?: string; fieldErrors?: 
 
 const REQUIRED_ONLY = z.record(z.string(), z.unknown());
 
-export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({ open, onClose, title, description, fields, initial, submitLabel = "Enregistrer", schema, onSubmit }) => {
+export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({
+  open,
+  onClose,
+  title,
+  description,
+  fields,
+  initial,
+  submitLabel = "Enregistrer",
+  schema,
+  onSubmit,
+}) => {
   const [values, setValues] = useState<AdminFormValues>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,7 +61,8 @@ export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({ open, onClose,
   useEffect(() => {
     if (!open) return;
     const start: AdminFormValues = {};
-    for (const f of fields) start[f.name] = initial?.[f.name] ?? (f.type === "select" ? f.options?.[0]?.value ?? "" : "");
+    for (const f of fields)
+      start[f.name] = initial?.[f.name] ?? (f.type === "select" ? (f.options?.[0]?.value ?? "") : "");
     setValues(start);
     setError("");
     form.setServerErrors(null);
@@ -90,7 +101,7 @@ export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({ open, onClose,
           setBusy(false);
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -123,12 +134,27 @@ export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({ open, onClose,
             value: values[f.name] ?? "",
           };
           if (f.type === "select")
-            return <Select key={f.name} {...common} options={f.options ?? []} onChange={(e) => set(f.name, e.target.value)} />;
+            return (
+              <Select
+                key={f.name}
+                {...common}
+                options={f.options ?? []}
+                onChange={(e) => set(f.name, e.target.value)}
+              />
+            );
           if (f.type === "textarea")
             return (
-              <Textarea key={f.name} {...common} rows={3} placeholder={f.placeholder} onChange={(e) => set(f.name, e.target.value)} className="sm:col-span-2" />
+              <Textarea
+                key={f.name}
+                {...common}
+                rows={3}
+                placeholder={f.placeholder}
+                onChange={(e) => set(f.name, e.target.value)}
+                className="sm:col-span-2"
+              />
             );
-          if (f.type === "tel") return <PhoneInput key={f.name} {...common} onChange={(e) => set(f.name, e.target.value)} />;
+          if (f.type === "tel")
+            return <PhoneInput key={f.name} {...common} onChange={(e) => set(f.name, e.target.value)} />;
           return (
             <Input
               key={f.name}

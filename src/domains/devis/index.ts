@@ -35,12 +35,17 @@ export function isProposalExpired(validUntil?: string | null, now: Date = new Da
 
 /** L'admin peut-il (ré)envoyer une proposition ? */
 export function checkProposal(status: QuoteStatus): string | null {
-  if (status === "VALIDE") return "Ce devis a déjà été accepté par le client : la proposition ne peut plus être modifiée.";
+  if (status === "VALIDE")
+    return "Ce devis a déjà été accepté par le client : la proposition ne peut plus être modifiée.";
   return null;
 }
 
 /** Le client peut-il accepter / refuser ? */
-export function checkClientDecision(status: QuoteStatus, validUntil?: string | null, now: Date = new Date()): string | null {
+export function checkClientDecision(
+  status: QuoteStatus,
+  validUntil?: string | null,
+  now: Date = new Date(),
+): string | null {
   if (status === "VALIDE" || status === "REFUSE") return "Votre décision a déjà été enregistrée pour ce devis.";
   if (status !== "PROPOSITION_ENVOYEE") return "Ce devis n'a pas encore de proposition chiffrée.";
   if (isProposalExpired(validUntil, now)) return "Cette proposition a expiré : demandez une mise à jour à nos équipes.";
@@ -49,7 +54,9 @@ export function checkClientDecision(status: QuoteStatus, validUntil?: string | n
 
 /** Le client ne peut annuler qu'une demande pas encore étudiée. */
 export function checkClientCancellation(status: QuoteStatus): string | null {
-  return status === "EN_ATTENTE" ? null : "Seule une demande pas encore étudiée peut être annulée. Contactez-nous pour ce devis.";
+  return status === "EN_ATTENTE"
+    ? null
+    : "Seule une demande pas encore étudiée peut être annulée. Contactez-nous pour ce devis.";
 }
 
 /** Même demande renvoyée peu après (double clic, rechargement) : on renvoie la première au lieu d'en créer une autre. */
@@ -58,7 +65,7 @@ export const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 export function isDuplicateQuote(
   previous: { userId?: string | null; serviceTitle: string; description: string; createdAt: string },
   candidate: { userId?: string | null; serviceTitle: string; description: string },
-  now: Date = new Date()
+  now: Date = new Date(),
 ): boolean {
   return (
     (previous.userId ?? null) === (candidate.userId ?? null) &&

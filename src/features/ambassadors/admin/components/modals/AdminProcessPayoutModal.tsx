@@ -53,7 +53,7 @@ export const AdminProcessPayoutModal: React.FC<AdminProcessPayoutModalProps> = (
           setError(res.error || "L'opération a échoué.");
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -69,7 +69,13 @@ export const AdminProcessPayoutModal: React.FC<AdminProcessPayoutModalProps> = (
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button type="submit" form={formId} variant={decision === "PAYE" ? "primary" : "danger"} loading={loading} icon={decision === "PAYE" ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}>
+          <Button
+            type="submit"
+            form={formId}
+            variant={decision === "PAYE" ? "primary" : "danger"}
+            loading={loading}
+            icon={decision === "PAYE" ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
+          >
             {decision === "PAYE" ? "Confirmer le versement" : "Rejeter la demande"}
           </Button>
         </>
@@ -98,7 +104,10 @@ export const AdminProcessPayoutModal: React.FC<AdminProcessPayoutModalProps> = (
         </dl>
       )}
       {error && (
-        <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900">
+        <p
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />
           {error}
         </p>

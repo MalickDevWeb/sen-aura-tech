@@ -42,7 +42,22 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = "primary", size = "md", loading, icon, iconRight, fullWidth, className = "", children, disabled, type = "button", ...rest }, ref) => (
+  (
+    {
+      variant = "primary",
+      size = "md",
+      loading,
+      icon,
+      iconRight,
+      fullWidth,
+      className = "",
+      children,
+      disabled,
+      type = "button",
+      ...rest
+    },
+    ref,
+  ) => (
     <button
       ref={ref}
       type={type}
@@ -55,6 +70,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       {children}
       {!loading && iconRight}
     </button>
-  )
+  ),
 );
 Button.displayName = "Button";

@@ -3,7 +3,12 @@
  * Les features n'appellent que ces fonctions (jamais `fetch` / `authFetch`).
  * Inclut le parrainage (sessionStorage « sat_referrer ») lisible par le domaine « devis ».
  */
-import type { AmbassadorApplicationDTO, AmbassadorCommissionDTO, AmbassadorPayoutDTO, AmbassadorProspectDTO } from "../contract/types";
+import type {
+  AmbassadorApplicationDTO,
+  AmbassadorCommissionDTO,
+  AmbassadorPayoutDTO,
+  AmbassadorProspectDTO,
+} from "../contract/types";
 import {
   AMBASSADOR_REFERRER_STORAGE_KEY,
   buildAmbassadorLink,
@@ -63,10 +68,11 @@ export const ambassadorsApi = {
     return request<{ prospects: AmbassadorProspectDTO[] }>("GET", `/api/ambassadors/prospects/${enc(code)}`);
   },
   myCommissions(code: string) {
-    return request<{ commissions: AmbassadorCommissionDTO[]; payouts: AmbassadorPayoutDTO[]; summary: AmbassadorCommissionSummaryDTO }>(
-      "GET",
-      `/api/ambassadors/commissions/${enc(code)}`
-    );
+    return request<{
+      commissions: AmbassadorCommissionDTO[];
+      payouts: AmbassadorPayoutDTO[];
+      summary: AmbassadorCommissionSummaryDTO;
+    }>("GET", `/api/ambassadors/commissions/${enc(code)}`);
   },
   leaderboard() {
     return request<{ leaderboard: AmbassadorLeaderboardRowDTO[] }>("GET", "/api/ambassadors/leaderboard");
@@ -75,16 +81,26 @@ export const ambassadorsApi = {
     return request<WithMessage<{ prospect: AmbassadorProspectDTO }>>("POST", "/api/ambassadors/prospects", { body });
   },
   updateProspect(id: string, body: ProspectUpdateInput) {
-    return request<WithMessage<{ prospect: AmbassadorProspectDTO }>>("PUT", `/api/ambassadors/prospects/${enc(id)}`, { body });
+    return request<WithMessage<{ prospect: AmbassadorProspectDTO }>>("PUT", `/api/ambassadors/prospects/${enc(id)}`, {
+      body,
+    });
   },
   deleteProspect(id: string) {
     return request<WithMessage<object>>("DELETE", `/api/ambassadors/prospects/${enc(id)}`);
   },
   setProspectStatus(id: string, body: ProspectStatusInput) {
-    return request<WithMessage<{ prospect: AmbassadorProspectDTO; commission?: AmbassadorCommissionDTO }>>("PUT", `/api/ambassadors/prospects/${enc(id)}/status`, { body });
+    return request<WithMessage<{ prospect: AmbassadorProspectDTO; commission?: AmbassadorCommissionDTO }>>(
+      "PUT",
+      `/api/ambassadors/prospects/${enc(id)}/status`,
+      { body },
+    );
   },
   requestPayout(body: PayoutRequestInput) {
-    return request<WithMessage<{ payout: AmbassadorPayoutDTO; summary: AmbassadorCommissionSummaryDTO }>>("POST", "/api/ambassadors/payouts/request", { body });
+    return request<WithMessage<{ payout: AmbassadorPayoutDTO; summary: AmbassadorCommissionSummaryDTO }>>(
+      "POST",
+      "/api/ambassadors/payouts/request",
+      { body },
+    );
   },
 
   /* Vérification publique (QR code) */
@@ -101,10 +117,16 @@ export const ambassadorsApi = {
     return request<{ applications: AmbassadorApplicationDTO[] }>("GET", "/api/ambassadors/applications");
   },
   decideApplication(id: string, body: ApplicationDecisionInput) {
-    return request<WithMessage<{ application: AmbassadorApplicationDTO }>>("POST", `/api/ambassadors/applications/${enc(id)}/status`, { body });
+    return request<WithMessage<{ application: AmbassadorApplicationDTO }>>(
+      "POST",
+      `/api/ambassadors/applications/${enc(id)}/status`,
+      { body },
+    );
   },
   allProspects(ambassadorCode?: string) {
-    return request<{ prospects: AmbassadorProspectDTO[] }>("GET", "/api/ambassadors/prospects", { query: { ambassadorCode } });
+    return request<{ prospects: AmbassadorProspectDTO[] }>("GET", "/api/ambassadors/prospects", {
+      query: { ambassadorCode },
+    });
   },
   allCommissions() {
     return request<{ commissions: AmbassadorCommissionDTO[] }>("GET", "/api/ambassadors/commissions");
@@ -113,7 +135,11 @@ export const ambassadorsApi = {
     return request<{ payouts: AmbassadorPayoutDTO[] }>("GET", "/api/ambassadors/payouts");
   },
   processPayout(id: string, body: PayoutProcessInput) {
-    return request<WithMessage<{ payout: AmbassadorPayoutDTO }>>("POST", `/api/ambassadors/payouts/${enc(id)}/process`, { body });
+    return request<WithMessage<{ payout: AmbassadorPayoutDTO }>>(
+      "POST",
+      `/api/ambassadors/payouts/${enc(id)}/process`,
+      { body },
+    );
   },
   stats() {
     return request<{ stats: AmbassadorStatsDTO }>("GET", "/api/ambassadors/stats");
@@ -146,7 +172,9 @@ export function readAmbassadorReferrer(): AmbassadorReferrer | null {
     const raw = window.sessionStorage.getItem(AMBASSADOR_REFERRER_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AmbassadorReferrer>;
-    return typeof parsed?.code === "string" && /^[A-Z0-9-]{4,24}$/.test(parsed.code) ? { code: parsed.code, at: String(parsed.at || "") } : null;
+    return typeof parsed?.code === "string" && /^[A-Z0-9-]{4,24}$/.test(parsed.code)
+      ? { code: parsed.code, at: String(parsed.at || "") }
+      : null;
   } catch {
     return null;
   }

@@ -15,12 +15,25 @@ const initials = (name: string) =>
     .join("");
 
 /** Photo du membre ou initiales sur fond marine. */
-const MemberPhoto: React.FC<{ member: TeamMemberItem; className?: string; textSize?: string }> = ({ member, className = "", textSize = "text-[40px]" }) =>
+const MemberPhoto: React.FC<{ member: TeamMemberItem; className?: string; textSize?: string }> = ({
+  member,
+  className = "",
+  textSize = "text-[40px]",
+}) =>
   member.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element -- URL libre saisie par l'administration (Cloudinary ou /images/team)
-    <img src={member.avatar} alt={member.name} loading="lazy" referrerPolicy="no-referrer" className={`h-full w-full object-cover ${className || "object-top"}`} />
+    <img
+      src={member.avatar}
+      alt={member.name}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      className={`h-full w-full object-cover ${className || "object-top"}`}
+    />
   ) : (
-    <span className={`flex h-full w-full items-center justify-center bg-navy-900 font-display font-extrabold text-gold-500 ${textSize} ${className}`} aria-hidden="true">
+    <span
+      className={`flex h-full w-full items-center justify-center bg-navy-900 font-display font-extrabold text-gold-500 ${textSize} ${className}`}
+      aria-hidden="true"
+    >
       {initials(member.name)}
     </span>
   );
@@ -50,7 +63,12 @@ const EASE = MOTION_EASE;
  * zoom de la photo, filet or qui se dessine et voile marine au survol. Tout est désactivé si l'utilisateur
  * a demandé à réduire les animations.
  */
-const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: () => void; wideOnMobile?: boolean }> = ({ member, index, onOpen, wideOnMobile }) => {
+const CofounderCard: React.FC<{
+  member: TeamMemberItem;
+  index: number;
+  onOpen: () => void;
+  wideOnMobile?: boolean;
+}> = ({ member, index, onOpen, wideOnMobile }) => {
   const reduce = useReducedMotion();
   const { detail } = splitRole(member.role);
   const rx = useMotionValue(0);
@@ -95,8 +113,14 @@ const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: (
         className={`${cardClass} group relative flex h-full w-full flex-col overflow-hidden text-left transition-shadow duration-300 hover:shadow-raised`}
       >
         {/* Carte seule sur sa ligne (mobile) : pleine largeur, photo moins haute */}
-        <span className={`relative block overflow-hidden bg-ink-100 ${wideOnMobile ? "aspect-[4/3] md:aspect-[4/5]" : "aspect-[4/5]"}`}>
-          <motion.span className="block h-full w-full" variants={{ rest: { scale: 1 }, hover: { scale: 1.07 } }} transition={{ duration: 0.6, ease: EASE }}>
+        <span
+          className={`relative block overflow-hidden bg-ink-100 ${wideOnMobile ? "aspect-[4/3] md:aspect-[4/5]" : "aspect-[4/5]"}`}
+        >
+          <motion.span
+            className="block h-full w-full"
+            variants={{ rest: { scale: 1 }, hover: { scale: 1.07 } }}
+            transition={{ duration: 0.6, ease: EASE }}
+          >
             <MemberPhoto member={member} className="object-top" />
           </motion.span>
           {/* Voile marine + invitation au survol */}
@@ -127,7 +151,11 @@ const CofounderCard: React.FC<{ member: TeamMemberItem; index: number; onOpen: (
           <span className="mt-0.5 block text-[13px] font-semibold text-gold-700">{detail}</span>
           <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[12.5px] font-semibold text-navy-900 group-hover:text-gold-700">
             Voir la présentation
-            <motion.span className="inline-flex" variants={{ rest: { x: 0 }, hover: { x: 5 } }} transition={{ duration: 0.3, ease: EASE }}>
+            <motion.span
+              className="inline-flex"
+              variants={{ rest: { x: 0 }, hover: { x: 5 } }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
               <ArrowRight className="h-3.5 w-3.5" />
             </motion.span>
           </span>
@@ -141,7 +169,9 @@ export const PartnersCofounders: React.FC = () => {
   const { leadership } = useSystemConfig();
   const { navigate } = useSiteNav();
   const reduce = useReducedMotion();
-  const members = (leadership?.items ?? []).filter((m) => m.active !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const members = (leadership?.items ?? [])
+    .filter((m) => m.active !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   if (leadership?.enabled === false || members.length === 0) return null;
 
@@ -190,7 +220,9 @@ export const PartnersCofounders: React.FC = () => {
           className="mx-auto mt-4 block h-1 w-20 origin-center rounded-full bg-gold-500"
         />
       </header>
-      <ul className={`mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 ${members.length > 3 ? "lg:grid-cols-5" : "mx-auto max-w-4xl"}`}>
+      <ul
+        className={`mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 ${members.length > 3 ? "lg:grid-cols-5" : "mx-auto max-w-4xl"}`}
+      >
         {members.map((m, i) => (
           <CofounderCard
             key={m.id}

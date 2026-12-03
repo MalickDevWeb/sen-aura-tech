@@ -25,7 +25,12 @@ export const modulesSection: SectionDef = {
     {
       title: "Outils",
       fields: [
-        { kind: "toggle", path: "modules.quotes", label: "Demandes de devis", hint: "Fermé : les boutons « Demander un devis » mènent à la page Contact." },
+        {
+          kind: "toggle",
+          path: "modules.quotes",
+          label: "Demandes de devis",
+          hint: "Fermé : les boutons « Demander un devis » mènent à la page Contact.",
+        },
         { kind: "toggle", path: "modules.aiAssistant", label: "Assistant IA" },
       ],
     },
@@ -50,8 +55,24 @@ const sectionGroup = ([key, label, defaultTitle]: (typeof SECTION_LABELS)[number
     key === "team"
       ? []
       : [
-          { kind: "text", path: `homeSections.${key}.title`, label: "Titre", placeholder: defaultTitle, hint: "Vide : titre par défaut." },
-          ...(key === "cta" ? [] : [{ kind: "textarea" as const, path: `homeSections.${key}.subtitle`, label: "Sous-titre", rows: 2, hint: "Vide : texte par défaut." }]),
+          {
+            kind: "text",
+            path: `homeSections.${key}.title`,
+            label: "Titre",
+            placeholder: defaultTitle,
+            hint: "Vide : titre par défaut.",
+          },
+          ...(key === "cta"
+            ? []
+            : [
+                {
+                  kind: "textarea" as const,
+                  path: `homeSections.${key}.subtitle`,
+                  label: "Sous-titre",
+                  rows: 2,
+                  hint: "Vide : texte par défaut.",
+                },
+              ]),
         ],
 });
 
@@ -59,7 +80,8 @@ export const homeSectionsSection: SectionDef = {
   id: "homeSections",
   label: "Sections de l'accueil",
   icon: LayoutList,
-  description: "Affichez ou masquez chaque section de la page d'accueil et personnalisez son titre. Le bandeau principal (photo, titre, chiffres) se règle dans « Vitrine d'accueil ».",
+  description:
+    "Affichez ou masquez chaque section de la page d'accueil et personnalisez son titre. Le bandeau principal (photo, titre, chiffres) se règle dans « Vitrine d'accueil ».",
   roots: ["homeSections"],
   groups: SECTION_LABELS.map(sectionGroup),
 };
@@ -84,11 +106,27 @@ export const ecosystemSection: SectionDef = {
         path: "ecosystem.partners",
         itemName: "partenaire",
         addLabel: "Ajouter un partenaire",
-        empty: { title: "Aucun partenaire affiché", text: "La page invite les entreprises à devenir partenaires tant que la liste est vide." },
+        empty: {
+          title: "Aucun partenaire affiché",
+          text: "La page invite les entreprises à devenir partenaires tant que la liste est vide.",
+        },
         reorder: true,
         flags: [{ key: "active", onLabel: "Affiché", offLabel: "Masqué", icon: Eye, defaultOn: true }],
-        newItem: (): EcosystemPartnerItem => ({ id: `pt-${Date.now()}`, name: "", logo: "", category: "Partenaire technologique", website: "", description: "", active: true }),
-        summary: (p: EcosystemPartnerItem) => ({ title: p.name || "Sans nom", subtitle: p.description, image: p.logo || undefined, meta: p.category }),
+        newItem: (): EcosystemPartnerItem => ({
+          id: `pt-${Date.now()}`,
+          name: "",
+          logo: "",
+          category: "Partenaire technologique",
+          website: "",
+          description: "",
+          active: true,
+        }),
+        summary: (p: EcosystemPartnerItem) => ({
+          title: p.name || "Sans nom",
+          subtitle: p.description,
+          image: p.logo || undefined,
+          meta: p.category,
+        }),
         fields: [
           { kind: "text", path: "name", label: "Nom", required: true },
           {
@@ -112,7 +150,8 @@ export const ecosystemSection: SectionDef = {
     },
     {
       title: "Section « Nos ambassadeurs »",
-      description: "Liste les ambassadeurs validés (nom, ville, matricule, photo) avec un lien vers leur carte vérifiée. Jamais de téléphone ni d'e-mail.",
+      description:
+        "Liste les ambassadeurs validés (nom, ville, matricule, photo) avec un lien vers leur carte vérifiée. Jamais de téléphone ni d'e-mail.",
       toggle: { kind: "toggle", path: "ecosystem.showAmbassadors", label: "Afficher" },
       fields: [{ kind: "text", path: "ecosystem.ambassadorsTitle", label: "Titre" }],
     },

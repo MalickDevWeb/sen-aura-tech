@@ -12,8 +12,14 @@ const TONES: Record<BadgeTone, string> = {
   info: "bg-navy-50 text-navy-700",
 };
 
-export const Badge: React.FC<{ tone?: BadgeTone; className?: string; children: React.ReactNode }> = ({ tone = "neutral", className = "", children }) => (
-  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${TONES[tone]} ${className}`}>
+export const Badge: React.FC<{ tone?: BadgeTone; className?: string; children: React.ReactNode }> = ({
+  tone = "neutral",
+  className = "",
+  children,
+}) => (
+  <span
+    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${TONES[tone]} ${className}`}
+  >
     {children}
   </span>
 );
@@ -42,28 +48,32 @@ const STATUS: Record<string, { tone: BadgeTone; label: string }> = {
   EN_COURS: { tone: "info", label: "En cours" },
   PROPOSITION_ENVOYEE: { tone: "info", label: "Proposition envoyée" },
   VALIDE: { tone: "success", label: "Validé" },
-  "VALIDÉ": { tone: "success", label: "Validé" },
+  VALIDÉ: { tone: "success", label: "Validé" },
   ACCEPTE: { tone: "success", label: "Accepté" },
-  "ACCEPTÉ": { tone: "success", label: "Accepté" },
+  ACCEPTÉ: { tone: "success", label: "Accepté" },
   SIGNE: { tone: "success", label: "Signé" },
-  "SIGNÉ": { tone: "success", label: "Signé" },
+  SIGNÉ: { tone: "success", label: "Signé" },
   PAYE: { tone: "success", label: "Payé" },
-  "PAYÉ": { tone: "success", label: "Payé" },
+  PAYÉ: { tone: "success", label: "Payé" },
   PAYEE: { tone: "success", label: "Payée" },
   LIVRE: { tone: "success", label: "Livré" },
-  "LIVRÉ": { tone: "success", label: "Livré" },
+  LIVRÉ: { tone: "success", label: "Livré" },
   TERMINE: { tone: "success", label: "Terminé" },
-  "TERMINÉ": { tone: "success", label: "Terminé" },
+  TERMINÉ: { tone: "success", label: "Terminé" },
   ACTIF: { tone: "success", label: "Actif" },
   ESSAI_GRATUIT: { tone: "info", label: "Essai gratuit" },
   REFUSE: { tone: "danger", label: "Refusé" },
-  "REFUSÉ": { tone: "danger", label: "Refusé" },
+  REFUSÉ: { tone: "danger", label: "Refusé" },
   ANNULE: { tone: "danger", label: "Annulé" },
-  "ANNULÉ": { tone: "danger", label: "Annulé" },
+  ANNULÉ: { tone: "danger", label: "Annulé" },
   SUSPENDU: { tone: "danger", label: "Suspendu" },
 };
 
-export const StatusBadge: React.FC<{ status: string; label?: string; className?: string }> = ({ status, label, className }) => {
+export const StatusBadge: React.FC<{ status: string; label?: string; className?: string }> = ({
+  status,
+  label,
+  className,
+}) => {
   const s = STATUS[status?.toUpperCase?.()] ?? { tone: "neutral" as BadgeTone, label: status };
   return (
     <Badge tone={s.tone} className={className}>

@@ -25,7 +25,12 @@ function mediaOf(p: ProductDTO): Media[] {
 }
 
 /** Fiche produit : galerie photo/vidéo, description, caractéristiques, quantité, ajout au panier. */
-export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({ product, onClose, onAddToCart, onExpressOrder }) => {
+export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
+  product,
+  onClose,
+  onAddToCart,
+  onExpressOrder,
+}) => {
   const [qty, setQty] = useState(1);
   const [idx, setIdx] = useState(0);
   useEffect(() => {
@@ -48,7 +53,12 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({ pr
               {active?.type === "video" ? (
                 <video src={active.url} controls playsInline className="h-full w-full bg-navy-950 object-contain" />
               ) : active ? (
-                <img src={active.url} alt={product.name} referrerPolicy="no-referrer" className="h-full w-full object-contain p-4" />
+                <img
+                  src={active.url}
+                  alt={product.name}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-contain p-4"
+                />
               ) : (
                 <ProductThumb product={product} className="h-full w-full" />
               )}
@@ -89,7 +99,12 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({ pr
                     {m.type === "video" ? (
                       <span className="text-[11px] font-bold text-navy-900">Vidéo</span>
                     ) : (
-                      <img src={m.url} alt="" referrerPolicy="no-referrer" className="h-full w-full object-contain p-1" />
+                      <img
+                        src={m.url}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain p-1"
+                      />
                     )}
                   </button>
                 ))}
@@ -103,14 +118,20 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({ pr
               <Badge tone="info">{product.category}</Badge>
               {product.featured && <Badge tone="gold">Top vente</Badge>}
             </div>
-            {product.brand && <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">{product.brand}</p>}
-            <h2 className="mt-0.5 font-display text-[22px] font-extrabold leading-tight text-navy-900 sm:text-[26px]">{product.name}</h2>
+            {product.brand && (
+              <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">{product.brand}</p>
+            )}
+            <h2 className="mt-0.5 font-display text-[22px] font-extrabold leading-tight text-navy-900 sm:text-[26px]">
+              {product.name}
+            </h2>
             <PriceDisplay amountFcfa={product.priceFCFA} className="mt-3 block text-[26px]" />
             <p className={`mt-1 text-[13px] font-semibold ${stock > 0 ? "text-success-500" : "text-danger-500"}`}>
               {stock > 0 ? `En stock · ${stock} disponible${stock > 1 ? "s" : ""}` : "Rupture de stock"}
             </p>
 
-            {product.description && <p className="mt-4 text-[14px] leading-relaxed text-ink-700">{product.description}</p>}
+            {product.description && (
+              <p className="mt-4 text-[14px] leading-relaxed text-ink-700">{product.description}</p>
+            )}
 
             {specs.length > 0 && (
               <dl className="mt-4 divide-y divide-ink-100 rounded-2xl border border-ink-100 text-[13px]">
@@ -141,11 +162,16 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({ pr
                 disabled={stock <= 0}
                 icon={<ShoppingCart className="h-5 w-5" />}
                 onClick={() => onAddToCart(product, qty)}
-
               >
                 Ajouter au panier
               </Button>
-              <Button variant="outline" size="lg" disabled={stock <= 0} icon={<Zap className="h-4 w-4" />} onClick={() => onExpressOrder(product)}>
+              <Button
+                variant="outline"
+                size="lg"
+                disabled={stock <= 0}
+                icon={<Zap className="h-4 w-4" />}
+                onClick={() => onExpressOrder(product)}
+              >
                 Commande express
               </Button>
             </div>

@@ -18,13 +18,22 @@ interface BoutiqueExpressOrderModalProps {
 }
 
 const FORM_ID = "boutique-express-order";
-const PAYMENT_OPTIONS = (Object.keys(PAYMENT_LABELS) as (keyof typeof PAYMENT_LABELS)[]).map((v) => ({ value: v, label: PAYMENT_LABELS[v] }));
+const PAYMENT_OPTIONS = (Object.keys(PAYMENT_LABELS) as (keyof typeof PAYMENT_LABELS)[]).map((v) => ({
+  value: v,
+  label: PAYMENT_LABELS[v],
+}));
 const nationalPhone = (p?: string) => (p || "").replace(/^\s*\+?221\s*/, "");
 
 /** Commande express d'un produit (avec ou sans compte) : enregistrée par le serveur, paiement Wave / Orange Money ensuite. */
-export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps> = ({ product, onClose, onOrdered }) => {
+export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps> = ({
+  product,
+  onClose,
+  onOrdered,
+}) => {
   const loggedIn = store.isLoggedIn;
-  const { errors, submit, clearError, setServerErrors } = useValidatedForm(loggedIn ? checkoutSchema : guestCheckoutSchema);
+  const { errors, submit, clearError, setServerErrors } = useValidatedForm(
+    loggedIn ? checkoutSchema : guestCheckoutSchema,
+  );
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("Dakar");
@@ -52,7 +61,12 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
       items: [{ productId: product.id, quantity: 1 }],
       paymentMethod,
       channel: "EXPRESS",
-      customer: { fullName: fullName || undefined, phone: phone || undefined, address: city, region: city === "Autre région" ? undefined : city },
+      customer: {
+        fullName: fullName || undefined,
+        phone: phone || undefined,
+        address: city,
+        region: city === "Autre région" ? undefined : city,
+      },
     };
     await submit(
       values,
@@ -67,7 +81,7 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
         }
         onOrdered(r.data);
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -86,7 +100,13 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
           <Button variant="ghost" onClick={onClose} disabled={submitting}>
             Annuler
           </Button>
-          <Button type="submit" form={FORM_ID} variant="secondary" loading={submitting} icon={<MessageCircle className="h-4 w-4" />}>
+          <Button
+            type="submit"
+            form={FORM_ID}
+            variant="secondary"
+            loading={submitting}
+            icon={<MessageCircle className="h-4 w-4" />}
+          >
             {submitting ? "Enregistrement…" : "Commander"}
           </Button>
         </>
@@ -128,7 +148,14 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
             error={errors["customer.phone"]}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label="Ville de livraison" name="customer.address" value={city} onChange={(e) => setCity(e.target.value)} options={DELIVERY_CITIES} error={errors["customer.address"]} />
+            <Select
+              label="Ville de livraison"
+              name="customer.address"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              options={DELIVERY_CITIES}
+              error={errors["customer.address"]}
+            />
             <Select
               label="Paiement"
               name="paymentMethod"
@@ -138,11 +165,14 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
               error={errors.paymentMethod}
             />
           </div>
-          {errors["items.0.productId"] && <p className="text-[12.5px] text-danger-500">{errors["items.0.productId"]}</p>}
+          {errors["items.0.productId"] && (
+            <p className="text-[12.5px] text-danger-500">{errors["items.0.productId"]}</p>
+          )}
           <p className="flex items-start gap-2.5 rounded-2xl bg-navy-50 p-3 text-[13px] text-navy-800">
             <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
-            Après enregistrement, le récapitulatif s'ouvre dans WhatsApp : réglez par {PAYMENT_LABELS[paymentMethod]} en rappelant la référence. La
-            commande reste « en attente de paiement » jusqu'à la confirmation de SEN AURA TECH.
+            Après enregistrement, le récapitulatif s'ouvre dans WhatsApp : réglez par {PAYMENT_LABELS[paymentMethod]} en
+            rappelant la référence. La commande reste « en attente de paiement » jusqu'à la confirmation de SEN AURA
+            TECH.
           </p>
         </form>
       )}

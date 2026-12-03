@@ -62,7 +62,9 @@ export function UserSecurityTab({ user, onPinUpdated }: UserSecurityTabProps) {
     <div className="space-y-5">
       <div>
         <h2 className="text-[22px] font-extrabold leading-tight text-navy-900 sm:text-[26px]">Sécurité du compte</h2>
-        <p className="mt-1 text-[14px] text-ink-600">Modifiez le code PIN à 4 chiffres qui protège l'accès à votre espace.</p>
+        <p className="mt-1 text-[14px] text-ink-600">
+          Modifiez le code PIN à 4 chiffres qui protège l'accès à votre espace.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
@@ -79,18 +81,43 @@ export function UserSecurityTab({ user, onPinUpdated }: UserSecurityTabProps) {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {error && (
-              <p role="alert" className="rounded-xl border border-danger-500/30 bg-danger-500/10 px-4 py-3 text-[13.5px] text-navy-900">
+              <p
+                role="alert"
+                className="rounded-xl border border-danger-500/30 bg-danger-500/10 px-4 py-3 text-[13.5px] text-navy-900"
+              >
                 {error}
               </p>
             )}
             {success && (
-              <p role="status" className="rounded-xl border border-success-500/30 bg-success-500/10 px-4 py-3 text-[13.5px] text-navy-900">
+              <p
+                role="status"
+                className="rounded-xl border border-success-500/30 bg-success-500/10 px-4 py-3 text-[13.5px] text-navy-900"
+              >
                 {success}
               </p>
             )}
-            <PinInput label="Code PIN actuel" name="oldPin" required value={oldPin} onChange={(e) => setOldPin(onlyDigits(e.target.value))} maxLength={4} error={errors.oldPin} placeholder="••••" />
+            <PinInput
+              label="Code PIN actuel"
+              name="oldPin"
+              required
+              value={oldPin}
+              onChange={(e) => setOldPin(onlyDigits(e.target.value))}
+              maxLength={4}
+              error={errors.oldPin}
+              placeholder="••••"
+            />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <PinInput label="Nouveau code PIN" name="newPin" required value={newPin} onChange={(e) => setNewPin(onlyDigits(e.target.value))} maxLength={4} autoComplete="new-password" error={errors.newPin} placeholder="••••" />
+              <PinInput
+                label="Nouveau code PIN"
+                name="newPin"
+                required
+                value={newPin}
+                onChange={(e) => setNewPin(onlyDigits(e.target.value))}
+                maxLength={4}
+                autoComplete="new-password"
+                error={errors.newPin}
+                placeholder="••••"
+              />
               <PinInput
                 label="Confirmer le nouveau code"
                 name="confirmNewPin"

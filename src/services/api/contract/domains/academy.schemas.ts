@@ -15,7 +15,8 @@ export const COURSE_STATUSES = ["PUBLIE", "BROUILLON"] as const;
 export const PAYOUT_METHODS = ["WAVE", "ORANGE_MONEY", "VIREMENT"] as const;
 
 /** Média : https/http, chemin du site, data URL image/vidéo (mode démo) ou URL d'objet (mode démo, gros fichier). */
-const MEDIA_URL = /^(https?:\/\/[^\s<>"']+|\/[^\s<>"']*|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^\s<>"']+)$/;
+const MEDIA_URL =
+  /^(https?:\/\/[^\s<>"']+|\/[^\s<>"']*|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^\s<>"']+)$/;
 export const mediaUrl = (label: string) =>
   z
     .string({ message: `${label} est obligatoire.` })
@@ -69,7 +70,7 @@ export const courseCreateSchema = z.preprocess(
     status: courseShape.status.default("PUBLIE"),
     category: courseShape.category.default("Développement Web & Mobile"),
     level: courseShape.level.default("Tous niveaux"),
-  })
+  }),
 );
 
 /** PUT /api/trainer/courses/:id et PUT /api/courses/:id — champs présents uniquement. */
@@ -88,8 +89,12 @@ export const adminCourseCreateSchema = z.preprocess(
     curriculum: courseShape.curriculum.default([]),
     status: courseShape.status.default("BROUILLON"),
     level: courseShape.level.default("Tous niveaux"),
-    ownerId: z.string().trim().regex(/^[A-Za-z0-9_-]{3,80}$/, "Formateur invalide.").optional(),
-  })
+    ownerId: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{3,80}$/, "Formateur invalide.")
+      .optional(),
+  }),
 );
 
 export type CourseCreateInput = z.output<typeof courseCreateSchema>;
@@ -98,7 +103,10 @@ export type AdminCourseCreateInput = z.output<typeof adminCourseCreateSchema>;
 
 /** POST /api/courses/enroll */
 export const enrollSchema = z.object({
-  courseId: z.string({ message: "La formation est obligatoire." }).trim().regex(/^[A-Za-z0-9_-]{3,80}$/, "Formation invalide."),
+  courseId: z
+    .string({ message: "La formation est obligatoire." })
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{3,80}$/, "Formation invalide."),
 });
 
 /** Formulaire « Vérifier un certificat » et paramètre de GET /api/certificates/verify/:certificateId */

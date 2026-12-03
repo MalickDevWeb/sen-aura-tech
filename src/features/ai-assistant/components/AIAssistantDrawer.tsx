@@ -46,7 +46,13 @@ function renderRich(text: string) {
   return text
     .replace(/^\s*[*-]\s+/gm, "• ")
     .split(/(\*\*[^*]+\*\*)/g)
-    .map((part, i) => (part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <React.Fragment key={i}>{part}</React.Fragment>));
+    .map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? (
+        <strong key={i}>{part.slice(2, -2)}</strong>
+      ) : (
+        <React.Fragment key={i}>{part}</React.Fragment>
+      ),
+    );
 }
 
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
@@ -73,9 +79,12 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [messages, loading, error]);
 
-  useEffect(() => () => {
-    if (canSpeak()) window.speechSynthesis.cancel();
-  }, []);
+  useEffect(
+    () => () => {
+      if (canSpeak()) window.speechSynthesis.cancel();
+    },
+    [],
+  );
 
   const ask = async (prompt: string) => {
     setLoading(true);
@@ -85,7 +94,11 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
       const res = await aiApi.chat(prompt);
       const answer = res.data?.response;
       if (!res.ok || typeof answer !== "string" || !answer.trim()) {
-        setError(res.status === 0 || !res.error ? "SEN AURA AI n'a pas pu répondre. Vérifiez votre connexion puis réessayez." : res.error);
+        setError(
+          res.status === 0 || !res.error
+            ? "SEN AURA AI n'a pas pu répondre. Vérifiez votre connexion puis réessayez."
+            : res.error,
+        );
         setFailed({ prompt });
         return;
       }
@@ -227,7 +240,13 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
               placeholder={attachment ? "Que voulez-vous savoir sur ce document ?" : "Posez votre question…"}
               className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-[14px] text-navy-900 placeholder:text-ink-400 focus:border-navy-900 focus:outline-none"
             />
-            <Button type="submit" size="icon" aria-label="Envoyer" loading={loading} disabled={!input.trim() && !attachment}>
+            <Button
+              type="submit"
+              size="icon"
+              aria-label="Envoyer"
+              loading={loading}
+              disabled={!input.trim() && !attachment}
+            >
               {!loading && <Send className="h-4 w-4" />}
             </Button>
           </div>
@@ -250,7 +269,10 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
               </div>
             ) : (
               <div key={idx} className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-500" aria-hidden="true">
+                <span
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-500"
+                  aria-hidden="true"
+                >
                   <Bot className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 max-w-[85%]">
@@ -263,7 +285,13 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
                         <Button
                           variant="ghost"
                           size="sm"
-                          icon={speakingIdx === idx ? <Square className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                          icon={
+                            speakingIdx === idx ? (
+                              <Square className="h-3.5 w-3.5" />
+                            ) : (
+                              <Volume2 className="h-3.5 w-3.5" />
+                            )
+                          }
                           onClick={() => toggleSpeak(idx, m.text)}
                         >
                           {speakingIdx === idx ? "Arrêter" : "Écouter"}
@@ -286,17 +314,27 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
                   )}
                 </div>
               </div>
-            )
+            ),
           )}
 
           {loading && (
             <div className="flex items-center gap-2.5" role="status">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-500" aria-hidden="true">
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-500"
+                aria-hidden="true"
+              >
                 <Bot className="h-4 w-4" />
               </span>
-              <span className="flex items-center gap-1 rounded-2xl rounded-tl-md border border-ink-100 bg-ink-50 px-4 py-3.5" aria-label="SEN AURA AI rédige une réponse">
+              <span
+                className="flex items-center gap-1 rounded-2xl rounded-tl-md border border-ink-100 bg-ink-50 px-4 py-3.5"
+                aria-label="SEN AURA AI rédige une réponse"
+              >
                 {[0, 150, 300].map((d) => (
-                  <span key={d} className="h-1.5 w-1.5 rounded-full bg-navy-400 motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
+                  <span
+                    key={d}
+                    className="h-1.5 w-1.5 rounded-full bg-navy-400 motion-safe:animate-bounce"
+                    style={{ animationDelay: `${d}ms` }}
+                  />
                 ))}
               </span>
             </div>
@@ -308,7 +346,12 @@ export const AIAssistantDrawer: React.FC<AIAssistantDrawerProps> = ({ isOpen, on
             <span className="flex flex-wrap items-center justify-between gap-2">
               {error}
               {failed && (
-                <Button variant="outline" size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => void ask(failed.prompt)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={<RotateCcw className="h-3.5 w-3.5" />}
+                  onClick={() => void ask(failed.prompt)}
+                >
                   Réessayer
                 </Button>
               )}

@@ -79,7 +79,9 @@ export const reviewCreateSchema = z.object({
   subjectType: oneOf(["MISSION", "BOOKING", "ORDER", "COURSE"] as const, "Le type d'élément"),
   subjectId,
   rating: intRange("La note", 1, 5),
-  criteria: z.record(z.string().regex(/^[a-z]{3,20}$/, "Critère inconnu."), intRange("La note du critère", 1, 5)).optional(),
+  criteria: z
+    .record(z.string().regex(/^[a-z]{3,20}$/, "Critère inconnu."), intRange("La note du critère", 1, 5))
+    .optional(),
   comment: longText("Le commentaire", { required: false, max: 600 }).optional(),
 });
 export type ReviewCreateInput = z.infer<typeof reviewCreateSchema>;
@@ -96,7 +98,8 @@ export const REVIEWS_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/reviews/pending",
     auth: "user",
-    response: "{ items: ReviewableItemDTO[] } — interventions / réservations terminées, commandes livrées, formations suivies à ≥ 50 %, pas encore notées",
+    response:
+      "{ items: ReviewableItemDTO[] } — interventions / réservations terminées, commandes livrées, formations suivies à ≥ 50 %, pas encore notées",
     errors: [E401],
   }),
   spec({
@@ -121,7 +124,8 @@ export const REVIEWS_ENDPOINTS: EndpointSpec[] = [
       { status: 404, when: "Élément introuvable" },
       { status: 409, when: "Déjà noté, ou pas encore terminé (règle checkReviewable du domaine avis)" },
     ],
-    notes: "Recalcule la note publique du professionnel (fiche marketplace : rating, reviewsCount ; formation : rating).",
+    notes:
+      "Recalcule la note publique du professionnel (fiche marketplace : rating, reviewsCount ; formation : rating).",
   }),
   spec({
     id: "reviews.received",

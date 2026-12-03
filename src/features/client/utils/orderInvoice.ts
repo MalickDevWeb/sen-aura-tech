@@ -10,11 +10,15 @@ const VAT_RATE = 0.18;
 
 export const invoiceNumberForOrder = (order: { id: string; createdAt?: string }) => {
   const year = new Date(order.createdAt || Date.now()).getFullYear();
-  const ref = String(order.id).replace(/[^0-9]/g, "").slice(-6) || String(order.id).slice(-6).toUpperCase();
+  const ref =
+    String(order.id)
+      .replace(/[^0-9]/g, "")
+      .slice(-6) || String(order.id).slice(-6).toUpperCase();
   return `FAC-${year}-${ref}`;
 };
 
-export const canOpenInvoice = () => typeof window !== "undefined" && typeof (window as any).__openOfficialInvoice === "function";
+export const canOpenInvoice = () =>
+  typeof window !== "undefined" && typeof (window as any).__openOfficialInvoice === "function";
 
 export function openOrderInvoice(order: any) {
   if (!canOpenInvoice() || !order) return;
@@ -24,7 +28,8 @@ export function openOrderInvoice(order: any) {
     invoiceNumber: invoiceNumberForOrder(order),
     transactionRef: order.id,
     issueDate: order.createdAt,
-    paymentStatus: order.paymentStatus === "SUCCES" ? "PAYEE" : order.paymentStatus === "ECHEC" ? "ANNULEE" : "EN_ATTENTE",
+    paymentStatus:
+      order.paymentStatus === "SUCCES" ? "PAYEE" : order.paymentStatus === "ECHEC" ? "ANNULEE" : "EN_ATTENTE",
     clientInfo: {
       name: order.userName || store.currentUser.fullName,
       phone: order.userPhone || store.currentUser.phone || "",

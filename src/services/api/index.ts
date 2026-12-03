@@ -25,11 +25,27 @@ export async function resetDemoData(): Promise<boolean> {
   return true;
 }
 
-export type DemoAccount = { label: string; fullName: string; phone: string; pin: string; role: string; group: "principal" | "attente"; notes: string };
+export type DemoAccount = {
+  label: string;
+  fullName: string;
+  phone: string;
+  pin: string;
+  role: string;
+  group: "principal" | "attente";
+  notes: string;
+};
 
 /** Mode démo : comptes TEST (chargés à la demande, jamais inclus en mode http). */
 export async function getDemoAccounts(): Promise<DemoAccount[]> {
   if (!IS_MOCK_API) return [];
   const { TEST_ACCOUNTS } = await import("./transport/mock/test-accounts");
-  return TEST_ACCOUNTS.map(({ label, fullName, phone, pin, role, group, notes }) => ({ label, fullName, phone, pin, role, group, notes }));
+  return TEST_ACCOUNTS.map(({ label, fullName, phone, pin, role, group, notes }) => ({
+    label,
+    fullName,
+    phone,
+    pin,
+    role,
+    group,
+    notes,
+  }));
 }

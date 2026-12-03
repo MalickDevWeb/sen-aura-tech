@@ -1,6 +1,24 @@
 import React from "react";
 import Image from "next/image";
-import { ArrowRight, Award, ClipboardList, Ear, Eye, FileText, GraduationCap, HeartHandshake, Lightbulb, MapPin, PenTool, Rocket, Search, Target, TrendingUp, Users, Wrench } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  ClipboardList,
+  Ear,
+  Eye,
+  FileText,
+  GraduationCap,
+  HeartHandshake,
+  Lightbulb,
+  MapPin,
+  PenTool,
+  Rocket,
+  Search,
+  Target,
+  TrendingUp,
+  Users,
+  Wrench,
+} from "lucide-react";
 import { Button, Container, IconTile, PageHero, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
@@ -52,8 +70,16 @@ const VALUES = [
 
 const PROGRAMS = [
   { tab: "ecosystem", title: "Partenaires & Écosystème", text: "Rejoignez notre réseau d'entreprises et d'experts." },
-  { tab: "ambassadeur", title: "Programme Ambassadeurs", text: "Recommandez nos solutions et touchez des commissions." },
-  { tab: "une_semaine_une_solution", title: "1 Semaine = 1 Application", text: "Chaque semaine, une solution livrée et opérationnelle." },
+  {
+    tab: "ambassadeur",
+    title: "Programme Ambassadeurs",
+    text: "Recommandez nos solutions et touchez des commissions.",
+  },
+  {
+    tab: "une_semaine_une_solution",
+    title: "1 Semaine = 1 Application",
+    text: "Chaque semaine, une solution livrée et opérationnelle.",
+  },
 ];
 
 /** « Vous avez un projet ? » */
@@ -74,7 +100,13 @@ export const AboutPage: React.FC = () => {
   return (
     <>
       <PageHero
-        title={<>À propos de<br />SEN AURA TECH</>}
+        title={
+          <>
+            À propos de
+            <br />
+            SEN AURA TECH
+          </>
+        }
         subtitle="Une entreprise technologique sénégalaise qui conçoit des solutions numériques, installe des infrastructures, forme les talents et connecte les professionnels."
         image="/images/hero-dakar.webp"
         imageAlt="Dakar"
@@ -84,22 +116,30 @@ export const AboutPage: React.FC = () => {
 
       <Container className="space-y-16 py-12 lg:space-y-20 lg:py-16">
         {/* Qui sommes-nous */}
-        <section aria-labelledby="about-who" className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <section
+          aria-labelledby="about-who"
+          className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+        >
           <Reveal>
             <p className="text-[12.5px] font-bold uppercase tracking-eyebrow text-gold-700">Qui sommes-nous ?</p>
-            <h2 id="about-who" className="mt-2 font-display text-[26px] font-extrabold leading-tight text-navy-900 lg:text-[32px]">
+            <h2
+              id="about-who"
+              className="mt-2 font-display text-[26px] font-extrabold leading-tight text-navy-900 lg:text-[32px]"
+            >
               Une technologie pensée pour résoudre de vrais problèmes.
             </h2>
             <p className="mt-4 text-[15.5px] leading-relaxed text-ink-700">
-              SEN AURA TECH accompagne les entreprises, les institutions et les particuliers dans leur transformation numérique. Nous réunissons sur une
-              seule plateforme ce qui est habituellement dispersé : la réalisation de projets, l'équipement, la formation et la mise en relation avec
-              des professionnels vérifiés.
+              SEN AURA TECH accompagne les entreprises, les institutions et les particuliers dans leur transformation
+              numérique. Nous réunissons sur une seule plateforme ce qui est habituellement dispersé : la réalisation de
+              projets, l'équipement, la formation et la mise en relation avec des professionnels vérifiés.
             </p>
           </Reveal>
           <ul className="grid grid-cols-3 gap-3">
             {KEY_FACTS.map((f, i) => (
               <RevealItem key={f.label} index={i} className={`${cardClass} p-4 text-center sm:p-5`}>
-                <p className="font-display text-[30px] font-extrabold leading-none text-navy-900 sm:text-[36px]">{f.value}</p>
+                <p className="font-display text-[30px] font-extrabold leading-none text-navy-900 sm:text-[36px]">
+                  {f.value}
+                </p>
                 <p className="mt-2 text-[12.5px] leading-snug text-ink-600 sm:text-[13.5px]">{f.label}</p>
               </RevealItem>
             ))}
@@ -109,8 +149,16 @@ export const AboutPage: React.FC = () => {
         {/* Mission & vision */}
         <ul className="grid gap-5 md:grid-cols-2">
           {[
-            { title: "Notre mission", text: "Rendre le numérique utile et accessible au Sénégal et en Afrique, en transformant des besoins concrets en solutions simples, fiables et durables.", Icon: Target },
-            { title: "Notre vision", text: "Bâtir un écosystème digital africain de référence, où entreprises, professionnels et talents grandissent ensemble.", Icon: Eye },
+            {
+              title: "Notre mission",
+              text: "Rendre le numérique utile et accessible au Sénégal et en Afrique, en transformant des besoins concrets en solutions simples, fiables et durables.",
+              Icon: Target,
+            },
+            {
+              title: "Notre vision",
+              text: "Bâtir un écosystème digital africain de référence, où entreprises, professionnels et talents grandissent ensemble.",
+              Icon: Eye,
+            },
           ].map(({ title, text, Icon }, i) => (
             <RevealItem key={title} index={i} className={`${cardClass} flex gap-4 p-6`}>
               <IconTile icon={Icon} tone="strong" />
@@ -145,7 +193,8 @@ export const AboutPage: React.FC = () => {
                   <span className="mt-4 text-[19px] font-bold text-navy-900">{a.title}</span>
                   <span className="mt-2 text-[14.5px] leading-relaxed text-ink-600">{a.text}</span>
                   <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[14px] font-semibold text-gold-700">
-                    {a.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    {a.cta}{" "}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>
                 </button>
               </RevealItem>
@@ -156,14 +205,19 @@ export const AboutPage: React.FC = () => {
         {/* Approche */}
         <section aria-labelledby="about-approach">
           <Reveal>
-            <SectionHeading title={<span id="about-approach">Notre approche : du besoin à l'impact</span>} subtitle="Une méthode simple, appliquée à chaque projet." />
+            <SectionHeading
+              title={<span id="about-approach">Notre approche : du besoin à l'impact</span>}
+              subtitle="Une méthode simple, appliquée à chaque projet."
+            />
           </Reveal>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {APPROACH.map(({ title, text, Icon }, i) => (
               <RevealItem key={title} index={i} className={`${cardClass} relative flex gap-4 p-5`}>
                 <IconTile icon={Icon} />
                 <span>
-                  <span className="block text-[12px] font-bold text-gold-700">Étape {String(i + 1).padStart(2, "0")}</span>
+                  <span className="block text-[12px] font-bold text-gold-700">
+                    Étape {String(i + 1).padStart(2, "0")}
+                  </span>
                   <span className="block text-[16px] font-bold text-navy-900">{title}</span>
                   <span className="mt-0.5 block text-[14px] leading-relaxed text-ink-600">{text}</span>
                 </span>
@@ -175,17 +229,30 @@ export const AboutPage: React.FC = () => {
 
       {/* Depuis le Sénégal, pour l'Afrique */}
       <section aria-labelledby="about-location" className="relative overflow-hidden bg-navy-900">
-        <Image src="/images/hero-dakar.webp" alt="" fill sizes="100vw" className="object-cover object-[70%_50%] opacity-35" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/80 to-navy-950/20" aria-hidden="true" />
+        <Image
+          src="/images/hero-dakar.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-[70%_50%] opacity-35"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/80 to-navy-950/20"
+          aria-hidden="true"
+        />
         <Reveal className="relative mx-auto max-w-[1240px] px-5 py-14 sm:px-8 lg:py-20">
           <p className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-3.5 py-1.5 text-[12.5px] font-bold text-navy-950">
             <MapPin className="h-4 w-4" aria-hidden="true" /> Basés à {city}, au Sénégal
           </p>
-          <h2 id="about-location" className="mt-4 max-w-2xl font-display text-[28px] font-extrabold leading-tight text-on-strong lg:text-[40px]">
+          <h2
+            id="about-location"
+            className="mt-4 max-w-2xl font-display text-[28px] font-extrabold leading-tight text-on-strong lg:text-[40px]"
+          >
             Depuis le Sénégal, <span className="text-gold-500">pour l'Afrique.</span>
           </h2>
           <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-on-strong/80">
-            Des solutions pensées à partir des réalités du terrain : connexion, énergie, paiement mobile, langues et usages locaux.
+            Des solutions pensées à partir des réalités du terrain : connexion, énergie, paiement mobile, langues et
+            usages locaux.
           </p>
         </Reveal>
       </section>
@@ -194,7 +261,10 @@ export const AboutPage: React.FC = () => {
         {/* Valeurs */}
         <section aria-labelledby="about-values">
           <Reveal>
-            <SectionHeading title={<span id="about-values">Nos valeurs</span>} subtitle="Ce qui guide notre travail au quotidien." />
+            <SectionHeading
+              title={<span id="about-values">Nos valeurs</span>}
+              subtitle="Ce qui guide notre travail au quotidien."
+            />
           </Reveal>
           <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {VALUES.map(({ title, text, Icon }, i) => (
@@ -213,7 +283,10 @@ export const AboutPage: React.FC = () => {
         {/* Programmes */}
         <section aria-labelledby="about-programs">
           <Reveal>
-            <SectionHeading title={<span id="about-programs">Nos programmes</span>} subtitle="Trois façons de rejoindre l'aventure SEN AURA TECH." />
+            <SectionHeading
+              title={<span id="about-programs">Nos programmes</span>}
+              subtitle="Trois façons de rejoindre l'aventure SEN AURA TECH."
+            />
           </Reveal>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {PROGRAMS.map((p, i) => (
@@ -227,7 +300,8 @@ export const AboutPage: React.FC = () => {
                   <span className="mt-4 block text-[16px] font-bold text-navy-900">{p.title}</span>
                   <span className="mt-1 block text-[14px] text-ink-600">{p.text}</span>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-gold-700">
-                    Découvrir <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    Découvrir{" "}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>
                 </button>
               </RevealItem>
@@ -238,15 +312,24 @@ export const AboutPage: React.FC = () => {
         {/* Vous avez un projet ? */}
         <section aria-labelledby="about-project" className="rounded-[24px] bg-navy-900 px-6 py-10 sm:px-10 lg:px-14">
           <Reveal>
-            <h2 id="about-project" className="text-center font-display text-[26px] font-extrabold text-on-strong lg:text-[32px]">
+            <h2
+              id="about-project"
+              className="text-center font-display text-[26px] font-extrabold text-on-strong lg:text-[32px]"
+            >
               Vous avez un <span className="text-gold-500">projet</span> ?
             </h2>
             <p className="mt-2 text-center text-[15px] text-on-strong/75">Quatre étapes, un seul interlocuteur.</p>
           </Reveal>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PROJECT_STEPS.map(({ title, Icon }, i) => (
-              <RevealItem key={title} index={i} className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                <span className="font-display text-[26px] font-extrabold text-gold-500">{String(i + 1).padStart(2, "0")}</span>
+              <RevealItem
+                key={title}
+                index={i}
+                className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10"
+              >
+                <span className="font-display text-[26px] font-extrabold text-gold-500">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <Icon className="h-5 w-5 shrink-0 text-on-strong/70" strokeWidth={1.8} aria-hidden="true" />
                 <span className="text-[14.5px] font-semibold text-on-strong">{title}</span>
               </RevealItem>

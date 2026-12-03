@@ -16,7 +16,11 @@ interface VendorProductMediaModalProps {
   currency?: "FCFA" | "EUR";
 }
 
-export const VendorProductMediaModal: React.FC<VendorProductMediaModalProps> = ({ product, onClose, currency = "FCFA" }) => {
+export const VendorProductMediaModal: React.FC<VendorProductMediaModalProps> = ({
+  product,
+  onClose,
+  currency = "FCFA",
+}) => {
   const [idx, setIdx] = useState(0);
   useEffect(() => setIdx(0), [product?.id]);
   if (!product) return null;
@@ -24,34 +28,78 @@ export const VendorProductMediaModal: React.FC<VendorProductMediaModalProps> = (
   const p: any = product;
   const main = productMedia(p);
   const media = [
-    ...(main ? [{ url: main, video: isVideoUrl(main, p.mediaType), label: p.mediaType === "video" ? "Vidéo principale" : "Photo principale" }] : []),
-    ...((p.galleryImages || []) as string[]).filter(Boolean).map((url, i) => ({ url, video: false, label: `Photo ${i + 1}` })),
+    ...(main
+      ? [
+          {
+            url: main,
+            video: isVideoUrl(main, p.mediaType),
+            label: p.mediaType === "video" ? "Vidéo principale" : "Photo principale",
+          },
+        ]
+      : []),
+    ...((p.galleryImages || []) as string[])
+      .filter(Boolean)
+      .map((url, i) => ({ url, video: false, label: `Photo ${i + 1}` })),
   ];
   const active = media[idx] ?? media[0];
   const go = (d: number) => setIdx((i) => (i + d + media.length) % media.length);
-  const specs = p.specs && typeof p.specs === "object" ? Object.entries(p.specs as Record<string, unknown>).filter(([, v]) => typeof v === "string" && v) : [];
+  const specs =
+    p.specs && typeof p.specs === "object"
+      ? Object.entries(p.specs as Record<string, unknown>).filter(([, v]) => typeof v === "string" && v)
+      : [];
   const stock = Number(p.stock ?? 0);
 
   return (
-    <Dialog open onClose={onClose} size="xl" title={p.name || p.title} description={[p.category, p.brand].filter(Boolean).join(" · ")}>
+    <Dialog
+      open
+      onClose={onClose}
+      size="xl"
+      title={p.name || p.title}
+      description={[p.category, p.brand].filter(Boolean).join(" · ")}
+    >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-3 lg:col-span-3">
           <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-ink-50">
             {!active ? (
               <MediaThumb alt="Aucun média" size={64} />
             ) : active.video ? (
-              <video key={active.url} src={active.url} controls playsInline className="h-full w-full bg-navy-950 object-contain" />
+              <video
+                key={active.url}
+                src={active.url}
+                controls
+                playsInline
+                className="h-full w-full bg-navy-950 object-contain"
+              />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={active.url} alt={`${p.name} — ${active.label}`} className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+              <img
+                src={active.url}
+                alt={`${p.name} — ${active.label}`}
+                className="h-full w-full object-contain"
+                referrerPolicy="no-referrer"
+              />
             )}
-            {active && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-navy-900 shadow-card">{active.label}</span>}
+            {active && (
+              <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-navy-900 shadow-card">
+                {active.label}
+              </span>
+            )}
             {media.length > 1 && (
               <>
-                <button type="button" onClick={() => go(-1)} aria-label="Média précédent" className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy-900 shadow-card hover:bg-ink-100">
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  aria-label="Média précédent"
+                  className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy-900 shadow-card hover:bg-ink-100"
+                >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button type="button" onClick={() => go(1)} aria-label="Média suivant" className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy-900 shadow-card hover:bg-ink-100">
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  aria-label="Média suivant"
+                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy-900 shadow-card hover:bg-ink-100"
+                >
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </>
@@ -79,7 +127,9 @@ export const VendorProductMediaModal: React.FC<VendorProductMediaModalProps> = (
           <div>
             <p className="text-[24px] font-extrabold text-navy-900">{formatCurrency(productPrice(p), currency)}</p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge tone={stock > 0 ? "success" : "danger"}>{stock > 0 ? `${stock} en stock` : "Rupture de stock"}</Badge>
+              <Badge tone={stock > 0 ? "success" : "danger"}>
+                {stock > 0 ? `${stock} en stock` : "Rupture de stock"}
+              </Badge>
               <span className="text-[12.5px] text-ink-500">Réf. {p.id}</span>
             </div>
           </div>

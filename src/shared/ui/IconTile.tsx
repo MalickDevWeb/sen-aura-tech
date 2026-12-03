@@ -13,16 +13,18 @@ const SIZES = {
 
 export const ICON_STROKE = 1.8;
 
-export const IconTile: React.FC<{ icon: LucideIcon; size?: keyof typeof SIZES; tone?: "light" | "strong"; className?: string }> = ({
-  icon: Icon,
-  size = "md",
-  tone = "light",
-  className = "",
-}) => (
+export const IconTile: React.FC<{
+  icon: LucideIcon;
+  size?: keyof typeof SIZES;
+  tone?: "light" | "strong";
+  className?: string;
+}> = ({ icon: Icon, size = "md", tone = "light", className = "" }) => (
   <span
     aria-hidden="true"
     className={`flex shrink-0 items-center justify-center transition-colors duration-300 ${SIZES[size].box} ${
-      tone === "strong" ? "bg-navy-900 text-gold-500" : "bg-navy-50 text-navy-900 group-hover:bg-navy-900 group-hover:text-gold-500"
+      tone === "strong"
+        ? "bg-navy-900 text-gold-500"
+        : "bg-navy-50 text-navy-900 group-hover:bg-navy-900 group-hover:text-gold-500"
     } ${className}`}
   >
     <Icon className={SIZES[size].icon} strokeWidth={ICON_STROKE} />

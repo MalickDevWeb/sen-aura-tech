@@ -7,7 +7,8 @@ import { availableBalance, withdrawalError, defineLifecycle, fcfa, sumFcfa, type
 /* ---------------- Missions ---------------- */
 
 /** Statut vu par le prestataire (DISPONIBLE = ouverte, pas encore acceptée). */
-export type MissionStatus = "DISPONIBLE" | "ACCEPTEE" | "EN_ROUTE" | "SUR_SITE" | "TRAVAUX_EN_COURS" | "TERMINEE" | "ANNULEE";
+export type MissionStatus =
+  "DISPONIBLE" | "ACCEPTEE" | "EN_ROUTE" | "SUR_SITE" | "TRAVAUX_EN_COURS" | "TERMINEE" | "ANNULEE";
 
 export const MISSION_STATUS_LABELS: Record<MissionStatus, string> = {
   DISPONIBLE: "Disponible",
@@ -84,10 +85,15 @@ export function checkBookingChange(current: BookingStatus, next: BookingStatus):
 /** Un client ne réserve pas deux fois le même créneau chez le même prestataire (hors réservations annulées). */
 export function isDuplicateBooking(
   existing: readonly { clientId: string; proId: string; date: string; time: string; status: BookingStatus | string }[],
-  candidate: { clientId: string; proId: string; date: string; time: string }
+  candidate: { clientId: string; proId: string; date: string; time: string },
 ): boolean {
   return existing.some(
-    (b) => b.clientId === candidate.clientId && b.proId === candidate.proId && b.date === candidate.date && b.time === candidate.time && b.status !== "ANNULEE"
+    (b) =>
+      b.clientId === candidate.clientId &&
+      b.proId === candidate.proId &&
+      b.date === candidate.date &&
+      b.time === candidate.time &&
+      b.status !== "ANNULEE",
   );
 }
 
@@ -107,7 +113,7 @@ export interface ProEarnings {
 /** Gains = missions terminées ; solde = gagné − versé − retraits en attente (les retraits rejetés ne comptent pas). */
 export function proEarnings(
   completedMissionRewards: readonly number[],
-  payouts: readonly { amountFCFA: number; status: PayoutStatus | string }[]
+  payouts: readonly { amountFCFA: number; status: PayoutStatus | string }[],
 ): ProEarnings {
   const totalEarnedFCFA = sumFcfa(completedMissionRewards);
   const paid = sumFcfa(payouts.filter((p) => p.status === "PAYE").map((p) => p.amountFCFA));
@@ -122,7 +128,12 @@ export function proEarnings(
 
 /** Demande de retrait du prestataire : minimum, maximum par demande, plafond au solde. */
 /** `minimum` : réglage de l'admin (Paramètres → Commissions → Retraits), sinon PRO_PAYOUT_LIMITS.minFCFA. */
-export function checkProPayout(amount: number, balance: number, minimum: number = PRO_PAYOUT_LIMITS.minFCFA): string | null {
-  if (fcfa(amount) > PRO_PAYOUT_LIMITS.maxFCFA) return `Montant maximum par demande : ${PRO_PAYOUT_LIMITS.maxFCFA.toLocaleString("fr-FR")} FCFA.`;
+export function checkProPayout(
+  amount: number,
+  balance: number,
+  minimum: number = PRO_PAYOUT_LIMITS.minFCFA,
+): string | null {
+  if (fcfa(amount) > PRO_PAYOUT_LIMITS.maxFCFA)
+    return `Montant maximum par demande : ${PRO_PAYOUT_LIMITS.maxFCFA.toLocaleString("fr-FR")} FCFA.`;
   return withdrawalError(amount, balance, minimum);
 }

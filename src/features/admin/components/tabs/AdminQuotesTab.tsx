@@ -14,17 +14,32 @@ import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { type AdminDashboardProps } from "../../types";
 import { POLE_LABELS, formatDate } from "@/shared/utils/format";
 
-
 /** Noms de champs = ceux de `quoteSubmitSchema` (validation identique au serveur). */
 const NEW_QUOTE_FIELDS: AdminField[] = [
-  { name: "serviceTitle", label: "Intitulé du projet", required: true, placeholder: "Ex. Audit de l'infrastructure réseau" },
-  { name: "pole", label: "Pôle", type: "select", options: Object.entries(POLE_LABELS).map(([value, label]) => ({ value, label })) },
+  {
+    name: "serviceTitle",
+    label: "Intitulé du projet",
+    required: true,
+    placeholder: "Ex. Audit de l'infrastructure réseau",
+  },
+  {
+    name: "pole",
+    label: "Pôle",
+    type: "select",
+    options: Object.entries(POLE_LABELS).map(([value, label]) => ({ value, label })),
+  },
   { name: "userName", label: "Nom du client (contact)", required: true, placeholder: "Ex. Awa Ndiaye" },
   { name: "userPhone", label: "Téléphone du client", type: "tel", required: true },
   { name: "userEmail", label: "E-mail du client", type: "email", hint: "Facultatif" },
   { name: "budgetFCFA", label: "Budget estimé (FCFA)", type: "number", min: 0 },
   { name: "region", label: "Région", required: true, placeholder: "Ex. Dakar" },
-  { name: "description", label: "Description du besoin", type: "textarea", required: true, hint: "10 caractères minimum" },
+  {
+    name: "description",
+    label: "Description du besoin",
+    type: "textarea",
+    required: true,
+    hint: "10 caractères minimum",
+  },
 ];
 
 const isPending = (q: QuoteRequestDTO) => q.status === "EN_ATTENTE" || q.status === "EN_ETUDE";
@@ -32,7 +47,7 @@ const isValidated = (q: QuoteRequestDTO) => q.status === "VALIDE" || (q.status a
 
 const waLink = (q: QuoteRequestDTO) =>
   `https://wa.me/${String(q.userPhone || "").replace(/\D/g, "")}?text=${encodeURIComponent(
-    `Bonjour ${q.userName}, SEN AURA TECH vous contacte à propos de votre devis ${q.id} (${q.serviceTitle}).`
+    `Bonjour ${q.userName}, SEN AURA TECH vous contacte à propos de votre devis ${q.id} (${q.serviceTitle}).`,
   )}`;
 
 const downloadPdf = (q: QuoteRequestDTO) =>
@@ -81,14 +96,21 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         if (!res.ok) return notify("error", `Devis ${q.id} : ${res.error}`);
         const saved = store.quotes.find((item) => item.id === q.id);
         const status = decision === "ACCEPTE" ? "VALIDE" : "REFUSE";
-        setAdminQuotes(adminQuotes.map((item) => (item.id === q.id ? saved ?? { ...item, status, clientDecision: decision === "ACCEPTE" ? "ACCEPTED" : "REJECTED" } : item)));
+        setAdminQuotes(
+          adminQuotes.map((item) =>
+            item.id === q.id
+              ? (saved ?? { ...item, status, clientDecision: decision === "ACCEPTE" ? "ACCEPTED" : "REJECTED" })
+              : item,
+          ),
+        );
         notify("success", `Devis ${q.id} marqué ${decision === "ACCEPTE" ? "accepté" : "refusé"}.`);
       },
     });
 
   const createQuote = async (_v: Record<string, string>, data: any) => {
     const res = await quotesApi.submit(data);
-    if (!res.ok || !res.data?.quote) return { error: `Devis non créé : ${res.error}`, fieldErrors: (res.data as any)?.fieldErrors };
+    if (!res.ok || !res.data?.quote)
+      return { error: `Devis non créé : ${res.error}`, fieldErrors: (res.data as any)?.fieldErrors };
     const saved = res.data.quote as unknown as QuoteRequestDTO;
     setAdminQuotes([saved, ...adminQuotes.filter((q) => q.id !== saved.id)]);
     notify("success", `Devis ${saved.id} créé.`);
@@ -101,7 +123,9 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
       primary: true,
       render: (q) => (
         <span className="block min-w-0 max-w-[15rem] 2xl:max-w-[22rem]">
-          <span className="block truncate font-semibold text-navy-900" title={q.serviceTitle}>{q.serviceTitle}</span>
+          <span className="block truncate font-semibold text-navy-900" title={q.serviceTitle}>
+            {q.serviceTitle}
+          </span>
           <span className="block text-[12.5px] text-ink-600">
             {q.id} · {POLE_LABELS[q.pole] ?? q.pole}
           </span>
@@ -144,7 +168,9 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
       render: (q) => (
         <span className="flex flex-col items-start gap-1">
           <BusinessStatus status={q.status} />
-          {q.createdAt && <span className="whitespace-nowrap text-[12px] text-ink-600">Reçu le {formatDate(q.createdAt)}</span>}
+          {q.createdAt && (
+            <span className="whitespace-nowrap text-[12px] text-ink-600">Reçu le {formatDate(q.createdAt)}</span>
+          )}
         </span>
       ),
     },
@@ -155,7 +181,9 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
       {noticeEl}
       <Card padding="lg">
         <CardHeader title={`Devis & projets (${quotes.length})`} />
-        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">Étudiez les demandes, chiffrez et publiez la proposition : le client peut alors télécharger son devis PDF.</p>
+        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
+          Étudiez les demandes, chiffrez et publiez la proposition : le client peut alors télécharger son devis PDF.
+        </p>
         <DataTable
           pageSize={10}
           label="Demandes de devis"
@@ -169,7 +197,11 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
           filters={[
             { id: "ALL", label: "Tous" },
             { id: "EN_ATTENTE", label: "À chiffrer", match: isPending },
-            { id: "PROPOSITION_ENVOYEE", label: "Proposition envoyée", match: (q) => q.status === "PROPOSITION_ENVOYEE" },
+            {
+              id: "PROPOSITION_ENVOYEE",
+              label: "Proposition envoyée",
+              match: (q) => q.status === "PROPOSITION_ENVOYEE",
+            },
             { id: "VALIDE", label: "Acceptés", match: isValidated },
             { id: "REFUSE", label: "Refusés", match: (q) => q.status === "REFUSE" },
           ]}
@@ -186,7 +218,13 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               onClick: (q) => setSelectedQuoteForProposal(q),
             },
             { label: "Détail", icon: <Eye className="h-4 w-4" />, onClick: (q) => setDetail(q) },
-            { label: "WhatsApp", icon: <MessageCircle className="h-4 w-4" />, href: waLink, hidden: (q) => !q.userPhone, onClick: () => {} },
+            {
+              label: "WhatsApp",
+              icon: <MessageCircle className="h-4 w-4" />,
+              href: waLink,
+              hidden: (q) => !q.userPhone,
+              onClick: () => {},
+            },
             {
               label: "Supprimer",
               icon: <Trash2 className="h-4 w-4" />,
@@ -205,7 +243,11 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
                 }),
             },
           ]}
-          empty={{ icon: <FileText className="h-5 w-5" />, title: "Aucun devis", text: "Les demandes de devis soumises par les clients apparaîtront ici." }}
+          empty={{
+            icon: <FileText className="h-5 w-5" />,
+            title: "Aucun devis",
+            text: "Les demandes de devis soumises par les clients apparaîtront ici.",
+          }}
         />
       </Card>
 
@@ -214,11 +256,20 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         onClose={() => setDetail(null)}
         size="lg"
         title={detail?.serviceTitle}
-        description={detail ? `${detail.id} · ${POLE_LABELS[detail.pole] ?? detail.pole} · reçu le ${formatDate(detail.createdAt)}` : undefined}
+        description={
+          detail
+            ? `${detail.id} · ${POLE_LABELS[detail.pole] ?? detail.pole} · reçu le ${formatDate(detail.createdAt)}`
+            : undefined
+        }
         footer={
           detail && (
             <>
-              <Button variant="ghost" icon={<Download className="h-4 w-4" />} onClick={() => downloadPdf(detail)} className="sm:mr-auto">
+              <Button
+                variant="ghost"
+                icon={<Download className="h-4 w-4" />}
+                onClick={() => downloadPdf(detail)}
+                className="sm:mr-auto"
+              >
                 PDF
               </Button>
               {detail.status === "PROPOSITION_ENVOYEE" && (
@@ -277,11 +328,17 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               </div>
               <div>
                 <dt className="text-[12px] text-ink-600">Budget client</dt>
-                <dd className="font-semibold text-navy-900">{detail.budgetFCFA ? formatCurrency(detail.budgetFCFA, currency) : "—"}</dd>
+                <dd className="font-semibold text-navy-900">
+                  {detail.budgetFCFA ? formatCurrency(detail.budgetFCFA, currency) : "—"}
+                </dd>
               </div>
               <div>
                 <dt className="text-[12px] text-ink-600">Proposition</dt>
-                <dd className="font-semibold text-navy-900">{detail.proposalAmountFCFA ? formatCurrency(detail.proposalAmountFCFA, currency) : "Pas encore chiffrée"}</dd>
+                <dd className="font-semibold text-navy-900">
+                  {detail.proposalAmountFCFA
+                    ? formatCurrency(detail.proposalAmountFCFA, currency)
+                    : "Pas encore chiffrée"}
+                </dd>
               </div>
               {detail.assignedExpertName && (
                 <div className="sm:col-span-2">
@@ -293,7 +350,9 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
             </dl>
-            {detail.description && <p className="whitespace-pre-line leading-relaxed text-ink-700">{detail.description}</p>}
+            {detail.description && (
+              <p className="whitespace-pre-line leading-relaxed text-ink-700">{detail.description}</p>
+            )}
             {!!detail.options?.length && (
               <div className="flex flex-wrap gap-1.5">
                 {detail.options.map((o, i) => (
@@ -313,7 +372,15 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         )}
       </Dialog>
 
-      <AdminFormDialog open={creating} onClose={() => setCreating(false)} title="Nouveau devis" fields={NEW_QUOTE_FIELDS} schema={quoteSubmitSchema} submitLabel="Créer le devis" onSubmit={createQuote} />
+      <AdminFormDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nouveau devis"
+        fields={NEW_QUOTE_FIELDS}
+        schema={quoteSubmitSchema}
+        submitLabel="Créer le devis"
+        onSubmit={createQuote}
+      />
 
       <AdminQuoteProposalModal
         isOpen={!!selectedQuoteForProposal}

@@ -13,7 +13,9 @@ import { setAuthToken } from "../transport/token";
 /** Ligne serveur → profil utilisé par l'interface. */
 export function toUserProfile(row: ProfileRowDTO, fallback: { fullName: string; region: string }): UserProfileDataDTO {
   const latest: ProfileSubscriptionRowDTO | undefined = row.subscriptions?.[0];
-  const status = (latest?.status === "SUSPENDED" ? "EXPIRED" : latest?.status || "PENDING_PAYMENT") as ProfileSubscriptionDTO["status"];
+  const status = (
+    latest?.status === "SUSPENDED" ? "EXPIRED" : latest?.status || "PENDING_PAYMENT"
+  ) as ProfileSubscriptionDTO["status"];
   return {
     type: row.profile_type,
     active: row.status === "ACTIVE" && (status === "ACTIVE" || status === "TRIAL"),
@@ -48,7 +50,9 @@ export const profilesApi = {
 
   /** Demande d'activation : le profil reste PENDING / PENDING_PAYMENT jusqu'à validation par l'admin. */
   requestActivation(body: ProfileActivationRequestDTO) {
-    return request<{ profile: ProfileRowDTO; subscription: ProfileSubscriptionRowDTO }>("POST", "/api/profiles", { body });
+    return request<{ profile: ProfileRowDTO; subscription: ProfileSubscriptionRowDTO }>("POST", "/api/profiles", {
+      body,
+    });
   },
 
   /**
@@ -58,7 +62,7 @@ export const profilesApi = {
   async switchTo(idOrBase: string) {
     const res = await request<{ activeProfile: ProfileType; profile: ProfileRowDTO | null; token: string }>(
       "POST",
-      `/api/profiles/${encodeURIComponent(idOrBase)}/switch`
+      `/api/profiles/${encodeURIComponent(idOrBase)}/switch`,
     );
     if (res.ok && res.data?.token) setAuthToken(res.data.token);
     return res;

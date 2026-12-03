@@ -2,8 +2,17 @@
 import type { FieldErrors } from "@/shared/validation";
 
 export const fmtDateTime = (iso?: string) =>
-  iso ? new Date(iso).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-export const fmtDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "");
+  iso
+    ? new Date(iso).toLocaleString("fr-FR", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+export const fmtDate = (iso?: string) =>
+  iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
 
 /** Valeur pour <input type="datetime-local"> (heure locale). */
 export function toLocalInput(iso?: string): string {
@@ -22,7 +31,8 @@ export function youtubeEmbed(url?: string): string | null {
   return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
 }
 
-export const isVideoFile = (url?: string) => !!url && (/\.(mp4|webm|mov)(\?|$)/i.test(url) || url.startsWith("data:video/") || url.includes("/video/upload/"));
+export const isVideoFile = (url?: string) =>
+  !!url && (/\.(mp4|webm|mov)(\?|$)/i.test(url) || url.startsWith("data:video/") || url.includes("/video/upload/"));
 export const isPdf = (url?: string) => !!url && (/\.pdf(\?|$)/i.test(url) || url.startsWith("data:application/pdf"));
 
 /** Erreurs « modules.0.lessons.1.url » → « Module 1 › Leçon 2 : message ». */

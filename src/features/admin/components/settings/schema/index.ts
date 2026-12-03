@@ -15,7 +15,10 @@ export const SETTINGS_GROUPS: SectionGroup[] = [
   { label: "Pilotage", sections: [securitySection, modulesSection, homeSectionsSection] },
   { label: "Identité", sections: [brandingSection, contactsSection, legalSection, socialsSection] },
   { label: "Site public", sections: [showcaseSection, ecosystemSection, weeklySolutionsSection, leadershipSection] },
-  { label: "Commerce", sections: [commissionsSection, financeSection, paymentsSection, promosSection, logisticsSection] },
+  {
+    label: "Commerce",
+    sections: [commissionsSection, financeSection, paymentsSection, promosSection, logisticsSection],
+  },
   { label: "Plateforme", sections: [academySection, notificationsSection] },
 ];
 

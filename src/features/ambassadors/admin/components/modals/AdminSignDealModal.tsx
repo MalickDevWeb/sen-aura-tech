@@ -16,7 +16,12 @@ interface AdminSignDealModalProps {
 }
 
 /** Passage d'un prospect en « projet signé » : montant du contrat et taux → commission (en attente du paiement client). */
-export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect, paid = false, onClose, onConfirm }) => {
+export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({
+  prospect,
+  paid = false,
+  onClose,
+  onConfirm,
+}) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [amount, setAmount] = useState("");
@@ -51,7 +56,7 @@ export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect
           setError(res.error || "L'enregistrement du contrat a échoué.");
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -61,7 +66,11 @@ export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect
       onClose={onClose}
       size="md"
       title={paid ? "Enregistrer le contrat signé et payé" : "Enregistrer le contrat signé"}
-      description={prospect ? `${prospect.companyName} — apporté par ${prospect.ambassadorName || prospect.ambassadorCode || "—"}` : undefined}
+      description={
+        prospect
+          ? `${prospect.companyName} — apporté par ${prospect.ambassadorName || prospect.ambassadorCode || "—"}`
+          : undefined
+      }
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -74,12 +83,17 @@ export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect
       }
     >
       {error && (
-        <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900">
+        <p
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />
           {error}
         </p>
       )}
-      {prospect?.clientNeed && <p className="mb-4 rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700">{prospect.clientNeed}</p>}
+      {prospect?.clientNeed && (
+        <p className="mb-4 rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700">{prospect.clientNeed}</p>
+      )}
       <form id={formId} ref={formRef} noValidate onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <Input
           name="signedAmountFCFA"
@@ -113,7 +127,9 @@ export const AdminSignDealModal: React.FC<AdminSignDealModalProps> = ({ prospect
         />
       </form>
       <div className="mt-5 flex items-center justify-between rounded-2xl bg-navy-900 px-5 py-4">
-        <span className="text-[13.5px] text-on-strong/80">{paid ? "Commission (validée)" : "Commission (validée au paiement du client)"}</span>
+        <span className="text-[13.5px] text-on-strong/80">
+          {paid ? "Commission (validée)" : "Commission (validée au paiement du client)"}
+        </span>
         <PriceDisplay variant="amount" amountFcfa={Math.round((a * r) / 100)} className="text-[20px] text-gold-400!" />
       </div>
     </Dialog>

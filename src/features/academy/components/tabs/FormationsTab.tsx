@@ -1,6 +1,26 @@
 import React, { useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, Briefcase, Code2, GraduationCap, LayoutGrid, Network, Sparkles, Kanban } from "lucide-react";
-import { Button, Card, Chips, EmptyState, FilterPanel, SearchBar, SectionHeading, cardClass, RevealItem } from "@/shared/ui";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  Code2,
+  GraduationCap,
+  LayoutGrid,
+  Network,
+  Sparkles,
+  Kanban,
+} from "lucide-react";
+import {
+  Button,
+  Card,
+  Chips,
+  EmptyState,
+  FilterPanel,
+  SearchBar,
+  SectionHeading,
+  cardClass,
+  RevealItem,
+} from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { CourseCard } from "../CourseCard";
 import { CertificateVerifier } from "../CertificateVerifier";
@@ -74,20 +94,33 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
                 title: "Catégories",
                 value: category,
                 onChange: (v) => setCategory(v as "" | CategoryKey),
-                options: CATEGORIES.map((c) => ({ value: c.key, label: c.label, icon: CATEGORY_ICONS[c.key], count: counts[c.key] || 0 })),
+                options: CATEGORIES.map((c) => ({
+                  value: c.key,
+                  label: c.label,
+                  icon: CATEGORY_ICONS[c.key],
+                  count: counts[c.key] || 0,
+                })),
               },
             ]}
           />
         </div>
 
         <div className="min-w-0 space-y-5">
-          <SearchBar value={query} onChange={setQuery} placeholder="Rechercher une formation…" buttonLabel="Rechercher" />
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            placeholder="Rechercher une formation…"
+            buttonLabel="Rechercher"
+          />
 
           <Chips<"" | CategoryKey>
             className="lg:hidden"
             value={category}
             onChange={setCategory}
-            items={[{ id: "", label: "Toutes" }, ...CATEGORIES.map((c) => ({ id: c.key, label: c.label, icon: CATEGORY_ICONS[c.key] }))]}
+            items={[
+              { id: "", label: "Toutes" },
+              ...CATEGORIES.map((c) => ({ id: c.key, label: c.label, icon: CATEGORY_ICONS[c.key] })),
+            ]}
           />
 
           <SectionHeading
@@ -131,7 +164,11 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
               title="Le catalogue arrive bientôt"
               text="Nos prochaines sessions sont en préparation. Dites-nous quelle formation vous intéresse, nous vous recontactons."
               action={
-                <Button variant="secondary" size="sm" onClick={() => openQuote("ACADEMY", "Demande d'information formation")}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openQuote("ACADEMY", "Demande d'information formation")}
+                >
                   Être informé des sessions
                 </Button>
               }
@@ -156,7 +193,9 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
             </span>
             <div>
               <h3 className="text-[17px] font-bold text-navy-900">Vérifier un certificat</h3>
-              <p className="mt-0.5 text-[13.5px] text-ink-600">Saisissez le numéro inscrit sur le certificat SEN AURA Academy.</p>
+              <p className="mt-0.5 text-[13.5px] text-ink-600">
+                Saisissez le numéro inscrit sur le certificat SEN AURA Academy.
+              </p>
             </div>
           </div>
           <div className="mt-5">
@@ -171,11 +210,17 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
             </span>
             <div>
               <h3 className="text-[17px] font-bold text-navy-900">Formations pour les entreprises</h3>
-              <p className="mt-0.5 text-[13.5px] text-ink-600">Programmes sur mesure pour vos équipes : dans vos locaux, en ligne ou en hybride.</p>
+              <p className="mt-0.5 text-[13.5px] text-ink-600">
+                Programmes sur mesure pour vos équipes : dans vos locaux, en ligne ou en hybride.
+              </p>
             </div>
           </div>
           <div className="mt-5">
-            <Button variant="outline" onClick={() => openQuote("ACADEMY", "Formation intra-entreprise")} iconRight={<ArrowRight className="h-4 w-4" />}>
+            <Button
+              variant="outline"
+              onClick={() => openQuote("ACADEMY", "Formation intra-entreprise")}
+              iconRight={<ArrowRight className="h-4 w-4" />}
+            >
               Demander un programme
             </Button>
           </div>

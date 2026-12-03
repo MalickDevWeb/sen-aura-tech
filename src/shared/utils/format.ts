@@ -60,7 +60,7 @@ export const POLE_LABELS: Record<string, string> = {
 };
 
 /** Libellé lisible d'un pôle (clé PoleType ou texte libre). */
-export const poleLabel = (pole?: string | null) => (pole ? POLE_LABELS[pole] ?? pole : "");
+export const poleLabel = (pole?: string | null) => (pole ? (POLE_LABELS[pole] ?? pole) : "");
 
 /** Libellés des moyens de paiement / versement. */
 const PAYMENT_LABELS: Record<string, string> = {
@@ -73,4 +73,5 @@ const PAYMENT_LABELS: Record<string, string> = {
 };
 
 /** Libellé lisible d'un moyen de paiement (« ORANGE_MONEY » → « Orange Money »). */
-export const paymentLabel = (method?: string | null) => (method ? PAYMENT_LABELS[method.toUpperCase()] ?? method : "");
+export const paymentLabel = (method?: string | null) =>
+  method ? (PAYMENT_LABELS[method.toUpperCase()] ?? method) : "";

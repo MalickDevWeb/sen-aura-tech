@@ -17,7 +17,13 @@ interface AmbassadorProfileTabProps {
 /** Valeur réelle du compte, ou « Non renseigné » (jamais de coordonnées fictives). */
 const real = (v?: string) => (v && v.trim() && v.trim() !== "+221" ? v.trim() : "");
 
-export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({ ambassadorCode, ambassadorName, referralLink, currentUser, account }) => {
+export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({
+  ambassadorCode,
+  ambassadorName,
+  referralLink,
+  currentUser,
+  account,
+}) => {
   const phone = real(account?.phone) || real(currentUser.phone);
   const email = real(account?.email) || real(currentUser.email);
   const region = real(account?.city) || real(currentUser.region);
@@ -27,7 +33,12 @@ export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({ amba
     { label: "Téléphone", value: phone },
     { label: "Email", value: email },
     { label: "Ville", value: region },
-    { label: "Palier", value: account?.tier ? `${account.tier}${account.commissionRatePercent ? ` · ${account.commissionRatePercent} %` : ""}` : "" },
+    {
+      label: "Palier",
+      value: account?.tier
+        ? `${account.tier}${account.commissionRatePercent ? ` · ${account.commissionRatePercent} %` : ""}`
+        : "",
+    },
   ];
 
   return (
@@ -38,7 +49,11 @@ export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({ amba
           {rows.map((r) => (
             <div key={r.label} className="flex items-start justify-between gap-4 py-2.5">
               <dt className="shrink-0 text-ink-600">{r.label}</dt>
-              <dd className={`min-w-0 break-words text-right font-semibold ${r.value ? "text-navy-900" : "font-normal italic text-ink-400"}`}>{r.value || "Non renseigné"}</dd>
+              <dd
+                className={`min-w-0 break-words text-right font-semibold ${r.value ? "text-navy-900" : "font-normal italic text-ink-400"}`}
+              >
+                {r.value || "Non renseigné"}
+              </dd>
             </div>
           ))}
         </dl>

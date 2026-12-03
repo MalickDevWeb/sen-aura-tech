@@ -3,7 +3,13 @@
  * mais le fichier reste dans le navigateur. Petits fichiers → data URL (survit au rechargement) ;
  * gros fichiers → URL d'objet (valable jusqu'au rechargement, pour ne pas saturer le localStorage).
  */
-import { MEDIA_FOLDERS, MEDIA_LIMITS, MEDIA_MIME_TYPES, mediaKindForMime, storageForFolder } from "../../../contract/media";
+import {
+  MEDIA_FOLDERS,
+  MEDIA_LIMITS,
+  MEDIA_MIME_TYPES,
+  mediaKindForMime,
+  storageForFolder,
+} from "../../../contract/media";
 import { newId } from "../db";
 import { fail, ok, type MockRoute } from "../router";
 import { str } from "./shared";
@@ -31,7 +37,10 @@ export const mediaRoutes: MockRoute[] = [
       const mime = match[1].toLowerCase();
       const kind = mediaKindForMime(mime);
       if (!kind) {
-        return fail(415, `Type de fichier non accepté (${mime}). Formats : ${[...MEDIA_MIME_TYPES.image, ...MEDIA_MIME_TYPES.video, ...MEDIA_MIME_TYPES.raw].join(", ")}.`);
+        return fail(
+          415,
+          `Type de fichier non accepté (${mime}). Formats : ${[...MEDIA_MIME_TYPES.image, ...MEDIA_MIME_TYPES.video, ...MEDIA_MIME_TYPES.raw].join(", ")}.`,
+        );
       }
       const bytes = Math.floor((match[2].length * 3) / 4);
       if (bytes > MEDIA_LIMITS[kind]) {

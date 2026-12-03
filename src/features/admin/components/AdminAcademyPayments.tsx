@@ -7,7 +7,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Banknote, CheckCircle2, RefreshCw, Wallet, XCircle } from "lucide-react";
 import { adminApi, fieldErrorsOf } from "@/services/api/endpoints/admin";
-import { enrollmentDecisionSchema, trainerPayoutProcessSchema, type AdminEnrollmentDTO, type AdminTrainerPayoutDTO } from "@/services/api/contract/domains/admin";
+import {
+  enrollmentDecisionSchema,
+  trainerPayoutProcessSchema,
+  type AdminEnrollmentDTO,
+  type AdminTrainerPayoutDTO,
+} from "@/services/api/contract/domains/admin";
 import { formatCurrency } from "@/config/constants";
 import { validate } from "@/shared/validation";
 import { Button, Card, CardHeader, DataTable, type DataTableColumn, useNotice } from "@/shared/ui";
@@ -18,7 +23,12 @@ import { useAdminConfirm } from "../hooks/useAdminFeedback";
 const METHOD_LABELS: Record<string, string> = { WAVE: "Wave", ORANGE_MONEY: "Orange Money", VIREMENT: "Virement" };
 const REJECT_FIELDS: AdminField[] = [
   { name: "decision", label: "Décision", type: "select", options: [{ value: "REJETE", label: "Refuser le retrait" }] },
-  { name: "note", label: "Motif (communiqué au formateur)", placeholder: "Ex. numéro Wave incorrect", hint: "Facultatif, 200 caractères maximum" },
+  {
+    name: "note",
+    label: "Motif (communiqué au formateur)",
+    placeholder: "Ex. numéro Wave incorrect",
+    hint: "Facultatif, 200 caractères maximum",
+  },
 ];
 
 export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ currency }) => {
@@ -32,7 +42,10 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
 
   const reload = useCallback(async () => {
     setLoading(true);
-    const [e, p] = await Promise.all([adminApi.listAcademyEnrollments("EN_ATTENTE"), adminApi.listTrainerPayouts("EN_ATTENTE")]);
+    const [e, p] = await Promise.all([
+      adminApi.listAcademyEnrollments("EN_ATTENTE"),
+      adminApi.listTrainerPayouts("EN_ATTENTE"),
+    ]);
     if (e.ok) setEnrollments(e.data?.enrollments ?? []);
     if (p.ok) setPayouts(p.data?.payouts ?? []);
     setError(e.ok && p.ok ? null : e.error || p.error || "Données indisponibles.");
@@ -49,14 +62,22 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
     const res = await adminApi.decideEnrollment(e.id, checked.data.decision);
     if (!res.ok) return notify("error", `${e.studentName} : ${res.error}`);
     setEnrollments((list) => list.filter((x) => x.id !== e.id));
-    notify("success", decision === "VALIDER" ? `Paiement de ${e.studentName} enregistré pour « ${e.courseTitle} ».` : `Inscription de ${e.studentName} annulée.`);
+    notify(
+      "success",
+      decision === "VALIDER"
+        ? `Paiement de ${e.studentName} enregistré pour « ${e.courseTitle} ».`
+        : `Inscription de ${e.studentName} annulée.`,
+    );
   };
 
   const payPayout = async (p: AdminTrainerPayoutDTO) => {
     const res = await adminApi.processTrainerPayout(p.id, { decision: "PAYE" });
     if (!res.ok) return notify("error", `${p.trainerName ?? "Formateur"} : ${res.error}`);
     setPayouts((list) => list.filter((x) => x.id !== p.id));
-    notify("success", `Retrait de ${formatCurrency(p.amountFCFA, currency)} marqué payé pour ${p.trainerName ?? "le formateur"}.`);
+    notify(
+      "success",
+      `Retrait de ${formatCurrency(p.amountFCFA, currency)} marqué payé pour ${p.trainerName ?? "le formateur"}.`,
+    );
   };
 
   const rejectPayout = async (_v: Record<string, string>, data: { decision: "PAYE" | "REJETE"; note?: string }) => {
@@ -81,7 +102,12 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
     },
     { key: "course", header: "Formation", render: (e) => <span className="line-clamp-2">{e.courseTitle}</span> },
     { key: "trainer", header: "Formateur", render: (e) => e.trainerName || "—" },
-    { key: "amount", header: "Montant", className: "whitespace-nowrap", render: (e) => <span className="font-semibold">{formatCurrency(e.amountFCFA, currency)}</span> },
+    {
+      key: "amount",
+      header: "Montant",
+      className: "whitespace-nowrap",
+      render: (e) => <span className="font-semibold">{formatCurrency(e.amountFCFA, currency)}</span>,
+    },
     { key: "date", header: "Inscription", render: (e) => timeAgo(e.createdAt) || "—" },
   ];
 
@@ -99,7 +125,12 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
         </span>
       ),
     },
-    { key: "amount", header: "Montant", className: "whitespace-nowrap", render: (p) => <span className="font-semibold">{formatCurrency(p.amountFCFA, currency)}</span> },
+    {
+      key: "amount",
+      header: "Montant",
+      className: "whitespace-nowrap",
+      render: (p) => <span className="font-semibold">{formatCurrency(p.amountFCFA, currency)}</span>,
+    },
     { key: "date", header: "Demande", render: (p) => timeAgo(p.requestedAt) || "—" },
   ];
 
@@ -107,7 +138,10 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
     <div className="space-y-5">
       {noticeEl}
       {error && (
-        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-3 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900 sm:flex-row sm:items-center sm:justify-between"
+        >
           <span>Encaissements indisponibles : {error}</span>
           <Button size="sm" variant="outline" onClick={reload}>
             Réessayer
@@ -118,12 +152,20 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
         <CardHeader
           title={`Inscriptions à encaisser (${enrollments.length})`}
           action={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className="h-4 w-4" />} loading={loading} onClick={reload}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={loading}
+              onClick={reload}
+            >
               Actualiser
             </Button>
           }
         />
-        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">Validez une inscription payante seulement après réception du paiement Wave / Orange Money.</p>
+        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
+          Validez une inscription payante seulement après réception du paiement Wave / Orange Money.
+        </p>
         <DataTable
           pageSize={8}
           label="Inscriptions à encaisser"
@@ -160,7 +202,11 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
                 }),
             },
           ]}
-          empty={{ icon: <Banknote className="h-5 w-5" />, title: "Aucun paiement en attente", text: "Les inscriptions payantes à confirmer apparaîtront ici." }}
+          empty={{
+            icon: <Banknote className="h-5 w-5" />,
+            title: "Aucun paiement en attente",
+            text: "Les inscriptions payantes à confirmer apparaîtront ici.",
+          }}
         />
       </Card>
 
@@ -188,9 +234,18 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
                   onConfirm: () => payPayout(p),
                 }),
             },
-            { label: "Refuser", icon: <XCircle className="h-4 w-4" />, tone: "danger", onClick: (p: AdminTrainerPayoutDTO) => setRejecting(p) },
+            {
+              label: "Refuser",
+              icon: <XCircle className="h-4 w-4" />,
+              tone: "danger",
+              onClick: (p: AdminTrainerPayoutDTO) => setRejecting(p),
+            },
           ]}
-          empty={{ icon: <Wallet className="h-5 w-5" />, title: "Aucune demande de retrait", text: "Les demandes des formateurs apparaîtront ici." }}
+          empty={{
+            icon: <Wallet className="h-5 w-5" />,
+            title: "Aucune demande de retrait",
+            text: "Les demandes des formateurs apparaîtront ici.",
+          }}
         />
       </Card>
 
@@ -198,7 +253,11 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
         open={!!rejecting}
         onClose={() => setRejecting(null)}
         title="Refuser le retrait"
-        description={rejecting ? `${rejecting.trainerName ?? "Formateur"} — ${formatCurrency(rejecting.amountFCFA, currency)}. Le montant redevient disponible dans son portefeuille.` : undefined}
+        description={
+          rejecting
+            ? `${rejecting.trainerName ?? "Formateur"} — ${formatCurrency(rejecting.amountFCFA, currency)}. Le montant redevient disponible dans son portefeuille.`
+            : undefined
+        }
         fields={REJECT_FIELDS}
         schema={trainerPayoutProcessSchema}
         submitLabel="Refuser le retrait"

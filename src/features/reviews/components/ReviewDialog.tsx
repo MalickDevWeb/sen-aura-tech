@@ -11,7 +11,11 @@ import { reviewCreateSchema, type ReviewableItemDTO } from "@/services/api/contr
 import { reviewsApi } from "@/services/api/endpoints/reviews";
 import { StarInput } from "./Stars";
 
-export const ReviewDialog: React.FC<{ item: ReviewableItemDTO | null; onClose: () => void; onDone: () => void }> = ({ item, onClose, onDone }) => {
+export const ReviewDialog: React.FC<{ item: ReviewableItemDTO | null; onClose: () => void; onDone: () => void }> = ({
+  item,
+  onClose,
+  onDone,
+}) => {
   const [rating, setRating] = useState(0);
   const [criteria, setCriteria] = useState<Record<string, number>>({});
   const [comment, setComment] = useState("");
@@ -32,7 +36,13 @@ export const ReviewDialog: React.FC<{ item: ReviewableItemDTO | null; onClose: (
     e.preventDefault();
     setError("");
     void submit(
-      { subjectType: item.subjectType, subjectId: item.subjectId, rating, criteria: Object.keys(criteria).length ? criteria : undefined, comment: comment.trim() || undefined },
+      {
+        subjectType: item.subjectType,
+        subjectId: item.subjectId,
+        rating,
+        criteria: Object.keys(criteria).length ? criteria : undefined,
+        comment: comment.trim() || undefined,
+      },
       async (data) => {
         setSending(true);
         try {
@@ -46,7 +56,7 @@ export const ReviewDialog: React.FC<{ item: ReviewableItemDTO | null; onClose: (
         } finally {
           setSending(false);
         }
-      }
+      },
     );
   };
 
@@ -70,7 +80,13 @@ export const ReviewDialog: React.FC<{ item: ReviewableItemDTO | null; onClose: (
         />
         <div className="grid gap-3 rounded-2xl bg-ink-50 p-4 sm:grid-cols-3">
           {REVIEW_CRITERIA[item.subjectType].map((c) => (
-            <StarInput key={c.key} label={c.label} size={20} value={criteria[c.key] || 0} onChange={(v) => setCriteria((x) => ({ ...x, [c.key]: v }))} />
+            <StarInput
+              key={c.key}
+              label={c.label}
+              size={20}
+              value={criteria[c.key] || 0}
+              onChange={(v) => setCriteria((x) => ({ ...x, [c.key]: v }))}
+            />
           ))}
         </div>
         <Textarea

@@ -19,7 +19,9 @@ export const MissionStatusBadge: React.FC<{ status: MissionStatus }> = ({ status
 };
 
 /** Étape terrain suivante proposée au prestataire (null = clôture). */
-export const NEXT_STEP: Partial<Record<MissionStatus, { status: "EN_ROUTE" | "SUR_SITE" | "TRAVAUX_EN_COURS"; label: string }>> = {
+export const NEXT_STEP: Partial<
+  Record<MissionStatus, { status: "EN_ROUTE" | "SUR_SITE" | "TRAVAUX_EN_COURS"; label: string }>
+> = {
   ACCEPTEE: { status: "EN_ROUTE", label: "Je suis en route" },
   EN_ROUTE: { status: "SUR_SITE", label: "Arrivé sur site" },
   SUR_SITE: { status: "TRAVAUX_EN_COURS", label: "Démarrer les travaux" },

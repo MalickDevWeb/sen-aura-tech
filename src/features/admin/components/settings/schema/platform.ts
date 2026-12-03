@@ -17,8 +17,20 @@ export const academySection: SectionDef = {
       fields: [
         { kind: "text", path: "academy.certificateSignerName", label: "Nom du signataire" },
         { kind: "text", path: "academy.certificateSignerRole", label: "Fonction du signataire" },
-        { kind: "number", path: "academy.passingScorePercent", label: "Seuil de réussite", suffix: "%", min: 0, max: 100 },
-        { kind: "toggle", path: "academy.autoIssueCertificatesOn100Percent", label: "Délivrance automatique", hint: "Certificat généré à 100 % de progression." },
+        {
+          kind: "number",
+          path: "academy.passingScorePercent",
+          label: "Seuil de réussite",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "toggle",
+          path: "academy.autoIssueCertificatesOn100Percent",
+          label: "Délivrance automatique",
+          hint: "Certificat généré à 100 % de progression.",
+        },
       ],
     },
   ],
@@ -35,7 +47,13 @@ export const notificationsSection: SectionDef = {
       title: "Alertes administrateur",
       note: NOT_WIRED,
       fields: [
-        { kind: "text", type: "email", path: "notifications.adminNotificationEmail", label: "E-mail destinataire", wide: true },
+        {
+          kind: "text",
+          type: "email",
+          path: "notifications.adminNotificationEmail",
+          label: "E-mail destinataire",
+          wide: true,
+        },
         { kind: "toggle", path: "notifications.notifyAdminOnQuote", label: "Nouveau devis ou projet" },
         { kind: "toggle", path: "notifications.notifyAdminOnOrder", label: "Nouvelle commande boutique" },
         { kind: "toggle", path: "notifications.notifyAdminOnAmbassador", label: "Nouvelle candidature ambassadeur" },
@@ -54,7 +72,8 @@ export const securitySection: SectionDef = {
   groups: [
     {
       title: "Mode maintenance",
-      description: "Quand il est actif, les visiteurs voient la page de maintenance ; les administrateurs gardent l'accès.",
+      description:
+        "Quand il est actif, les visiteurs voient la page de maintenance ; les administrateurs gardent l'accès.",
       toggle: { kind: "toggle", path: "security.maintenanceMode", label: "Maintenance active" },
       fields: [
         { kind: "textarea", path: "security.maintenanceMessage", label: "Message affiché aux visiteurs", rows: 3 },
@@ -63,7 +82,8 @@ export const securitySection: SectionDef = {
     },
     {
       title: "Inscriptions",
-      description: "Une inscription fermée est refusée par le serveur avec le message « Les inscriptions sont momentanément fermées ».",
+      description:
+        "Une inscription fermée est refusée par le serveur avec le message « Les inscriptions sont momentanément fermées ».",
       fields: [
         { kind: "toggle", path: "security.allowClientRegistrations", label: "Clients" },
         { kind: "toggle", path: "security.allowProRegistrations", label: "Prestataires pros" },

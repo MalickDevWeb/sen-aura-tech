@@ -16,7 +16,8 @@ interface Props {
   onChange: (items: FieldValue[]) => void;
 }
 
-const isOn = (item: FieldValue, key: string, defaultOn?: boolean) => (defaultOn ? item?.[key] !== false : !!item?.[key]);
+const isOn = (item: FieldValue, key: string, defaultOn?: boolean) =>
+  defaultOn ? item?.[key] !== false : !!item?.[key];
 
 export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) => {
   const list = Array.isArray(items) ? items : [];
@@ -42,7 +43,9 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
       setError(`Champ obligatoire : ${missing.map((f) => f.label).join(", ")}.`);
       return;
     }
-    const invalid = def.fields.map((f) => ({ f, err: fieldError(f, getAt(editing.item, f.path)) })).filter((x) => x.err);
+    const invalid = def.fields
+      .map((f) => ({ f, err: fieldError(f, getAt(editing.item, f.path)) }))
+      .filter((x) => x.err);
     if (invalid.length) {
       setError(`À corriger : ${invalid.map((x) => `${x.f.label} (${x.err})`).join(" ; ")}`);
       document.querySelector<HTMLElement>(`[name="${CSS.escape(invalid[0].f.path)}"]`)?.focus();
@@ -99,11 +102,15 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
                       <ImageIcon className="h-5 w-5" aria-hidden="true" />
                     )}
                     {s.prefix && (
-                      <span className="absolute bottom-0 left-0 rounded-tr-lg bg-navy-900 px-1.5 text-[11px] font-bold text-on-strong">{s.prefix}</span>
+                      <span className="absolute bottom-0 left-0 rounded-tr-lg bg-navy-900 px-1.5 text-[11px] font-bold text-on-strong">
+                        {s.prefix}
+                      </span>
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold text-navy-900">{s.title || "Sans titre"}</span>
+                    <span className="block truncate text-[14px] font-semibold text-navy-900">
+                      {s.title || "Sans titre"}
+                    </span>
                     {s.subtitle && <span className="block truncate text-[12.5px] text-ink-600">{s.subtitle}</span>}
                     <span className="mt-1 flex flex-wrap items-center gap-1.5">
                       {s.meta && <Badge tone="info">{s.meta}</Badge>}
@@ -123,8 +130,18 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
                 <div className="flex shrink-0 flex-wrap items-center gap-1 sm:justify-end">
                   {def.reorder && (
                     <>
-                      <IconAction label="Monter" onClick={() => move(index, -1)} disabled={index === 0} icon={<ArrowUp className="h-4 w-4" />} />
-                      <IconAction label="Descendre" onClick={() => move(index, 1)} disabled={index === list.length - 1} icon={<ArrowDown className="h-4 w-4" />} />
+                      <IconAction
+                        label="Monter"
+                        onClick={() => move(index, -1)}
+                        disabled={index === 0}
+                        icon={<ArrowUp className="h-4 w-4" />}
+                      />
+                      <IconAction
+                        label="Descendre"
+                        onClick={() => move(index, 1)}
+                        disabled={index === list.length - 1}
+                        icon={<ArrowDown className="h-4 w-4" />}
+                      />
                     </>
                   )}
                   {def.flags?.map((f) => {
@@ -141,10 +158,19 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
                     );
                   })}
                   {def.duplicate && (
-                    <IconAction label="Dupliquer" onClick={() => commit([...list, def.duplicate!(item, list)])} icon={<Copy className="h-4 w-4" />} />
+                    <IconAction
+                      label="Dupliquer"
+                      onClick={() => commit([...list, def.duplicate!(item, list)])}
+                      icon={<Copy className="h-4 w-4" />}
+                    />
                   )}
                   <IconAction label="Modifier" onClick={() => openEdit(index)} icon={<Pencil className="h-4 w-4" />} />
-                  <IconAction label="Supprimer" danger onClick={() => setToDelete(index)} icon={<Trash2 className="h-4 w-4" />} />
+                  <IconAction
+                    label="Supprimer"
+                    danger
+                    onClick={() => setToDelete(index)}
+                    icon={<Trash2 className="h-4 w-4" />}
+                  />
                 </div>
               </li>
             );
@@ -156,7 +182,11 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
         open={!!editing}
         onClose={() => setEditing(null)}
         size={def.dialogSize ?? "lg"}
-        title={editing?.index === null ? def.addLabel : `Modifier — ${editing ? def.summary(editing.item).title || def.itemName : ""}`}
+        title={
+          editing?.index === null
+            ? def.addLabel
+            : `Modifier — ${editing ? def.summary(editing.item).title || def.itemName : ""}`
+        }
         description="Les changements seront appliqués au site après « Enregistrer »."
         footer={
           <>
@@ -180,7 +210,10 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
               write={(f, v) => setEditing((cur) => (cur ? { ...cur, item: setAt(cur.item, f.path, v) } : cur))}
             />
             {error && (
-              <p role="alert" className="mt-4 rounded-xl bg-danger-500/10 px-4 py-3 text-[13px] font-medium text-danger-500">
+              <p
+                role="alert"
+                className="mt-4 rounded-xl bg-danger-500/10 px-4 py-3 text-[13px] font-medium text-danger-500"
+              >
                 {error}
               </p>
             )}
@@ -197,21 +230,25 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
         }}
         danger
         title={`Supprimer ce ${def.itemName} ?`}
-        message={toDelete !== null ? `« ${def.summary(list[toDelete] ?? {}).title || "Sans titre"} » sera retiré de la liste.` : undefined}
+        message={
+          toDelete !== null
+            ? `« ${def.summary(list[toDelete] ?? {}).title || "Sans titre"} » sera retiré de la liste.`
+            : undefined
+        }
         confirmLabel="Supprimer"
       />
     </div>
   );
 };
 
-const IconAction: React.FC<{ label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean; pressed?: boolean; danger?: boolean }> = ({
-  label,
-  icon,
-  onClick,
-  disabled,
-  pressed,
-  danger,
-}) => (
+const IconAction: React.FC<{
+  label: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  pressed?: boolean;
+  danger?: boolean;
+}> = ({ label, icon, onClick, disabled, pressed, danger }) => (
   <button
     type="button"
     title={label}
@@ -223,8 +260,8 @@ const IconAction: React.FC<{ label: string; icon: React.ReactNode; onClick: () =
       pressed === true
         ? "bg-gold-100 text-gold-700 hover:bg-gold-200"
         : danger
-        ? "text-ink-500 hover:bg-danger-500/10 hover:text-danger-500"
-        : "text-ink-500 hover:bg-ink-100 hover:text-navy-900"
+          ? "text-ink-500 hover:bg-danger-500/10 hover:text-danger-500"
+          : "text-ink-500 hover:bg-ink-100 hover:text-navy-900"
     }`}
   >
     {icon}

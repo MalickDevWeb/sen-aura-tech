@@ -37,11 +37,20 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         title="Partenaires & Écosystème"
         subtitle="Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, des ambassadeurs vérifiés, un laboratoire d'innovation et une communauté tech engagée."
         image="/images/pages/banner-network.webp"
-        breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "À propos", tab: "a_propos" }, { label: "Partenaires & Écosystème" }]}
+        breadcrumb={[
+          { label: "Accueil", tab: "home" },
+          { label: "À propos", tab: "a_propos" },
+          { label: "Partenaires & Écosystème" },
+        ]}
         onNavigate={navigate}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button variant="secondary" size="lg" icon={<UserPlus className="h-5 w-5" />} onClick={() => setDialog("register")}>
+          <Button
+            variant="secondary"
+            size="lg"
+            icon={<UserPlus className="h-5 w-5" />}
+            onClick={() => setDialog("register")}
+          >
             Devenir partenaire
           </Button>
           <a href="#eco-partenaires" className={buttonClass("outline", "lg")}>
@@ -79,7 +88,11 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         <PartnerVerification />
 
         <div id="eco-lab" className="scroll-mt-32">
-          <PartnersLabInnovation onRequestAccess={(title) => openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)} />
+          <PartnersLabInnovation
+            onRequestAccess={(title) =>
+              openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)
+            }
+          />
         </div>
 
         <div id="eco-communaute" className="scroll-mt-32">

@@ -7,7 +7,8 @@ import type { z } from "zod";
 
 export type FieldErrors = Record<string, string>;
 
-export type ValidationResult<T> = { ok: true; data: T; errors: FieldErrors } | { ok: false; data?: undefined; errors: FieldErrors };
+export type ValidationResult<T> =
+  { ok: true; data: T; errors: FieldErrors } | { ok: false; data?: undefined; errors: FieldErrors };
 
 /** Valide des valeurs ; renvoie les données nettoyées (trim, format) ou une erreur par champ (première erreur). */
 export function validate<S extends z.ZodTypeAny>(schema: S, values: unknown): ValidationResult<z.output<S>> {
@@ -43,7 +44,7 @@ export function useValidatedForm<S extends z.ZodTypeAny>(schema: S) {
       await onValid(res.data);
       return true;
     },
-    [schema]
+    [schema],
   );
 
   /** Erreurs renvoyées par le serveur (400 avec `fieldErrors`). */

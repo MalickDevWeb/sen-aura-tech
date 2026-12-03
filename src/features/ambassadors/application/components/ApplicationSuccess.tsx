@@ -10,7 +10,8 @@ export const ApplicationSuccess: React.FC<{ submittedApp: AmbassadorApplicationD
       <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
     </span>
     <p className="mt-4 text-[15px] leading-relaxed text-ink-700">
-      Merci <strong className="text-navy-900">{submittedApp.fullName}</strong>. Notre équipe étudie votre profil et vous informera de sa décision par email et WhatsApp.
+      Merci <strong className="text-navy-900">{submittedApp.fullName}</strong>. Notre équipe étudie votre profil et vous
+      informera de sa décision par email et WhatsApp.
     </p>
     <dl className="mt-5 divide-y divide-ink-100 rounded-2xl border border-ink-100 text-left text-[13.5px]">
       <div className="flex items-center justify-between gap-3 px-4 py-3">

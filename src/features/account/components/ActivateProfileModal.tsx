@@ -23,7 +23,11 @@ interface ActivateProfileModalProps {
 
 type Step = 1 | 2 | 3 | 4;
 const SELECTABLE: ProfileType[] = ["VENDEUR", "PROFESSIONAL", "FORMATEUR"];
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = { VENDEUR: ShoppingBag, PROFESSIONAL: Briefcase, FORMATEUR: GraduationCap };
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  VENDEUR: ShoppingBag,
+  PROFESSIONAL: Briefcase,
+  FORMATEUR: GraduationCap,
+};
 
 const PROFESSIONS = [
   "Informaticien / Développeur / Expert IA",
@@ -40,7 +44,22 @@ const PROFESSIONS = [
   "Climatisation & Froid",
 ].map((p) => ({ value: p, label: p }));
 
-const REGIONS = ["Dakar", "Thiès", "Saint-Louis", "Diourbel", "Kaolack", "Ziguinchor", "Tambacounda", "Fatick", "Kolda", "Matam", "Louga", "Sédhiou", "Kaffrine", "Kédougou"].map((r) => ({ value: r, label: r }));
+const REGIONS = [
+  "Dakar",
+  "Thiès",
+  "Saint-Louis",
+  "Diourbel",
+  "Kaolack",
+  "Ziguinchor",
+  "Tambacounda",
+  "Fatick",
+  "Kolda",
+  "Matam",
+  "Louga",
+  "Sédhiou",
+  "Kaffrine",
+  "Kédougou",
+].map((r) => ({ value: r, label: r }));
 
 const PAYMENT_METHODS = [
   { id: "WAVE", label: "Wave" },
@@ -56,7 +75,12 @@ const STEP_TITLES: Record<Step, string> = {
   4: "Demande envoyée",
 };
 
-export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOpen, onClose, initialProfile, onSuccess }) => {
+export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({
+  isOpen,
+  onClose,
+  initialProfile,
+  onSuccess,
+}) => {
   const preset = initialProfile && SELECTABLE.includes(initialProfile) ? initialProfile : undefined;
   const [step, setStep] = useState<Step>(preset ? 2 : 1);
   const [selectedType, setSelectedType] = useState<ProfileType>(preset ?? "PROFESSIONAL");
@@ -106,7 +130,8 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
         selectedType,
         {
           displayName,
-          companyOrBoutiqueName: selectedType === "VENDEUR" ? companyOrBoutiqueName || `Boutique ${displayName}` : undefined,
+          companyOrBoutiqueName:
+            selectedType === "VENDEUR" ? companyOrBoutiqueName || `Boutique ${displayName}` : undefined,
           academyName: selectedType === "FORMATEUR" ? academyName || `Academy ${displayName}` : undefined,
           professionOrCategory: selectedType === "PROFESSIONAL" ? professionOrCategory : undefined,
           bioOrDescription,
@@ -119,7 +144,7 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
           priceFCFA: billingCycle === "YEARLY" && !isFreeTrialMode ? plan.priceYearlyFCFA : plan.priceMonthlyFCFA,
           paymentMethod: isFreeTrialMode ? "FREE" : paymentMethod,
           isTrial: isFreeTrialMode,
-        }
+        },
       );
       setStep(4);
     } catch (e: any) {
@@ -139,13 +164,22 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
         <Button variant="ghost" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => setStep(1)}>
           Retour
         </Button>
-        <Button iconRight={<ArrowRight className="h-4 w-4" />} onClick={() => setStep(3)} disabled={!displayName.trim()}>
+        <Button
+          iconRight={<ArrowRight className="h-4 w-4" />}
+          onClick={() => setStep(3)}
+          disabled={!displayName.trim()}
+        >
           Choisir la formule
         </Button>
       </>
     ) : step === 3 ? (
       <>
-        <Button variant="ghost" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => setStep(2)} disabled={isProcessing}>
+        <Button
+          variant="ghost"
+          icon={<ArrowLeft className="h-4 w-4" />}
+          onClick={() => setStep(2)}
+          disabled={isProcessing}
+        >
           Retour
         </Button>
         <Button variant="secondary" loading={isProcessing} onClick={handleActivate}>
@@ -172,7 +206,11 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
       description={step < 4 ? `Étape ${step} sur 3 · un seul compte pour toutes vos activités` : undefined}
       footer={footer}
     >
-      {error && <Notice tone="error" className="mb-4">{error}</Notice>}
+      {error && (
+        <Notice tone="error" className="mb-4">
+          {error}
+        </Notice>
+      )}
 
       {step === 1 && (
         <div className="space-y-4">
@@ -205,7 +243,10 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
               );
             })}
           </div>
-          <Notice tone="info">Chaque profil a son propre abonnement ; votre espace Client reste gratuit. Vous passez d'un espace à l'autre sans vous reconnecter.</Notice>
+          <Notice tone="info">
+            Chaque profil a son propre abonnement ; votre espace Client reste gratuit. Vous passez d'un espace à l'autre
+            sans vous reconnecter.
+          </Notice>
         </div>
       )}
 
@@ -215,26 +256,64 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
             Profil : <span className="font-semibold text-navy-900">{meta.title}</span> — {meta.subtitle}
           </p>
           <Input label="Nom affiché" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-          {selectedType === "VENDEUR" && <Input label="Nom de votre boutique" value={companyOrBoutiqueName} onChange={(e) => setCompanyOrBoutiqueName(e.target.value)} placeholder="Ex : Dakar Tech Express" />}
-          {selectedType === "FORMATEUR" && <Input label="Nom de votre academy ou établissement" value={academyName} onChange={(e) => setAcademyName(e.target.value)} placeholder="Ex : Institut Numérique de Thiès" />}
-          {selectedType === "PROFESSIONAL" && <Select label="Métier / spécialité" options={PROFESSIONS} value={professionOrCategory} onChange={(e) => setProfessionOrCategory(e.target.value)} />}
+          {selectedType === "VENDEUR" && (
+            <Input
+              label="Nom de votre boutique"
+              value={companyOrBoutiqueName}
+              onChange={(e) => setCompanyOrBoutiqueName(e.target.value)}
+              placeholder="Ex : Dakar Tech Express"
+            />
+          )}
+          {selectedType === "FORMATEUR" && (
+            <Input
+              label="Nom de votre academy ou établissement"
+              value={academyName}
+              onChange={(e) => setAcademyName(e.target.value)}
+              placeholder="Ex : Institut Numérique de Thiès"
+            />
+          )}
+          {selectedType === "PROFESSIONAL" && (
+            <Select
+              label="Métier / spécialité"
+              options={PROFESSIONS}
+              value={professionOrCategory}
+              onChange={(e) => setProfessionOrCategory(e.target.value)}
+            />
+          )}
           <Select label="Région" options={REGIONS} value={region} onChange={(e) => setRegion(e.target.value)} />
-          <Textarea label="Présentation de votre activité" rows={3} value={bioOrDescription} onChange={(e) => setBioOrDescription(e.target.value)} placeholder="Vos prestations, votre expérience, les produits que vous distribuez…" />
+          <Textarea
+            label="Présentation de votre activité"
+            rows={3}
+            value={bioOrDescription}
+            onChange={(e) => setBioOrDescription(e.target.value)}
+            placeholder="Vos prestations, votre expérience, les produits que vous distribuez…"
+          />
         </div>
       )}
 
       {step === 3 && (
         <div className="space-y-4">
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-gold-500 bg-gold-50 p-4">
-            <input type="checkbox" checked={isFreeTrialMode} onChange={(e) => setIsFreeTrialMode(e.target.checked)} className="mt-0.5 h-4 w-4 accent-navy-900" />
+            <input
+              type="checkbox"
+              checked={isFreeTrialMode}
+              onChange={(e) => setIsFreeTrialMode(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-navy-900"
+            />
             <span className="text-[14px] text-navy-900">
               <span className="font-semibold">Commencer par {plan.trialDays || 30} jours d'essai gratuit</span>
-              <span className="block text-[13px] text-ink-600">Sans engagement : vous choisirez de payer la formule à la fin de l'essai.</span>
+              <span className="block text-[13px] text-ink-600">
+                Sans engagement : vous choisirez de payer la formule à la fin de l'essai.
+              </span>
             </span>
           </label>
 
           {!isFreeTrialMode && (
-            <div role="radiogroup" aria-label="Périodicité" className="inline-flex rounded-full border border-ink-200 p-1">
+            <div
+              role="radiogroup"
+              aria-label="Périodicité"
+              className="inline-flex rounded-full border border-ink-200 p-1"
+            >
               {(["MONTHLY", "YEARLY"] as const).map((c) => (
                 <button
                   key={c}
@@ -252,7 +331,13 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {meta.subscriptionPlans.map((p) => (
-              <PlanCard key={p.id} plan={p} cycle={billingCycle} selected={selectedPlanId === p.id} onSelect={() => setSelectedPlanId(p.id)} />
+              <PlanCard
+                key={p.id}
+                plan={p}
+                cycle={billingCycle}
+                selected={selectedPlanId === p.id}
+                onSelect={() => setSelectedPlanId(p.id)}
+              />
             ))}
           </div>
 
@@ -265,13 +350,22 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
                     key={m.id}
                     className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-[13px] font-semibold ${paymentMethod === m.id ? "border-navy-900 bg-navy-50 text-navy-900" : "border-ink-200 text-ink-700 hover:bg-ink-50"}`}
                   >
-                    <input type="radio" name="activation-payment" value={m.id} checked={paymentMethod === m.id} onChange={() => setPaymentMethod(m.id)} className="sr-only" />
+                    <input
+                      type="radio"
+                      name="activation-payment"
+                      value={m.id}
+                      checked={paymentMethod === m.id}
+                      onChange={() => setPaymentMethod(m.id)}
+                      className="sr-only"
+                    />
                     {m.label}
                   </label>
                 ))}
               </div>
               <p className="mt-2 text-[12.5px] text-ink-600">
-                Montant : <PriceDisplay amountFcfa={priceToPay} className="text-[13px]" /> / {billingCycle === "YEARLY" ? "an" : "mois"}. Aucun prélèvement n'est fait ici : l'équipe vous envoie les instructions de règlement puis active le profil.
+                Montant : <PriceDisplay amountFcfa={priceToPay} className="text-[13px]" /> /{" "}
+                {billingCycle === "YEARLY" ? "an" : "mois"}. Aucun prélèvement n'est fait ici : l'équipe vous envoie les
+                instructions de règlement puis active le profil.
               </p>
             </fieldset>
           )}
@@ -287,7 +381,10 @@ export const ActivateProfileModal: React.FC<ActivateProfileModalProps> = ({ isOp
             Votre demande de profil <span className="font-semibold">{meta.title}</span> ({plan.name}) est enregistrée.
           </p>
           <p className="text-[14px] text-ink-600">
-            {isFreeTrialMode ? "L'essai gratuit démarre dès la validation par l'équipe SEN AURA TECH." : "L'équipe vous contacte pour le règlement, puis active votre profil."} Votre espace Client reste disponible en attendant.
+            {isFreeTrialMode
+              ? "L'essai gratuit démarre dès la validation par l'équipe SEN AURA TECH."
+              : "L'équipe vous contacte pour le règlement, puis active votre profil."}{" "}
+            Votre espace Client reste disponible en attendant.
           </p>
         </div>
       )}

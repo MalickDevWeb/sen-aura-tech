@@ -62,7 +62,9 @@ export const httpTransport: Transport = {
         ok: false,
         status: 0,
         data: null,
-        error: aborted ? "Le serveur met trop de temps à répondre. Réessayez." : "Serveur injoignable. Vérifiez votre connexion.",
+        error: aborted
+          ? "Le serveur met trop de temps à répondre. Réessayez."
+          : "Serveur injoignable. Vérifiez votre connexion.",
       };
     }
   },

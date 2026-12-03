@@ -1,7 +1,17 @@
 import React, { useState } from "react";
 import { BadgeCheck, BadgeX, MessageCircle, Wrench } from "lucide-react";
 import { adminApi } from "@/services/api/endpoints/admin";
-import { Badge, Card, CardHeader, PriceDisplay, Rating, UserAvatar, DataTable, type DataTableColumn, useNotice } from "@/shared/ui";
+import {
+  Badge,
+  Card,
+  CardHeader,
+  PriceDisplay,
+  Rating,
+  UserAvatar,
+  DataTable,
+  type DataTableColumn,
+  useNotice,
+} from "@/shared/ui";
 import { type AdminDashboardProps } from "../../types";
 
 /**
@@ -18,7 +28,12 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
     setBusy(null);
     if (!res.ok || !res.data?.provider) return notify("error", `${p.fullName || p.name} : ${res.error}`);
     setAdminPros(adminPros.map((item) => (item.id === p.id ? { ...item, verified } : item)));
-    notify("success", verified ? `${p.fullName || p.name} est désormais certifié.` : `Certification retirée pour ${p.fullName || p.name}.`);
+    notify(
+      "success",
+      verified
+        ? `${p.fullName || p.name} est désormais certifié.`
+        : `Certification retirée pour ${p.fullName || p.name}.`,
+    );
   };
 
   const columns: DataTableColumn<any>[] = [
@@ -38,9 +53,27 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
     },
     { key: "category", header: "Spécialité", render: (p) => p.category || "—" },
     { key: "region", header: "Région", render: (p) => p.region || p.location || "—" },
-    { key: "rate", header: "Tarif horaire", className: "whitespace-nowrap", render: (p) => <PriceDisplay amountFcfa={p.hourlyRateFCFA ?? null} className="font-semibold" /> },
-    { key: "rating", header: "Note", render: (p) => (p.reviewsCount ? <Rating value={p.rating} count={p.reviewsCount} /> : <span className="text-ink-500">Aucun avis</span>) },
-    { key: "verified", header: "Certification", render: (p) => (p.verified ? <Badge tone="success">Certifié</Badge> : <Badge>Non certifié</Badge>) },
+    {
+      key: "rate",
+      header: "Tarif horaire",
+      className: "whitespace-nowrap",
+      render: (p) => <PriceDisplay amountFcfa={p.hourlyRateFCFA ?? null} className="font-semibold" />,
+    },
+    {
+      key: "rating",
+      header: "Note",
+      render: (p) =>
+        p.reviewsCount ? (
+          <Rating value={p.rating} count={p.reviewsCount} />
+        ) : (
+          <span className="text-ink-500">Aucun avis</span>
+        ),
+    },
+    {
+      key: "verified",
+      header: "Certification",
+      render: (p) => (p.verified ? <Badge tone="success">Certifié</Badge> : <Badge>Non certifié</Badge>),
+    },
   ];
 
   return (
@@ -86,7 +119,11 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
             onClick: () => {},
           },
         ]}
-        empty={{ icon: <Wrench className="h-5 w-5" />, title: "Aucun prestataire", text: "Les prestataires inscrits sur la marketplace apparaîtront ici." }}
+        empty={{
+          icon: <Wrench className="h-5 w-5" />,
+          title: "Aucun prestataire",
+          text: "Les prestataires inscrits sur la marketplace apparaîtront ici.",
+        }}
       />
     </Card>
   );

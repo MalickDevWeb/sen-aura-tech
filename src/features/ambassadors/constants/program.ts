@@ -109,4 +109,5 @@ export function statusLabel(status: string): string {
   return all.find((s) => s.value === status)?.label ?? status;
 }
 
-export const sumBy = <T,>(items: T[], pick: (item: T) => number | undefined) => items.reduce((s, i) => s + (Number(pick(i)) || 0), 0);
+export const sumBy = <T>(items: T[], pick: (item: T) => number | undefined) =>
+  items.reduce((s, i) => s + (Number(pick(i)) || 0), 0);

@@ -63,7 +63,13 @@ export interface SocialChannel {
 export function useDynamicSocialChannels(): SocialChannel[] {
   const { socials, homeShowcase } = useSystemConfig();
   const channels: SocialChannel[] = [
-    { id: "whatsapp", name: "WhatsApp", hint: "Communauté & emplois", url: socials.whatsappGroup || homeShowcase.community.whatsappGroupLink, icon: WhatsAppIcon },
+    {
+      id: "whatsapp",
+      name: "WhatsApp",
+      hint: "Communauté & emplois",
+      url: socials.whatsappGroup || homeShowcase.community.whatsappGroupLink,
+      icon: WhatsAppIcon,
+    },
     { id: "linkedin", name: "LinkedIn", hint: "Emplois & B2B", url: socials.linkedin, icon: LinkedInIcon },
     { id: "facebook", name: "Facebook", hint: "Actualités", url: socials.facebook, icon: FacebookIcon },
     { id: "youtube", name: "YouTube", hint: "Tutoriels", url: socials.youtube, icon: YouTubeIcon },

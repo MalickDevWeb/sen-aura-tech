@@ -63,4 +63,3 @@ export function writeStoredViewAs(value: StoredViewAs | null): void {
     // stockage indisponible : la consultation reste en mémoire jusqu'au rechargement
   }
 }
-

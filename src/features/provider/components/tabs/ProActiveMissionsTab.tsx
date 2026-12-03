@@ -3,7 +3,18 @@ import { Wrench, Phone, MessageCircle, ArrowRight, CheckCircle2, ImagePlus, X } 
 import Image from "next/image";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
 import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
-import { Button, Dialog, EmptyState, PriceDisplay, Textarea, buttonClass, CellText, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  PriceDisplay,
+  Textarea,
+  buttonClass,
+  CellText,
+  DataTable,
+  Notice,
+  type DataTableColumn,
+} from "@/shared/ui";
 import type { Mission } from "../../hooks/useProDashboard";
 import { MissionStatusBadge, NEXT_STEP } from "../MissionStatusBadge";
 import { TabHeader } from "@/shared/components/workspace";
@@ -17,10 +28,20 @@ interface ProActiveMissionsTabProps {
   actionLoading: string | null;
   onGoAvailable: () => void;
   onUpdateStep: (id: string, status: "EN_ROUTE" | "SUR_SITE" | "TRAVAUX_EN_COURS") => void;
-  onFinalize: (mission: Mission, input: { technicianReport?: string; completionPhoto?: string }) => Promise<{ ok: true } | { ok: false; error: string; fieldErrors?: FieldErrors }>;
+  onFinalize: (
+    mission: Mission,
+    input: { technicianReport?: string; completionPhoto?: string },
+  ) => Promise<{ ok: true } | { ok: false; error: string; fieldErrors?: FieldErrors }>;
 }
 
-export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({ activeMissions, loading, actionLoading, onGoAvailable, onUpdateStep, onFinalize }) => {
+export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({
+  activeMissions,
+  loading,
+  actionLoading,
+  onGoAvailable,
+  onUpdateStep,
+  onFinalize,
+}) => {
   const [closing, setClosing] = useState<Mission | null>(null);
   const [report, setReport] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
@@ -43,7 +64,10 @@ export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({ acti
   const finalize = async (mission: Mission) => {
     setFinalizeError("");
     await form.submit({ status: "TERMINEE", technicianReport: report, completionPhoto: photoUrl }, async (input) => {
-      const res = await onFinalize(mission, { technicianReport: input.technicianReport || undefined, completionPhoto: input.completionPhoto });
+      const res = await onFinalize(mission, {
+        technicianReport: input.technicianReport || undefined,
+        completionPhoto: input.completionPhoto,
+      });
       if (res.ok === true) closeDialog();
       else {
         setServerErrors(res.fieldErrors);
@@ -68,7 +92,18 @@ export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({ acti
   };
 
   const columns: DataTableColumn<Mission>[] = [
-    { key: "mission", header: "Intervention", primary: true, render: (m) => <CellText icon={<Wrench className="h-4 w-4" />} title={m.title} sub={[m.id, m.pole].filter(Boolean).join(" · ")} /> },
+    {
+      key: "mission",
+      header: "Intervention",
+      primary: true,
+      render: (m) => (
+        <CellText
+          icon={<Wrench className="h-4 w-4" />}
+          title={m.title}
+          sub={[m.id, m.pole].filter(Boolean).join(" · ")}
+        />
+      ),
+    },
     { key: "client", header: "Client", render: (m) => m.clientName || "—" },
     { key: "place", header: "Lieu", render: (m) => m.location || "—" },
     { key: "date", header: "Date prévue", render: (m) => formatDate(m.scheduledDate) || "À planifier" },
@@ -78,7 +113,11 @@ export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({ acti
 
   return (
     <div className="space-y-5">
-      <TabHeader title="Interventions en cours" count={activeMissions.length} subtitle="Mettez à jour l'avancement à chaque étape : le client est informé en temps réel." />
+      <TabHeader
+        title="Interventions en cours"
+        count={activeMissions.length}
+        subtitle="Mettez à jour l'avancement à chaque étape : le client est informé en temps réel."
+      />
 
       <DataTable
         label="Mes interventions en cours"
@@ -92,21 +131,38 @@ export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({ acti
           return (
             <>
               {next ? (
-                <Button size="sm" iconRight={<ArrowRight className="h-4 w-4" />} loading={actionLoading === m.id} onClick={() => onUpdateStep(m.id, next.status)}>
+                <Button
+                  size="sm"
+                  iconRight={<ArrowRight className="h-4 w-4" />}
+                  loading={actionLoading === m.id}
+                  onClick={() => onUpdateStep(m.id, next.status)}
+                >
                   {next.label}
                 </Button>
               ) : (
-                <Button size="sm" variant="secondary" icon={<CheckCircle2 className="h-4 w-4" />} onClick={() => setClosing(m)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={<CheckCircle2 className="h-4 w-4" />}
+                  onClick={() => setClosing(m)}
+                >
                   Clôturer
                 </Button>
               )}
               {phone && (
                 <>
-                  <a href={`tel:${phone}`} className={buttonClass("outline", "icon", "h-9 w-9")} aria-label={`Appeler ${m.clientName || "le client"}`}>
+                  <a
+                    href={`tel:${phone}`}
+                    className={buttonClass("outline", "icon", "h-9 w-9")}
+                    aria-label={`Appeler ${m.clientName || "le client"}`}
+                  >
                     <Phone className="h-4 w-4" />
                   </a>
                   <a
-                    href={getWhatsAppLink(phone, `Bonjour ${m.clientName || ""}, je suis le technicien SEN AURA TECH en charge de votre intervention « ${m.title} ».`)}
+                    href={getWhatsAppLink(
+                      phone,
+                      `Bonjour ${m.clientName || ""}, je suis le technicien SEN AURA TECH en charge de votre intervention « ${m.title} ».`,
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={buttonClass("outline", "icon", "h-9 w-9")}
@@ -181,19 +237,48 @@ export const ProActiveMissionsTab: React.FC<ProActiveMissionsTabProps> = ({ acti
               <p className="mb-1 text-[13px] font-semibold text-navy-900">Photo de fin de chantier (facultatif)</p>
               {photoUrl ? (
                 <div className="relative inline-block">
-                  <Image src={photoUrl} alt="Photo de fin de chantier" width={160} height={120} unoptimized className="h-[120px] w-[160px] rounded-xl object-cover" />
-                  <button type="button" onClick={() => setPhotoUrl("")} aria-label="Retirer la photo" className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white text-ink-600 shadow-card hover:text-danger-500">
+                  <Image
+                    src={photoUrl}
+                    alt="Photo de fin de chantier"
+                    width={160}
+                    height={120}
+                    unoptimized
+                    className="h-[120px] w-[160px] rounded-xl object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPhotoUrl("")}
+                    aria-label="Retirer la photo"
+                    className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white text-ink-600 shadow-card hover:text-danger-500"
+                  >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
               ) : (
-                <label className={buttonClass("outline", "sm", `cursor-pointer ${uploading ? "pointer-events-none opacity-60" : ""}`)}>
+                <label
+                  className={buttonClass(
+                    "outline",
+                    "sm",
+                    `cursor-pointer ${uploading ? "pointer-events-none opacity-60" : ""}`,
+                  )}
+                >
                   <ImagePlus className="h-4 w-4" />
                   {uploading ? "Envoi en cours…" : "Ajouter une photo"}
-                  <input type="file" name="completionPhoto" accept="image/*" className="sr-only" onChange={(e) => uploadPhoto(e.target.files?.[0])} disabled={uploading} />
+                  <input
+                    type="file"
+                    name="completionPhoto"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => uploadPhoto(e.target.files?.[0])}
+                    disabled={uploading}
+                  />
                 </label>
               )}
-              {(uploadError || form.errors.completionPhoto) && <Notice tone="error" className="mt-2">{uploadError || form.errors.completionPhoto}</Notice>}
+              {(uploadError || form.errors.completionPhoto) && (
+                <Notice tone="error" className="mt-2">
+                  {uploadError || form.errors.completionPhoto}
+                </Notice>
+              )}
             </div>
           </div>
         )}

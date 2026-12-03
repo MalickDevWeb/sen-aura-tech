@@ -6,7 +6,17 @@ import { pinUpdateSchema } from "../../../contract/domains/auth.schemas";
 import { validate } from "@/shared/validation";
 import type { UserRole } from "../../../contract/types";
 import { ensureAdminSeed } from "./admin";
-import { audit, cleanPhone, commit, formatPhone, hashPin, newId, type MockDbData, type MockProfileRow, type MockUser } from "../db";
+import {
+  audit,
+  cleanPhone,
+  commit,
+  formatPhone,
+  hashPin,
+  newId,
+  type MockDbData,
+  type MockProfileRow,
+  type MockUser,
+} from "../db";
 import { fail, ok, type MockRoute } from "../router";
 import { readSessionCookie, tokenForUser, verifyMockToken } from "../session";
 import { isObject, PIN_PATTERN, REGISTRATIONS_CLOSED, registrationsOpen, str, toAccount } from "./shared";
@@ -67,7 +77,10 @@ export const authRoutes: MockRoute[] = [
       if (user.status !== "ACTIVE") return fail(403, "Ce compte est suspendu. Contactez le support SEN AURA TECH.");
       if (user.lockedUntil && user.lockedUntil > Date.now()) {
         const minutesLeft = Math.max(1, Math.ceil((user.lockedUntil - Date.now()) / 60000));
-        return fail(403, `Trop de tentatives. Compte temporairement bloqué, réessayez dans ${minutesLeft} minute${minutesLeft > 1 ? "s" : ""}.`);
+        return fail(
+          403,
+          `Trop de tentatives. Compte temporairement bloqué, réessayez dans ${minutesLeft} minute${minutesLeft > 1 ? "s" : ""}.`,
+        );
       }
 
       if (user.pinHash !== hashPin(pin)) {
@@ -77,7 +90,10 @@ export const authRoutes: MockRoute[] = [
           user.lockedUntil = Date.now() + policy.lockMinutes * 60 * 1000;
           user.failedAttempts = 0;
           commit();
-          return fail(403, `Trop de tentatives. Compte temporairement bloqué, réessayez dans ${policy.lockMinutes} minutes.`);
+          return fail(
+            403,
+            `Trop de tentatives. Compte temporairement bloqué, réessayez dans ${policy.lockMinutes} minutes.`,
+          );
         }
         commit();
         return fail(401, "Code PIN incorrect.");
@@ -98,8 +114,12 @@ export const authRoutes: MockRoute[] = [
     auth: "user",
     handler: (ctx) => {
       // Même schéma que le formulaire (contract/domains/auth.schemas) → 400 + fieldErrors.
-      const checked = validate(pinUpdateSchema, { currentPin: str(ctx.body?.currentPin, 12), newPin: str(ctx.body?.newPin, 12) });
-      if (!checked.ok) return fail(400, Object.values(checked.errors)[0] || "Code PIN invalide.", { fieldErrors: checked.errors });
+      const checked = validate(pinUpdateSchema, {
+        currentPin: str(ctx.body?.currentPin, 12),
+        newPin: str(ctx.body?.newPin, 12),
+      });
+      if (!checked.ok)
+        return fail(400, Object.values(checked.errors)[0] || "Code PIN invalide.", { fieldErrors: checked.errors });
       const { currentPin, newPin } = checked.data;
       const user = ctx.user!;
       if (user.pinHash !== hashPin(currentPin)) return fail(401, "L'ancien code PIN est incorrect.");
@@ -155,7 +175,8 @@ export const authRoutes: MockRoute[] = [
         const requested = input.role as UserRole;
         const role: UserRole = SELF_SERVICE_ROLES.includes(requested) ? requested : "CLIENT";
         const isPro = PRO_ROLES.includes(role);
-        if (!registrationsOpen(ctx.db, role === "FORMATEUR" ? "FORMATEUR" : isPro ? "PRO" : "CLIENT")) return fail(403, REGISTRATIONS_CLOSED);
+        if (!registrationsOpen(ctx.db, role === "FORMATEUR" ? "FORMATEUR" : isPro ? "PRO" : "CLIENT"))
+          return fail(403, REGISTRATIONS_CLOSED);
         const user: MockUser = {
           id: newId("USR"),
           phone: formatPhone(phone),
@@ -183,11 +204,14 @@ export const authRoutes: MockRoute[] = [
       }
 
       // --- Mise à jour d'un compte existant ---
-      const target = ctx.db.users.find((u) => u.id === input.id) || (phone ? ctx.db.users.find((u) => u.cleanPhone === phone) : undefined);
+      const target =
+        ctx.db.users.find((u) => u.id === input.id) ||
+        (phone ? ctx.db.users.find((u) => u.cleanPhone === phone) : undefined);
       if (!target) {
         if (!callerIsAdmin) return fail(404, "Compte introuvable.");
         // Création par l'admin
-        if (phone.length !== 9 || !PIN_PATTERN.test(pin)) return fail(400, "Numéro valide et PIN requis pour créer un compte.");
+        if (phone.length !== 9 || !PIN_PATTERN.test(pin))
+          return fail(400, "Numéro valide et PIN requis pour créer un compte.");
         const created: MockUser = {
           id: str(input.id, 100) || newId("USR"),
           phone: formatPhone(phone),
@@ -209,7 +233,8 @@ export const authRoutes: MockRoute[] = [
         commit();
         return ok({ user: toAccount(created) }, 201);
       }
-      if (!callerIsAdmin && target.id !== caller.id) return fail(403, "Vous ne pouvez modifier que votre propre compte.");
+      if (!callerIsAdmin && target.id !== caller.id)
+        return fail(403, "Vous ne pouvez modifier que votre propre compte.");
 
       if (str(input.fullName)) target.fullName = str(input.fullName);
       if (str(input.email)) target.email = str(input.email).toLowerCase();

@@ -31,9 +31,7 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     // Detect mobile touch devices to ensure 100% native frictionless touch scrolling
     const isTouchDevice =
-      "ontouchstart" in window ||
-      navigator.maxTouchPoints > 0 ||
-      window.matchMedia("(pointer: coarse)").matches;
+      "ontouchstart" in window || navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches;
 
     // On mobile devices, native browser scrolling is vastly superior, smoother, and never locks
     if (isTouchDevice) {

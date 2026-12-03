@@ -3,7 +3,16 @@ import { Clock, Database, FileText, RefreshCw, Server, ShieldCheck } from "lucid
 import { AUDIT_ACTION_LABELS, type AuditEntryDTO } from "@/services/api/contract/domains/admin";
 import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
-import { Badge, Button, Card, CardHeader, StatCard, type BadgeTone, DataTable, type DataTableColumn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  StatCard,
+  type BadgeTone,
+  DataTable,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { useApiHealth, useAuditLog } from "../../hooks/useAdminData";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { ROLE_LABELS, toTime, type AdminDashboardProps } from "../../types";
@@ -32,7 +41,13 @@ const TYPE_META: Record<EventType, { label: string; tone: BadgeTone }> = {
  * actions sensibles — rôles, PIN, validations, consultations « Voir comme »…).
  */
 const auditTone = (action: string): BadgeTone =>
-  action.startsWith("VIEW_AS") ? "gold" : /DELETED|SUSPEND|UNVERIFIED/.test(action) ? "danger" : action.startsWith("PIN") || action.startsWith("SECURITY") || action === "IP_UNBLOCKED" ? "warning" : "navy";
+  action.startsWith("VIEW_AS")
+    ? "gold"
+    : /DELETED|SUSPEND|UNVERIFIED/.test(action)
+      ? "danger"
+      : action.startsWith("PIN") || action.startsWith("SECURITY") || action === "IP_UNBLOCKED"
+        ? "warning"
+        : "navy";
 
 /** Catégorie lisible d'une action d'audit (le code brut n'est jamais affiché). */
 const AUDIT_CATEGORIES: [RegExp, string][] = [
@@ -110,7 +125,9 @@ const humanizeFields = (text: string) =>
     ? `Champs modifiés : ${[...new Set(text.split(",").map((f) => FIELD_LABELS[f.trim()] ?? f.trim()))].join(", ")}`
     : text;
 const humanizeDetail = (text?: string) =>
-  humanizeFields(text || "").replace(/\b[A-Z][A-Z_]{2,}\b/g, (code) => DETAIL_CODES[code] ?? code).replace(/\b(\d{4,}) FCFA\b/g, (_, n: string) => `${Number(n).toLocaleString("fr-FR")} FCFA`);
+  humanizeFields(text || "")
+    .replace(/\b[A-Z][A-Z_]{2,}\b/g, (code) => DETAIL_CODES[code] ?? code)
+    .replace(/\b(\d{4,}) FCFA\b/g, (_, n: string) => `${Number(n).toLocaleString("fr-FR")} FCFA`);
 
 const auditCategory = (action: string) => AUDIT_CATEGORIES.find(([re]) => re.test(action))?.[1] ?? "Autre";
 
@@ -123,7 +140,9 @@ const auditColumns: DataTableColumn<AuditEntryDTO>[] = [
       <span className="block min-w-0 max-w-[30rem]">
         <span className="block font-semibold text-navy-900">{AUDIT_ACTION_LABELS[e.action] ?? e.action}</span>
         {(() => {
-          const detail = [e.targetName ? `Cible : ${e.targetName}` : "", humanizeDetail(e.details)].filter(Boolean).join(" · ") || "—";
+          const detail =
+            [e.targetName ? `Cible : ${e.targetName}` : "", humanizeDetail(e.details)].filter(Boolean).join(" · ") ||
+            "—";
           return (
             <span className="block truncate text-[12.5px] text-ink-600" title={detail}>
               {detail}
@@ -139,10 +158,22 @@ const auditColumns: DataTableColumn<AuditEntryDTO>[] = [
     key: "date",
     header: "Date",
     className: "whitespace-nowrap",
-    render: (e) => new Date(e.at).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    render: (e) =>
+      new Date(e.at).toLocaleString("fr-FR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
   },
 ];
-export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, adminOrders = [], adminUsers, currency }) => {
+export const AdminLogsTab: React.FC<AdminDashboardProps> = ({
+  adminQuotes,
+  adminOrders = [],
+  adminUsers,
+  currency,
+}) => {
   const { health, check } = useApiHealth();
   const auditLog = useAuditLog();
 
@@ -195,14 +226,29 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, admin
         </span>
       ),
     },
-    { key: "type", header: "Type", render: (e) => <Badge tone={TYPE_META[e.type].tone}>{TYPE_META[e.type].label}</Badge> },
+    {
+      key: "type",
+      header: "Type",
+      render: (e) => <Badge tone={TYPE_META[e.type].tone}>{TYPE_META[e.type].label}</Badge>,
+    },
     {
       key: "date",
       header: "Date",
       className: "whitespace-nowrap",
-      render: (e) => new Date(e.at).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      render: (e) =>
+        new Date(e.at).toLocaleString("fr-FR", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
     },
-    { key: "status", header: "Statut", render: (e) => (e.status ? <BusinessStatus status={e.status} /> : <span className="text-ink-500">—</span>) },
+    {
+      key: "status",
+      header: "Statut",
+      render: (e) => (e.status ? <BusinessStatus status={e.status} /> : <span className="text-ink-500">—</span>),
+    },
   ];
 
   const stateLabel = health.state === "loading" ? "Vérification…" : health.state === "up" ? "En ligne" : "Hors ligne";
@@ -213,23 +259,51 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, admin
         <CardHeader
           title="État de la plateforme"
           action={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className="h-4 w-4" />} loading={health.state === "loading"} onClick={check}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={health.state === "loading"}
+              onClick={check}
+            >
               Vérifier
             </Button>
           }
         />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard icon={<Server className="h-5 w-5" />} value={stateLabel} label="API" tone={health.state === "down" ? "gold" : "success"} />
-          <StatCard icon={<Clock className="h-5 w-5" />} value={health.latencyMs !== undefined ? `${health.latencyMs} ms` : "—"} label="Temps de réponse" tone="info" />
+          <StatCard
+            icon={<Server className="h-5 w-5" />}
+            value={stateLabel}
+            label="API"
+            tone={health.state === "down" ? "gold" : "success"}
+          />
+          <StatCard
+            icon={<Clock className="h-5 w-5" />}
+            value={health.latencyMs !== undefined ? `${health.latencyMs} ms` : "—"}
+            label="Temps de réponse"
+            tone="info"
+          />
           <StatCard
             icon={<Database className="h-5 w-5" />}
-            value={health.state === "up" ? (health.databaseConfigured ? "Configurée" : health.mode === "mock" ? "Mode démo" : "Absente") : "—"}
+            value={
+              health.state === "up"
+                ? health.databaseConfigured
+                  ? "Configurée"
+                  : health.mode === "mock"
+                    ? "Mode démo"
+                    : "Absente"
+                : "—"
+            }
             label="Base de données"
             tone={health.state === "up" && !health.databaseConfigured && health.mode !== "mock" ? "gold" : "navy"}
           />
           <StatCard
             icon={<RefreshCw className="h-5 w-5" />}
-            value={health.checkedAt ? new Date(health.checkedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"}
+            value={
+              health.checkedAt
+                ? new Date(health.checkedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+                : "—"
+            }
             label="Dernière vérification"
           />
         </div>
@@ -239,14 +313,26 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, admin
         <CardHeader
           title={auditLog.error ? "Journal d'audit" : `Journal d'audit (${auditLog.entries.length})`}
           action={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className="h-4 w-4" />} loading={auditLog.loading} onClick={auditLog.reload}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={auditLog.loading}
+              onClick={auditLog.reload}
+            >
               Actualiser
             </Button>
           }
         />
-        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">Actions sensibles enregistrées par le serveur : comptes, rôles, PIN, validations, pare-feu, consultations « Voir comme ».</p>
+        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
+          Actions sensibles enregistrées par le serveur : comptes, rôles, PIN, validations, pare-feu, consultations «
+          Voir comme ».
+        </p>
         {auditLog.error ? (
-          <p role="alert" className="rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900">
+          <p
+            role="alert"
+            className="rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900"
+          >
             Journal indisponible : {auditLog.error}
           </p>
         ) : (
@@ -257,22 +343,39 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, admin
             rowKey={(e) => e.id}
             columns={auditColumns}
             pageSize={10}
-            searchText={(e) => `${AUDIT_ACTION_LABELS[e.action] ?? e.action} ${e.actorName ?? ""} ${e.targetName ?? ""} ${e.details ?? ""}`}
+            searchText={(e) =>
+              `${AUDIT_ACTION_LABELS[e.action] ?? e.action} ${e.actorName ?? ""} ${e.targetName ?? ""} ${e.details ?? ""}`
+            }
             searchPlaceholder="Rechercher une action, un compte…"
             filters={[
               { id: "ALL", label: "Tout" },
               { id: "VIEW_AS", label: "Voir comme", match: (e) => e.action.startsWith("VIEW_AS") },
-              { id: "USER", label: "Comptes", match: (e) => e.action.startsWith("USER") || e.action.startsWith("PROFILE") },
-              { id: "SECU", label: "Sécurité", match: (e) => e.action.startsWith("PIN") || e.action.startsWith("SECURITY") || e.action === "IP_UNBLOCKED" },
+              {
+                id: "USER",
+                label: "Comptes",
+                match: (e) => e.action.startsWith("USER") || e.action.startsWith("PROFILE"),
+              },
+              {
+                id: "SECU",
+                label: "Sécurité",
+                match: (e) =>
+                  e.action.startsWith("PIN") || e.action.startsWith("SECURITY") || e.action === "IP_UNBLOCKED",
+              },
             ]}
-            empty={{ icon: <ShieldCheck className="h-5 w-5" />, title: "Journal vide", text: "Les actions d'administration apparaîtront ici." }}
+            empty={{
+              icon: <ShieldCheck className="h-5 w-5" />,
+              title: "Journal vide",
+              text: "Les actions d'administration apparaîtront ici.",
+            }}
           />
         )}
       </Card>
 
       <Card padding="lg">
         <CardHeader title={`Journal d'activité (${events.length})`} />
-        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">Reconstitué à partir des devis, commandes, comptes et interventions enregistrés.</p>
+        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
+          Reconstitué à partir des devis, commandes, comptes et interventions enregistrés.
+        </p>
         <DataTable
           label="Journal d'activité"
           rows={events}
@@ -288,10 +391,13 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({ adminQuotes, admin
             { id: "user", label: "Comptes", match: (e) => e.type === "user" },
             { id: "booking", label: "Interventions", match: (e) => e.type === "booking" },
           ]}
-          empty={{ icon: <FileText className="h-5 w-5" />, title: "Aucun événement daté", text: "Les nouveaux devis, commandes et comptes apparaîtront ici." }}
+          empty={{
+            icon: <FileText className="h-5 w-5" />,
+            title: "Aucun événement daté",
+            text: "Les nouveaux devis, commandes et comptes apparaîtront ici.",
+          }}
         />
       </Card>
     </div>
   );
 };
-

@@ -9,7 +9,16 @@ import { partnersApi } from "@/services/api/endpoints/partners";
 import { partnerStatusSchema, type PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
 import { store } from "@/shared/state/store";
-import { Button, Card, CardHeader, StatusBadge, UserAvatar, DataTable, type DataTableColumn, useNotice } from "@/shared/ui";
+import {
+  Button,
+  Card,
+  CardHeader,
+  StatusBadge,
+  UserAvatar,
+  DataTable,
+  type DataTableColumn,
+  useNotice,
+} from "@/shared/ui";
 import { timeAgo } from "@/shared/utils/format";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 import type { AdminDashboardProps } from "../../types";
@@ -74,7 +83,9 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
       header: "Partenariat",
       render: (p) => (
         <span className="block min-w-0 max-w-[13rem]">
-          <span className="block truncate font-semibold">{[p.partnershipType, p.sector].filter(Boolean).join(" · ") || "—"}</span>
+          <span className="block truncate font-semibold">
+            {[p.partnershipType, p.sector].filter(Boolean).join(" · ") || "—"}
+          </span>
           {p.city && <span className="block text-[12.5px] text-ink-600">{p.city}</span>}
         </span>
       ),
@@ -86,14 +97,21 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
       render: (p) => (
         <span className="flex flex-col items-start gap-1">
           <StatusBadge status={p.status} label={p.status === "SUSPENDU" ? "Suspendu" : undefined} />
-          {p.createdAt && <span className="whitespace-nowrap text-[12px] text-ink-600">Demande {timeAgo(p.createdAt)}</span>}
+          {p.createdAt && (
+            <span className="whitespace-nowrap text-[12px] text-ink-600">Demande {timeAgo(p.createdAt)}</span>
+          )}
         </span>
       ),
     },
     {
       key: "badge",
       header: "Badge & QR",
-      render: (p) => (p.status === "VALIDE" || p.status === "SUSPENDU" ? <PartnerBadgeCard partner={p} compact /> : <span className="text-[12.5px] text-ink-500">Après validation</span>),
+      render: (p) =>
+        p.status === "VALIDE" || p.status === "SUSPENDU" ? (
+          <PartnerBadgeCard partner={p} compact />
+        ) : (
+          <span className="text-[12.5px] text-ink-500">Après validation</span>
+        ),
     },
   ];
 
@@ -104,13 +122,22 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
         <CardHeader
           title={error || loading ? "Partenaires" : `Partenaires (${partners.length})`}
           action={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className="h-4 w-4" />} loading={loading} onClick={reload}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={loading}
+              onClick={reload}
+            >
               Actualiser
             </Button>
           }
         />
         {error && (
-          <p role="alert" className="mb-4 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900">
+          <p
+            role="alert"
+            className="mb-4 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900"
+          >
             Partenaires indisponibles : {error}
           </p>
         )}
@@ -131,8 +158,25 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "REFUSE", label: "Refusés", match: (p) => p.status === "REFUSE" },
           ]}
           actions={[
-            { label: "Voir son espace", icon: <Eye className="h-4 w-4" />, hidden: (p) => !p.userId || p.status !== "VALIDE", onClick: viewSpace },
-            { label: p0 => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"), icon: <CheckCircle2 className="h-4 w-4" />, hidden: (p) => p.status === "VALIDE", onClick: (p) => setStatus(p, "VALIDE", p.status === "SUSPENDU" ? `Badge de ${p.companyName} réactivé.` : `${p.companyName} est désormais partenaire validé.`) },
+            {
+              label: "Voir son espace",
+              icon: <Eye className="h-4 w-4" />,
+              hidden: (p) => !p.userId || p.status !== "VALIDE",
+              onClick: viewSpace,
+            },
+            {
+              label: (p0) => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"),
+              icon: <CheckCircle2 className="h-4 w-4" />,
+              hidden: (p) => p.status === "VALIDE",
+              onClick: (p) =>
+                setStatus(
+                  p,
+                  "VALIDE",
+                  p.status === "SUSPENDU"
+                    ? `Badge de ${p.companyName} réactivé.`
+                    : `${p.companyName} est désormais partenaire validé.`,
+                ),
+            },
             {
               label: "Suspendre le badge",
               icon: <PauseCircle className="h-4 w-4" />,
@@ -147,7 +191,12 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                   onConfirm: () => setStatus(p, "SUSPENDU", `Badge de ${p.companyName} suspendu.`),
                 }),
             },
-            { label: "Remettre en attente", icon: <PauseCircle className="h-4 w-4" />, hidden: (p) => p.status === "EN_ATTENTE", onClick: (p) => setStatus(p, "EN_ATTENTE", `${p.companyName} remis en attente.`) },
+            {
+              label: "Remettre en attente",
+              icon: <PauseCircle className="h-4 w-4" />,
+              hidden: (p) => p.status === "EN_ATTENTE",
+              onClick: (p) => setStatus(p, "EN_ATTENTE", `${p.companyName} remis en attente.`),
+            },
             {
               label: "Refuser",
               icon: <XCircle className="h-4 w-4" />,
@@ -163,7 +212,11 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                 }),
             },
           ]}
-          empty={{ icon: <Handshake className="h-5 w-5" />, title: "Aucun partenaire", text: "Les demandes de partenariat apparaîtront ici." }}
+          empty={{
+            icon: <Handshake className="h-5 w-5" />,
+            title: "Aucun partenaire",
+            text: "Les demandes de partenariat apparaîtront ici.",
+          }}
         />
       </Card>
       {confirmDialog}

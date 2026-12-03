@@ -19,7 +19,9 @@ interface AdminAmbassadorsTabProps {
 type Filter = "VALIDE" | "SUSPENDU" | "ALL";
 
 /** Carte d'un ambassadeur : matricule, QR code personnel (aperçu + téléchargement PNG/PDF), lien, suspension. */
-const AmbassadorRow: React.FC<{ app: AmbassadorApplicationDTO } & Omit<AdminAmbassadorsTabProps, "applications" | "isLoading">> = ({ app, onSuspend, onReactivate, notify }) => {
+const AmbassadorRow: React.FC<
+  { app: AmbassadorApplicationDTO } & Omit<AdminAmbassadorsTabProps, "applications" | "isLoading">
+> = ({ app, onSuspend, onReactivate, notify }) => {
   const qrRef = useRef<HTMLCanvasElement>(null);
   const code = app.ambassadorCode!;
   const link = ambassadorLink(code);
@@ -49,10 +51,28 @@ const AmbassadorRow: React.FC<{ app: AmbassadorApplicationDTO } & Omit<AdminAmba
         </div>
         <p className="mt-2 break-all text-[12px] text-ink-500">{link}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" icon={<Download className="h-4 w-4" />} onClick={() => (downloadAmbassadorQrPng(input()) ? notify("success", `QR code de ${code} téléchargé (PNG).`) : notify("error", "Le téléchargement du QR code a échoué."))}>
+          <Button
+            size="sm"
+            variant="outline"
+            icon={<Download className="h-4 w-4" />}
+            onClick={() =>
+              downloadAmbassadorQrPng(input())
+                ? notify("success", `QR code de ${code} téléchargé (PNG).`)
+                : notify("error", "Le téléchargement du QR code a échoué.")
+            }
+          >
             PNG
           </Button>
-          <Button size="sm" variant="outline" icon={<FileDown className="h-4 w-4" />} onClick={async () => ((await downloadAmbassadorQrPdf(input())) ? notify("success", `QR code de ${code} téléchargé (PDF).`) : notify("error", "Le téléchargement du QR code a échoué."))}>
+          <Button
+            size="sm"
+            variant="outline"
+            icon={<FileDown className="h-4 w-4" />}
+            onClick={async () =>
+              (await downloadAmbassadorQrPdf(input()))
+                ? notify("success", `QR code de ${code} téléchargé (PDF).`)
+                : notify("error", "Le téléchargement du QR code a échoué.")
+            }
+          >
             PDF
           </Button>
           <CopyLinkButton value={link} label="Lien" variant="ghost" size="sm" />
@@ -101,7 +121,11 @@ export const AdminAmbassadorsTab: React.FC<AdminAmbassadorsTabProps> = ({ applic
         <SearchBar value={query} onChange={setQuery} placeholder="Nom, ville, matricule…" className="lg:w-80" />
       </div>
       {rows.length === 0 ? (
-        <EmptyState icon={<Users className="h-5 w-5" />} title={isLoading ? "Chargement des ambassadeurs…" : "Aucun ambassadeur"} text={isLoading ? undefined : "Validez une candidature pour créer un matricule et son QR code."} />
+        <EmptyState
+          icon={<Users className="h-5 w-5" />}
+          title={isLoading ? "Chargement des ambassadeurs…" : "Aucun ambassadeur"}
+          text={isLoading ? undefined : "Validez une candidature pour créer un matricule et son QR code."}
+        />
       ) : (
         <ul className="grid gap-4 xl:grid-cols-2">
           {rows.map((app) => (

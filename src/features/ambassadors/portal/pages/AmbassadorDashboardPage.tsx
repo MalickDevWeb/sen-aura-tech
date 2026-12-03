@@ -30,9 +30,23 @@ interface AmbassadorDashboardPageProps {
  */
 export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (props) => {
   const {
-    ambassadorAccount, accountStatus, accountMessage, applicationStatus, loadError,
-    ambassadorCode, ambassadorName, referralLink, activeTab, setActiveTab,
-    prospects, commissions, payouts, leaderboard, isLoading, kpis, fetchAmbassadorData,
+    ambassadorAccount,
+    accountStatus,
+    accountMessage,
+    applicationStatus,
+    loadError,
+    ambassadorCode,
+    ambassadorName,
+    referralLink,
+    activeTab,
+    setActiveTab,
+    prospects,
+    commissions,
+    payouts,
+    leaderboard,
+    isLoading,
+    kpis,
+    fetchAmbassadorData,
   } = useAmbassador({ activeTab: props.activeTab, setActiveTab: props.setActiveTab });
   const { notify, noticeEl } = useNotice(5000);
   const [addOpen, setAddOpen] = useState(false);
@@ -45,7 +59,10 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
   if (accountStatus === "loading") {
     return (
       <Card>
-        <EmptyState icon={<RefreshCw className="h-5 w-5 animate-spin" />} title="Chargement de votre espace ambassadeur…" />
+        <EmptyState
+          icon={<RefreshCw className="h-5 w-5 animate-spin" />}
+          title="Chargement de votre espace ambassadeur…"
+        />
       </Card>
     );
   }
@@ -56,11 +73,19 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
       <Card padding="lg">
         <EmptyState
           icon={pending ? <Clock3 className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
-          title={accountStatus === "error" ? "Votre espace ambassadeur n'a pas pu être chargé" : pending ? "Candidature en cours d'étude" : "Vous n'êtes pas encore ambassadeur validé"}
+          title={
+            accountStatus === "error"
+              ? "Votre espace ambassadeur n'a pas pu être chargé"
+              : pending
+                ? "Candidature en cours d'étude"
+                : "Vous n'êtes pas encore ambassadeur validé"
+          }
           text={
             <>
               {accountMessage}
-              {accountStatus === "not-ambassador" && !applicationStatus && " Déposez votre candidature depuis la page « Programme Ambassadeurs » : votre matricule, votre carte et votre QR code personnels seront créés à sa validation."}
+              {accountStatus === "not-ambassador" &&
+                !applicationStatus &&
+                " Déposez votre candidature depuis la page « Programme Ambassadeurs » : votre matricule, votre carte et votre QR code personnels seront créés à sa validation."}
             </>
           }
           action={
@@ -122,18 +147,46 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
         />
       )}
       {activeTab === "profile" && (
-        <AmbassadorProfileTab ambassadorCode={ambassadorCode} ambassadorName={ambassadorName} referralLink={referralLink} currentUser={store.currentUser} account={ambassadorAccount} />
+        <AmbassadorProfileTab
+          ambassadorCode={ambassadorCode}
+          ambassadorName={ambassadorName}
+          referralLink={referralLink}
+          currentUser={store.currentUser}
+          account={ambassadorAccount}
+        />
       )}
       {activeTab === "catalog" && <AmbassadorCatalogTab referralLink={referralLink} />}
       {activeTab === "prospects" && (
-        <AmbassadorProspectsTab prospects={prospects} isLoading={isLoading} onAddProspect={openAdd} onEdit={setEditing} onDelete={setDeleting} onChangeStatus={changeStatus} />
+        <AmbassadorProspectsTab
+          prospects={prospects}
+          isLoading={isLoading}
+          onAddProspect={openAdd}
+          onEdit={setEditing}
+          onDelete={setDeleting}
+          onChangeStatus={changeStatus}
+        />
       )}
       {activeTab === "projects" && <AmbassadorProjectsTab commissions={commissions} isLoading={isLoading} />}
       {activeTab === "commissions" && (
-        <AmbassadorCommissionsTab commissions={commissions} payouts={payouts} kpis={kpis} isLoading={isLoading} onWithdrawRequest={() => setWithdrawOpen(true)} />
+        <AmbassadorCommissionsTab
+          commissions={commissions}
+          payouts={payouts}
+          kpis={kpis}
+          isLoading={isLoading}
+          onWithdrawRequest={() => setWithdrawOpen(true)}
+        />
       )}
-      {activeTab === "kit" && <AmbassadorKitTab ambassadorName={ambassadorName} ambassadorCode={ambassadorCode} referralLink={referralLink} notify={notify} />}
-      {activeTab === "leaderboard" && <AmbassadorLeaderboardTab leaderboard={leaderboard} ambassadorCode={ambassadorCode} isLoading={isLoading} />}
+      {activeTab === "kit" && (
+        <AmbassadorKitTab
+          ambassadorName={ambassadorName}
+          ambassadorCode={ambassadorCode}
+          referralLink={referralLink}
+          notify={notify}
+        />
+      )}
+      {activeTab === "leaderboard" && (
+        <AmbassadorLeaderboardTab leaderboard={leaderboard} ambassadorCode={ambassadorCode} isLoading={isLoading} />
+      )}
 
       <AmbassadorAddProspectModal
         open={addOpen || !!editing}
@@ -164,7 +217,11 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
         onClose={() => setDeleting(null)}
         onConfirm={confirmDelete}
         title="Supprimer ce prospect ?"
-        message={deleting ? `« ${deleting.companyName} » ne sera plus protégé à votre matricule : un autre ambassadeur pourra le déclarer.` : ""}
+        message={
+          deleting
+            ? `« ${deleting.companyName} » ne sera plus protégé à votre matricule : un autre ambassadeur pourra le déclarer.`
+            : ""
+        }
         confirmLabel="Supprimer"
         danger
         loading={deleteBusy}

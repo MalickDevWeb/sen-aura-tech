@@ -10,12 +10,7 @@
  */
 
 export type DocumentContextType =
-  | "BOUTIQUE"
-  | "ACADEMY"
-  | "MARKETPLACE"
-  | "INFRASTRUCTURES_TECHNIQUES"
-  | "CONSEIL"
-  | "SOLUTIONS_NUMERIQUES";
+  "BOUTIQUE" | "ACADEMY" | "MARKETPLACE" | "INFRASTRUCTURES_TECHNIQUES" | "CONSEIL" | "SOLUTIONS_NUMERIQUES";
 
 export interface DocumentContextConfig {
   type: DocumentContextType;
@@ -212,7 +207,8 @@ function getContextDefinition(type: DocumentContextType): DocumentContextConfig 
         sellerRoleLabel: "ORGANISME DE FORMATION",
         clientRoleLabel: "APPRENANT(E) / ÉTUDIANT(E)",
         sellerDivision: "SEN AURA ACADEMY - Pôle Compétences Numériques",
-        defaultObjet: "Inscription aux cursus de formation professionnelle certifiante et accès aux plateformes d'apprentissage.",
+        defaultObjet:
+          "Inscription aux cursus de formation professionnelle certifiante et accès aux plateformes d'apprentissage.",
         section1Title: "1. Programme & Sessions de formation",
         col1Header: "Module / Programme de Formation",
         col2Header: "Format",
@@ -231,7 +227,8 @@ function getContextDefinition(type: DocumentContextType): DocumentContextConfig 
         recapRow2Label: "Supports numériques & Mentorat",
         recapRow2Value: "Inclus",
         recapTotalLabel: "TOTAL RÉGLÉ (PAYÉ)",
-        footerLegalText: "Reçu officiel d'inscription ouvrant droit aux sessions de formation et à l'examen de certification.",
+        footerLegalText:
+          "Reçu officiel d'inscription ouvrant droit aux sessions de formation et à l'examen de certification.",
       };
 
     case "MARKETPLACE":
@@ -304,7 +301,8 @@ function getContextDefinition(type: DocumentContextType): DocumentContextConfig 
         sellerRoleLabel: "CABINET CONSEIL",
         clientRoleLabel: "ENTREPRISE / CLIENT",
         sellerDivision: "Pôle Conseil en Transformation Numérique & Stratégie",
-        defaultObjet: "Prestations d'audit technique, conseil stratégique et accompagnement à la transformation digitale.",
+        defaultObjet:
+          "Prestations d'audit technique, conseil stratégique et accompagnement à la transformation digitale.",
         section1Title: "1. Missions d'expertise & Livrables",
         col1Header: "Mission / Livrable de Conseil",
         col2Header: "Phase",
@@ -335,7 +333,8 @@ function getContextDefinition(type: DocumentContextType): DocumentContextConfig 
         sellerRoleLabel: "PRESTATAIRE",
         clientRoleLabel: "CLIENT",
         sellerDivision: "Pôle Solutions Numériques & Ingénierie Logicielle",
-        defaultObjet: "Conception, développement, équipement, déploiement et mise en production des solutions logicielles commandées.",
+        defaultObjet:
+          "Conception, développement, équipement, déploiement et mise en production des solutions logicielles commandées.",
         section1Title: "1. Main-d’œuvre de développement",
         col1Header: "Prestation / Module développé",
         col2Header: "Type",

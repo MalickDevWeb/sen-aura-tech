@@ -17,12 +17,18 @@ export const useDashboardTabs = (role: UserRole) => {
     (role === "ADMIN" && adminTab === "overview");
 
   return {
-    clientTab, setClientTab,
-    proTab, setProTab,
-    formateurTab, setFormateurTab,
-    vendeurTab, setVendeurTab,
-    adminTab, setAdminTab,
-    ambassadorTab, setAmbassadorTab,
+    clientTab,
+    setClientTab,
+    proTab,
+    setProTab,
+    formateurTab,
+    setFormateurTab,
+    vendeurTab,
+    setVendeurTab,
+    adminTab,
+    setAdminTab,
+    ambassadorTab,
+    setAmbassadorTab,
     isFirstTab,
   };
 };

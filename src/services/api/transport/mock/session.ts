@@ -28,7 +28,10 @@ export const VIEW_AS_TTL_S = 15 * 60;
 const COOKIE_KEY = "sat_mock_session_cookie_v1";
 
 function b64url(json: string): string {
-  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(unescape(encodeURIComponent(json)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 }
 
 function fromB64url(part: string): string {

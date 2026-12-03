@@ -15,6 +15,9 @@ export const configApi = {
 
 export const healthApi = {
   get() {
-    return request<{ service: string; mode?: "mock" | "http"; databaseConfigured: boolean; timestamp: string }>("GET", "/api/health");
+    return request<{ service: string; mode?: "mock" | "http"; databaseConfigured: boolean; timestamp: string }>(
+      "GET",
+      "/api/health",
+    );
   },
 };

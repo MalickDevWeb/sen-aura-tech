@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
-import { getLastConfigSync, loadSystemConfig, saveSystemConfig, useSystemConfig, type SystemConfig } from "@/config/system-config";
+import {
+  getLastConfigSync,
+  loadSystemConfig,
+  saveSystemConfig,
+  useSystemConfig,
+  type SystemConfig,
+} from "@/config/system-config";
 import { store } from "@/shared/state/store";
 import { Badge, Button, Card, Textarea } from "@/shared/ui";
 import { DateTimeInput, Switch } from "./settings/SettingsFields";
@@ -13,7 +19,10 @@ import { longText, useValidatedForm, z } from "@/shared/validation";
 const maintenanceSchema = z.object({
   maintenanceMode: z.boolean(),
   maintenanceMessage: longText("Le message", { min: 0, max: 600, required: false }),
-  estimatedReopenDate: z.union([z.literal(""), z.string().refine((v) => !Number.isNaN(Date.parse(v)), "La date de réouverture n'est pas valide.")]),
+  estimatedReopenDate: z.union([
+    z.literal(""),
+    z.string().refine((v) => !Number.isNaN(Date.parse(v)), "La date de réouverture n'est pas valide."),
+  ]),
 });
 
 interface MaintenanceControlPanelProps {
@@ -46,13 +55,17 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
     if (!ok) return setFeedback({ tone: "error", text: "Corrigez les champs signalés avant de publier." });
     const current = loadSystemConfig();
     const next = { ...current, security: { ...current.security, ...draft } };
-    if (!siteConfigSchema.safeParse(next).success) return setFeedback({ tone: "error", text: "Configuration refusée : un texte contient des caractères non autorisés." });
+    if (!siteConfigSchema.safeParse(next).success)
+      return setFeedback({
+        tone: "error",
+        text: "Configuration refusée : un texte contient des caractères non autorisés.",
+      });
     saveSystemConfig(next, "Super Admin (panneau maintenance)");
     const synced = await getLastConfigSync();
     setFeedback(
       synced
         ? { tone: "success", text: "Réglages publiés : ils s'appliquent à tous les visiteurs." }
-        : { tone: "error", text: "Échec de la publication sur le serveur. Vérifiez votre session admin et réessayez." }
+        : { tone: "error", text: "Échec de la publication sur le serveur. Vérifiez votre session admin et réessayez." },
     );
   };
 
@@ -89,7 +102,11 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[15px] font-bold text-navy-900">Mode maintenance</p>
-                {draft.maintenanceMode ? <Badge tone="danger">Actif</Badge> : <Badge tone="success">Site en ligne</Badge>}
+                {draft.maintenanceMode ? (
+                  <Badge tone="danger">Actif</Badge>
+                ) : (
+                  <Badge tone="success">Site en ligne</Badge>
+                )}
               </div>
               <p className="mt-0.5 text-[13px] text-ink-600">
                 {draft.maintenanceMode
@@ -97,7 +114,11 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
                   : "Le site est accessible normalement."}
               </p>
             </div>
-            <Switch label="Mode maintenance" checked={draft.maintenanceMode} onChange={(v) => patch({ maintenanceMode: v })} />
+            <Switch
+              label="Mode maintenance"
+              checked={draft.maintenanceMode}
+              onChange={(v) => patch({ maintenanceMode: v })}
+            />
           </div>
 
           <div className="mt-5 space-y-4">
@@ -115,7 +136,10 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
             />
             <DateTimeInput
               label="Réouverture prévue"
-              hint={form.errors.estimatedReopenDate || (reopen ? `Affiché : ${reopen}` : "Aucune date : la page n'affichera pas de date de réouverture.")}
+              hint={
+                form.errors.estimatedReopenDate ||
+                (reopen ? `Affiché : ${reopen}` : "Aucune date : la page n'affichera pas de date de réouverture.")
+              }
               value={draft.estimatedReopenDate}
               onChange={(iso) => patch({ estimatedReopenDate: iso })}
             />
@@ -123,7 +147,6 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
         </Card>
 
         <SaveBar dirty={dirty} feedback={feedback} onSave={handleSave} onDiscard={() => setDraft(pick(saved))} />
-
 
         <div className="flex justify-center">
           <Button variant="outline" icon={<LayoutDashboard className="h-4 w-4" />} onClick={onExitToSite}>

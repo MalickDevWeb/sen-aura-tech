@@ -18,10 +18,12 @@ export const EcosystemNav: React.FC<{ items: { id: string; label: string }[] }> 
     if (typeof IntersectionObserver === "undefined") return;
     const obs = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (visible) setActive(visible.target.id);
       },
-      { rootMargin: "-140px 0px -55% 0px" }
+      { rootMargin: "-140px 0px -55% 0px" },
     );
     items.forEach((it) => {
       const el = document.getElementById(it.id);
@@ -30,7 +32,10 @@ export const EcosystemNav: React.FC<{ items: { id: string; label: string }[] }> 
     return () => obs.disconnect();
   }, [items]);
   return (
-    <nav aria-label="Sections de la page" className="no-scrollbar sticky top-[72px] z-20 -mx-4 overflow-x-auto border-b border-ink-100 bg-white px-4 py-2.5 shadow-card sm:mx-0 sm:rounded-2xl sm:border">
+    <nav
+      aria-label="Sections de la page"
+      className="no-scrollbar sticky top-[72px] z-20 -mx-4 overflow-x-auto border-b border-ink-100 bg-white px-4 py-2.5 shadow-card sm:mx-0 sm:rounded-2xl sm:border"
+    >
       <ul className="mx-auto flex w-max gap-1.5">
         {items.map((it) => (
           <li key={it.id}>
@@ -56,7 +61,8 @@ export const EcosystemStats: React.FC = () => {
   const config = useSystemConfig();
   const [amb, setAmb] = useState<AmbassadorPublicCardDTO[]>([]);
   useEffect(() => {
-    if (isModuleOn(config, "ambassadeurs")) void ambassadorsApi.directory().then((r) => r.ok && setAmb(r.data?.ambassadors || []));
+    if (isModuleOn(config, "ambassadeurs"))
+      void ambassadorsApi.directory().then((r) => r.ok && setAmb(r.data?.ambassadors || []));
   }, [config]);
   const partners = (config.ecosystem?.partners || []).filter((p) => p.active !== false && p.name?.trim()).length;
   const cities = new Set(amb.map((a) => a.city).filter(Boolean)).size;
@@ -71,11 +77,19 @@ export const EcosystemStats: React.FC = () => {
       {stats.map((x, i) => {
         const Icon = x.icon;
         return (
-          <RevealItem key={x.label} index={i} className="flex flex-col items-center gap-2 rounded-2xl bg-navy-900 px-2 py-4 text-center sm:flex-row sm:gap-3 sm:px-5 sm:text-left">
+          <RevealItem
+            key={x.label}
+            index={i}
+            className="flex flex-col items-center gap-2 rounded-2xl bg-navy-900 px-2 py-4 text-center sm:flex-row sm:gap-3 sm:px-5 sm:text-left"
+          >
             <Icon className="h-6 w-6 shrink-0 text-gold-500" aria-hidden="true" />
             <span>
-              <span className="block font-display text-[24px] font-extrabold leading-none text-on-strong sm:text-[28px]">{x.value}</span>
-              <span className="mt-1 block text-[11.5px] font-medium leading-tight text-navy-100 sm:text-[12.5px]">{x.label}</span>
+              <span className="block font-display text-[24px] font-extrabold leading-none text-on-strong sm:text-[28px]">
+                {x.value}
+              </span>
+              <span className="mt-1 block text-[11.5px] font-medium leading-tight text-navy-100 sm:text-[12.5px]">
+                {x.label}
+              </span>
             </span>
           </RevealItem>
         );
@@ -102,7 +116,9 @@ const PartnerTile: React.FC<{ p: EcosystemPartnerItem }> = ({ p }) => {
           // eslint-disable-next-line @next/next/no-img-element -- logo choisi dans l'administration (Cloudinary)
           <img src={p.logo} alt={`Logo ${p.name}`} className="max-h-16 max-w-[80%] object-contain" />
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-[18px] font-extrabold text-gold-500">{initials(p.name)}</span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-[18px] font-extrabold text-gold-500">
+            {initials(p.name)}
+          </span>
         )}
       </span>
       <span className="mt-3 block text-[15px] font-bold text-navy-900">{p.name}</span>
@@ -131,7 +147,10 @@ export const EcosystemPartners: React.FC<{ onBecomePartner: () => void }> = ({ o
   return (
     <section id="eco-partenaires" aria-labelledby="eco-partenaires-title" className="scroll-mt-32">
       <Reveal>
-        <SectionHeading title={<span id="eco-partenaires-title">{eco?.partnersTitle || "Nos partenaires"}</span>} subtitle={eco?.partnersSubtitle} />
+        <SectionHeading
+          title={<span id="eco-partenaires-title">{eco?.partnersTitle || "Nos partenaires"}</span>}
+          subtitle={eco?.partnersSubtitle}
+        />
       </Reveal>
       {partners.length > 0 ? (
         <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -148,16 +167,34 @@ export const EcosystemPartners: React.FC<{ onBecomePartner: () => void }> = ({ o
               <span className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-3 py-1 text-[12.5px] font-bold text-navy-950">
                 <Sparkles className="h-4 w-4" aria-hidden="true" /> Places de partenaires fondateurs
               </span>
-              <p className="mt-4 font-display text-[24px] font-extrabold leading-tight text-on-strong sm:text-[28px]">Devenez l'un de nos premiers partenaires officiels</p>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-navy-100">Entreprise, institution, école ou expert : votre logo apparaît ici dès la validation de votre partenariat.</p>
-              <Button className="mt-5" variant="secondary" icon={<Handshake className="h-4 w-4" />} onClick={onBecomePartner}>
+              <p className="mt-4 font-display text-[24px] font-extrabold leading-tight text-on-strong sm:text-[28px]">
+                Devenez l'un de nos premiers partenaires officiels
+              </p>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-navy-100">
+                Entreprise, institution, école ou expert : votre logo apparaît ici dès la validation de votre
+                partenariat.
+              </p>
+              <Button
+                className="mt-5"
+                variant="secondary"
+                icon={<Handshake className="h-4 w-4" />}
+                onClick={onBecomePartner}
+              >
                 Devenir partenaire
               </Button>
             </div>
             <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
               {[
-                { icon: Eye, title: "Visibilité", text: "Votre logo et votre lien sur cette page, vus par nos clients." },
-                { icon: QrCode, title: "Badge officiel", text: "Un badge avec QR code, vérifiable par vos propres clients." },
+                {
+                  icon: Eye,
+                  title: "Visibilité",
+                  text: "Votre logo et votre lien sur cette page, vus par nos clients.",
+                },
+                {
+                  icon: QrCode,
+                  title: "Badge officiel",
+                  text: "Un badge avec QR code, vérifiable par vos propres clients.",
+                },
                 { icon: Banknote, title: "Commissions", text: "Rémunéré au résultat sur chaque projet apporté." },
               ].map((b) => {
                 const Icon = b.icon;
@@ -202,17 +239,28 @@ export const EcosystemAmbassadors: React.FC<{ onJoin: () => void }> = ({ onJoin 
       {list === null ? (
         <p className="mt-6 text-[14px] text-ink-500">Chargement…</p>
       ) : list.length === 0 ? (
-        <p className="mt-6 text-[14px] text-ink-600">Les premiers ambassadeurs seront présentés ici dès leur validation.</p>
+        <p className="mt-6 text-[14px] text-ink-600">
+          Les premiers ambassadeurs seront présentés ici dès leur validation.
+        </p>
       ) : (
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((a, i) => (
             <RevealItem key={a.matricule} index={i}>
-              <a href={ambassadorPath(a.matricule)} className={`${cardClass} flex items-center gap-3 p-4 transition-colors hover:border-gold-300`}>
+              <a
+                href={ambassadorPath(a.matricule)}
+                className={`${cardClass} flex items-center gap-3 p-4 transition-colors hover:border-gold-300`}
+              >
                 {a.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- photo de la carte d'ambassadeur
-                  <img src={a.photoUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-2 ring-gold-500" />
+                  <img
+                    src={a.photoUrl}
+                    alt=""
+                    className="h-12 w-12 shrink-0 rounded-xl object-cover ring-2 ring-gold-500"
+                  />
                 ) : (
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-[15px] font-extrabold text-gold-500">{a.initials}</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-[15px] font-extrabold text-gold-500">
+                    {a.initials}
+                  </span>
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1 truncate text-[14.5px] font-bold text-navy-900">
@@ -227,7 +275,11 @@ export const EcosystemAmbassadors: React.FC<{ onJoin: () => void }> = ({ onJoin 
           ))}
         </ul>
       )}
-      <button type="button" onClick={onJoin} className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-navy-900 hover:text-gold-700">
+      <button
+        type="button"
+        onClick={onJoin}
+        className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-navy-900 hover:text-gold-700"
+      >
         Devenir ambassadeur <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </section>

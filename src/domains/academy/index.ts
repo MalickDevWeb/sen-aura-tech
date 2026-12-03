@@ -32,21 +32,26 @@ export const hasCourseAccess = (status: EnrollmentPaymentStatus | string) => sta
 
 export function checkProgressChange(progressPercent: number, certificateId?: string | null): string | null {
   if (certificateId) return "Certificat déjà délivré : la progression ne peut plus être modifiée.";
-  if (!Number.isInteger(progressPercent) || progressPercent < 0 || progressPercent > 100) return "La progression doit être un entier entre 0 et 100.";
+  if (!Number.isInteger(progressPercent) || progressPercent < 0 || progressPercent > 100)
+    return "La progression doit être un entier entre 0 et 100.";
   return null;
 }
 
 /** Certificat délivré seulement à 100 %, une seule fois. */
 export function checkCertificateIssue(progressPercent: number, certificateId?: string | null): string | null {
   if (certificateId) return `Certificat déjà délivré (${certificateId}).`;
-  if (progressPercent < 100) return `Formation non terminée (${progressPercent} %) : le certificat ne peut être délivré qu'à 100 %.`;
+  if (progressPercent < 100)
+    return `Formation non terminée (${progressPercent} %) : le certificat ne peut être délivré qu'à 100 %.`;
   return null;
 }
 
 export const CERTIFICATE_PATTERN = /^SAT-CERT-\d{4}-\d{4,}$/;
 
 /** Numéro unique SAT-CERT-<année>-<NNNN> (numéro le plus haut de l'année + 1, à partir de 0101). */
-export function nextCertificateNumber(existing: readonly (string | null | undefined)[], year = new Date().getFullYear()): string {
+export function nextCertificateNumber(
+  existing: readonly (string | null | undefined)[],
+  year = new Date().getFullYear(),
+): string {
   const max = existing.reduce<number>((m, id) => {
     const match = /^SAT-CERT-(\d{4})-(\d+)$/.exec(id || "");
     return match && Number(match[1]) === year ? Math.max(m, Number(match[2])) : m;
@@ -79,17 +84,32 @@ export interface TrainerEarnings {
 export function trainerEarnings(
   enrollments: readonly { coursePriceFCFA: number; paymentStatus: EnrollmentPaymentStatus | string }[],
   payouts: readonly { amountFCFA: number; status: string }[],
-  sharePercent = TRAINER_SHARE_PERCENT
+  sharePercent = TRAINER_SHARE_PERCENT,
 ): TrainerEarnings {
-  const totalEarnedFCFA = sumFcfa(enrollments.filter((e) => e.paymentStatus === "PAYE").map((e) => shareOf(e.coursePriceFCFA, sharePercent)));
-  const pendingFCFA = sumFcfa(enrollments.filter((e) => e.paymentStatus === "EN_ATTENTE").map((e) => shareOf(e.coursePriceFCFA, sharePercent)));
+  const totalEarnedFCFA = sumFcfa(
+    enrollments.filter((e) => e.paymentStatus === "PAYE").map((e) => shareOf(e.coursePriceFCFA, sharePercent)),
+  );
+  const pendingFCFA = sumFcfa(
+    enrollments.filter((e) => e.paymentStatus === "EN_ATTENTE").map((e) => shareOf(e.coursePriceFCFA, sharePercent)),
+  );
   const paidOutFCFA = sumFcfa(payouts.filter((p) => p.status === "PAYE").map((p) => p.amountFCFA));
   const requestedFCFA = sumFcfa(payouts.filter((p) => p.status === "EN_ATTENTE").map((p) => p.amountFCFA));
-  return { sharePercent, totalEarnedFCFA, pendingFCFA, paidOutFCFA, requestedFCFA, availableBalanceFCFA: availableBalance(totalEarnedFCFA, paidOutFCFA, requestedFCFA) };
+  return {
+    sharePercent,
+    totalEarnedFCFA,
+    pendingFCFA,
+    paidOutFCFA,
+    requestedFCFA,
+    availableBalanceFCFA: availableBalance(totalEarnedFCFA, paidOutFCFA, requestedFCFA),
+  };
 }
 
 /** `minimum` : réglage de l'admin (Paramètres → Commissions → Retraits), sinon MIN_TRAINER_PAYOUT_FCFA. */
-export function checkTrainerPayout(amount: number, balance: number, minimum: number = MIN_TRAINER_PAYOUT_FCFA): string | null {
+export function checkTrainerPayout(
+  amount: number,
+  balance: number,
+  minimum: number = MIN_TRAINER_PAYOUT_FCFA,
+): string | null {
   return withdrawalError(amount, balance, minimum);
 }
 
@@ -101,8 +121,17 @@ export type LessonType = "VIDEO" | "TEXTE" | "PDF" | "LIEN";
 export type AssignmentKind = "DEVOIR" | "EXERCICE" | "QUIZ";
 export type SessionState = "A_VENIR" | "OUVERTE" | "EN_COURS" | "TERMINEE";
 
-export const LESSON_TYPE_LABELS: Record<LessonType, string> = { VIDEO: "Vidéo", TEXTE: "Texte", PDF: "Document PDF", LIEN: "Lien" };
-export const ASSIGNMENT_KIND_LABELS: Record<AssignmentKind, string> = { DEVOIR: "Devoir", EXERCICE: "Exercice", QUIZ: "Quiz" };
+export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
+  VIDEO: "Vidéo",
+  TEXTE: "Texte",
+  PDF: "Document PDF",
+  LIEN: "Lien",
+};
+export const ASSIGNMENT_KIND_LABELS: Record<AssignmentKind, string> = {
+  DEVOIR: "Devoir",
+  EXERCICE: "Exercice",
+  QUIZ: "Quiz",
+};
 
 /** Note sur 20 par défaut (barème sénégalais). */
 export const DEFAULT_MAX_SCORE = 20;
@@ -110,7 +139,17 @@ export const DEFAULT_MAX_SCORE = 20;
 export const SESSION_OPEN_BEFORE_MIN = 15;
 
 /** Services de visioconférence acceptés (lien https uniquement). */
-export const MEETING_HOSTS = ["meet.google.com", "zoom.us", "us02web.zoom.us", "us04web.zoom.us", "us05web.zoom.us", "us06web.zoom.us", "meet.jit.si", "teams.microsoft.com", "teams.live.com"] as const;
+export const MEETING_HOSTS = [
+  "meet.google.com",
+  "zoom.us",
+  "us02web.zoom.us",
+  "us04web.zoom.us",
+  "us05web.zoom.us",
+  "us06web.zoom.us",
+  "meet.jit.si",
+  "teams.microsoft.com",
+  "teams.live.com",
+] as const;
 
 /** Lien de visioconférence valide (https + service connu) : `null` si oui, sinon le message. */
 export function checkMeetingLink(url: string): string | null {
@@ -169,7 +208,12 @@ export interface QuizResult {
 }
 
 /** Correction automatique d'un quiz : `answers[i]` = index choisi pour la question i. */
-export function gradeQuiz(answers: readonly number[], correctIndexes: readonly number[], passingPercent: number, maxScore = DEFAULT_MAX_SCORE): QuizResult {
+export function gradeQuiz(
+  answers: readonly number[],
+  correctIndexes: readonly number[],
+  passingPercent: number,
+  maxScore = DEFAULT_MAX_SCORE,
+): QuizResult {
   const total = correctIndexes.length;
   const correct = correctIndexes.filter((c, i) => answers[i] === c).length;
   const percent = total ? Math.round((correct / total) * 100) : 0;
@@ -178,7 +222,13 @@ export function gradeQuiz(answers: readonly number[], correctIndexes: readonly n
 }
 
 /** Rendu d'un devoir / exercice / quiz : `null` si permis, sinon le message. */
-export function checkSubmission(input: { kind: AssignmentKind; alreadySubmitted: boolean; graded: boolean; hasContent: boolean; quizComplete?: boolean }): string | null {
+export function checkSubmission(input: {
+  kind: AssignmentKind;
+  alreadySubmitted: boolean;
+  graded: boolean;
+  hasContent: boolean;
+  quizComplete?: boolean;
+}): string | null {
   if (input.graded) return "Ce travail est déjà corrigé : il ne peut plus être modifié.";
   if (input.kind === "QUIZ") {
     if (input.alreadySubmitted) return "Un quiz ne se passe qu'une seule fois.";

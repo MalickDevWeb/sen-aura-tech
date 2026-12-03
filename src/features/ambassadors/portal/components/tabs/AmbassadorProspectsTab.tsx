@@ -27,7 +27,14 @@ const MATCH: Record<Filter, (p: AmbassadorProspectDTO) => boolean> = {
   lost: (p) => p.status === "PERDU",
 };
 
-export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ prospects, isLoading, onAddProspect, onEdit, onDelete, onChangeStatus }) => {
+export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({
+  prospects,
+  isLoading,
+  onAddProspect,
+  onEdit,
+  onDelete,
+  onChangeStatus,
+}) => {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -35,7 +42,11 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ 
     const q = query.trim().toLowerCase();
     return prospects
       .filter(MATCH[filter])
-      .filter((p) => !q || [p.companyName, p.contactName, p.phone, p.sector, p.city, p.id].some((v) => v?.toLowerCase().includes(q)))
+      .filter(
+        (p) =>
+          !q ||
+          [p.companyName, p.contactName, p.phone, p.sector, p.city, p.id].some((v) => v?.toLowerCase().includes(q)),
+      )
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   }, [prospects, filter, query]);
 
@@ -44,7 +55,9 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ 
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14.5px] text-ink-600">Chaque prospect déclaré est horodaté et protégé à votre nom (règle du premier déclarant).</p>
+        <p className="text-[14.5px] text-ink-600">
+          Chaque prospect déclaré est horodaté et protégé à votre nom (règle du premier déclarant).
+        </p>
         <Button variant="secondary" onClick={onAddProspect} icon={<Plus className="h-4 w-4" />} className="shrink-0">
           Déclarer un prospect
         </Button>
@@ -83,11 +96,38 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ 
                 </div>
               ),
             },
-            { key: "need", header: "Besoin", render: (p) => <span className="line-clamp-2 max-w-xs text-ink-700">{p.clientNeed || "—"}</span>, hideOnMobile: true },
-            { key: "sector", header: "Secteur", render: (p) => <span className="text-ink-700">{[p.sector, p.city].filter(Boolean).join(" · ") || "—"}</span> },
-            { key: "budget", header: "Budget estimé", align: "right", render: (p) => <PriceDisplay variant="amount" amountFcfa={p.estimatedBudgetFCFA} className="whitespace-nowrap" /> },
-            { key: "date", header: "Déclaré le", render: (p) => <span className="whitespace-nowrap text-ink-600">{formatDate(p.createdAt) || "—"}</span> },
-            { key: "code", header: "Code", render: (p) => <span className="whitespace-nowrap text-[12.5px] text-ink-600">{p.id}</span>, hideOnMobile: true },
+            {
+              key: "need",
+              header: "Besoin",
+              render: (p) => <span className="line-clamp-2 max-w-xs text-ink-700">{p.clientNeed || "—"}</span>,
+              hideOnMobile: true,
+            },
+            {
+              key: "sector",
+              header: "Secteur",
+              render: (p) => (
+                <span className="text-ink-700">{[p.sector, p.city].filter(Boolean).join(" · ") || "—"}</span>
+              ),
+            },
+            {
+              key: "budget",
+              header: "Budget estimé",
+              align: "right",
+              render: (p) => (
+                <PriceDisplay variant="amount" amountFcfa={p.estimatedBudgetFCFA} className="whitespace-nowrap" />
+              ),
+            },
+            {
+              key: "date",
+              header: "Déclaré le",
+              render: (p) => <span className="whitespace-nowrap text-ink-600">{formatDate(p.createdAt) || "—"}</span>,
+            },
+            {
+              key: "code",
+              header: "Code",
+              render: (p) => <span className="whitespace-nowrap text-[12.5px] text-ink-600">{p.id}</span>,
+              hideOnMobile: true,
+            },
             {
               key: "status",
               header: "Étape",
@@ -115,11 +155,21 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ 
               align: "right",
               render: (p) => (
                 <div className="flex justify-end gap-1">
-                  <Button size="icon" variant="ghost" onClick={() => onEdit(p)} aria-label={`Modifier ${p.companyName}`}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => onEdit(p)}
+                    aria-label={`Modifier ${p.companyName}`}
+                  >
                     <Pencil className="h-4 w-4" />
                   </Button>
                   {!SIGNED_PROSPECT_STATUSES.includes(p.status) && (
-                    <Button size="icon" variant="ghost" onClick={() => onDelete(p)} aria-label={`Supprimer ${p.companyName}`}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => onDelete(p)}
+                      aria-label={`Supprimer ${p.companyName}`}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
@@ -130,9 +180,24 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({ 
           empty={
             <EmptyState
               icon={<Target className="h-5 w-5" />}
-              title={isLoading ? "Chargement…" : prospects.length ? "Aucun prospect ne correspond" : "Aucun prospect déclaré"}
-              text={isLoading ? undefined : prospects.length ? "Modifiez le filtre ou la recherche." : "Déclarez une entreprise intéressée par nos solutions pour la protéger à votre nom."}
-              action={!isLoading && !prospects.length && <Button size="sm" variant="secondary" onClick={onAddProspect} icon={<Plus className="h-4 w-4" />}>Déclarer un prospect</Button>}
+              title={
+                isLoading ? "Chargement…" : prospects.length ? "Aucun prospect ne correspond" : "Aucun prospect déclaré"
+              }
+              text={
+                isLoading
+                  ? undefined
+                  : prospects.length
+                    ? "Modifiez le filtre ou la recherche."
+                    : "Déclarez une entreprise intéressée par nos solutions pour la protéger à votre nom."
+              }
+              action={
+                !isLoading &&
+                !prospects.length && (
+                  <Button size="sm" variant="secondary" onClick={onAddProspect} icon={<Plus className="h-4 w-4" />}>
+                    Déclarer un prospect
+                  </Button>
+                )
+              }
             />
           }
         />

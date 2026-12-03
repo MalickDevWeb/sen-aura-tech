@@ -14,8 +14,16 @@ export interface WeeklyAppsPageProps {
 
 const PRINCIPLES = [
   { title: "Un sprint de 7 jours", text: "De l'idée au produit déployé en ligne, en une semaine.", Icon: Timer },
-  { title: "Un problème local", text: "Santé, commerce, agriculture, éducation : des besoins réels du terrain.", Icon: MapPin },
-  { title: "Formation par l'action", text: "Les apprenants de l'Academy livrent aux côtés de nos ingénieurs.", Icon: GraduationCap },
+  {
+    title: "Un problème local",
+    text: "Santé, commerce, agriculture, éducation : des besoins réels du terrain.",
+    Icon: MapPin,
+  },
+  {
+    title: "Formation par l'action",
+    text: "Les apprenants de l'Academy livrent aux côtés de nos ingénieurs.",
+    Icon: GraduationCap,
+  },
 ];
 
 const ALL = "__all";
@@ -35,8 +43,10 @@ export const WeeklyAppsPage: React.FC<WeeklyAppsPageProps> = ({ onNavigate, onOp
     () =>
       weekly?.enabled === false
         ? []
-        : (weekly?.items ?? []).filter((s) => s.active !== false && s.isPublished !== false).sort((a, b) => (b.weekNumber ?? 0) - (a.weekNumber ?? 0)),
-    [weekly]
+        : (weekly?.items ?? [])
+            .filter((s) => s.active !== false && s.isPublished !== false)
+            .sort((a, b) => (b.weekNumber ?? 0) - (a.weekNumber ?? 0)),
+    [weekly],
   );
 
   const [sector, setSector] = useState<string>(ALL);
@@ -58,9 +68,16 @@ export const WeeklyAppsPage: React.FC<WeeklyAppsPageProps> = ({ onNavigate, onOp
     <>
       <PageHero
         title="1 Semaine = 1 Application"
-        subtitle={weekly?.subtitle || "Chaque semaine, nos ingénieurs et les talents de l'Academy conçoivent, développent et livrent une solution opérationnelle."}
+        subtitle={
+          weekly?.subtitle ||
+          "Chaque semaine, nos ingénieurs et les talents de l'Academy conçoivent, développent et livrent une solution opérationnelle."
+        }
         image="/images/pages/banner-code.webp"
-        breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "À propos", tab: "a_propos" }, { label: "1 Semaine = 1 Application" }]}
+        breadcrumb={[
+          { label: "Accueil", tab: "home" },
+          { label: "À propos", tab: "a_propos" },
+          { label: "1 Semaine = 1 Application" },
+        ]}
         onNavigate={navigate}
       >
         <Button variant="secondary" size="lg" icon={<Rocket className="h-5 w-5" />} onClick={proposeProblem}>
@@ -84,7 +101,11 @@ export const WeeklyAppsPage: React.FC<WeeklyAppsPageProps> = ({ onNavigate, onOp
         </ul>
 
         <section aria-labelledby="weekly-solutions">
-          <SectionHeading align="left" title={<span id="weekly-solutions">Les solutions du programme</span>} subtitle="Une application par semaine, classées de la plus récente à la plus ancienne." />
+          <SectionHeading
+            align="left"
+            title={<span id="weekly-solutions">Les solutions du programme</span>}
+            subtitle="Une application par semaine, classées de la plus récente à la plus ancienne."
+          />
 
           {solutions.length === 0 ? (
             <div className="mt-6">

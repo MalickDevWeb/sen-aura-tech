@@ -128,9 +128,16 @@ export interface AmbassadorProspectConflictDTO {
 
 const OWNER = "e-ambassadeurs" as const;
 const E401: EndpointError = { status: 401, when: "Pas de session valide" };
-const E403_ADMIN: EndpointError = { status: 403, when: "Réservé à l'administration, ou jeton « Voir comme » (écriture)" };
-const E403_AMB: EndpointError = { status: 403, when: "Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture)" };
-const SCOPE = "Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session.";
+const E403_ADMIN: EndpointError = {
+  status: 403,
+  when: "Réservé à l'administration, ou jeton « Voir comme » (écriture)",
+};
+const E403_AMB: EndpointError = {
+  status: 403,
+  when: "Compte sans candidature d'ambassadeur VALIDE rattachée, ou jeton « Voir comme » (écriture)",
+};
+const SCOPE =
+  "Session + candidature VALIDE rattachée au compte (l'admin passe toujours). Le matricule est celui de la session.";
 
 export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
   {
@@ -143,9 +150,13 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     response: "{ application: AmbassadorApplicationDTO (status EN_ATTENTE, sans matricule), message }",
     errors: [
       { status: 400, when: "Champ invalide : corps { error, fieldErrors: { champ: message } }" },
-      { status: 409, when: "Une candidature EN_ATTENTE / VALIDE / SUSPENDU existe déjà pour ce téléphone ou cet email" },
+      {
+        status: 409,
+        when: "Une candidature EN_ATTENTE / VALIDE / SUSPENDU existe déjà pour ce téléphone ou cet email",
+      },
     ],
-    notes: "Route ouverte. Si une session est présente, la candidature est rattachée au compte (userId). status, ambassadorCode et userId du corps sont ignorés.",
+    notes:
+      "Route ouverte. Si une session est présente, la candidature est rattachée au compte (userId). status, ambassadorCode et userId du corps sont ignorés.",
     status: "done",
     owner: OWNER,
   },
@@ -154,7 +165,8 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/ambassadors/applications",
     auth: ["ADMIN"],
-    response: "{ applications: AmbassadorApplicationDTO[] } (plus récentes d'abord ; inclut validatedAt et le matricule des validées)",
+    response:
+      "{ applications: AmbassadorApplicationDTO[] } (plus récentes d'abord ; inclut validatedAt et le matricule des validées)",
     errors: [E401, E403_ADMIN],
     status: "done",
     owner: OWNER,
@@ -164,14 +176,21 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/ambassadors/applications/:id/status",
     auth: ["ADMIN"],
-    request: "applicationDecisionSchema : { status: 'VALIDE' | 'REFUSE' | 'COMPLEMENT_DEMANDE' | 'SUSPENDU', ambassadorCode? (A-Z 0-9 -, 4–24, majuscules), tier?: BRONZE|SILVER|GOLD|ELITE, commissionRatePercent? (entier 1–100), feedbackNotes? (≤1000 ; ≥5 obligatoire pour REFUSE / SUSPENDU) }",
+    request:
+      "applicationDecisionSchema : { status: 'VALIDE' | 'REFUSE' | 'COMPLEMENT_DEMANDE' | 'SUSPENDU', ambassadorCode? (A-Z 0-9 -, 4–24, majuscules), tier?: BRONZE|SILVER|GOLD|ELITE, commissionRatePercent? (entier 1–100), feedbackNotes? (≤1000 ; ≥5 obligatoire pour REFUSE / SUSPENDU) }",
     response: "{ application: AmbassadorApplicationDTO, message }",
     errors: [
-      { status: 400, when: "Statut inconnu, matricule mal formé (lettres, chiffres, tirets ; 4–24), taux hors 1–100, motif de refus/suspension manquant" },
+      {
+        status: 400,
+        when: "Statut inconnu, matricule mal formé (lettres, chiffres, tirets ; 4–24), taux hors 1–100, motif de refus/suspension manquant",
+      },
       E401,
       E403_ADMIN,
       { status: 404, when: "Candidature introuvable" },
-      { status: 409, when: "Matricule déjà attribué à un autre ambassadeur, ou transition interdite (ex. refuser un ambassadeur validé : utiliser SUSPENDU)" },
+      {
+        status: 409,
+        when: "Matricule déjà attribué à un autre ambassadeur, ou transition interdite (ex. refuser un ambassadeur validé : utiliser SUSPENDU)",
+      },
     ],
     notes:
       "VALIDE : attribue le matricule (fourni, sinon le suivant SAT-AMB-NNNN), le palier et le taux ; rattache le compte par téléphone puis email ; une réactivation (SUSPENDU → VALIDE) conserve le matricule. " +
@@ -185,7 +204,13 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     path: "/api/ambassadors/me",
     auth: "user",
     response: "{ ambassador: AmbassadorMeDTO }",
-    errors: [E401, { status: 404, when: "Pas (encore) ambassadeur validé : corps { error, applicationStatus: statut de la candidature | null }" }],
+    errors: [
+      E401,
+      {
+        status: 404,
+        when: "Pas (encore) ambassadeur validé : corps { error, applicationStatus: statut de la candidature | null }",
+      },
+    ],
     notes: "Lu par l'espace ambassadeur pour obtenir SON matricule (et construire son lien / QR code).",
     status: "done",
     owner: OWNER,
@@ -196,7 +221,8 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     path: "/api/ambassadors/directory",
     auth: "public",
     response: "{ ambassadors: AmbassadorPublicCardDTO[] } — ambassadeurs actifs (48 au plus), les plus anciens d'abord",
-    notes: "Page « Partenaires & écosystème » (section Nos ambassadeurs). Mêmes champs publics que la carte vérifiée : jamais téléphone ni e-mail.",
+    notes:
+      "Page « Partenaires & écosystème » (section Nos ambassadeurs). Mêmes champs publics que la carte vérifiée : jamais téléphone ni e-mail.",
     status: "done",
     owner: OWNER,
   },
@@ -206,7 +232,8 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     path: "/api/ambassadors/verify/:code",
     auth: "public",
     request: "matricule (matriculeSchema : A-Z 0-9 -, 4–24, insensible à la casse ; formulaire ambassadorVerifySchema)",
-    response: "{ ambassador: AmbassadorPublicCardDTO } — nom, initiales/photo, ville, matricule, actif ; jamais téléphone ni email",
+    response:
+      "{ ambassador: AmbassadorPublicCardDTO } — nom, initiales/photo, ville, matricule, actif ; jamais téléphone ni email",
     errors: [{ status: 404, when: "Aucun ambassadeur pour ce matricule (« Ambassadeur introuvable »)" }],
     notes:
       "Anti-fraude : ouvert par le QR code / lien `/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté). Matricule insensible à la casse. " +
@@ -248,7 +275,10 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
       { status: 400, when: "Champs invalides ; admin sans ambassadorCode valide" },
       E401,
       E403_AMB,
-      { status: 409, when: "Prospect déjà enregistré (même téléphone ou même entreprise) : corps AmbassadorProspectConflictDTO" },
+      {
+        status: 409,
+        when: "Prospect déjà enregistré (même téléphone ou même entreprise) : corps AmbassadorProspectConflictDTO",
+      },
     ],
     notes: `${SCOPE} Le prospect est horodaté et attribué au matricule de la session (identifiants du corps ignorés pour un ambassadeur).`,
     status: "done",
@@ -259,9 +289,16 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "PUT",
     path: "/api/ambassadors/prospects/:id",
     auth: "user",
-    request: "prospectUpdateSchema (prospectCreateSchema partiel). Modifiables : contactName, phone, email, sector, city, clientNeed, estimatedBudgetFCFA, notes (companyName : admin uniquement)",
+    request:
+      "prospectUpdateSchema (prospectCreateSchema partiel). Modifiables : contactName, phone, email, sector, city, clientNeed, estimatedBudgetFCFA, notes (companyName : admin uniquement)",
     response: "{ prospect: AmbassadorProspectDTO, message }",
-    errors: [E401, E403_AMB, { status: 403, when: "Prospect d'un autre ambassadeur" }, { status: 404, when: "Prospect introuvable" }, { status: 400, when: "Valeur invalide" }],
+    errors: [
+      E401,
+      E403_AMB,
+      { status: 403, when: "Prospect d'un autre ambassadeur" },
+      { status: 404, when: "Prospect introuvable" },
+      { status: 400, when: "Valeur invalide" },
+    ],
     notes: `${SCOPE} Statut, matricule et montants signés ne sont jamais modifiables par cette route.`,
     status: "done",
     owner: OWNER,
@@ -288,13 +325,17 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "PUT",
     path: "/api/ambassadors/prospects/:id/status",
     auth: "user",
-    request: "prospectStatusSchema : { status: NOUVEAU|CONTACTE|PROPOSITION_ENVOYEE|NEGOCIATION|PROJET_SIGNE|PAYE|PERDU, signedAmountFCFA? (entier ≥1), commissionRatePercent? (entier 1–100) } (montant/taux : admin, formulaire signDealSchema)",
+    request:
+      "prospectStatusSchema : { status: NOUVEAU|CONTACTE|PROPOSITION_ENVOYEE|NEGOCIATION|PROJET_SIGNE|PAYE|PERDU, signedAmountFCFA? (entier ≥1), commissionRatePercent? (entier 1–100) } (montant/taux : admin, formulaire signDealSchema)",
     response: "{ prospect: AmbassadorProspectDTO, commission?: AmbassadorCommissionDTO, message }",
     errors: [
       { status: 400, when: "Statut inconnu, montant/taux invalide" },
       E401,
       E403_AMB,
-      { status: 403, when: "Prospect d'un autre ambassadeur ; PROJET_SIGNE / PAYE demandé par un non-admin ; prospect déjà signé/payé modifié par un non-admin" },
+      {
+        status: 403,
+        when: "Prospect d'un autre ambassadeur ; PROJET_SIGNE / PAYE demandé par un non-admin ; prospect déjà signé/payé modifié par un non-admin",
+      },
       { status: 404, when: "Prospect introuvable" },
     ],
     notes:
@@ -308,7 +349,8 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/ambassadors/commissions/:ambassadorCode",
     auth: "user",
-    response: "{ commissions: AmbassadorCommissionDTO[], payouts: AmbassadorPayoutDTO[], summary: AmbassadorCommissionSummaryDTO }",
+    response:
+      "{ commissions: AmbassadorCommissionDTO[], payouts: AmbassadorPayoutDTO[], summary: AmbassadorCommissionSummaryDTO }",
     errors: [E401, E403_AMB, { status: 403, when: "Matricule de l'URL différent de celui de la session (non admin)" }],
     notes: `${SCOPE} Inclut l'historique de SES retraits.`,
     status: "done",
@@ -329,10 +371,14 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/ambassadors/payouts/request",
     auth: "user",
-    request: "payoutRequestSchema : { amountFCFA (entier 5 000–100 M), payoutMethod: 'WAVE' | 'ORANGE_MONEY' | 'VIREMENT', payoutPhone (numéro sénégalais pour WAVE/OM ; IBAN/RIB 10–40 lettres/chiffres pour VIREMENT) }",
+    request:
+      "payoutRequestSchema : { amountFCFA (entier 5 000–100 M), payoutMethod: 'WAVE' | 'ORANGE_MONEY' | 'VIREMENT', payoutPhone (numéro sénégalais pour WAVE/OM ; IBAN/RIB 10–40 lettres/chiffres pour VIREMENT) }",
     response: "{ payout: AmbassadorPayoutDTO (EN_ATTENTE), summary: AmbassadorCommissionSummaryDTO, message }",
     errors: [
-      { status: 400, when: "Montant invalide, inférieur à 5 000 FCFA ou SUPÉRIEUR au solde disponible ; moyen ou numéro invalide" },
+      {
+        status: 400,
+        when: "Montant invalide, inférieur à 5 000 FCFA ou SUPÉRIEUR au solde disponible ; moyen ou numéro invalide",
+      },
       E401,
       E403_AMB,
     ],
@@ -355,7 +401,8 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/ambassadors/payouts/:id/process",
     auth: ["ADMIN"],
-    request: "payoutProcessSchema : { decision?: 'PAYE' (défaut) | 'REJETE', transactionRef (obligatoire si PAYE : 4–60, lettres/chiffres . _ / -, unique), notes? (≤1000 ; ≥5 obligatoire si REJETE) }",
+    request:
+      "payoutProcessSchema : { decision?: 'PAYE' (défaut) | 'REJETE', transactionRef (obligatoire si PAYE : 4–60, lettres/chiffres . _ / -, unique), notes? (≤1000 ; ≥5 obligatoire si REJETE) }",
     response: "{ payout: AmbassadorPayoutDTO, message }",
     errors: [
       { status: 400, when: "Référence de transaction manquante (PAYE) ou motif manquant (REJETE)" },
@@ -364,7 +411,8 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
       { status: 404, when: "Demande de retrait introuvable" },
       { status: 409, when: "Demande déjà traitée, ou référence de transaction déjà utilisée pour un autre versement" },
     ],
-    notes: "La plateforme n'envoie pas l'argent : l'admin enregistre la référence du versement effectué. Un rejet libère le montant dans le solde. Journalisé.",
+    notes:
+      "La plateforme n'envoie pas l'argent : l'admin enregistre la référence du versement effectué. Un rejet libère le montant dans le solde. Journalisé.",
     status: "done",
     owner: OWNER,
   },

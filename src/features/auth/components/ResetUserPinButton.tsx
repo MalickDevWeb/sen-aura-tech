@@ -11,7 +11,13 @@ import { adminApi } from "@/services/api/endpoints/admin";
 import { validate } from "@/shared/validation";
 import { Button } from "@/shared/ui";
 
-export function ResetUserPinButton({ user, onUpdateUserPin }: { user: any; onUpdateUserPin?: (id: string, newPin: string) => void }) {
+export function ResetUserPinButton({
+  user,
+  onUpdateUserPin,
+}: {
+  user: any;
+  onUpdateUserPin?: (id: string, newPin: string) => void;
+}) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,7 +37,14 @@ export function ResetUserPinButton({ user, onUpdateUserPin }: { user: any; onUpd
       }
       const { account, newPin } = res.data;
       onUpdateUserPin?.(user?.id || account.id, newPin);
-      window.open(getWhatsAppLink(account.cleanPhone, generateResetPinWhatsAppMsg(account.fullName, account.cleanPhone, newPin, account.role)), "_blank", "noopener,noreferrer");
+      window.open(
+        getWhatsAppLink(
+          account.cleanPhone,
+          generateResetPinWhatsAppMsg(account.fullName, account.cleanPhone, newPin, account.role),
+        ),
+        "_blank",
+        "noopener,noreferrer",
+      );
     } finally {
       setIsProcessing(false);
     }

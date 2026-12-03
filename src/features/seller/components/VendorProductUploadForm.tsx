@@ -44,13 +44,20 @@ const CATEGORIES = [
 
 const specOf = (p: any, key: string) => (p?.specs && typeof p.specs[key] === "string" ? p.specs[key] : "");
 
-export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = ({ onProductCreated, onCancel, currency = "FCFA", product }) => {
+export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = ({
+  onProductCreated,
+  onCancel,
+  currency = "FCFA",
+  product,
+}) => {
   const editing = !!product?.id;
   const initialMedia = productMedia(product) || "";
 
   const [mediaType, setMediaType] = useState<"image" | "video">(product?.mediaType === "video" ? "video" : "image");
   const [mainMediaUrl, setMainMediaUrl] = useState(initialMedia);
-  const [gallery, setGallery] = useState<string[]>(Array.isArray(product?.galleryImages) ? product.galleryImages.slice(0, 3) : []);
+  const [gallery, setGallery] = useState<string[]>(
+    Array.isArray(product?.galleryImages) ? product.galleryImages.slice(0, 3) : [],
+  );
   const [title, setTitle] = useState<string>(product?.name || product?.title || "");
   const [category, setCategory] = useState<string>(product?.category || CATEGORIES[0]);
   const [brand, setBrand] = useState<string>(product?.brand || "");
@@ -60,13 +67,23 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
   const [warranty, setWarranty] = useState<string>(specOf(product, "Garantie"));
   const [delivery, setDelivery] = useState<string>(specOf(product, "Livraison"));
 
-  const [status, setStatus] = useState<"PUBLIE" | "BROUILLON">(product?.status === "BROUILLON" ? "BROUILLON" : "PUBLIE");
-  const { errors, submit, clearError, setServerErrors } = useValidatedForm(editing ? vendorProductUpdateSchema : vendorProductCreateSchema);
+  const [status, setStatus] = useState<"PUBLIE" | "BROUILLON">(
+    product?.status === "BROUILLON" ? "BROUILLON" : "PUBLIE",
+  );
+  const { errors, submit, clearError, setServerErrors } = useValidatedForm(
+    editing ? vendorProductUpdateSchema : vendorProductCreateSchema,
+  );
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [publish, setPublish] = useState<{ open: boolean; status: PublishStatus; error?: string }>({ open: false, status: "publishing" });
+  const [publish, setPublish] = useState<{ open: boolean; status: PublishStatus; error?: string }>({
+    open: false,
+    status: "publishing",
+  });
 
-  const categoryOptions = (CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]).map((c) => ({ value: c, label: c }));
+  const categoryOptions = (CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]).map((c) => ({
+    value: c,
+    label: c,
+  }));
 
   const reset = () => {
     setMainMediaUrl("");
@@ -134,7 +151,11 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
         <div className="min-w-0 space-y-5 xl:col-span-2">
-          <FormSection step={1} title="Informations produit" description="Ce que l'acheteur verra en premier dans la boutique.">
+          <FormSection
+            step={1}
+            title="Informations produit"
+            description="Ce que l'acheteur verra en premier dans la boutique."
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
                 className="sm:col-span-2"
@@ -149,7 +170,14 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
                 placeholder="Ex. Onduleur hybride 5,5 kVA"
                 error={errors.name}
               />
-              <Select label="Catégorie" name="category" value={category} onChange={(e) => setCategory(e.target.value)} options={categoryOptions} error={errors.category} />
+              <Select
+                label="Catégorie"
+                name="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                options={categoryOptions}
+                error={errors.category}
+              />
               <Input
                 label="Marque / fabricant"
                 name="brand"
@@ -199,15 +227,22 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
               folder="sen_aura_vendor_products"
               acceptedTypes={mediaType}
               maxSizeMB={mediaType === "video" ? 50 : 10}
-              label={mediaType === "video" ? "Glissez-déposez la vidéo de démonstration" : "Glissez-déposez la photo principale"}
+              label={
+                mediaType === "video"
+                  ? "Glissez-déposez la vidéo de démonstration"
+                  : "Glissez-déposez la photo principale"
+              }
             />
             {errors.mainMediaUrl && <p className="mt-2 text-[12.5px] text-danger-500">{errors.mainMediaUrl}</p>}
             {Object.entries(errors).find(([k, m]) => k.startsWith("galleryImages") && m) && (
-              <p className="mt-2 text-[12.5px] text-danger-500">{Object.entries(errors).find(([k, m]) => k.startsWith("galleryImages") && m)![1]}</p>
+              <p className="mt-2 text-[12.5px] text-danger-500">
+                {Object.entries(errors).find(([k, m]) => k.startsWith("galleryImages") && m)![1]}
+              </p>
             )}
 
             <p className="mb-2 mt-5 text-[13px] font-semibold text-navy-900">
-              Photos complémentaires <span className="font-normal text-ink-500">({gallery.filter(Boolean).length}/3)</span>
+              Photos complémentaires{" "}
+              <span className="font-normal text-ink-500">({gallery.filter(Boolean).length}/3)</span>
             </p>
             <div className="grid max-w-md grid-cols-3 gap-3">
               {[0, 1, 2].map((i) => (
@@ -264,10 +299,26 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
                 }}
                 error={errors.stock}
               />
-              <Input label="Garantie" name="specs.Garantie" value={warranty} onChange={(e) => setWarranty(e.target.value)} placeholder="Ex. 12 mois constructeur" error={errors["specs.Garantie"]} />
-              <Input label="Livraison" name="specs.Livraison" value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="Ex. 24 à 48 h à Dakar" error={errors["specs.Livraison"]} />
+              <Input
+                label="Garantie"
+                name="specs.Garantie"
+                value={warranty}
+                onChange={(e) => setWarranty(e.target.value)}
+                placeholder="Ex. 12 mois constructeur"
+                error={errors["specs.Garantie"]}
+              />
+              <Input
+                label="Livraison"
+                name="specs.Livraison"
+                value={delivery}
+                onChange={(e) => setDelivery(e.target.value)}
+                placeholder="Ex. 24 à 48 h à Dakar"
+                error={errors["specs.Livraison"]}
+              />
               {product?.status === "SUSPENDU" ? (
-                <p className="text-[13px] text-danger-500 sm:col-span-2">Produit suspendu par SEN AURA TECH : contactez l'équipe pour le réactiver.</p>
+                <p className="text-[13px] text-danger-500 sm:col-span-2">
+                  Produit suspendu par SEN AURA TECH : contactez l'équipe pour le réactiver.
+                </p>
               ) : (
                 <Select
                   label="Visibilité"
@@ -314,10 +365,20 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
               <p className="text-[15px] font-bold leading-snug text-navy-900">{title || "Nom du produit"}</p>
               {brand && <p className="text-[12.5px] text-ink-600">{brand}</p>}
               <div className="flex items-center justify-between gap-2 pt-1">
-                <span className="text-[17px] font-extrabold text-navy-900">{previewPrice > 0 ? formatCurrency(previewPrice, currency) : "—"}</span>
-                <Badge tone={Number(stock) > 0 ? "success" : "danger"}>{Number(stock) > 0 ? `${stock} en stock` : "Rupture"}</Badge>
+                <span className="text-[17px] font-extrabold text-navy-900">
+                  {previewPrice > 0 ? formatCurrency(previewPrice, currency) : "—"}
+                </span>
+                <Badge tone={Number(stock) > 0 ? "success" : "danger"}>
+                  {Number(stock) > 0 ? `${stock} en stock` : "Rupture"}
+                </Badge>
               </div>
-              {(warranty || delivery) && <p className="text-[12.5px] text-ink-600">{[warranty && `Garantie ${warranty}`, delivery && `Livraison ${delivery}`].filter(Boolean).join(" · ")}</p>}
+              {(warranty || delivery) && (
+                <p className="text-[12.5px] text-ink-600">
+                  {[warranty && `Garantie ${warranty}`, delivery && `Livraison ${delivery}`]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
             </div>
           </Card>
         </aside>
@@ -330,7 +391,11 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
           </Button>
         )}
         <Button type="submit" variant="secondary" loading={saving} icon={<Send className="h-4 w-4" />}>
-          {editing ? "Enregistrer les modifications" : status === "BROUILLON" ? "Enregistrer le brouillon" : "Publier le produit"}
+          {editing
+            ? "Enregistrer les modifications"
+            : status === "BROUILLON"
+              ? "Enregistrer le brouillon"
+              : "Publier le produit"}
         </Button>
       </div>
 
@@ -344,7 +409,14 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
             setPublish({ open: false, status: "publishing" });
             if (done) reset();
           }}
-          productData={{ title: title.trim() || "Nouveau produit", category, priceFCFA: Number(price), mainMediaUrl, mediaType, type: "product" }}
+          productData={{
+            title: title.trim() || "Nouveau produit",
+            category,
+            priceFCFA: Number(price),
+            mainMediaUrl,
+            mediaType,
+            type: "product",
+          }}
           viewLabel="Voir mes produits"
           onViewProduct={() => {
             setPublish({ open: false, status: "publishing" });

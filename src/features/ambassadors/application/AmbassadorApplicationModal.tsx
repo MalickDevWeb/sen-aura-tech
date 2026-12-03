@@ -30,17 +30,29 @@ const StepIndicator: React.FC<{ step: number }> = ({ step }) => (
       const done = n < step;
       const current = n === step;
       return (
-        <li key={label} aria-current={current ? "step" : undefined} className="flex flex-col items-center gap-1.5 text-center">
+        <li
+          key={label}
+          aria-current={current ? "step" : undefined}
+          className="flex flex-col items-center gap-1.5 text-center"
+        >
           <span className="flex w-full items-center">
-            <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : done || current ? "bg-navy-900" : "bg-ink-200"}`} />
+            <span
+              className={`h-0.5 flex-1 ${i === 0 ? "invisible" : done || current ? "bg-navy-900" : "bg-ink-200"}`}
+            />
             <span
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
-                done ? "bg-navy-900 text-on-strong" : current ? "bg-gold-500 text-navy-950 ring-4 ring-gold-100" : "bg-ink-100 text-ink-500"
+                done
+                  ? "bg-navy-900 text-on-strong"
+                  : current
+                    ? "bg-gold-500 text-navy-950 ring-4 ring-gold-100"
+                    : "bg-ink-100 text-ink-500"
               }`}
             >
               {done ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> : n}
             </span>
-            <span className={`h-0.5 flex-1 ${i === APPLICATION_STEPS.length - 1 ? "invisible" : done ? "bg-navy-900" : "bg-ink-200"}`} />
+            <span
+              className={`h-0.5 flex-1 ${i === APPLICATION_STEPS.length - 1 ? "invisible" : done ? "bg-navy-900" : "bg-ink-200"}`}
+            />
           </span>
           <span className={`text-[12px] ${current ? "font-bold text-navy-900" : "font-medium text-ink-500"}`}>
             {label}
@@ -53,12 +65,29 @@ const StepIndicator: React.FC<{ step: number }> = ({ step }) => (
 );
 
 /** Candidature au Programme Ambassadeurs : assistant en 4 étapes dans la fenêtre partagée. */
-export const AmbassadorApplicationModal: React.FC<AmbassadorApplicationModalProps> = ({ isOpen, onClose, onSuccess }) => {
+export const AmbassadorApplicationModal: React.FC<AmbassadorApplicationModalProps> = ({
+  isOpen,
+  onClose,
+  onSuccess,
+}) => {
   const formId = useId();
   const {
-    step, goNext, goBack, isSubmitting, submittedApp, submitError,
-    formData, update, errors, skillInput, setSkillInput,
-    handleDomainToggle, handleAddSkill, handleRemoveSkill, handleSubmit, reset,
+    step,
+    goNext,
+    goBack,
+    isSubmitting,
+    submittedApp,
+    submitError,
+    formData,
+    update,
+    errors,
+    skillInput,
+    setSkillInput,
+    handleDomainToggle,
+    handleAddSkill,
+    handleRemoveSkill,
+    handleSubmit,
+    reset,
   } = useAmbassadorApplication(onSuccess);
 
   const close = () => {
@@ -71,7 +100,17 @@ export const AmbassadorApplicationModal: React.FC<AmbassadorApplicationModalProp
 
   if (submittedApp) {
     return (
-      <Dialog open={isOpen} onClose={close} size="md" title="Candidature envoyée" footer={<Button onClick={close} data-autofocus>Fermer</Button>}>
+      <Dialog
+        open={isOpen}
+        onClose={close}
+        size="md"
+        title="Candidature envoyée"
+        footer={
+          <Button onClick={close} data-autofocus>
+            Fermer
+          </Button>
+        }
+      >
         <ApplicationSuccess submittedApp={submittedApp} />
       </Dialog>
     );
@@ -92,7 +131,13 @@ export const AmbassadorApplicationModal: React.FC<AmbassadorApplicationModalProp
             </Button>
           )}
           {isLast ? (
-            <Button type="submit" form={formId} variant="secondary" loading={isSubmitting} icon={<Send className="h-4 w-4" />}>
+            <Button
+              type="submit"
+              form={formId}
+              variant="secondary"
+              loading={isSubmitting}
+              icon={<Send className="h-4 w-4" />}
+            >
               Envoyer ma candidature
             </Button>
           ) : (
@@ -106,7 +151,10 @@ export const AmbassadorApplicationModal: React.FC<AmbassadorApplicationModalProp
       <StepIndicator step={step} />
 
       {submitError && (
-        <p role="alert" className="mt-5 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900">
+        <p
+          role="alert"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />
           {submitError}
         </p>

@@ -29,7 +29,9 @@ function keepToken<T extends { token?: string } | null>(res: ApiResult<T>): ApiR
 export const authApi = {
   /** Connexion téléphone + PIN. 404 = numéro sans compte, 401 = PIN faux, 403 = bloqué. */
   async verifyPin(phone: string, pin: string) {
-    return keepToken(await request<{ account: AccountDTO; token: string }>("POST", "/api/auth/verify-pin", { body: { phone, pin } }));
+    return keepToken(
+      await request<{ account: AccountDTO; token: string }>("POST", "/api/auth/verify-pin", { body: { phone, pin } }),
+    );
   },
 
   /** Restaure la session (cookie httpOnly / « cookie » simulé) après un rechargement. */
@@ -65,7 +67,7 @@ export const authApi = {
           },
           pin: input.pin,
         },
-      })
+      }),
     );
   },
 };

@@ -20,7 +20,11 @@ const ICONS: Record<SpaceType, React.ComponentType<{ className?: string }>> = {
   PARTENAIRE: Handshake,
 };
 
-const SpaceCard: React.FC<{ space: SpaceEntryDTO; busy: boolean; onOpen: (userId: string, name: string) => void }> = ({ space, busy, onOpen }) => {
+const SpaceCard: React.FC<{ space: SpaceEntryDTO; busy: boolean; onOpen: (userId: string, name: string) => void }> = ({
+  space,
+  busy,
+  onOpen,
+}) => {
   const [selected, setSelected] = useState(space.candidates[0]?.userId ?? "");
   const current = space.candidates.find((c) => c.userId === selected) ?? space.candidates[0];
   const Icon = ICONS[space.type];
@@ -39,7 +43,9 @@ const SpaceCard: React.FC<{ space: SpaceEntryDTO; busy: boolean; onOpen: (userId
       </div>
 
       {space.candidates.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-ink-50 px-4 py-3 text-[13px] text-ink-600">Aucun compte actif de ce type pour le moment.</p>
+        <p className="mt-4 rounded-xl bg-ink-50 px-4 py-3 text-[13px] text-ink-600">
+          Aucun compte actif de ce type pour le moment.
+        </p>
       ) : (
         <div className="mt-4 flex flex-1 flex-col gap-3">
           <div>
@@ -71,7 +77,13 @@ const SpaceCard: React.FC<{ space: SpaceEntryDTO; busy: boolean; onOpen: (userId
             </div>
           )}
           <div className="mt-auto pt-1">
-            <Button fullWidth icon={<Eye className="h-4 w-4" />} loading={busy} disabled={!current} onClick={() => current && onOpen(current.userId, current.fullName)}>
+            <Button
+              fullWidth
+              icon={<Eye className="h-4 w-4" />}
+              loading={busy}
+              disabled={!current}
+              onClick={() => current && onOpen(current.userId, current.fullName)}
+            >
               Ouvrir l'espace {space.label}
             </Button>
           </div>
@@ -105,8 +117,9 @@ export const AdminSpacesTab: React.FC<AdminDashboardProps> = () => {
             <div>
               <h2 className="text-[17px] font-extrabold text-navy-900">Parcourir les espaces</h2>
               <p className="mt-0.5 max-w-2xl text-[13.5px] text-ink-600">
-                Ouvrez chaque espace tel que son titulaire le voit, avec ses vraies données. La consultation est en lecture seule
-                (aucune modification possible), limitée à 15 minutes et enregistrée dans le journal d'audit. « Quitter » vous ramène ici.
+                Ouvrez chaque espace tel que son titulaire le voit, avec ses vraies données. La consultation est en
+                lecture seule (aucune modification possible), limitée à 15 minutes et enregistrée dans le journal
+                d'audit. « Quitter » vous ramène ici.
               </p>
             </div>
           </div>
@@ -131,7 +144,14 @@ export const AdminSpacesTab: React.FC<AdminDashboardProps> = () => {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {loading && !spaces.length
             ? Array.from({ length: 6 }, (_, i) => <Card key={i} padding="lg" className="h-[220px] animate-pulse" />)
-            : spaces.map((s) => <SpaceCard key={s.type} space={s} busy={!!opening && s.candidates.some((c) => c.userId === opening)} onOpen={open} />)}
+            : spaces.map((s) => (
+                <SpaceCard
+                  key={s.type}
+                  space={s}
+                  busy={!!opening && s.candidates.some((c) => c.userId === opening)}
+                  onOpen={open}
+                />
+              ))}
         </div>
       )}
     </div>

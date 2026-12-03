@@ -18,7 +18,12 @@ interface AmbassadorWithdrawModalProps {
  * Demande de retrait (POST /api/ambassadors/payouts/request), plafonnée au solde disponible (contrôlé aussi par le serveur).
  * Le versement est fait ensuite par l'équipe financière, qui enregistre sa référence.
  */
-export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = ({ open, availableFCFA, onClose, onSuccess }) => {
+export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = ({
+  open,
+  availableFCFA,
+  onClose,
+  onSuccess,
+}) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const initialPhone = store.currentUser.phone && store.currentUser.phone !== "+221" ? store.currentUser.phone : "";
@@ -43,7 +48,9 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
     setError(null);
     const n = Number(amount);
     if (Number.isFinite(n) && n > availableFCFA) {
-      setServerErrors({ amountFCFA: `Montant supérieur à votre solde disponible (${availableFCFA.toLocaleString("fr-FR")} FCFA).` });
+      setServerErrors({
+        amountFCFA: `Montant supérieur à votre solde disponible (${availableFCFA.toLocaleString("fr-FR")} FCFA).`,
+      });
       return;
     }
     await submit(
@@ -54,9 +61,13 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
         setLoading(false);
         if (res.ok) return onSuccess(res.data?.message || "Demande de retrait enregistrée.");
         if (res.data?.fieldErrors) setServerErrors(res.data.fieldErrors);
-        setError(res.status === 0 ? "Connexion au serveur impossible. Réessayez dans un instant." : res.error || "La demande de retrait n'a pas pu être enregistrée.");
+        setError(
+          res.status === 0
+            ? "Connexion au serveur impossible. Réessayez dans un instant."
+            : res.error || "La demande de retrait n'a pas pu être enregistrée.",
+        );
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -72,7 +83,14 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button type="submit" form={formId} variant="secondary" loading={loading} disabled={tooLow} icon={<Wallet className="h-4 w-4" />}>
+          <Button
+            type="submit"
+            form={formId}
+            variant="secondary"
+            loading={loading}
+            disabled={tooLow}
+            icon={<Wallet className="h-4 w-4" />}
+          >
             Envoyer la demande
           </Button>
         </>
@@ -82,9 +100,16 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
         <span className="text-[14px] text-ink-600">Solde disponible</span>
         <PriceDisplay variant="amount" amountFcfa={availableFCFA} className="text-[18px]" />
       </div>
-      {tooLow && <p className="mt-3 text-[13px] text-ink-600">Le retrait minimum est de {MIN_PAYOUT_FCFA.toLocaleString("fr-FR")} FCFA.</p>}
+      {tooLow && (
+        <p className="mt-3 text-[13px] text-ink-600">
+          Le retrait minimum est de {MIN_PAYOUT_FCFA.toLocaleString("fr-FR")} FCFA.
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900">
+        <p
+          role="alert"
+          className="mt-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />
           {error}
         </p>

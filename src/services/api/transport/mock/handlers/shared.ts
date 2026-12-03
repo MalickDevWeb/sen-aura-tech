@@ -37,10 +37,16 @@ export function siteCommission(db: MockDbData, key: string, fallback: number): n
  */
 export function registrationsOpen(db: MockDbData, kind: "CLIENT" | "PRO" | "FORMATEUR" | "AMBASSADOR"): boolean {
   const sec = (db.config?.site as { security?: Record<string, unknown> } | null)?.security;
-  const key = { CLIENT: "allowClientRegistrations", PRO: "allowProRegistrations", FORMATEUR: "allowFormateurRegistrations", AMBASSADOR: "allowAmbassadorRegistrations" }[kind];
+  const key = {
+    CLIENT: "allowClientRegistrations",
+    PRO: "allowProRegistrations",
+    FORMATEUR: "allowFormateurRegistrations",
+    AMBASSADOR: "allowAmbassadorRegistrations",
+  }[kind];
   return sec?.[key] !== false;
 }
-export const REGISTRATIONS_CLOSED = "Les inscriptions sont momentanément fermées. Réessayez plus tard ou contactez SEN AURA TECH.";
+export const REGISTRATIONS_CLOSED =
+  "Les inscriptions sont momentanément fermées. Réessayez plus tard ou contactez SEN AURA TECH.";
 
 /** Retrait minimum commun (ambassadeurs, prestataires, formateurs). */
 export const minWithdrawal = (db: MockDbData) => siteCommission(db, "minWithdrawalAmountFCFA", 5000);

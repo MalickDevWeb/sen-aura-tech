@@ -26,7 +26,15 @@ interface AuthLoginFormProps {
   error: string;
 }
 
-export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({ onSuccess, onClose, switchToRegister, onCreateAccount, setError, error, initialPhone }) => {
+export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({
+  onSuccess,
+  onClose,
+  switchToRegister,
+  onCreateAccount,
+  setError,
+  error,
+  initialPhone,
+}) => {
   const [phone, setPhone] = useState(initialPhone ?? "");
   const [pin, setPin] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -93,7 +101,18 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({ onSuccess, onClose
 
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
 
-      store.loginWithPhone(phone, cleanName, finalRole, account.region || "Dakar", pin, account.proStatus, account.trialExpiresAt, account.proApproved, account.id, account.email);
+      store.loginWithPhone(
+        phone,
+        cleanName,
+        finalRole,
+        account.region || "Dakar",
+        pin,
+        account.proStatus,
+        account.trialExpiresAt,
+        account.proApproved,
+        account.id,
+        account.email,
+      );
 
       setIsSubmitting(false);
       if (onSuccess) onSuccess();
@@ -106,87 +125,93 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({ onSuccess, onClose
 
   return (
     <>
-    <form onSubmit={handleSubmit} noValidate autoComplete="off" className="flex flex-col gap-5" aria-label="Connexion par téléphone">
-      {/* Méthode de connexion : téléphone uniquement (pas de connexion e-mail côté API) */}
-      <div className="flex border-b border-ink-200">
-        <span className="relative inline-flex items-center gap-2 px-1 pb-3 text-[14px] font-semibold text-navy-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full after:bg-gold-500">
-          <Smartphone className="h-4 w-4" aria-hidden="true" />
-          Téléphone
-        </span>
-      </div>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        autoComplete="off"
+        className="flex flex-col gap-5"
+        aria-label="Connexion par téléphone"
+      >
+        {/* Méthode de connexion : téléphone uniquement (pas de connexion e-mail côté API) */}
+        <div className="flex border-b border-ink-200">
+          <span className="relative inline-flex items-center gap-2 px-1 pb-3 text-[14px] font-semibold text-navy-900 after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full after:bg-gold-500">
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            Téléphone
+          </span>
+        </div>
 
-      <AuthErrorAlert error={error} fieldErrors={fieldErrors} />
+        <AuthErrorAlert error={error} fieldErrors={fieldErrors} />
 
-      <PhoneInput
-        name="phone"
-        ref={phoneRef}
-        label="Téléphone"
-        required
-        value={phone}
-        maxLength={12}
-        error={fieldErrors.phone || undefined}
-        hint={<PhoneHint digits={cleanDigits.length} carrier={carrierInfo} />}
-        onChange={(e) => {
-          const rawDigits = sanitizeSenegalPhoneInput(e.target.value);
-          setPhone(formatSenegalPhone(rawDigits));
-          if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: "" }));
-          if (error) setError("");
-        }}
-        className="[&_div:has(>input[aria-invalid=true])]:border-danger-500"
-      />
-
-      <div>
-        <PinInput
-          name="pin"
-          ref={pinRef}
-          label="Code PIN"
+        <PhoneInput
+          name="phone"
+          ref={phoneRef}
+          label="Téléphone"
           required
-          value={pin}
-          maxLength={4}
-          error={fieldErrors.pin || undefined}
+          value={phone}
+          maxLength={12}
+          error={fieldErrors.phone || undefined}
+          hint={<PhoneHint digits={cleanDigits.length} carrier={carrierInfo} />}
           onChange={(e) => {
-            setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
-            if (fieldErrors.pin) setFieldErrors((prev) => ({ ...prev, pin: "" }));
+            const rawDigits = sanitizeSenegalPhoneInput(e.target.value);
+            setPhone(formatSenegalPhone(rawDigits));
+            if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: "" }));
             if (error) setError("");
           }}
           className="[&_div:has(>input[aria-invalid=true])]:border-danger-500"
         />
-        <div className="mt-2 flex justify-end">
-          <button type="button" onClick={handleForgotPin} className={authLinkClass}>
-            Code PIN oublié ?
-          </button>
+
+        <div>
+          <PinInput
+            name="pin"
+            ref={pinRef}
+            label="Code PIN"
+            required
+            value={pin}
+            maxLength={4}
+            error={fieldErrors.pin || undefined}
+            onChange={(e) => {
+              setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+              if (fieldErrors.pin) setFieldErrors((prev) => ({ ...prev, pin: "" }));
+              if (error) setError("");
+            }}
+            className="[&_div:has(>input[aria-invalid=true])]:border-danger-500"
+          />
+          <div className="mt-2 flex justify-end">
+            <button type="button" onClick={handleForgotPin} className={authLinkClass}>
+              Code PIN oublié ?
+            </button>
+          </div>
         </div>
-      </div>
 
-      <Button id="btn-auth-submit" type="submit" variant="secondary" size="lg" fullWidth loading={isSubmitting}>
-        {isSubmitting ? "Vérification en cours…" : "Se connecter"}
-      </Button>
+        <Button id="btn-auth-submit" type="submit" variant="secondary" size="lg" fullWidth loading={isSubmitting}>
+          {isSubmitting ? "Vérification en cours…" : "Se connecter"}
+        </Button>
 
-      {onCreateAccount && (
-        <p className="text-center text-[14px] text-ink-600">
-          Pas encore de compte ?{" "}
-          <button type="button" onClick={() => onCreateAccount?.(phone)} className={authLinkClass}>
-            Créer un compte
-          </button>
+        {onCreateAccount && (
+          <p className="text-center text-[14px] text-ink-600">
+            Pas encore de compte ?{" "}
+            <button type="button" onClick={() => onCreateAccount?.(phone)} className={authLinkClass}>
+              Créer un compte
+            </button>
+          </p>
+        )}
+
+        <p className="text-balance text-center text-[12px] text-ink-500">
+          <Lock className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-gold-600" aria-hidden="true" />
+          Accès protégé par code PIN • Chiffrement SHA-256
         </p>
+      </form>
+      {IS_MOCK_API && (
+        <DemoAccountsPanel
+          disabled={isSubmitting}
+          onPick={(account) => {
+            const formatted = formatSenegalPhone(account.phone);
+            setPhone(formatted);
+            setPin(account.pin);
+            void submitCredentials(formatted, account.pin);
+          }}
+        />
       )}
-
-      <p className="text-balance text-center text-[12px] text-ink-500">
-        <Lock className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-gold-600" aria-hidden="true" />
-        Accès protégé par code PIN • Chiffrement SHA-256
-      </p>
-    </form>
-    {IS_MOCK_API && (
-      <DemoAccountsPanel
-        disabled={isSubmitting}
-        onPick={(account) => {
-          const formatted = formatSenegalPhone(account.phone);
-          setPhone(formatted);
-          setPin(account.pin);
-          void submitCredentials(formatted, account.pin);
-        }}
-      />
-    )}
     </>
   );
 };

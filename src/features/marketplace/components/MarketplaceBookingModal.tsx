@@ -89,7 +89,8 @@ export const MarketplaceBookingModal: React.FC<MarketplaceBookingModalProps> = (
 
         {!loggedIn && (
           <Notice tone="info">
-            Connectez-vous (ou créez votre compte client) pour envoyer la demande : vous la suivrez ensuite dans votre espace.
+            Connectez-vous (ou créez votre compte client) pour envoyer la demande : vous la suivrez ensuite dans votre
+            espace.
           </Notice>
         )}
 
@@ -149,7 +150,10 @@ export const MarketplaceBookingModal: React.FC<MarketplaceBookingModalProps> = (
 
         <div className="flex items-center justify-between rounded-2xl border border-ink-100 px-4 py-3">
           <span className="text-[13.5px] text-ink-600">Tarif indicatif (2 h)</span>
-          <PriceDisplay amountFcfa={activePro.hourlyRateFCFA ? activePro.hourlyRateFCFA * 2 : null} className="text-[16px]" />
+          <PriceDisplay
+            amountFcfa={activePro.hourlyRateFCFA ? activePro.hourlyRateFCFA * 2 : null}
+            className="text-[16px]"
+          />
         </div>
 
         {(error || errors.proId) && <Notice tone="error">{error || errors.proId}</Notice>}

@@ -17,14 +17,19 @@ export const useClientDashboard = () => {
       data.orders.map((o) => ({
         id: invoiceNumberForOrder(o),
         transactionRef: o.id,
-        title: `Commande Boutique - ${o.items?.map((it) => it.product?.name).filter(Boolean).join(", ") || "Boutique SEN AURA TECH"}`,
+        title: `Commande Boutique - ${
+          o.items
+            ?.map((it) => it.product?.name)
+            .filter(Boolean)
+            .join(", ") || "Boutique SEN AURA TECH"
+        }`,
         amountFCFA: o.totalFCFA,
         paymentMethod: o.paymentMethod ? o.paymentMethod.toUpperCase() : "",
         date: o.createdAt,
         status: o.paymentStatus,
         order: o,
       })),
-    [data.orders]
+    [data.orders],
   );
 
   /** Ambassadeur validé : bascule dans son espace. Sinon : page du programme (simulateur + candidature). */

@@ -25,7 +25,10 @@ export const productMedia = (p: any): string | undefined => p?.mainMediaUrl || p
 export const orderItemsLabel = (o: any): string => {
   if (Array.isArray(o?.items) && o.items.length) {
     return o.items
-      .map((it: any) => `${it?.quantity && it.quantity > 1 ? `${it.quantity} × ` : ""}${it?.product?.name || it?.name || it?.title || "Article"}`)
+      .map(
+        (it: any) =>
+          `${it?.quantity && it.quantity > 1 ? `${it.quantity} × ` : ""}${it?.product?.name || it?.name || it?.title || "Article"}`,
+      )
       .join(", ");
   }
   return o?.item || "—";
@@ -97,7 +100,8 @@ export function useVendorSpace() {
       // Le serveur renvoie la vue vendeur à jour (statut, possibilité de modification…).
       setOrders((prev) => prev.map((x) => (x.id === id ? r.data!.order : x)));
       // Une annulation restitue le stock : on relit le catalogue.
-      if (status === "ANNULEE") vendorApi.listProducts().then((p) => p.ok && p.data?.products && setProducts(p.data.products));
+      if (status === "ANNULEE")
+        vendorApi.listProducts().then((p) => p.ok && p.data?.products && setProducts(p.data.products));
     }
     return { ok: r.ok, error: r.error || undefined };
   }, []);

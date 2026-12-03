@@ -6,7 +6,11 @@
 import React, { useState } from "react";
 import { Ban, Boxes, CheckCircle2, Package, PackageCheck, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { shopApi } from "@/services/api/endpoints/shop";
-import { adminOrderUpdateSchema, adminProductCreateSchema, adminProductUpdateSchema } from "@/services/api/contract/domains/shop.schemas";
+import {
+  adminOrderUpdateSchema,
+  adminProductCreateSchema,
+  adminProductUpdateSchema,
+} from "@/services/api/contract/domains/shop.schemas";
 import type { AdminOrderUpdateDTO } from "@/services/api/contract/domains/shop.types";
 import { validate } from "@/shared/validation";
 import { formatCurrency } from "@/config/constants";
@@ -30,12 +34,26 @@ const PRODUCT_FIELDS: AdminField[] = [
 
 const STOCK_FIELDS: AdminField[] = [{ name: "stock", label: "Nouveau stock", type: "number", required: true, min: 0 }];
 
-const PAYMENT_LABELS: Record<string, string> = { wave: "Wave", orange_money: "Orange Money", free_money: "Free Money", card: "Carte" };
+const PAYMENT_LABELS: Record<string, string> = {
+  wave: "Wave",
+  orange_money: "Orange Money",
+  free_money: "Free Money",
+  card: "Carte",
+};
 
 /** Une action de statut n'est proposée que si le cycle du domaine Commerce la permet (même règle que le serveur). */
-const canMoveTo = (o: { status?: string }, next: OrderStatus) => checkOrderStatusChange((o.status || "EN_ATTENTE") as OrderStatus, next) === null;
+const canMoveTo = (o: { status?: string }, next: OrderStatus) =>
+  checkOrderStatusChange((o.status || "EN_ATTENTE") as OrderStatus, next) === null;
 
-export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = [], setAdminProducts, productSearch = "", setProductSearch, adminOrders = [], setAdminOrders, currency }) => {
+export const AdminShopTab: React.FC<AdminDashboardProps> = ({
+  adminProducts = [],
+  setAdminProducts,
+  productSearch = "",
+  setProductSearch,
+  adminOrders = [],
+  setAdminOrders,
+  currency,
+}) => {
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
@@ -44,7 +62,8 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
 
   const createProduct = async (_v: Record<string, string>, data: any) => {
     const res = await shopApi.adminCreateProduct(data);
-    if (!res.ok || !res.data?.product) return { error: `Produit non enregistré : ${res.error}`, fieldErrors: (res.data as any)?.fieldErrors };
+    if (!res.ok || !res.data?.product)
+      return { error: `Produit non enregistré : ${res.error}`, fieldErrors: (res.data as any)?.fieldErrors };
     setProducts([res.data.product, ...adminProducts]);
     notify("success", `Produit « ${res.data.product.name} » ajouté au catalogue.`);
   };
@@ -90,7 +109,11 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
         <span className="flex min-w-0 items-center gap-3">
           {p.image || p.mainMediaUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image || p.mainMediaUrl} alt="" className="h-11 w-11 shrink-0 rounded-xl border border-ink-100 object-cover" />
+            <img
+              src={p.image || p.mainMediaUrl}
+              alt=""
+              className="h-11 w-11 shrink-0 rounded-xl border border-ink-100 object-cover"
+            />
           ) : (
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-50 text-ink-500">
               <Package className="h-5 w-5" />
@@ -104,11 +127,17 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
       ),
     },
     { key: "category", header: "Catégorie", render: (p) => p.category || "—" },
-    { key: "price", header: "Prix", className: "whitespace-nowrap", render: (p) => formatCurrency(Number(p.priceFCFA) || 0, currency) },
+    {
+      key: "price",
+      header: "Prix",
+      className: "whitespace-nowrap",
+      render: (p) => formatCurrency(Number(p.priceFCFA) || 0, currency),
+    },
     {
       key: "stock",
       header: "Stock",
-      render: (p) => (Number(p.stock) > 0 ? <span className="font-semibold">{p.stock}</span> : <Badge tone="danger">Rupture</Badge>),
+      render: (p) =>
+        Number(p.stock) > 0 ? <span className="font-semibold">{p.stock}</span> : <Badge tone="danger">Rupture</Badge>,
     },
   ];
 
@@ -126,15 +155,30 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
     },
     { key: "date", header: "Date", className: "whitespace-nowrap", render: (o) => formatDate(o.createdAt) || "—" },
     { key: "payment", header: "Paiement", render: (o) => PAYMENT_LABELS[o.paymentMethod] ?? o.paymentMethod ?? "—" },
-    { key: "address", header: "Livraison", render: (o) => <span className="line-clamp-2">{[o.shippingAddress, o.region].filter(Boolean).join(", ") || "—"}</span> },
-    { key: "total", header: "Total", className: "whitespace-nowrap", render: (o) => <span className="font-semibold">{formatCurrency(Number(o.totalFCFA) || 0, currency)}</span> },
+    {
+      key: "address",
+      header: "Livraison",
+      render: (o) => (
+        <span className="line-clamp-2">{[o.shippingAddress, o.region].filter(Boolean).join(", ") || "—"}</span>
+      ),
+    },
+    {
+      key: "total",
+      header: "Total",
+      className: "whitespace-nowrap",
+      render: (o) => <span className="font-semibold">{formatCurrency(Number(o.totalFCFA) || 0, currency)}</span>,
+    },
     {
       key: "status",
       header: "Paiement / suivi",
       render: (o) => (
         <span className="flex flex-wrap items-center gap-1.5">
           <BusinessStatus status={o.paymentStatus} />
-          {o.status && <Badge tone={o.status === "ANNULEE" ? "danger" : o.status === "LIVREE" ? "success" : "neutral"}>{ORDER_STATUS_LABELS[o.status as OrderStatus] ?? o.status}</Badge>}
+          {o.status && (
+            <Badge tone={o.status === "ANNULEE" ? "danger" : o.status === "LIVREE" ? "success" : "neutral"}>
+              {ORDER_STATUS_LABELS[o.status as OrderStatus] ?? o.status}
+            </Badge>
+          )}
         </span>
       ),
     },
@@ -169,7 +213,11 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
             { label: "Modifier le stock", icon: <Boxes className="h-4 w-4" />, onClick: setStockTarget },
             { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: deleteProduct },
           ]}
-          empty={{ icon: <Package className="h-5 w-5" />, title: "Catalogue vide", text: "Ajoutez un premier produit pour l'afficher dans la boutique." }}
+          empty={{
+            icon: <Package className="h-5 w-5" />,
+            title: "Catalogue vide",
+            text: "Ajoutez un premier produit pour l'afficher dans la boutique.",
+          }}
         />
       </Card>
 
@@ -200,7 +248,8 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
                   title: "Confirmer le paiement ?",
                   message: `Confirmez uniquement si le paiement de ${formatCurrency(Number(o.totalFCFA) || 0, currency)} (réf. ${o.id}) a bien été reçu.`,
                   confirmLabel: "Paiement reçu",
-                  onConfirm: () => updateOrder(o, { paymentStatus: "SUCCES" }, `Paiement de la commande #${o.id} confirmé.`),
+                  onConfirm: () =>
+                    updateOrder(o, { paymentStatus: "SUCCES" }, `Paiement de la commande #${o.id} confirmé.`),
                 }),
             },
             {
@@ -231,11 +280,23 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({ adminProducts = []
                 }),
             },
           ]}
-          empty={{ icon: <ShoppingBag className="h-5 w-5" />, title: "Aucune commande", text: "Les commandes passées dans la boutique apparaîtront ici." }}
+          empty={{
+            icon: <ShoppingBag className="h-5 w-5" />,
+            title: "Aucune commande",
+            text: "Les commandes passées dans la boutique apparaîtront ici.",
+          }}
         />
       </Card>
 
-      <AdminFormDialog open={creating} onClose={() => setCreating(false)} title="Nouveau produit" fields={PRODUCT_FIELDS} schema={adminProductCreateSchema} submitLabel="Ajouter au catalogue" onSubmit={createProduct} />
+      <AdminFormDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nouveau produit"
+        fields={PRODUCT_FIELDS}
+        schema={adminProductCreateSchema}
+        submitLabel="Ajouter au catalogue"
+        onSubmit={createProduct}
+      />
       <AdminFormDialog
         open={!!stockTarget}
         onClose={() => setStockTarget(null)}

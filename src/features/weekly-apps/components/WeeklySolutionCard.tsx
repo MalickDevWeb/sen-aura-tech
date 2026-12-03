@@ -8,7 +8,9 @@ import { weeklyStatus } from "../status";
 export const WeeklySolutionCard: React.FC<{ item: ShowcaseProgramItem; onOpen: () => void }> = ({ item, onOpen }) => {
   const status = weeklyStatus(item.status);
   return (
-    <article className={`${cardClass} group flex h-full flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-raised`}>
+    <article
+      className={`${cardClass} group flex h-full flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-raised`}
+    >
       <div className="relative aspect-[16/9] bg-navy-900">
         {item.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- image saisie par l'administration (URL libre)
@@ -18,7 +20,9 @@ export const WeeklySolutionCard: React.FC<{ item: ShowcaseProgramItem; onOpen: (
             <AppWindow className="h-10 w-10" aria-hidden="true" />
           </span>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-navy-900 px-3 py-1 text-[12px] font-bold text-on-strong">Semaine {item.weekNumber}</span>
+        <span className="absolute left-3 top-3 rounded-full bg-navy-900 px-3 py-1 text-[12px] font-bold text-on-strong">
+          Semaine {item.weekNumber}
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-5">

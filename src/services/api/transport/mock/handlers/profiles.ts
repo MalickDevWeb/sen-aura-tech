@@ -26,10 +26,13 @@ export const profileRoutes: MockRoute[] = [
       const subscription = ctx.body?.subscription;
       if (!isObject(profile) || !isObject(subscription)) return fail(400, "Profil et abonnement requis.");
       const type = profile.profileType as MockProfileRow["profile_type"];
-      if ((["CLIENT", "ADMIN"] as string[]).includes(type)) return fail(400, "Ce profil ne nécessite pas d'abonnement.");
+      if ((["CLIENT", "ADMIN"] as string[]).includes(type))
+        return fail(400, "Ce profil ne nécessite pas d'abonnement.");
       if (!PROFILE_TYPES.includes(type)) return fail(400, "Type de profil invalide.");
-      if (!str(subscription.planId, 100) || !str(subscription.planName)) return fail(400, "Formule d'abonnement invalide.");
-      if (!registrationsOpen(ctx.db, type === "FORMATEUR" ? "FORMATEUR" : type === "AMBASSADOR" ? "AMBASSADOR" : "PRO")) return fail(403, REGISTRATIONS_CLOSED);
+      if (!str(subscription.planId, 100) || !str(subscription.planName))
+        return fail(400, "Formule d'abonnement invalide.");
+      if (!registrationsOpen(ctx.db, type === "FORMATEUR" ? "FORMATEUR" : type === "AMBASSADOR" ? "AMBASSADOR" : "PRO"))
+        return fail(403, REGISTRATIONS_CLOSED);
 
       const userId = ctx.user!.id;
       const now = new Date().toISOString();
@@ -72,7 +75,9 @@ export const profileRoutes: MockRoute[] = [
         status: "PENDING_PAYMENT" as const,
         trial_ends_at: str(subscription.trialEndsAt, 40) || null,
         expires_at: str(subscription.expiresAt, 40) || null,
-        features: Array.isArray(subscription.features) ? subscription.features.map((f: unknown) => str(f)).filter(Boolean) : [],
+        features: Array.isArray(subscription.features)
+          ? subscription.features.map((f: unknown) => str(f)).filter(Boolean)
+          : [],
         created_at: now,
       };
       row.subscriptions.unshift(sub);
@@ -94,7 +99,12 @@ export const profileRoutes: MockRoute[] = [
         base === "CLIENT" ||
         (base === user.role && (!["PROFESSIONAL", "VENDEUR", "FORMATEUR"].includes(base) || !!user.proApproved));
       if (baseAllowed) {
-        const token = signMockToken({ sub: user.id, role: base as UserRole, activeProfile: base as ProfileType, phone: user.phone });
+        const token = signMockToken({
+          sub: user.id,
+          role: base as UserRole,
+          activeProfile: base as ProfileType,
+          phone: user.phone,
+        });
         ctx.setSessionCookie(token);
         return ok({ activeProfile: base, profile: null, token });
       }

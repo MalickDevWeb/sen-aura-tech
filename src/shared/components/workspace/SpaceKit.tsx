@@ -25,7 +25,9 @@ export const FormSection: React.FC<{
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-start gap-3">
         {step !== undefined && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[13px] font-bold text-on-strong">{step}</span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[13px] font-bold text-on-strong">
+            {step}
+          </span>
         )}
         <div>
           <h3 className="text-[16px] font-bold text-navy-900">{title}</h3>
@@ -39,13 +41,13 @@ export const FormSection: React.FC<{
 );
 
 /* ---------------- ToggleField ---------------- */
-export const ToggleField: React.FC<{ label: string; checked: boolean; onChange: (v: boolean) => void; onText: string; offText: string }> = ({
-  label,
-  checked,
-  onChange,
-  onText,
-  offText,
-}) => {
+export const ToggleField: React.FC<{
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  onText: string;
+  offText: string;
+}> = ({ label, checked, onChange, onText, offText }) => {
   const id = useId();
   return (
     <div>
@@ -60,8 +62,12 @@ export const ToggleField: React.FC<{ label: string; checked: boolean; onChange: 
         onClick={() => onChange(!checked)}
         className="flex h-11 w-full items-center gap-3 rounded-xl border border-ink-200 bg-white px-4 text-left text-[14px] text-navy-900 hover:border-navy-900"
       >
-        <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-success-500" : "bg-ink-200"}`}>
-          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-card transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
+        <span
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-success-500" : "bg-ink-200"}`}
+        >
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-card transition-all ${checked ? "left-[22px]" : "left-0.5"}`}
+          />
         </span>
         <span className="truncate">{checked ? onText : offText}</span>
       </button>
@@ -92,10 +98,18 @@ export const TagListInput: React.FC<{
       {values.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-1.5">
           {values.map((v) => (
-            <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-gold-50 py-1 pl-3 pr-1.5 text-[12.5px] font-semibold text-gold-800">
+            <li
+              key={v}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gold-50 py-1 pl-3 pr-1.5 text-[12.5px] font-semibold text-gold-800"
+            >
               {icon}
               {v}
-              <button type="button" onClick={() => onChange(values.filter((x) => x !== v))} aria-label={`Retirer ${v}`} className="rounded-full p-0.5 text-gold-700 hover:bg-gold-100">
+              <button
+                type="button"
+                onClick={() => onChange(values.filter((x) => x !== v))}
+                aria-label={`Retirer ${v}`}
+                className="rounded-full p-0.5 text-gold-700 hover:bg-gold-100"
+              >
                 <X className="h-3.5 w-3.5" />
               </button>
             </li>
@@ -125,7 +139,11 @@ export const TagListInput: React.FC<{
 };
 
 /* ---------------- TrialNotice ---------------- */
-export const TrialNotice: React.FC<{ expiresAt?: string; spaceLabel: string; onSubscribe: () => void }> = ({ expiresAt, spaceLabel, onSubscribe }) => (
+export const TrialNotice: React.FC<{ expiresAt?: string; spaceLabel: string; onSubscribe: () => void }> = ({
+  expiresAt,
+  spaceLabel,
+  onSubscribe,
+}) => (
   <div className="flex flex-col gap-3 rounded-2xl border border-gold-200 bg-gold-50 p-4 sm:flex-row sm:items-center sm:justify-between">
     <div className="flex items-start gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-navy-950">
@@ -145,9 +163,16 @@ export const TrialNotice: React.FC<{ expiresAt?: string; spaceLabel: string; onS
 );
 
 /* ---------------- MediaThumb ---------------- */
-export const isVideoUrl = (url?: string, type?: string) => type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url || "") || (url || "").includes("/video/");
+export const isVideoUrl = (url?: string, type?: string) =>
+  type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url || "") || (url || "").includes("/video/");
 
-export const MediaThumb: React.FC<{ url?: string; type?: string; alt: string; size?: number; onClick?: () => void }> = ({ url, type, alt, size = 48, onClick }) => {
+export const MediaThumb: React.FC<{
+  url?: string;
+  type?: string;
+  alt: string;
+  size?: number;
+  onClick?: () => void;
+}> = ({ url, type, alt, size = 48, onClick }) => {
   const video = isVideoUrl(url, type);
   const inner = !url ? (
     <ImageOff className="h-4 w-4 text-ink-400" aria-hidden="true" />
@@ -159,7 +184,13 @@ export const MediaThumb: React.FC<{ url?: string; type?: string; alt: string; si
   );
   const cls = "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-ink-100 bg-ink-50";
   return onClick ? (
-    <button type="button" onClick={onClick} aria-label={`Voir les médias de ${alt}`} className={`${cls} hover:border-gold-500`} style={{ width: size, height: size }}>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Voir les médias de ${alt}`}
+      className={`${cls} hover:border-gold-500`}
+      style={{ width: size, height: size }}
+    >
       {inner}
     </button>
   ) : (

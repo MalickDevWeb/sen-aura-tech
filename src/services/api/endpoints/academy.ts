@@ -28,7 +28,9 @@ export const academyApi = {
 export const adminCoursesApi = {
   /** Toutes les formations (publiées et brouillons) ; `ownerId` pour un formateur. */
   list(ownerId?: string) {
-    return request<{ courses: TrainerCourseDTO[]; count: number }>("GET", "/api/trainer/courses", { query: { ownerId } });
+    return request<{ courses: TrainerCourseDTO[]; count: number }>("GET", "/api/trainer/courses", {
+      query: { ownerId },
+    });
   },
   create(course: CourseWriteDTO) {
     return request<{ course: TrainerCourseDTO }>("POST", "/api/courses", { body: course });

@@ -25,7 +25,18 @@ function nextMatricule(apps: AmbassadorApplicationDTO[]): string {
 
 /** Supervision du Programme Ambassadeurs (administration). */
 export const AmbassadorAdminPage: React.FC = () => {
-  const { adminSubTab, setAdminSubTab, isLoading, loadError, fetchAllData, applications, prospects, commissions, payouts, stats } = useAmbassadorAdmin();
+  const {
+    adminSubTab,
+    setAdminSubTab,
+    isLoading,
+    loadError,
+    fetchAllData,
+    applications,
+    prospects,
+    commissions,
+    payouts,
+    stats,
+  } = useAmbassadorAdmin();
   const { notify, noticeEl } = useNotice(6000);
 
   const [detailsApp, setDetailsApp] = useState<AmbassadorApplicationDTO | null>(null);
@@ -40,7 +51,11 @@ export const AmbassadorAdminPage: React.FC = () => {
   const suggestedCode = useMemo(() => nextMatricule(applications), [applications]);
 
   /** Exécute un appel API ; en cas de succès : message, fermeture et rechargement. Jamais de faux succès. */
-  const act = async (call: () => Promise<AdminActionResult & { data: any }>, okMsg: (data: any) => string, onOk?: () => void): Promise<AdminActionResult> => {
+  const act = async (
+    call: () => Promise<AdminActionResult & { data: any }>,
+    okMsg: (data: any) => string,
+    onOk?: () => void,
+  ): Promise<AdminActionResult> => {
     const res = await call();
     if (res.ok) {
       onOk?.();
@@ -61,15 +76,27 @@ export const AmbassadorAdminPage: React.FC = () => {
       setSigningStatus(status === "PAYE" ? "PAYE" : "PROJET_SIGNE");
       return setSigningProspect(p);
     }
-    const res = await act(() => ambassadorsApi.setProspectStatus(id, { status: status as never }), (d) => d?.message || "Étape du prospect mise à jour.");
+    const res = await act(
+      () => ambassadorsApi.setProspectStatus(id, { status: status as never }),
+      (d) => d?.message || "Étape du prospect mise à jour.",
+    );
     if (!res.ok) notify("error", res.error || "L'étape n'a pas pu être mise à jour.");
   };
 
   return (
     <div id="ambassador-admin-dashboard" className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14.5px] text-ink-600">Validez les candidatures, gérez les matricules et QR codes, suivez les prospects et versez les commissions.</p>
-        <Button variant="outline" size="sm" onClick={fetchAllData} disabled={isLoading} icon={<RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />} className="shrink-0">
+        <p className="text-[14.5px] text-ink-600">
+          Validez les candidatures, gérez les matricules et QR codes, suivez les prospects et versez les commissions.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchAllData}
+          disabled={isLoading}
+          icon={<RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />}
+          className="shrink-0"
+        >
           Actualiser
         </Button>
       </div>
@@ -77,19 +104,41 @@ export const AmbassadorAdminPage: React.FC = () => {
       {noticeEl ?? (loadError && <Notice tone="error">{loadError}</Notice>)}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard tone="navy" icon={<UserCheck className="h-5 w-5" />} value={stats?.totalAmbassadors ?? activeAmbassadors.length} label="Ambassadeurs actifs" onClick={() => setAdminSubTab("ambassadors")} />
-        <StatCard tone="gold" icon={<UserPlus className="h-5 w-5" />} value={stats?.pendingApplications ?? pendingApps.length} label="Candidatures en attente" onClick={() => setAdminSubTab("applications")} />
+        <StatCard
+          tone="navy"
+          icon={<UserCheck className="h-5 w-5" />}
+          value={stats?.totalAmbassadors ?? activeAmbassadors.length}
+          label="Ambassadeurs actifs"
+          onClick={() => setAdminSubTab("ambassadors")}
+        />
+        <StatCard
+          tone="gold"
+          icon={<UserPlus className="h-5 w-5" />}
+          value={stats?.pendingApplications ?? pendingApps.length}
+          label="Candidatures en attente"
+          onClick={() => setAdminSubTab("applications")}
+        />
         <StatCard
           tone="info"
           icon={<TrendingUp className="h-5 w-5" />}
-          value={<PriceDisplay variant="amount" amountFcfa={stats?.totalPipelineFCFA ?? sumBy(prospects, (p) => p.estimatedBudgetFCFA)} />}
+          value={
+            <PriceDisplay
+              variant="amount"
+              amountFcfa={stats?.totalPipelineFCFA ?? sumBy(prospects, (p) => p.estimatedBudgetFCFA)}
+            />
+          }
           label={`Pipeline (${prospects.length} prospects)`}
           onClick={() => setAdminSubTab("prospects")}
         />
         <StatCard
           tone="success"
           icon={<Wallet className="h-5 w-5" />}
-          value={<PriceDisplay variant="amount" amountFcfa={stats?.pendingPayoutsAmountFCFA ?? sumBy(pendingPayouts, (p) => p.amountFCFA)} />}
+          value={
+            <PriceDisplay
+              variant="amount"
+              amountFcfa={stats?.pendingPayoutsAmountFCFA ?? sumBy(pendingPayouts, (p) => p.amountFCFA)}
+            />
+          }
           label={`À verser (${pendingPayouts.length} retraits)`}
           onClick={() => setAdminSubTab("payouts")}
         />
@@ -100,20 +149,49 @@ export const AmbassadorAdminPage: React.FC = () => {
           { id: "applications", label: `Candidatures${pendingApps.length ? ` (${pendingApps.length})` : ""}` },
           { id: "ambassadors", label: `Ambassadeurs & QR (${activeAmbassadors.length})` },
           { id: "prospects", label: `Prospects (${prospects.length})` },
-          { id: "payouts", label: `Commissions & retraits${pendingPayouts.length ? ` (${pendingPayouts.length})` : ""}` },
+          {
+            id: "payouts",
+            label: `Commissions & retraits${pendingPayouts.length ? ` (${pendingPayouts.length})` : ""}`,
+          },
         ]}
         value={adminSubTab}
         onChange={setAdminSubTab}
       />
 
       {adminSubTab === "applications" && (
-        <AdminApplicationsTab applications={applications} isLoading={isLoading} onDetails={setDetailsApp} onValidate={setValidatingApp} onReject={setRejectingApp} />
+        <AdminApplicationsTab
+          applications={applications}
+          isLoading={isLoading}
+          onDetails={setDetailsApp}
+          onValidate={setValidatingApp}
+          onReject={setRejectingApp}
+        />
       )}
       {adminSubTab === "ambassadors" && (
-        <AdminAmbassadorsTab applications={applications} isLoading={isLoading} onSuspend={setSuspendingApp} onReactivate={setValidatingApp} notify={notify} />
+        <AdminAmbassadorsTab
+          applications={applications}
+          isLoading={isLoading}
+          onSuspend={setSuspendingApp}
+          onReactivate={setValidatingApp}
+          notify={notify}
+        />
       )}
-      {adminSubTab === "prospects" && <AdminProspectsTab prospects={prospects} isLoading={isLoading} onCreate={() => setCreateOpen(true)} onChangeStatus={handleChangeStatus} />}
-      {adminSubTab === "payouts" && <AdminPayoutsTab payouts={payouts} commissions={commissions} isLoading={isLoading} onProcess={setProcessingPayout} />}
+      {adminSubTab === "prospects" && (
+        <AdminProspectsTab
+          prospects={prospects}
+          isLoading={isLoading}
+          onCreate={() => setCreateOpen(true)}
+          onChangeStatus={handleChangeStatus}
+        />
+      )}
+      {adminSubTab === "payouts" && (
+        <AdminPayoutsTab
+          payouts={payouts}
+          commissions={commissions}
+          isLoading={isLoading}
+          onProcess={setProcessingPayout}
+        />
+      )}
 
       <AdminApplicationDetailsModal
         app={detailsApp}
@@ -134,8 +212,9 @@ export const AmbassadorAdminPage: React.FC = () => {
         onConfirm={(body) =>
           act(
             () => ambassadorsApi.decideApplication(validatingApp!.id, body),
-            (d) => `${validatingApp!.fullName} est ambassadeur actif (matricule ${d?.application?.ambassadorCode ?? body.ambassadorCode}).`,
-            () => setValidatingApp(null)
+            (d) =>
+              `${validatingApp!.fullName} est ambassadeur actif (matricule ${d?.application?.ambassadorCode ?? body.ambassadorCode}).`,
+            () => setValidatingApp(null),
           )
         }
       />
@@ -143,14 +222,24 @@ export const AmbassadorAdminPage: React.FC = () => {
         app={rejectingApp}
         mode="reject"
         onClose={() => setRejectingApp(null)}
-        onConfirm={(body) => act(() => ambassadorsApi.decideApplication(rejectingApp!.id, body), () => `Candidature de ${rejectingApp!.fullName} refusée.`, () => setRejectingApp(null))}
+        onConfirm={(body) =>
+          act(
+            () => ambassadorsApi.decideApplication(rejectingApp!.id, body),
+            () => `Candidature de ${rejectingApp!.fullName} refusée.`,
+            () => setRejectingApp(null),
+          )
+        }
       />
       <AdminRejectionModal
         app={suspendingApp}
         mode="suspend"
         onClose={() => setSuspendingApp(null)}
         onConfirm={(body) =>
-          act(() => ambassadorsApi.decideApplication(suspendingApp!.id, body), () => `Matricule ${suspendingApp!.ambassadorCode} suspendu : carte et QR code affichés « inactif ».`, () => setSuspendingApp(null))
+          act(
+            () => ambassadorsApi.decideApplication(suspendingApp!.id, body),
+            () => `Matricule ${suspendingApp!.ambassadorCode} suspendu : carte et QR code affichés « inactif ».`,
+            () => setSuspendingApp(null),
+          )
         }
       />
       <AdminSignDealModal
@@ -159,12 +248,17 @@ export const AmbassadorAdminPage: React.FC = () => {
         onClose={() => setSigningProspect(null)}
         onConfirm={(amount, rate) =>
           act(
-            () => ambassadorsApi.setProspectStatus(signingProspect!.id, { status: signingStatus, signedAmountFCFA: amount, commissionRatePercent: rate }),
+            () =>
+              ambassadorsApi.setProspectStatus(signingProspect!.id, {
+                status: signingStatus,
+                signedAmountFCFA: amount,
+                commissionRatePercent: rate,
+              }),
             () =>
               signingStatus === "PAYE"
                 ? `Contrat ${signingProspect!.companyName} enregistré et payé : commission validée.`
                 : `Contrat ${signingProspect!.companyName} enregistré, commission générée (validée au paiement du client).`,
-            () => setSigningProspect(null)
+            () => setSigningProspect(null),
           )
         }
       />
@@ -172,7 +266,13 @@ export const AmbassadorAdminPage: React.FC = () => {
         open={createOpen}
         applications={applications}
         onClose={() => setCreateOpen(false)}
-        onConfirm={(body) => act(() => ambassadorsApi.createProspect(body), (d) => d?.message || `Prospect ${body.companyName} enregistré.`, () => setCreateOpen(false))}
+        onConfirm={(body) =>
+          act(
+            () => ambassadorsApi.createProspect(body),
+            (d) => d?.message || `Prospect ${body.companyName} enregistré.`,
+            () => setCreateOpen(false),
+          )
+        }
       />
       <AdminProcessPayoutModal
         payout={processingPayout}
@@ -180,8 +280,10 @@ export const AmbassadorAdminPage: React.FC = () => {
         onConfirm={(body) =>
           act(
             () => ambassadorsApi.processPayout(processingPayout!.id, body),
-            (d) => d?.message || (body.decision === "REJETE" ? "Demande rejetée." : `Versement enregistré (réf. ${body.transactionRef}).`),
-            () => setProcessingPayout(null)
+            (d) =>
+              d?.message ||
+              (body.decision === "REJETE" ? "Demande rejetée." : `Versement enregistré (réf. ${body.transactionRef}).`),
+            () => setProcessingPayout(null),
           )
         }
       />

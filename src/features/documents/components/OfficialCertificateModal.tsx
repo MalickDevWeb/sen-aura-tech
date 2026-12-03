@@ -87,7 +87,13 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
         import("@/services/documents/pdfGenerator"),
       ]);
       const fileName = `Certificat_SEN_AURA_TECH_${student.replace(/[^a-zA-Z0-9]/g, "_")}_${id.replace(/[^a-zA-Z0-9-]/g, "")}.pdf`;
-      const blob = await exportElementToPdf(certRef.current, { fileName, title: `Certificat ${id} — ${student}`, subject: certificate.courseTitle, orientation: "landscape", margin: 0 });
+      const blob = await exportElementToPdf(certRef.current, {
+        fileName,
+        title: `Certificat ${id} — ${student}`,
+        subject: certificate.courseTitle,
+        orientation: "landscape",
+        margin: 0,
+      });
       // Archivage réservé aux sessions connectées ; il ne bloque jamais le téléchargement.
       if (store.isLoggedIn && !preview) archivePdfInBackground(blob, "sen_aura_certificates", "certificate", id);
     } catch (err) {
@@ -109,11 +115,23 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} size="xl" title="Certificat de réussite" description={preview ? "Aperçu — certificat non encore délivré" : `N° ${id}`}>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      size="xl"
+      title="Certificat de réussite"
+      description={preview ? "Aperçu — certificat non encore délivré" : `N° ${id}`}
+    >
       <style>{PRINT_CSS}</style>
 
       <div className="mb-5 flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" icon={<Download className="h-4 w-4" />} loading={isGenerating} onClick={handleDownloadPDF}>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Download className="h-4 w-4" />}
+          loading={isGenerating}
+          onClick={handleDownloadPDF}
+        >
           {isGenerating ? "Génération du PDF…" : "Télécharger le PDF"}
         </Button>
         <Button variant="outline" size="sm" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
@@ -121,7 +139,12 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
         </Button>
         {!preview && (
           <>
-            <Button variant="outline" size="sm" icon={copied ? <Check className="h-4 w-4 text-success-500" /> : <Link2 className="h-4 w-4" />} onClick={() => void handleCopyLink()}>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={copied ? <Check className="h-4 w-4 text-success-500" /> : <Link2 className="h-4 w-4" />}
+              onClick={() => void handleCopyLink()}
+            >
               <span aria-live="polite">{copied ? "Lien copié" : "Copier le lien de vérification"}</span>
             </Button>
             <a href={verifyUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("ghost", "sm")}>

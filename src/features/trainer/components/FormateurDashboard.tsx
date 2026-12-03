@@ -10,7 +10,16 @@ import { BookOpen, Eye, EyeOff, GraduationCap, LayoutList, Pencil, Plus, Trash2,
 import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { Badge, Button, ConfirmDialog, EmptyState, StatCard, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  StatCard,
+  DataTable,
+  Notice,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { FormateurCourseUploadForm } from "./FormateurCourseUploadForm";
 import { TrainerStudentsPanel } from "./TrainerStudentsPanel";
 import { CourseStudio } from "@/features/classroom";
@@ -120,7 +129,11 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
     const r = await trainerApi.updateCourse(c.id, { status });
     if (r.ok && r.data?.course) {
       upsertCourse(r.data.course);
-      setInfo(status === "PUBLIE" ? `« ${c.title} » est publiée sur l'Academy.` : `« ${c.title} » est repassée en brouillon (masquée du catalogue).`);
+      setInfo(
+        status === "PUBLIE"
+          ? `« ${c.title} » est publiée sur l'Academy.`
+          : `« ${c.title} » est repassée en brouillon (masquée du catalogue).`,
+      );
     } else setError(`Statut non modifié : ${r.error}`);
   };
 
@@ -132,7 +145,12 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
       primary: true,
       render: (c) => (
         <div className="flex min-w-0 items-center gap-3">
-          <MediaThumb url={c.thumbnail || c.videoUrl} type={c.thumbnail ? "image" : c.videoUrl ? "video" : undefined} alt={c.title} onClick={() => setSelectedCoursePreview(c)} />
+          <MediaThumb
+            url={c.thumbnail || c.videoUrl}
+            type={c.thumbnail ? "image" : c.videoUrl ? "video" : undefined}
+            alt={c.title}
+            onClick={() => setSelectedCoursePreview(c)}
+          />
           <div className="min-w-0">
             <p className="truncate font-semibold text-navy-900">{c.title}</p>
             <p className="truncate text-[12.5px] text-ink-500">{[c.category, c.level].filter(Boolean).join(" · ")}</p>
@@ -140,18 +158,49 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
         </div>
       ),
     },
-    { key: "status", header: "Statut", aside: true, render: (c) => (c.status === "PUBLIE" ? <Badge tone="success">Publiée</Badge> : <Badge>Brouillon</Badge>) },
+    {
+      key: "status",
+      header: "Statut",
+      aside: true,
+      render: (c) => (c.status === "PUBLIE" ? <Badge tone="success">Publiée</Badge> : <Badge>Brouillon</Badge>),
+    },
     { key: "duration", header: "Durée", render: (c) => <span className="text-ink-700">{c.duration || "—"}</span> },
-    { key: "price", header: "Tarif", align: "right", render: (c) => <span className="font-semibold">{coursePrice(c) > 0 ? formatCurrency(coursePrice(c), currency) : "Gratuit"}</span> },
-    { key: "students", header: "Inscrits", align: "center", render: (c) => <Badge tone={(c.enrollmentsCount ?? 0) > 0 ? "gold" : "neutral"}>{c.enrollmentsCount ?? 0}</Badge> },
+    {
+      key: "price",
+      header: "Tarif",
+      align: "right",
+      render: (c) => (
+        <span className="font-semibold">
+          {coursePrice(c) > 0 ? formatCurrency(coursePrice(c), currency) : "Gratuit"}
+        </span>
+      ),
+    },
+    {
+      key: "students",
+      header: "Inscrits",
+      align: "center",
+      render: (c) => <Badge tone={(c.enrollmentsCount ?? 0) > 0 ? "gold" : "neutral"}>{c.enrollmentsCount ?? 0}</Badge>,
+    },
   ];
 
   const courseActions = (c: any) => (
     <>
-      <Button size="sm" variant="secondary" icon={<LayoutList className="h-4 w-4" />} title="Programme, séances en direct, devoirs et corrections" onClick={() => setStudio(c)}>
+      <Button
+        size="sm"
+        variant="secondary"
+        icon={<LayoutList className="h-4 w-4" />}
+        title="Programme, séances en direct, devoirs et corrections"
+        onClick={() => setStudio(c)}
+      >
         Gérer
       </Button>
-      <Button size="icon" variant="ghost" aria-label={`Aperçu de ${c.title}`} title="Aperçu" onClick={() => setSelectedCoursePreview(c)}>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={`Aperçu de ${c.title}`}
+        title="Aperçu"
+        onClick={() => setSelectedCoursePreview(c)}
+      >
         <Eye className="h-4 w-4" />
       </Button>
       <Button
@@ -163,10 +212,23 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
       >
         {c.status === "PUBLIE" ? <EyeOff className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}
       </Button>
-      <Button size="icon" variant="ghost" aria-label={`Modifier ${c.title}`} title="Modifier" onClick={() => setEditing(c)}>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={`Modifier ${c.title}`}
+        title="Modifier"
+        onClick={() => setEditing(c)}
+      >
         <Pencil className="h-4 w-4" />
       </Button>
-      <Button size="icon" variant="ghost" aria-label={`Supprimer ${c.title}`} title="Supprimer" className="text-danger-500" onClick={() => setToDelete(c)}>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={`Supprimer ${c.title}`}
+        title="Supprimer"
+        className="text-danger-500"
+        onClick={() => setToDelete(c)}
+      >
         <Trash2 className="h-4 w-4" />
       </Button>
     </>
@@ -190,7 +252,9 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
 
   return (
     <div className="w-full min-w-0 space-y-5">
-      {store.isProFreeTrialActive() && !store.currentUser.proApproved && <TrialNotice expiresAt={store.currentUser.trialExpiresAt} spaceLabel="Formateur" onSubscribe={subscribe} />}
+      {store.isProFreeTrialActive() && !store.currentUser.proApproved && (
+        <TrialNotice expiresAt={store.currentUser.trialExpiresAt} spaceLabel="Formateur" onSubscribe={subscribe} />
+      )}
 
       {error && (
         <Notice tone="error" onClose={() => setError(null)}>
@@ -204,7 +268,9 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
       )}
 
       {/* ---------------- Mes formations ---------------- */}
-      {tab === "courses" && studio && <CourseStudio courseId={studio.id} courseTitle={studio.title} onBack={() => setStudio(null)} />}
+      {tab === "courses" && studio && (
+        <CourseStudio courseId={studio.id} courseTitle={studio.title} onBack={() => setStudio(null)} />
+      )}
       {tab === "courses" &&
         !studio &&
         (editing ? (
@@ -224,12 +290,27 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
           </>
         ) : (
           <>
-            <TabHeader title="Mes formations" subtitle="Vos modules sur SEN AURA Academy (publiés et brouillons) et leurs inscriptions." actions={newModuleButton} />
+            <TabHeader
+              title="Mes formations"
+              subtitle="Vos modules sur SEN AURA Academy (publiés et brouillons) et leurs inscriptions."
+              actions={newModuleButton}
+            />
             <div className="grid grid-cols-3 gap-3">
               <StatCard icon={<BookOpen className="h-5 w-5" />} value={courses.length} label="Formations" tone="navy" />
-              <StatCard icon={<GraduationCap className="h-5 w-5" />} value={enrollments.length} label="Inscriptions" tone="gold" />
+              <StatCard
+                icon={<GraduationCap className="h-5 w-5" />}
+                value={enrollments.length}
+                label="Inscriptions"
+                tone="gold"
+              />
               <div>
-                <StatCard icon={<Users className="h-5 w-5" />} value={learners} label="Apprenants suivis" tone="info" onClick={() => setFormateurTab("students")} />
+                <StatCard
+                  icon={<Users className="h-5 w-5" />}
+                  value={learners}
+                  label="Apprenants suivis"
+                  tone="info"
+                  onClick={() => setFormateurTab("students")}
+                />
               </div>
             </div>
             <DataTable
@@ -252,13 +333,22 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
         ))}
 
       {/* ---------------- Inscrits & certifications ---------------- */}
-      {tab === "students" && <TrainerStudentsPanel enrollments={enrollments} loading={loadingStudents} onChanged={upsertEnrollment} />}
+      {tab === "students" && (
+        <TrainerStudentsPanel enrollments={enrollments} loading={loadingStudents} onChanged={upsertEnrollment} />
+      )}
 
       {/* ---------------- Publier un module ---------------- */}
       {tab === "assignments" && (
         <>
-          <TabHeader title="Publier un nouveau module" subtitle="Renseignez le module, ajoutez vos médias puis publiez : il apparaît aussitôt sur l'Academy (ou reste en brouillon)." />
-          <FormateurCourseUploadForm currency={currency} onCourseCreated={upsertCourse} onCancel={() => setFormateurTab("courses")} />
+          <TabHeader
+            title="Publier un nouveau module"
+            subtitle="Renseignez le module, ajoutez vos médias puis publiez : il apparaît aussitôt sur l'Academy (ou reste en brouillon)."
+          />
+          <FormateurCourseUploadForm
+            currency={currency}
+            onCourseCreated={upsertCourse}
+            onCancel={() => setFormateurTab("courses")}
+          />
         </>
       )}
 

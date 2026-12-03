@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@/index.css";
 import { THEME_INIT_SCRIPT } from "@/shared/state/theme-script";
@@ -7,9 +7,40 @@ import { SITE_URL } from "@/app/router/seo";
 // Polices de la charte, hébergées avec le site (paquets @fontsource-variable) : aucun téléchargement chez Google
 // au moment du build ni à l'affichage. Exposées en variables CSS (voir src/styles/tokens.css).
 // Le jeu « latin » couvre le français ; « latin-ext » complète les caractères rares (œ, Œ…).
-const jakarta = localFont({ src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2", weight: "200 800", variable: "--font-jakarta", display: "swap" });
-const jakartaExt = localFont({ src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2", weight: "200 800", variable: "--font-jakarta-ext", display: "swap", preload: false });
-const montserrat = localFont({ src: "../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2", weight: "100 900", variable: "--font-montserrat", display: "swap" });
+const jakarta = localFont({
+  src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
+  variable: "--font-jakarta",
+  display: "swap",
+});
+const jakartaExt = localFont({
+  src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2",
+  weight: "200 800",
+  variable: "--font-jakarta-ext",
+  display: "swap",
+  preload: false,
+});
+const montserrat = localFont({
+  src: "../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+/**
+ * Téléphones : largeur de l'appareil et `viewport-fit=cover`, indispensable pour que les iPhone (encoche, coins arrondis,
+ * barre d'accueil) fournissent leurs marges de sécurité `env(safe-area-inset-*)`, utilisées par l'en-tête, la barre du bas
+ * et les boutons flottants : rien ne colle au bord ni ne passe sous l'encoche.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#071a33" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -21,7 +52,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${jakarta.variable} ${jakartaExt.variable} ${montserrat.variable}`} suppressHydrationWarning>
+    <html
+      lang="fr"
+      className={`${jakarta.variable} ${jakartaExt.variable} ${montserrat.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Thème clair/sombre appliqué avant le rendu (pas de clignotement) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

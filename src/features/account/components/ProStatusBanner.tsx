@@ -33,7 +33,9 @@ export const ProStatusBanner: React.FC<ProStatusBannerProps> = ({ role, proBanne
     <div className="mx-auto max-w-5xl space-y-5">
       <Card padding="lg">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${expired ? "bg-danger-500/10 text-danger-500" : "bg-gold-100 text-gold-700"}`}>
+          <span
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${expired ? "bg-danger-500/10 text-danger-500" : "bg-gold-100 text-gold-700"}`}
+          >
             {expired ? <ShieldAlert className="h-6 w-6" /> : <Clock className="h-6 w-6" />}
           </span>
           <div className="min-w-0 flex-1">
@@ -50,12 +52,22 @@ export const ProStatusBanner: React.FC<ProStatusBannerProps> = ({ role, proBanne
             </p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               {whatsapp && (
-                <a href={getWhatsAppLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "sm")}>
+                <a
+                  href={getWhatsAppLink(whatsapp, message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("primary", "sm")}
+                >
                   <MessageCircle className="h-4 w-4" />
                   {expired ? "Renouveler avec l'équipe" : "Contacter l'équipe"}
                 </a>
               )}
-              <Button size="sm" variant="outline" icon={<User className="h-4 w-4" />} onClick={() => store.switchRole("CLIENT")}>
+              <Button
+                size="sm"
+                variant="outline"
+                icon={<User className="h-4 w-4" />}
+                onClick={() => store.switchRole("CLIENT")}
+              >
                 Aller à mon espace Client
               </Button>
             </div>

@@ -3,7 +3,11 @@
  * événement) UNIQUEMENT si le serveur a confirmé. Aucune référence n'est inventée côté navigateur.
  */
 import { checkoutApi } from "@/services/api/endpoints/checkout";
-import type { CheckoutRequestDTO, CheckoutResponseDTO, CheckoutPaymentMethod } from "@/services/api/contract/domains/shop.types";
+import type {
+  CheckoutRequestDTO,
+  CheckoutResponseDTO,
+  CheckoutPaymentMethod,
+} from "@/services/api/contract/domains/shop.types";
 import type { FieldErrors } from "@/shared/validation";
 import { store } from "@/shared/state/store";
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
@@ -43,6 +47,6 @@ export function openPaymentOnWhatsApp(data: CheckoutResponseDTO): void {
       address: [order.shippingAddress, order.region].filter(Boolean).join(", "),
       totalFCFA: order.totalFCFA,
       items: order.items.map((i) => ({ name: i.product.name, quantity: i.quantity, priceFCFA: i.product.priceFCFA })),
-    })
+    }),
   );
 }

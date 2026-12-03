@@ -23,7 +23,12 @@ export const NotFoundPage: React.FC<{ onNavigateHome?: () => void }> = ({ onNavi
         <Button size="lg" icon={<ArrowLeft className="h-5 w-5" />} onClick={goHome}>
           Retour à l'accueil
         </Button>
-        <Button variant="outline" size="lg" icon={<LayoutGrid className="h-5 w-5" />} onClick={() => navigate("services")}>
+        <Button
+          variant="outline"
+          size="lg"
+          icon={<LayoutGrid className="h-5 w-5" />}
+          onClick={() => navigate("services")}
+        >
           Nos services
         </Button>
       </div>

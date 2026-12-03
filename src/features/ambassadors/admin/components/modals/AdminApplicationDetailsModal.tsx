@@ -64,18 +64,30 @@ export const AdminApplicationDetailsModal: React.FC<Props> = ({ app, onClose, on
         .map(([k, v]) => (
           <div key={k} className="mt-4">
             <p className="text-[13px] font-semibold text-navy-900">{k}</p>
-            <p className="mt-1 whitespace-pre-line rounded-xl bg-ink-50 px-4 py-3 text-[14px] leading-relaxed text-ink-700">{v}</p>
+            <p className="mt-1 whitespace-pre-line rounded-xl bg-ink-50 px-4 py-3 text-[14px] leading-relaxed text-ink-700">
+              {v}
+            </p>
           </div>
         ))}
       {(app.linkedinUrl || app.portfolioUrl) && (
         <p className="mt-4 flex flex-wrap gap-4 text-[14px]">
           {app.linkedinUrl && (
-            <a href={app.linkedinUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy-900 underline hover:text-gold-700">
+            <a
+              href={app.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-navy-900 underline hover:text-gold-700"
+            >
               Profil LinkedIn
             </a>
           )}
           {app.portfolioUrl && (
-            <a href={app.portfolioUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy-900 underline hover:text-gold-700">
+            <a
+              href={app.portfolioUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-navy-900 underline hover:text-gold-700"
+            >
               Portfolio
             </a>
           )}

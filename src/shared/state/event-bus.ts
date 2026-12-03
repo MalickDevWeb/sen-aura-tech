@@ -14,7 +14,7 @@ class EventBus {
       if (callbacks) {
         this.listeners.set(
           event,
-          callbacks.filter((cb) => cb !== callback)
+          callbacks.filter((cb) => cb !== callback),
         );
       }
     };

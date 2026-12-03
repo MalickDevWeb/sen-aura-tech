@@ -62,7 +62,6 @@ const STATUS_LABELS: Record<string, string> = {
   REFUSE: "Refusé",
 };
 
-
 /** Hôte unique (monté une fois dans App) : écoute openQuoteDocument et affiche la fenêtre. */
 export const QuoteDocumentHost: React.FC = () => {
   const [quote, setQuote] = useState<QuoteDocumentData | null>(null);
@@ -74,7 +73,10 @@ export const QuoteDocumentHost: React.FC = () => {
   return <QuoteDocumentDialog quote={quote} onClose={() => setQuote(null)} />;
 };
 
-export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; onClose: () => void }> = ({ quote, onClose }) => {
+export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; onClose: () => void }> = ({
+  quote,
+  onClose,
+}) => {
   const company = useDocumentCompany();
   const docRef = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
@@ -84,7 +86,9 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
 
   const ref = quote.reference || quote.id;
   const issued = quote.createdAt ? new Date(quote.createdAt) : new Date();
-  const validUntil = quote.validUntil ? new Date(quote.validUntil) : new Date(issued.getTime() + (quote.validityDays ?? 30) * 86_400_000);
+  const validUntil = quote.validUntil
+    ? new Date(quote.validUntil)
+    : new Date(issued.getTime() + (quote.validityDays ?? 30) * 86_400_000);
   const lines = quote.items?.length
     ? quote.items.map((it) => ({ description: it.description, total: Number(it.totalFCFA) || 0 }))
     : [{ description: quote.serviceTitle, total: quote.budgetFCFA }];
@@ -98,7 +102,11 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
     setError("");
     try {
       const { exportElementToPdf } = await import("@/services/documents/domToPdf");
-      await exportElementToPdf(docRef.current, { fileName: `Devis_SEN_AURA_TECH_${ref}.pdf`, title: `Devis ${ref}`, orientation: "portrait" });
+      await exportElementToPdf(docRef.current, {
+        fileName: `Devis_SEN_AURA_TECH_${ref}.pdf`,
+        title: `Devis ${ref}`,
+        orientation: "portrait",
+      });
     } catch {
       setError("Le PDF n'a pas pu être généré. Réessayez dans un instant.");
     } finally {
@@ -124,7 +132,11 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
         </>
       }
     >
-      {error && <Notice tone="error" className="mb-4">{error}</Notice>}
+      {error && (
+        <Notice tone="error" className="mb-4">
+          {error}
+        </Notice>
+      )}
       <div className="rounded-2xl border border-ink-100 bg-ink-50 p-2 sm:p-4">
         <FitToWidth width={A4_WIDTH}>
           <DocSheet ref={docRef} footer={<DocFooter left={company.footerLeft} right={company.footerRight} />}>
@@ -137,16 +149,32 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
             />
 
             <DocParties
-              seller={{ label: "Prestataire", lines: [company.name, company.phone && `Tél. : ${company.phone}`, company.address, company.email, company.website] }}
+              seller={{
+                label: "Prestataire",
+                lines: [
+                  company.name,
+                  company.phone && `Tél. : ${company.phone}`,
+                  company.address,
+                  company.email,
+                  company.website,
+                ],
+              }}
               client={{
                 label: "Client",
-                lines: [quote.userName || "Client", quote.region, quote.userPhone && `Tél. : ${quote.userPhone}`, quote.userEmail],
+                lines: [
+                  quote.userName || "Client",
+                  quote.region,
+                  quote.userPhone && `Tél. : ${quote.userPhone}`,
+                  quote.userEmail,
+                ],
               }}
             />
 
             <DocObjet>
               <span className="font-semibold">{quote.serviceTitle}</span>
-              {quote.description && <span className="mt-0.5 block whitespace-pre-line text-ink-700">{quote.description}</span>}
+              {quote.description && (
+                <span className="mt-0.5 block whitespace-pre-line text-ink-700">{quote.description}</span>
+              )}
             </DocObjet>
 
             <DocSection n={1} title={proposed ? "Prestations proposées" : "Prestation demandée"}>
@@ -154,7 +182,11 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
                 columns={[{ header: "Prestation" }, { header: "Montant (FCFA)", align: "right", width: 170 }]}
                 rows={lines.map((l) => [l.description, docNumber(l.total)])}
               />
-              {!proposed && <DocNote>Montant indicatif (budget communiqué) : la proposition chiffrée vous sera envoyée après étude.</DocNote>}
+              {!proposed && (
+                <DocNote>
+                  Montant indicatif (budget communiqué) : la proposition chiffrée vous sera envoyée après étude.
+                </DocNote>
+              )}
             </DocSection>
 
             <DocSummary rows={[["Validité de la proposition", `jusqu'au ${docDate(validUntil)}`]]} />

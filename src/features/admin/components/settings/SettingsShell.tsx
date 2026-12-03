@@ -28,15 +28,38 @@ export const SaveBar: React.FC<{
   /** Texte quand rien n'est en attente */
   idleText?: string;
   className?: string;
-}> = ({ dirty, saving, feedback, onSave, onDiscard, saveLabel = "Enregistrer", idleText = "Aucune modification en attente.", className = "" }) => {
+}> = ({
+  dirty,
+  saving,
+  feedback,
+  onSave,
+  onDiscard,
+  saveLabel = "Enregistrer",
+  idleText = "Aucune modification en attente.",
+  className = "",
+}) => {
   const status = feedback ?? (dirty ? { tone: "info" as const, text: "Modifications non enregistrées." } : null);
   return (
-    <div className={`${cardClass} flex flex-col gap-3 px-4 py-3 shadow-raised sm:flex-row sm:items-center sm:justify-between sm:px-5 ${className}`}>
+    <div
+      className={`${cardClass} flex flex-col gap-3 px-4 py-3 shadow-raised sm:flex-row sm:items-center sm:justify-between sm:px-5 ${className}`}
+    >
       <p role="status" aria-live="polite" className="flex min-w-0 items-center gap-2 text-[13.5px]">
-        {status?.tone === "success" && <CheckCircle2 className="h-4 w-4 shrink-0 text-success-500" aria-hidden="true" />}
+        {status?.tone === "success" && (
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-500" aria-hidden="true" />
+        )}
         {status?.tone === "error" && <AlertCircle className="h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />}
-        {status?.tone === "info" && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />}
-        <span className={status?.tone === "error" ? "font-semibold text-danger-500" : status ? "font-semibold text-navy-900" : "text-ink-600"}>
+        {status?.tone === "info" && (
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
+        )}
+        <span
+          className={
+            status?.tone === "error"
+              ? "font-semibold text-danger-500"
+              : status
+                ? "font-semibold text-navy-900"
+                : "text-ink-600"
+          }
+        >
           {status?.text ?? idleText}
         </span>
       </p>
@@ -46,7 +69,13 @@ export const SaveBar: React.FC<{
             Annuler
           </Button>
         )}
-        <Button onClick={onSave} loading={saving} disabled={!dirty} icon={<Save className="h-4 w-4" />} className="flex-1 sm:flex-none">
+        <Button
+          onClick={onSave}
+          loading={saving}
+          disabled={!dirty}
+          icon={<Save className="h-4 w-4" />}
+          className="flex-1 sm:flex-none"
+        >
           {saveLabel}
         </Button>
       </div>
@@ -73,7 +102,19 @@ interface ShellProps {
   children: React.ReactNode;
 }
 
-export const SettingsShell: React.FC<ShellProps> = ({ title, description, actions, notice, groups, activeId, onSelect, dirtyIds, sectionBadge, saveBar, children }) => {
+export const SettingsShell: React.FC<ShellProps> = ({
+  title,
+  description,
+  actions,
+  notice,
+  groups,
+  activeId,
+  onSelect,
+  dirtyIds,
+  sectionBadge,
+  saveBar,
+  children,
+}) => {
   const all = groups.flatMap((g) => g.sections);
   const active = all.find((s) => s.id === activeId) ?? all[0];
   const Icon = active.icon;
@@ -84,13 +125,17 @@ export const SettingsShell: React.FC<ShellProps> = ({ title, description, action
     if (el && chipsRef.current?.offsetParent) el.scrollIntoView({ inline: "center", block: "nearest" });
   }, [active.id]);
   const dot = (id: string) =>
-    dirtyIds?.has(id) ? <span className="h-2 w-2 shrink-0 rounded-full bg-gold-500" aria-label="modifié" role="img" /> : null;
+    dirtyIds?.has(id) ? (
+      <span className="h-2 w-2 shrink-0 rounded-full bg-gold-500" aria-label="modifié" role="img" />
+    ) : null;
 
   return (
     <div className="space-y-5">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-[24px] font-extrabold tracking-[-0.01em] text-navy-900 sm:text-[28px]">{title}</h1>
+          <h1 className="font-display text-[24px] font-extrabold tracking-[-0.01em] text-navy-900 sm:text-[28px]">
+            {title}
+          </h1>
           <div className="mt-1 text-[14px] text-ink-600">{description}</div>
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -100,14 +145,23 @@ export const SettingsShell: React.FC<ShellProps> = ({ title, description, action
 
       {/* Mobile / tablette : sections en onglets défilants */}
       <div ref={chipsRef} className="lg:hidden">
-        <Chips items={all.map((s) => ({ id: s.id, label: s.label, icon: dot(s.id) ?? undefined }))} value={active.id} onChange={onSelect} />
+        <Chips
+          items={all.map((s) => ({ id: s.id, label: s.label, icon: dot(s.id) ?? undefined }))}
+          value={active.id}
+          onChange={onSelect}
+        />
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <nav aria-label="Sections de la configuration" className={`${cardClass} hidden p-3 lg:sticky lg:top-24 lg:block`}>
+        <nav
+          aria-label="Sections de la configuration"
+          className={`${cardClass} hidden p-3 lg:sticky lg:top-24 lg:block`}
+        >
           {groups.map((g) => (
             <div key={g.label} className="mb-3 last:mb-0">
-              <p className="px-3 pb-1 pt-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink-500">{g.label}</p>
+              <p className="px-3 pb-1 pt-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink-500">
+                {g.label}
+              </p>
               <ul className="space-y-0.5">
                 {g.sections.map((s) => {
                   const SIcon = s.icon;
@@ -119,10 +173,15 @@ export const SettingsShell: React.FC<ShellProps> = ({ title, description, action
                         aria-current={on ? "page" : undefined}
                         onClick={() => onSelect(s.id)}
                         className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13.5px] transition-colors ${
-                          on ? "bg-navy-900 font-semibold text-on-strong" : "text-ink-700 hover:bg-ink-50 hover:text-navy-900"
+                          on
+                            ? "bg-navy-900 font-semibold text-on-strong"
+                            : "text-ink-700 hover:bg-ink-50 hover:text-navy-900"
                         }`}
                       >
-                        <SIcon className={`h-4 w-4 shrink-0 ${on ? "text-gold-400" : "text-navy-700"}`} aria-hidden="true" />
+                        <SIcon
+                          className={`h-4 w-4 shrink-0 ${on ? "text-gold-400" : "text-navy-700"}`}
+                          aria-hidden="true"
+                        />
                         <span className="flex-1 truncate">{s.label}</span>
                         {dot(s.id)}
                       </button>

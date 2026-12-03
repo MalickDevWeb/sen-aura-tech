@@ -15,7 +15,9 @@ export const DisconnectedState: React.FC<DisconnectedStateProps> = ({ onOpenAuth
         <Lock className="h-7 w-7" />
       </span>
       <h1 className="mt-4 text-[22px] font-extrabold text-navy-900">Vous êtes déconnecté</h1>
-      <p className="mt-2 text-[14px] text-ink-600">Connectez-vous avec votre numéro de téléphone pour accéder à votre espace SEN AURA TECH.</p>
+      <p className="mt-2 text-[14px] text-ink-600">
+        Connectez-vous avec votre numéro de téléphone pour accéder à votre espace SEN AURA TECH.
+      </p>
       <div className="mt-6 flex flex-col gap-2">
         <Button fullWidth icon={<LogIn className="h-4 w-4" />} onClick={onOpenAuthModal} disabled={!onOpenAuthModal}>
           Se connecter

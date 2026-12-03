@@ -25,22 +25,26 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
   services: {
     title: "Nos services — 6 pôles d'expertise",
-    description: "Solutions numériques, infrastructures techniques, conseil & ingénierie, Academy, Marketplace des Pros et Boutique : découvrez nos 6 pôles.",
+    description:
+      "Solutions numériques, infrastructures techniques, conseil & ingénierie, Academy, Marketplace des Pros et Boutique : découvrez nos 6 pôles.",
     image: "/images/pages/banner-code.webp",
   },
   solutions_numeriques: {
     title: "Solutions numériques — sites, applications, ERP, IA",
-    description: "Sites web, applications mobiles, ERP / CRM, agents IA et cloud, avec paiement Wave et Orange Money intégré. Devis gratuit et simulateur de budget.",
+    description:
+      "Sites web, applications mobiles, ERP / CRM, agents IA et cloud, avec paiement Wave et Orange Money intégré. Devis gratuit et simulateur de budget.",
     image: "/images/pages/solutions.webp",
   },
   infrastructures_techniques: {
     title: "Infrastructures — vidéosurveillance, réseaux, solaire",
-    description: "Vidéosurveillance, réseaux et fibre, contrôle d'accès et énergie solaire : étude, installation et maintenance au Sénégal.",
+    description:
+      "Vidéosurveillance, réseaux et fibre, contrôle d'accès et énergie solaire : étude, installation et maintenance au Sénégal.",
     image: "/images/pages/infrastructures.webp",
   },
   conseil: {
     title: "Conseil & ingénierie — audit, transformation digitale",
-    description: "Audit de sécurité, transformation digitale, cahier des charges et gestion de projet pour PME, startups et administrations.",
+    description:
+      "Audit de sécurité, transformation digitale, cahier des charges et gestion de projet pour PME, startups et administrations.",
     image: "/images/pages/conseil.webp",
   },
   academy: {
@@ -55,7 +59,8 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
   boutique: {
     title: "Boutique — matériel informatique, caméras, solaire",
-    description: "Matériel tech vendu par SEN AURA TECH et des boutiques partenaires, paiement Wave et Orange Money, suivi de commande.",
+    description:
+      "Matériel tech vendu par SEN AURA TECH et des boutiques partenaires, paiement Wave et Orange Money, suivi de commande.",
     image: "/images/pages/boutique.webp",
   },
   a_propos: {
@@ -64,7 +69,8 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
   ecosystem: {
     title: "Partenaires & écosystème",
-    description: "Devenez partenaire de SEN AURA TECH, découvrez l'équipe fondatrice et vérifiez un partenaire officiel.",
+    description:
+      "Devenez partenaire de SEN AURA TECH, découvrez l'équipe fondatrice et vérifiez un partenaire officiel.",
     image: "/images/pages/banner-network.webp",
   },
   cofondateur: {
@@ -73,7 +79,8 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
   ambassadeur: {
     title: "Programme Ambassadeurs — recommandez, gagnez des commissions",
-    description: "Devenez ambassadeur SEN AURA TECH, recommandez nos solutions avec votre QR code et vérifiez un ambassadeur officiel.",
+    description:
+      "Devenez ambassadeur SEN AURA TECH, recommandez nos solutions avec votre QR code et vérifiez un ambassadeur officiel.",
   },
   une_semaine_une_solution: {
     title: "1 Semaine = 1 Application",
@@ -84,8 +91,14 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     description: "Contactez SEN AURA TECH par WhatsApp, téléphone ou e-mail pour votre projet.",
   },
   mentions_legales: { title: "Mentions légales", description: "Mentions légales du site SEN AURA TECH." },
-  confidentialite: { title: "Politique de confidentialité", description: "Comment SEN AURA TECH collecte, utilise et protège vos données personnelles." },
-  conditions_generales: { title: "Conditions générales", description: "Conditions générales d'utilisation et de vente de la plateforme SEN AURA TECH." },
+  confidentialite: {
+    title: "Politique de confidentialité",
+    description: "Comment SEN AURA TECH collecte, utilise et protège vos données personnelles.",
+  },
+  conditions_generales: {
+    title: "Conditions générales",
+    description: "Conditions générales d'utilisation et de vente de la plateforme SEN AURA TECH.",
+  },
   dashboard: { title: "Mon espace", description: "Espace connecté SEN AURA TECH.", noindex: true },
 };
 

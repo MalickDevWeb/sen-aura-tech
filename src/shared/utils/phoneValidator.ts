@@ -8,20 +8,20 @@ import type React from "react";
 export interface SenegalPhoneValidation {
   isValid: boolean;
   error?: string;
-  digits: string;           // 9 chiffres bruts (ex: 771234567)
-  formatted: string;        // Format local aéré (ex: 77 123 45 67)
-  international: string;    // Format international (ex: +221 77 123 45 67)
-  carrier?: string;         // Orange, Free, Expresso, Promobile, Ligne Fixe
+  digits: string; // 9 chiffres bruts (ex: 771234567)
+  formatted: string; // Format local aéré (ex: 77 123 45 67)
+  international: string; // Format international (ex: +221 77 123 45 67)
+  carrier?: string; // Orange, Free, Expresso, Promobile, Ligne Fixe
   carrierColor?: string;
 }
 
 // Préfixes autorisés au Sénégal (Mobiles & Fixes)
 export const SENEGAL_PREFIXES = {
-  ORANGE: ['77', '78'],
-  FREE: ['76'],
-  EXPRESSO: ['70'],
-  PROMOBILE: ['75'],
-  FIXE: ['33', '30', '32', '36', '71', '72'],
+  ORANGE: ["77", "78"],
+  FREE: ["76"],
+  EXPRESSO: ["70"],
+  PROMOBILE: ["75"],
+  FIXE: ["33", "30", "32", "36", "71", "72"],
 };
 
 /**
@@ -31,15 +31,15 @@ export const SENEGAL_PREFIXES = {
  * - Limite à 9 chiffres maximum
  */
 export function sanitizeSenegalPhoneInput(input: string): string {
-  if (!input) return '';
+  if (!input) return "";
 
   // 1. Extraire uniquement les chiffres (0-9) - rejette instantanément toutes les lettres
-  let digits = input.replace(/\D/g, '');
+  let digits = input.replace(/\D/g, "");
 
   // 2. Si l'utilisateur colle +221 ou 00221, supprimer l'indicatif pays
-  if (digits.startsWith('00221')) {
+  if (digits.startsWith("00221")) {
     digits = digits.slice(5);
-  } else if (digits.startsWith('221') && digits.length > 9) {
+  } else if (digits.startsWith("221") && digits.length > 9) {
     digits = digits.slice(3);
   }
 
@@ -52,14 +52,14 @@ export function sanitizeSenegalPhoneInput(input: string): string {
  */
 export function formatSenegalPhone(digitsOrRaw: string): string {
   const clean = sanitizeSenegalPhoneInput(digitsOrRaw);
-  if (!clean) return '';
+  if (!clean) return "";
 
   const part1 = clean.slice(0, 2);
   const part2 = clean.slice(2, 5);
   const part3 = clean.slice(5, 7);
   const part4 = clean.slice(7, 9);
 
-  return [part1, part2, part3, part4].filter(Boolean).join(' ');
+  return [part1, part2, part3, part4].filter(Boolean).join(" ");
 }
 
 /**
@@ -70,19 +70,19 @@ export function detectSenegalCarrier(digits: string): { name: string; color: str
   const prefix = digits.slice(0, 2);
 
   if (SENEGAL_PREFIXES.ORANGE.includes(prefix)) {
-    return { name: 'Orange', color: '#FF7900', bg: 'bg-orange-500/10 text-orange-400 border-orange-500/30' };
+    return { name: "Orange", color: "#FF7900", bg: "bg-orange-500/10 text-orange-400 border-orange-500/30" };
   }
   if (SENEGAL_PREFIXES.FREE.includes(prefix)) {
-    return { name: 'Free', color: '#E2001A', bg: 'bg-red-500/10 text-red-400 border-red-500/30' };
+    return { name: "Free", color: "#E2001A", bg: "bg-red-500/10 text-red-400 border-red-500/30" };
   }
   if (SENEGAL_PREFIXES.EXPRESSO.includes(prefix)) {
-    return { name: 'Expresso', color: '#0097D8', bg: 'bg-sky-500/10 text-sky-400 border-sky-500/30' };
+    return { name: "Expresso", color: "#0097D8", bg: "bg-sky-500/10 text-sky-400 border-sky-500/30" };
   }
   if (SENEGAL_PREFIXES.PROMOBILE.includes(prefix)) {
-    return { name: 'Promobile', color: '#782b90', bg: 'bg-purple-500/10 text-purple-400 border-purple-500/30' };
+    return { name: "Promobile", color: "#782b90", bg: "bg-purple-500/10 text-purple-400 border-purple-500/30" };
   }
   if (SENEGAL_PREFIXES.FIXE.includes(prefix)) {
-    return { name: 'Fixe Sonatel', color: '#008751', bg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' };
+    return { name: "Fixe Sonatel", color: "#008751", bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" };
   }
 
   return null;
@@ -94,16 +94,16 @@ export function detectSenegalCarrier(digits: string): { name: string; color: str
 export function validateSenegalPhone(input: string): SenegalPhoneValidation {
   const digits = sanitizeSenegalPhoneInput(input);
   const formatted = formatSenegalPhone(digits);
-  const international = digits ? `+221 ${formatted}` : '';
+  const international = digits ? `+221 ${formatted}` : "";
   const carrier = detectSenegalCarrier(digits);
 
   if (!digits) {
     return {
       isValid: false,
-      error: 'Veuillez saisir un numéro de téléphone.',
-      digits: '',
-      formatted: '',
-      international: '',
+      error: "Veuillez saisir un numéro de téléphone.",
+      digits: "",
+      formatted: "",
+      international: "",
     };
   }
 
@@ -155,7 +155,7 @@ export function validateSenegalPhone(input: string): SenegalPhoneValidation {
  */
 export function handlePhoneInputChange(
   e: React.ChangeEvent<HTMLInputElement>,
-  onChangeFormatted: (formatted: string, rawDigits: string) => void
+  onChangeFormatted: (formatted: string, rawDigits: string) => void,
 ) {
   const rawValue = e.target.value;
   const digits = sanitizeSenegalPhoneInput(rawValue);

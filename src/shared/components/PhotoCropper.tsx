@@ -22,7 +22,13 @@ interface PhotoCropperProps {
 const FRAME = 260;
 const MAX_ZOOM = 4;
 
-export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onConfirm, outputSize = 640, round = false }) => {
+export const PhotoCropper: React.FC<PhotoCropperProps> = ({
+  src,
+  onCancel,
+  onConfirm,
+  outputSize = 640,
+  round = false,
+}) => {
   const imgRef = useRef<HTMLImageElement>(null);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -103,7 +109,12 @@ export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onCon
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const step = e.shiftKey ? 20 : 6;
-    const moves: Record<string, [number, number]> = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [step, 0],
+      ArrowRight: [-step, 0],
+      ArrowUp: [0, step],
+      ArrowDown: [0, -step],
+    };
     if (moves[e.key]) {
       e.preventDefault();
       setOffset((o) => clamp({ x: o.x + moves[e.key][0], y: o.y + moves[e.key][1] }));
@@ -124,7 +135,13 @@ export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onCon
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, outputSize, outputSize);
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, (FRAME / 2 - dispW / 2 + offset.x) * k, (FRAME / 2 - dispH / 2 + offset.y) * k, dispW * k, dispH * k);
+      ctx.drawImage(
+        img,
+        (FRAME / 2 - dispW / 2 + offset.x) * k,
+        (FRAME / 2 - dispH / 2 + offset.y) * k,
+        dispW * k,
+        dispH * k,
+      );
       onConfirm(canvas.toDataURL("image/jpeg", 0.9));
     } catch {
       setError("Cette image ne peut pas être recadrée. Importez-la de nouveau depuis votre appareil.");
@@ -158,10 +175,18 @@ export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onCon
           onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
           onError={() => setError("L'image n'a pas pu être chargée.")}
           className="pointer-events-none absolute max-w-none"
-          style={{ width: dispW, height: dispH, left: FRAME / 2 - dispW / 2 + offset.x, top: FRAME / 2 - dispH / 2 + offset.y }}
+          style={{
+            width: dispW,
+            height: dispH,
+            left: FRAME / 2 - dispW / 2 + offset.x,
+            top: FRAME / 2 - dispH / 2 + offset.y,
+          }}
         />
         {/* repères de cadrage (tiers) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-40">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-40"
+        >
           {Array.from({ length: 9 }).map((_, i) => (
             <span key={i} className="border border-white/60" />
           ))}
@@ -169,11 +194,17 @@ export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onCon
       </div>
 
       <p className="flex items-center justify-center gap-1.5 text-[12.5px] text-ink-600">
-        <Move className="h-3.5 w-3.5" aria-hidden="true" /> Glissez la photo pour la placer, agrandissez pour cadrer le visage.
+        <Move className="h-3.5 w-3.5" aria-hidden="true" /> Glissez la photo pour la placer, agrandissez pour cadrer le
+        visage.
       </p>
 
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => applyZoom(zoom - 0.2)} aria-label="Réduire" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-navy-900 hover:bg-ink-50">
+        <button
+          type="button"
+          onClick={() => applyZoom(zoom - 0.2)}
+          aria-label="Réduire"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-navy-900 hover:bg-ink-50"
+        >
           <ZoomOut className="h-4 w-4" />
         </button>
         <input
@@ -186,7 +217,12 @@ export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onCon
           aria-label="Agrandissement"
           className="h-2 flex-1 cursor-pointer accent-gold-500"
         />
-        <button type="button" onClick={() => applyZoom(zoom + 0.2)} aria-label="Agrandir" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-navy-900 hover:bg-ink-50">
+        <button
+          type="button"
+          onClick={() => applyZoom(zoom + 0.2)}
+          aria-label="Agrandir"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-navy-900 hover:bg-ink-50"
+        >
           <ZoomIn className="h-4 w-4" />
         </button>
       </div>
@@ -209,7 +245,13 @@ export const PhotoCropper: React.FC<PhotoCropperProps> = ({ src, onCancel, onCon
           <Button variant="outline" size="sm" onClick={onCancel}>
             Annuler
           </Button>
-          <Button variant="secondary" size="sm" icon={<Check className="h-4 w-4" />} disabled={!natural} onClick={confirm}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Check className="h-4 w-4" />}
+            disabled={!natural}
+            onClick={confirm}
+          >
             Valider le cadrage
           </Button>
         </div>

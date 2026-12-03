@@ -16,7 +16,15 @@ import { trainerApi } from "@/services/api/endpoints/trainer";
 import { vendorApi } from "@/services/api/endpoints/vendor";
 
 /** Ligne « apprenant » attendue par les onglets Academy (admin et formateur). */
-const studentRow = (e: { id: string; studentName: string; phone?: string | null; courseTitle: string; progressPercent: number; certificateId?: string; createdAt: string }) => ({
+const studentRow = (e: {
+  id: string;
+  studentName: string;
+  phone?: string | null;
+  courseTitle: string;
+  progressPercent: number;
+  certificateId?: string;
+  createdAt: string;
+}) => ({
   id: e.id,
   name: e.studentName,
   phone: e.phone || "",
@@ -40,9 +48,11 @@ export function useDashboardData(role: string) {
 
   useEffect(() => {
     let alive = true;
-    const set = <T,>(setter: (v: T) => void) => (v: T) => {
-      if (alive) setter(v);
-    };
+    const set =
+      <T>(setter: (v: T) => void) =>
+      (v: T) => {
+        if (alive) setter(v);
+      };
 
     if (role === "ADMIN") {
       void adminApi.listUsers().then((res) => {
@@ -107,13 +117,21 @@ export function useDashboardData(role: string) {
   }, [role]);
 
   return {
-    adminUsers, setAdminUsers,
-    adminPros, setAdminPros,
-    adminProducts, setAdminProducts,
-    adminOrders, setAdminOrders,
-    vendeurProducts, setVendeurProducts,
-    vendeurOrders, setVendeurOrders,
-    formateurCourses, setFormateurCourses,
-    formateurStudents, setFormateurStudents,
+    adminUsers,
+    setAdminUsers,
+    adminPros,
+    setAdminPros,
+    adminProducts,
+    setAdminProducts,
+    adminOrders,
+    setAdminOrders,
+    vendeurProducts,
+    setVendeurProducts,
+    vendeurOrders,
+    setVendeurOrders,
+    formateurCourses,
+    setFormateurCourses,
+    formateurStudents,
+    setFormateurStudents,
   };
 }

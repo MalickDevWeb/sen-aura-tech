@@ -19,10 +19,17 @@ const NOTICE_TONE: Record<NoticeTone, string> = {
 };
 
 /** Message d'état sous un formulaire. Les erreurs sont annoncées (role="alert"). */
-export const FormNotice: React.FC<{ tone?: NoticeTone; className?: string; children: React.ReactNode }> = ({ tone = "info", className = "", children }) => {
+export const FormNotice: React.FC<{ tone?: NoticeTone; className?: string; children: React.ReactNode }> = ({
+  tone = "info",
+  className = "",
+  children,
+}) => {
   const Icon = tone === "error" || tone === "warning" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-[13.5px] leading-relaxed ${NOTICE_TONE[tone]} ${className}`}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-[13.5px] leading-relaxed ${NOTICE_TONE[tone]} ${className}`}
+    >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -49,12 +56,12 @@ export const SummaryList: React.FC<{ rows: SummaryRow[]; className?: string }> =
 
 /* ---------------- SuccessPanel ---------------- */
 /** Confirmation d'une action réussie (pastille ✓ + titre + texte). */
-export const SuccessPanel: React.FC<{ title: React.ReactNode; children?: React.ReactNode; icon?: React.ReactNode; className?: string }> = ({
-  title,
-  children,
-  icon,
-  className = "",
-}) => (
+export const SuccessPanel: React.FC<{
+  title: React.ReactNode;
+  children?: React.ReactNode;
+  icon?: React.ReactNode;
+  className?: string;
+}> = ({ title, children, icon, className = "" }) => (
   <div role="status" className={`text-center ${className}`}>
     <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-500/10 text-success-500">
       {icon ?? <CheckCircle2 className="h-7 w-7" aria-hidden="true" />}
@@ -66,7 +73,11 @@ export const SuccessPanel: React.FC<{ title: React.ReactNode; children?: React.R
 
 /* ---------------- StepIndicator ---------------- */
 /** Progression d'un formulaire en plusieurs étapes. */
-export const StepIndicator: React.FC<{ steps: string[]; current: number; className?: string }> = ({ steps, current, className = "" }) => (
+export const StepIndicator: React.FC<{ steps: string[]; current: number; className?: string }> = ({
+  steps,
+  current,
+  className = "",
+}) => (
   <ol className={`flex items-center gap-2 ${className}`} aria-label="Étapes du formulaire">
     {steps.map((label, i) => {
       const done = i < current;
@@ -80,9 +91,15 @@ export const StepIndicator: React.FC<{ steps: string[]; current: number; classNa
           >
             {done ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : i + 1}
           </span>
-          <span className={`hidden truncate text-[13px] sm:block ${active ? "font-semibold text-navy-900" : "text-ink-500"}`}>{label}</span>
+          <span
+            className={`hidden truncate text-[13px] sm:block ${active ? "font-semibold text-navy-900" : "text-ink-500"}`}
+          >
+            {label}
+          </span>
           <span className="sr-only">{done ? "(terminée)" : active ? "(en cours)" : ""}</span>
-          {i < steps.length - 1 && <span className={`h-px flex-1 ${done ? "bg-gold-500" : "bg-ink-200"}`} aria-hidden="true" />}
+          {i < steps.length - 1 && (
+            <span className={`h-px flex-1 ${done ? "bg-gold-500" : "bg-ink-200"}`} aria-hidden="true" />
+          )}
         </li>
       );
     })}
@@ -137,7 +154,9 @@ export const FileField: React.FC<FileFieldProps> = ({
         <label
           htmlFor={id}
           className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-3 text-[14px] font-medium transition-colors focus-within:border-navy-900 ${
-            error ? "border-danger-500 text-danger-500" : "border-ink-300 text-ink-600 hover:border-navy-900 hover:text-navy-900"
+            error
+              ? "border-danger-500 text-danger-500"
+              : "border-ink-300 text-ink-600 hover:border-navy-900 hover:text-navy-900"
           } ${disabled ? "pointer-events-none opacity-50" : ""}`}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />

@@ -9,7 +9,6 @@ import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeTestimonials, HomeWhy } 
 import type { SpaceAction } from "../content";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 
-
 /** Équipe : module « Partenaires » chargé à la demande (il n'alourdit pas le premier affichage). */
 const PartnersCofounders = lazy(() => import("@/features/partners").then((m) => ({ default: m.PartnersCofounders })));
 
@@ -19,7 +18,6 @@ interface HomePageProps {
   onOpenAiDrawer: () => void;
   currency: "FCFA" | "EUR";
 }
-
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal }) => {
   const config = useSystemConfig();
@@ -48,7 +46,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
 
   // Bureau : défile jusqu'aux pôles ; mobile (grille compacte sous le bandeau) : page Nos Services
   const scrollToServices = () => {
-    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) return onNavigate("services");
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches)
+      return onNavigate("services");
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 

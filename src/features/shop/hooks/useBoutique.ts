@@ -16,12 +16,13 @@ export const useBoutique = () => {
   const [addedToast, setAddedToast] = useState<{ name: string; id: string; quantity: number } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data: products, mutate, isRevalidating } = useSWRInstant<ProductDTO[]>(
-    "boutique_catalog_products",
-    boutiqueService.fetchProducts,
-    [],
-    { dedupingInterval: 3000 }
-  );
+  const {
+    data: products,
+    mutate,
+    isRevalidating,
+  } = useSWRInstant<ProductDTO[]>("boutique_catalog_products", boutiqueService.fetchProducts, [], {
+    dedupingInterval: 3000,
+  });
 
   useEffect(() => {
     const handleProductAdded = (e: any) => {
@@ -39,7 +40,12 @@ export const useBoutique = () => {
     };
   }, [mutate]);
 
-  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    [],
+  );
 
   const [quickViewProduct, setQuickViewProduct] = useState<ProductDTO | null>(null);
 
@@ -58,7 +64,7 @@ export const useBoutique = () => {
           if (sortBy === "stock") return b.stock - a.stock;
           return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
         }),
-    [list, selectedCat, searchQuery, sortBy]
+    [list, selectedCat, searchQuery, sortBy],
   );
 
   const categoryCounts = useMemo(() => countByGroup(list, (p) => p.category, PRODUCT_CATEGORIES), [list]);
@@ -82,6 +88,6 @@ export const useBoutique = () => {
     categoryCounts,
     filters: { selectedCat, setSelectedCat, searchQuery, setSearchQuery, sortBy, setSortBy, resetFilters },
     cartState: { addedToast, setAddedToast, handleAddToCart },
-    modals: { quickViewProduct, setQuickViewProduct }
+    modals: { quickViewProduct, setQuickViewProduct },
   };
 };

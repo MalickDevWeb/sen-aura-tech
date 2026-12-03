@@ -6,7 +6,12 @@ import type { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 
 export interface AdminDashboardProps {
-  askPrompt: (title: string, message: string, placeholder?: string, defaultValue?: string) => Promise<string | undefined>;
+  askPrompt: (
+    title: string,
+    message: string,
+    placeholder?: string,
+    defaultValue?: string,
+  ) => Promise<string | undefined>;
   adminProducts?: any[];
   setAdminProducts?: (p: any[]) => void;
   productSearch?: string;
@@ -78,7 +83,15 @@ export const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administrateur",
 };
 
-export const ROLE_OPTIONS = ["CLIENT", "PROFESSIONAL", "FORMATEUR", "VENDEUR", "AMBASSADOR", "ADMIN"].map((value) => ({ value, label: ROLE_LABELS[value] }));
+export const ROLE_OPTIONS = ["CLIENT", "PROFESSIONAL", "FORMATEUR", "VENDEUR", "AMBASSADOR", "ADMIN"].map((value) => ({
+  value,
+  label: ROLE_LABELS[value],
+}));
 
 /** Statut de compte normalisé (les API renvoient « Actif », « ACTIF », « ACTIVE »…). */
-export const isActiveStatus = (s?: string) => ["ACTIF", "ACTIVE", "ACTIVÉ", "VALIDE"].includes(String(s || "").trim().toUpperCase());
+export const isActiveStatus = (s?: string) =>
+  ["ACTIF", "ACTIVE", "ACTIVÉ", "VALIDE"].includes(
+    String(s || "")
+      .trim()
+      .toUpperCase(),
+  );

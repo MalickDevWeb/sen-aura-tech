@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { BadgeCheck, Download } from "lucide-react";
 import { Badge, Button, Dialog, FitToWidth, Notice, inputClass } from "@/shared/ui";
-import { certificatesApi, type VerifiedCertificateDTO as VerifiedCertificate } from "@/services/api/endpoints/certificates";
+import {
+  certificatesApi,
+  type VerifiedCertificateDTO as VerifiedCertificate,
+} from "@/services/api/endpoints/certificates";
 import { certificateVerifySchema } from "@/services/api/contract/domains/academy.schemas";
 import { useValidatedForm } from "@/shared/validation";
 import { CERTIFICATE_WIDTH, OfficialCertificate } from "@/shared/components/OfficialCertificate";
@@ -9,7 +12,6 @@ import { useSystemConfig } from "@/config/system-config";
 
 /** Certificat de démonstration (présent dans les données d'exemple) pour essayer la vérification. */
 export const EXAMPLE_CERTIFICATE_NUMBER = "SAT-CERT-2026-0042";
-
 
 interface CertificateVerifierProps {
   inputId?: string;
@@ -22,11 +24,18 @@ interface CertificateVerifierProps {
 }
 
 /** Formulaire de vérification d'un certificat (GET /api/certificates/verify/:id) + résultat en fenêtre. */
-export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputId, inline, showExample, verifyFromUrl }) => {
+export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({
+  inputId,
+  inline,
+  showExample,
+  verifyFromUrl,
+}) => {
   const logoUrl = useSystemConfig().branding?.logoUrl?.trim() || undefined;
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ number: string; certificate?: VerifiedCertificate; error?: string } | null>(null);
+  const [result, setResult] = useState<{ number: string; certificate?: VerifiedCertificate; error?: string } | null>(
+    null,
+  );
 
   const { errors, submit: validateAndRun, clearError } = useValidatedForm(certificateVerifySchema);
 
@@ -56,10 +65,10 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
                     : r.status === 0
                       ? "Connexion au serveur impossible. Réessayez dans un instant."
                       : r.error || "La vérification a échoué. Réessayez dans un instant.",
-              }
+              },
         );
       },
-      form
+      form,
     );
   };
 
@@ -146,7 +155,11 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
       {showExample && (
         <p className="mt-2 text-[13px] text-ink-600">
           Pas de certificat sous la main ?{" "}
-          <button type="button" onClick={tryExample} className="font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-4 hover:text-gold-700">
+          <button
+            type="button"
+            onClick={tryExample}
+            className="font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-4 hover:text-gold-700"
+          >
             Essayer avec un exemple
           </button>
         </p>
@@ -164,7 +177,12 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputI
               <Button variant="ghost" onClick={() => setResult(null)}>
                 Fermer
               </Button>
-              <Button variant="secondary" icon={<Download className="h-4 w-4" />} loading={downloading} onClick={() => downloadPdf(c)}>
+              <Button
+                variant="secondary"
+                icon={<Download className="h-4 w-4" />}
+                loading={downloading}
+                onClick={() => downloadPdf(c)}
+              >
                 Télécharger le certificat (PDF)
               </Button>
             </>

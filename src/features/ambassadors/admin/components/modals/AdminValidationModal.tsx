@@ -2,7 +2,10 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, Award } from "lucide-react";
 import { Button, Dialog, Input, Select, Textarea } from "@/shared/ui";
 import type { AmbassadorApplicationDTO } from "@/services/api/contracts";
-import { applicationDecisionSchema, type ApplicationDecisionInput } from "@/services/api/contract/domains/ambassadors.schemas";
+import {
+  applicationDecisionSchema,
+  type ApplicationDecisionInput,
+} from "@/services/api/contract/domains/ambassadors.schemas";
 import { useValidatedForm } from "@/shared/validation";
 import { AMBASSADOR_TIERS } from "../../../constants/program";
 import type { AdminActionResult } from "../../types";
@@ -16,7 +19,12 @@ interface AdminValidationModalProps {
 }
 
 /** Validation d'une candidature (ou réactivation) : matricule unique, palier et taux de commission. */
-export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({ app, suggestedCode, onClose, onConfirm }) => {
+export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({
+  app,
+  suggestedCode,
+  onClose,
+  onConfirm,
+}) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [tier, setTier] = useState("GOLD");
@@ -34,7 +42,11 @@ export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({ app,
     setTier(t);
     setRate(String(app.commissionRatePercent || AMBASSADOR_TIERS.find((x) => x.value === t)?.rate || 15));
     setCode(app.ambassadorCode || suggestedCode);
-    setNotes(app.status === "SUSPENDU" ? "Matricule réactivé." : "Candidature validée. Votre accès à l'espace ambassadeur et au kit marketing est activé.");
+    setNotes(
+      app.status === "SUSPENDU"
+        ? "Matricule réactivé."
+        : "Candidature validée. Votre accès à l'espace ambassadeur et au kit marketing est activé.",
+    );
     setError(null);
     setServerErrors(null);
   }, [app, suggestedCode, setServerErrors]);
@@ -53,7 +65,7 @@ export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({ app,
           setError(res.error || "La validation a échoué.");
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -76,7 +88,10 @@ export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({ app,
       }
     >
       {error && (
-        <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900">
+        <p
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3.5 text-[13.5px] text-navy-900"
+        >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-500" aria-hidden="true" />
           {error}
         </p>
@@ -93,7 +108,11 @@ export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({ app,
             clearError("ambassadorCode");
           }}
           error={errors.ambassadorCode}
-          hint={locked ? "Un matricule attribué ne change pas." : "Unique : il est encodé dans le QR code personnel de l'ambassadeur."}
+          hint={
+            locked
+              ? "Un matricule attribué ne change pas."
+              : "Unique : il est encodé dans le QR code personnel de l'ambassadeur."
+          }
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
@@ -121,7 +140,15 @@ export const AdminValidationModal: React.FC<AdminValidationModalProps> = ({ app,
             error={errors.commissionRatePercent}
           />
         </div>
-        <Textarea name="feedbackNotes" label="Message d'accueil" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} error={errors.feedbackNotes} hint="Enregistré avec la candidature." />
+        <Textarea
+          name="feedbackNotes"
+          label="Message d'accueil"
+          rows={3}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          error={errors.feedbackNotes}
+          hint="Enregistré avec la candidature."
+        />
       </form>
     </Dialog>
   );

@@ -7,9 +7,17 @@ import type { StudentFileDTO } from "@/services/api/contract/domains/classroom";
 import { classroomApi } from "@/services/api/endpoints/classroom";
 import { fmtDate, fmtDateTime } from "../utils";
 
-const PAYMENT: Record<string, string> = { PAYE: "Payé", GRATUIT: "Gratuit", EN_ATTENTE: "Paiement en attente", ANNULE: "Annulé" };
+const PAYMENT: Record<string, string> = {
+  PAYE: "Payé",
+  GRATUIT: "Gratuit",
+  EN_ATTENTE: "Paiement en attente",
+  ANNULE: "Annulé",
+};
 
-export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose: () => void }> = ({ enrollmentId, onClose }) => {
+export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose: () => void }> = ({
+  enrollmentId,
+  onClose,
+}) => {
   const [file, setFile] = useState<StudentFileDTO | null>(null);
   const [error, setError] = useState("");
 
@@ -24,7 +32,13 @@ export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose:
   }, [enrollmentId]);
 
   return (
-    <Dialog open={!!enrollmentId} onClose={onClose} size="lg" title={file ? `Fiche de ${file.name}` : "Fiche de l'apprenant"} description={file?.courseTitle}>
+    <Dialog
+      open={!!enrollmentId}
+      onClose={onClose}
+      size="lg"
+      title={file ? `Fiche de ${file.name}` : "Fiche de l'apprenant"}
+      description={file?.courseTitle}
+    >
       {error && <Notice tone="error">{error}</Notice>}
       {!file && !error && <p className="text-[14px] text-ink-500">Chargement…</p>}
       {file && (
@@ -33,7 +47,10 @@ export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose:
             <div className="rounded-2xl bg-ink-50 p-4 text-[14px] text-navy-900">
               <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-ink-500">Coordonnées</p>
               {file.phone ? (
-                <a href={`tel:${file.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 font-semibold hover:underline">
+                <a
+                  href={`tel:${file.phone.replace(/\s/g, "")}`}
+                  className="flex items-center gap-2 font-semibold hover:underline"
+                >
                   <Phone className="h-4 w-4 text-gold-700" aria-hidden="true" /> {file.phone}
                 </a>
               ) : (
@@ -52,10 +69,15 @@ export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose:
             </div>
             <div className="rounded-2xl bg-ink-50 p-4 text-[14px] text-navy-900">
               <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-ink-500">Suivi</p>
-              <p>Inscrit le {fmtDate(file.enrolledAt)} · {PAYMENT[file.paymentStatus] || file.paymentStatus}</p>
+              <p>
+                Inscrit le {fmtDate(file.enrolledAt)} · {PAYMENT[file.paymentStatus] || file.paymentStatus}
+              </p>
               <div className="mt-2 flex items-center gap-3">
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink-200">
-                  <div className={`h-full rounded-full ${file.progressPercent >= 100 ? "bg-success-500" : "bg-gold-500"}`} style={{ width: `${file.progressPercent}%` }} />
+                  <div
+                    className={`h-full rounded-full ${file.progressPercent >= 100 ? "bg-success-500" : "bg-gold-500"}`}
+                    style={{ width: `${file.progressPercent}%` }}
+                  />
                 </div>
                 <span className="font-bold">{file.progressPercent} %</span>
               </div>
@@ -63,7 +85,11 @@ export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose:
                 {file.completedLessons} leçon(s) terminée(s) sur {file.totalLessons}
                 {file.averageScore !== undefined ? ` · moyenne ${file.averageScore.toLocaleString("fr-FR")} / 20` : ""}
               </p>
-              {file.certificateId && <Badge tone="success" className="mt-2">Certificat {file.certificateId}</Badge>}
+              {file.certificateId && (
+                <Badge tone="success" className="mt-2">
+                  Certificat {file.certificateId}
+                </Badge>
+              )}
             </div>
           </div>
           <div>
@@ -81,7 +107,13 @@ export const StudentFileDialog: React.FC<{ enrollmentId: string | null; onClose:
                         {s.late ? " · en retard" : ""}
                       </span>
                     </span>
-                    {s.status === "CORRIGE" ? <Badge tone="success">{s.score} / {s.maxScore}</Badge> : <Badge tone="gold">À corriger</Badge>}
+                    {s.status === "CORRIGE" ? (
+                      <Badge tone="success">
+                        {s.score} / {s.maxScore}
+                      </Badge>
+                    ) : (
+                      <Badge tone="gold">À corriger</Badge>
+                    )}
                   </li>
                 ))}
               </ul>

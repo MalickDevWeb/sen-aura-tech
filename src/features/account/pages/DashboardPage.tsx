@@ -100,8 +100,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     resolve: (v: string | undefined) => void;
   } | null>(null);
 
-  const askPrompt = (title: string, message: string, placeholder?: string, defaultValue?: string): Promise<string | undefined> => {
-    return new Promise((resolve) => setPromptConfig({ title, message, placeholder, defaultValue: defaultValue || "", resolve }));
+  const askPrompt = (
+    title: string,
+    message: string,
+    placeholder?: string,
+    defaultValue?: string,
+  ): Promise<string | undefined> => {
+    return new Promise((resolve) =>
+      setPromptConfig({ title, message, placeholder, defaultValue: defaultValue || "", resolve }),
+    );
   };
 
   if (!isLoggedIn) {
@@ -111,7 +118,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const goToPublic = shell?.onNavigateToPublic ?? (() => onNavigate?.("home"));
 
   // ---- Menu du rôle (config/menus.ts) + onglet actif ----
-  const menu = inPartnerSpace ? PARTNER_MENU : ROLE_MENUS[role] ?? ROLE_MENUS.CLIENT;
+  const menu = inPartnerSpace ? PARTNER_MENU : (ROLE_MENUS[role] ?? ROLE_MENUS.CLIENT);
   const tabState: Record<UserRole, [string, (tab: string) => void]> = {
     CLIENT: [tabs.clientTab, tabs.setClientTab],
     PROFESSIONAL: [tabs.proTab, tabs.setProTab],
@@ -122,7 +129,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   };
   const [activeTab, setActiveTab] = inPartnerSpace
     ? ([partnerTab, (t: string) => setPartnerTab(t as PartnerSection | "security")] as [string, (tab: string) => void])
-    : tabState[role] ?? tabState.CLIENT;
+    : (tabState[role] ?? tabState.CLIENT);
 
   // Compteurs réels affichés en badge dans le menu (aucun chiffre inventé)
   const badgesByRole: Record<UserRole, Record<string, number | undefined>> = {
@@ -140,7 +147,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   };
   const menuItems = inPartnerSpace ? menu.items : withBadges(menu.items, badgesByRole[role] ?? {});
   // Compte partenaire dans l'espace Client : raccourci vers l'Espace Partenaire
-  const secondaryItems = role === "CLIENT" && isPartner && !inPartnerSpace ? [PARTNER_SHORTCUT, ...(menu.secondary ?? [])] : menu.secondary;
+  const secondaryItems =
+    role === "CLIENT" && isPartner && !inPartnerSpace ? [PARTNER_SHORTCUT, ...(menu.secondary ?? [])] : menu.secondary;
 
   const handleLogout = () => {
     setPartnerSpace(false);
@@ -184,11 +192,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     }
   };
 
-  const currencyToggle = shell && CURRENCY_SWITCH_ENABLED ? <CurrencyToggle currency={shell.currency} setCurrency={shell.setCurrency} /> : null;
+  const currencyToggle =
+    shell && CURRENCY_SWITCH_ENABLED ? (
+      <CurrencyToggle currency={shell.currency} setCurrency={shell.setCurrency} />
+    ) : null;
 
   return (
     <DashboardLayout
-      user={{ name: store.currentUser.fullName || "Utilisateur", avatarUrl: store.currentUser.avatar, roleLabel: menu.roleLabel }}
+      user={{
+        name: store.currentUser.fullName || "Utilisateur",
+        avatarUrl: store.currentUser.avatar,
+        roleLabel: menu.roleLabel,
+      }}
       spaceLabel={menu.spaceLabel}
       menu={menuItems}
       secondaryMenu={secondaryItems}
@@ -202,7 +217,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       topbarActions={
         <>
           <div className="w-60">
-            <ProfileSwitcher onOpenActivationModal={handleOpenActivationModal} compact align="right" partnerAvailable={isPartner} onOpenPartner={() => handleSelect("action:partner")} />
+            <ProfileSwitcher
+              onOpenActivationModal={handleOpenActivationModal}
+              compact
+              align="right"
+              partnerAvailable={isPartner}
+              onOpenPartner={() => handleSelect("action:partner")}
+            />
           </div>
           {currencyToggle}
           {shell && <AiAssistantButton onClick={shell.onOpenAiDrawer} />}
@@ -210,16 +231,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       }
       drawerExtra={
         <div className="space-y-3">
-          <ProfileSwitcher onOpenActivationModal={handleOpenActivationModal} compact={false} partnerAvailable={isPartner} onOpenPartner={() => handleSelect("action:partner")} />
+          <ProfileSwitcher
+            onOpenActivationModal={handleOpenActivationModal}
+            compact={false}
+            partnerAvailable={isPartner}
+            onOpenPartner={() => handleSelect("action:partner")}
+          />
           {currencyToggle}
         </div>
       }
     >
-      <ProStatusBanner 
-        role={role} 
-        proBannerState={proBannerState} 
-        roleTitle={ROLE_DESCRIPTIONS[role]?.title || role} 
-        setConfirmConfig={setConfirmConfig} 
+      <ProStatusBanner
+        role={role}
+        proBannerState={proBannerState}
+        roleTitle={ROLE_DESCRIPTIONS[role]?.title || role}
+        setConfirmConfig={setConfirmConfig}
       />
 
       {inPartnerSpace &&
@@ -231,105 +257,172 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {role === "CLIENT" && !inPartnerSpace && (
         <ClientDashboard
-          clientTab={tabs.clientTab} setClientTab={tabs.setClientTab}
-          currency={currency} onNavigate={onNavigate}
+          clientTab={tabs.clientTab}
+          setClientTab={tabs.setClientTab}
+          currency={currency}
+          onNavigate={onNavigate}
           onOpenQuoteModal={onOpenQuoteModal}
-          setConfirmConfig={setConfirmConfig} setAdminQuotes={setAdminQuotes}
+          setConfirmConfig={setConfirmConfig}
+          setAdminQuotes={setAdminQuotes}
           onOpenActivationModal={() => handleOpenActivationModal()}
         />
       )}
 
-
       {/* Avis clients reçus (prestataire, vendeur, formateur) */}
-      {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") && isRoleActive(role) && activeTab === "reviews" && <ReceivedReviewsPanel />}
+      {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") &&
+        isRoleActive(role) &&
+        activeTab === "reviews" && <ReceivedReviewsPanel />}
 
       {role === "PROFESSIONAL" && isRoleActive("PROFESSIONAL") && (
         <ProDashboard
-          proTab={tabs.proTab} setProTab={tabs.setProTab}
-          currency={currency} onNavigate={onNavigate}
+          proTab={tabs.proTab}
+          setProTab={tabs.setProTab}
+          currency={currency}
+          onNavigate={onNavigate}
           setConfirmConfig={setConfirmConfig}
-          acceptedMissions={acceptedMissions} setAcceptedMissions={setAcceptedMissions}
+          acceptedMissions={acceptedMissions}
+          setAcceptedMissions={setAcceptedMissions}
           onAvailableCountChange={setAvailableMissionCount}
         />
       )}
 
       {role === "FORMATEUR" && isRoleActive("FORMATEUR") && (
         <FormateurDashboard
-          formateurTab={tabs.formateurTab} setFormateurTab={tabs.setFormateurTab}
-          currency={currency} onNavigate={onNavigate} setConfirmConfig={setConfirmConfig}
-          formateurCourses={data.formateurCourses} setFormateurCourses={data.setFormateurCourses}
-          formateurStudents={data.formateurStudents} setFormateurStudents={data.setFormateurStudents}
-          formateurBalance={formateurBalance} setFormateurBalance={setFormateurBalance}
-          issuedCertificates={issuedCertificates} setIssuedCertificates={setIssuedCertificates}
-          setSelectedCoursePreview={setSelectedCoursePreview} setSelectedCertStudent={setSelectedCertStudent}
+          formateurTab={tabs.formateurTab}
+          setFormateurTab={tabs.setFormateurTab}
+          currency={currency}
+          onNavigate={onNavigate}
+          setConfirmConfig={setConfirmConfig}
+          formateurCourses={data.formateurCourses}
+          setFormateurCourses={data.setFormateurCourses}
+          formateurStudents={data.formateurStudents}
+          setFormateurStudents={data.setFormateurStudents}
+          formateurBalance={formateurBalance}
+          setFormateurBalance={setFormateurBalance}
+          issuedCertificates={issuedCertificates}
+          setIssuedCertificates={setIssuedCertificates}
+          setSelectedCoursePreview={setSelectedCoursePreview}
+          setSelectedCertStudent={setSelectedCertStudent}
         />
       )}
 
       {role === "VENDEUR" && isRoleActive("VENDEUR") && (
         <VendeurDashboard
-          vendeurTab={tabs.vendeurTab} setVendeurTab={tabs.setVendeurTab}
-          currency={currency} onNavigate={onNavigate} setConfirmConfig={setConfirmConfig}
+          vendeurTab={tabs.vendeurTab}
+          setVendeurTab={tabs.setVendeurTab}
+          currency={currency}
+          onNavigate={onNavigate}
+          setConfirmConfig={setConfirmConfig}
           setSelectedVendorProductForMedia={setSelectedVendorProductForMedia}
         />
       )}
 
       {role === "ADMIN" && (
         <AdminDashboard
-          productSearch={productSearch} setProductSearch={setProductSearch} askPrompt={askPrompt}
-          adminProducts={data.adminProducts} setAdminProducts={data.setAdminProducts}
-          setFormateurCourses={data.setFormateurCourses} setSelectedCertStudent={setSelectedCertStudent}
-          adminOrders={data.adminOrders} setAdminOrders={data.setAdminOrders}
-          onOpenAuthModal={onOpenAuthModal} adminTab={tabs.adminTab} setAdminTab={tabs.setAdminTab}
-          onNavigate={onNavigate} currency={currency} setConfirmConfig={setConfirmConfig}
-          adminUsers={data.adminUsers} setAdminUsers={data.setAdminUsers}
-          adminPros={data.adminPros} setAdminPros={data.setAdminPros}
-          adminQuotes={adminQuotes} setAdminQuotes={setAdminQuotes}
-          isRoleActive={isRoleActive} formateurCourses={data.formateurCourses}
-          formateurStudents={data.formateurStudents} formateurBalance={formateurBalance}
+          productSearch={productSearch}
+          setProductSearch={setProductSearch}
+          askPrompt={askPrompt}
+          adminProducts={data.adminProducts}
+          setAdminProducts={data.setAdminProducts}
+          setFormateurCourses={data.setFormateurCourses}
+          setSelectedCertStudent={setSelectedCertStudent}
+          adminOrders={data.adminOrders}
+          setAdminOrders={data.setAdminOrders}
+          onOpenAuthModal={onOpenAuthModal}
+          adminTab={tabs.adminTab}
+          setAdminTab={tabs.setAdminTab}
+          onNavigate={onNavigate}
+          currency={currency}
+          setConfirmConfig={setConfirmConfig}
+          adminUsers={data.adminUsers}
+          setAdminUsers={data.setAdminUsers}
+          adminPros={data.adminPros}
+          setAdminPros={data.setAdminPros}
+          adminQuotes={adminQuotes}
+          setAdminQuotes={setAdminQuotes}
+          isRoleActive={isRoleActive}
+          formateurCourses={data.formateurCourses}
+          formateurStudents={data.formateurStudents}
+          formateurBalance={formateurBalance}
           vendeurOrders={data.vendeurOrders}
-          setAdminQuoteFilter={setAdminQuoteFilter} adminQuoteFilter={adminQuoteFilter}
-          setSelectedQuoteForProposal={setSelectedQuoteForProposal} selectedQuoteForProposal={selectedQuoteForProposal}
+          setAdminQuoteFilter={setAdminQuoteFilter}
+          adminQuoteFilter={adminQuoteFilter}
+          setSelectedQuoteForProposal={setSelectedQuoteForProposal}
+          selectedQuoteForProposal={selectedQuoteForProposal}
           setProRoleActivations={setProRoleActivations}
-          setUserSearch={setUserSearch} userSearch={userSearch}
-          setUserRoleFilter={setUserRoleFilter} userRoleFilter={userRoleFilter}
-          setProSearch={setProSearch} proSearch={proSearch}
+          setUserSearch={setUserSearch}
+          userSearch={userSearch}
+          setUserRoleFilter={setUserRoleFilter}
+          userRoleFilter={userRoleFilter}
+          setProSearch={setProSearch}
+          proSearch={proSearch}
         />
       )}
 
       {role === "AMBASSADOR" && (
-        <AmbassadorDashboardPage currency={currency} activeTab={tabs.ambassadorTab as any} setActiveTab={tabs.setAmbassadorTab} onNavigateToPublic={() => onNavigate?.("ambassadeur")} />
+        <AmbassadorDashboardPage
+          currency={currency}
+          activeTab={tabs.ambassadorTab as any}
+          setActiveTab={tabs.setAmbassadorTab}
+          onNavigateToPublic={() => onNavigate?.("ambassadeur")}
+        />
       )}
 
       <ActionConfirmModal config={confirmConfig} onClose={() => setConfirmConfig(null)} />
-      
+
       <CustomDialog
-        isOpen={!!promptConfig} type="prompt"
-        title={promptConfig?.title || ""} message={promptConfig?.message || ""}
-        placeholder={promptConfig?.placeholder} defaultValue={promptConfig?.defaultValue}
-        confirmLabel="Valider" cancelLabel="Annuler"
-        onConfirm={(val) => { promptConfig?.resolve(val); setPromptConfig(null); }}
-        onCancel={() => { promptConfig?.resolve(undefined); setPromptConfig(null); }}
+        isOpen={!!promptConfig}
+        type="prompt"
+        title={promptConfig?.title || ""}
+        message={promptConfig?.message || ""}
+        placeholder={promptConfig?.placeholder}
+        defaultValue={promptConfig?.defaultValue}
+        confirmLabel="Valider"
+        cancelLabel="Annuler"
+        onConfirm={(val) => {
+          promptConfig?.resolve(val);
+          setPromptConfig(null);
+        }}
+        onCancel={() => {
+          promptConfig?.resolve(undefined);
+          setPromptConfig(null);
+        }}
       />
 
       <OfficialCertificateModal
-        isOpen={!!selectedCertStudent} onClose={() => setSelectedCertStudent(null)}
-        certificate={selectedCertStudent ? {
-          // Aperçu : aucun certificat n'est délivré tant qu'il n'existe pas d'API de délivrance
-          id: "APERÇU",
-          preview: true,
-          studentName: selectedCertStudent.name,
-          courseTitle: selectedCertStudent.course,
-          issueDate: selectedCertStudent.date || undefined,
-          scoreOrMention: selectedCertStudent.mention || undefined,
-          category: selectedCertStudent.category,
-          instructorName: selectedCertStudent.instructor || selectedCertStudent.instructorName || undefined,
-          hoursCount: Number(selectedCertStudent.hours) || 0,
-        } : null}
+        isOpen={!!selectedCertStudent}
+        onClose={() => setSelectedCertStudent(null)}
+        certificate={
+          selectedCertStudent
+            ? {
+                // Aperçu : aucun certificat n'est délivré tant qu'il n'existe pas d'API de délivrance
+                id: "APERÇU",
+                preview: true,
+                studentName: selectedCertStudent.name,
+                courseTitle: selectedCertStudent.course,
+                issueDate: selectedCertStudent.date || undefined,
+                scoreOrMention: selectedCertStudent.mention || undefined,
+                category: selectedCertStudent.category,
+                instructorName: selectedCertStudent.instructor || selectedCertStudent.instructorName || undefined,
+                hoursCount: Number(selectedCertStudent.hours) || 0,
+              }
+            : null
+        }
       />
 
-      <CoursePreviewModal course={selectedCoursePreview} onClose={() => setSelectedCoursePreview(null)} currency={currency} />
+      <CoursePreviewModal
+        course={selectedCoursePreview}
+        onClose={() => setSelectedCoursePreview(null)}
+        currency={currency}
+      />
 
-      {selectedVendorProductForMedia && <VendorProductMediaModal product={selectedVendorProductForMedia} onClose={() => setSelectedVendorProductForMedia(null)} currency={currency} />}
+      {selectedVendorProductForMedia && (
+        <VendorProductMediaModal
+          product={selectedVendorProductForMedia}
+          onClose={() => setSelectedVendorProductForMedia(null)}
+          currency={currency}
+        />
+      )}
 
       {isActivationModalOpen && (
         <ActivateProfileModal

@@ -36,7 +36,15 @@ const ROLE_OPTIONS = [
 const FIELD_ORDER = ["fullName", "phone", "email", "pin", "confirmPin"] as const;
 const invalidBorder = "[&_div:has(>input[aria-invalid=true])]:border-danger-500";
 
-export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, onClose, setError, error, onShowProRegisteredModal, switchToLogin, prefill }) => {
+export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({
+  onSuccess,
+  onClose,
+  setError,
+  error,
+  onShowProRegisteredModal,
+  switchToLogin,
+  prefill,
+}) => {
   const [phone, setPhone] = useState(toLocalPhone(prefill?.phone));
   const [email, setEmail] = useState(prefill?.email ?? "");
   const [fullName, setFullName] = useState(prefill?.fullName ?? "");
@@ -57,7 +65,13 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
   };
   // Curseur directement sur le premier champ encore vide (souvent : la confirmation du PIN)
   useEffect(() => {
-    const firstEmpty = !fullName.trim() ? refs.fullName : !phone.trim() ? refs.phone : !pin ? refs.pin : refs.confirmPin;
+    const firstEmpty = !fullName.trim()
+      ? refs.fullName
+      : !phone.trim()
+        ? refs.phone
+        : !pin
+          ? refs.pin
+          : refs.confirmPin;
     const t = window.setTimeout(() => firstEmpty.current?.focus({ preventScroll: true }), 120);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- uniquement à l'ouverture du formulaire
@@ -81,7 +95,13 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
     setFieldErrors({});
 
     const validation = validateWithZod(authRegisterSchema, {
-      fullName: fullName.trim(), phone, email: email.trim(), pin, confirmPin, role: selectedRole, region,
+      fullName: fullName.trim(),
+      phone,
+      email: email.trim(),
+      pin,
+      confirmPin,
+      role: selectedRole,
+      region,
     });
 
     if (!validation.success) {
@@ -96,7 +116,10 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
     const cleanEmail = email.trim();
 
     try {
-      const uniqueness = await SecurityPinService.checkUniqueness({ phone: cleanPhone, email: cleanEmail || undefined });
+      const uniqueness = await SecurityPinService.checkUniqueness({
+        phone: cleanPhone,
+        email: cleanEmail || undefined,
+      });
       if (!uniqueness.available) {
         if (uniqueness.isPhoneTaken) {
           const authRes = await SecurityPinService.authenticate(cleanPhone, pin);
@@ -109,7 +132,18 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
           }
           const account = authRes.account!;
           confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-          store.loginWithPhone(phone, account.fullName || fullName.trim(), account.role || selectedRole, account.region || region, pin, account.proStatus, account.trialExpiresAt, account.proApproved, account.id, account.email);
+          store.loginWithPhone(
+            phone,
+            account.fullName || fullName.trim(),
+            account.role || selectedRole,
+            account.region || region,
+            pin,
+            account.proStatus,
+            account.trialExpiresAt,
+            account.proApproved,
+            account.id,
+            account.email,
+          );
           setIsSubmitting(false);
           if (onSuccess) onSuccess();
           onClose();
@@ -137,7 +171,13 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
       const willActivateTrial = isPro && activateFreeTrial;
 
       const regRes = await SecurityPinService.registerAccount({
-        phone: cleanPhone, email: cleanEmail || undefined, fullName: cleanName, pin, role: selectedRole, region, activateFreeTrial: willActivateTrial,
+        phone: cleanPhone,
+        email: cleanEmail || undefined,
+        fullName: cleanName,
+        pin,
+        role: selectedRole,
+        region,
+        activateFreeTrial: willActivateTrial,
       });
 
       if (!regRes.success) {
@@ -147,11 +187,28 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
       }
 
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-      store.loginWithPhone(phone, cleanName, selectedRole, region, pin, regRes.account?.proStatus, regRes.account?.trialExpiresAt, regRes.account?.proApproved, regRes.account?.id, regRes.account?.email || cleanEmail || undefined);
+      store.loginWithPhone(
+        phone,
+        cleanName,
+        selectedRole,
+        region,
+        pin,
+        regRes.account?.proStatus,
+        regRes.account?.trialExpiresAt,
+        regRes.account?.proApproved,
+        regRes.account?.id,
+        regRes.account?.email || cleanEmail || undefined,
+      );
       setIsSubmitting(false);
 
       if (isPro) {
-        onShowProRegisteredModal({ isOpen: true, phone: cleanPhone, fullName: cleanName, role: selectedRole, isTrial: willActivateTrial });
+        onShowProRegisteredModal({
+          isOpen: true,
+          phone: cleanPhone,
+          fullName: cleanName,
+          role: selectedRole,
+          isTrial: willActivateTrial,
+        });
         return;
       }
 
@@ -165,10 +222,17 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
 
   const isProRole = selectedRole === "PROFESSIONAL" || selectedRole === "FORMATEUR" || selectedRole === "VENDEUR";
   const legendClass = "mb-3 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-navy-900";
-  const stepClass = "flex h-5 w-5 items-center justify-center rounded-full bg-gold-500 text-[11px] font-extrabold text-navy-950";
+  const stepClass =
+    "flex h-5 w-5 items-center justify-center rounded-full bg-gold-500 text-[11px] font-extrabold text-navy-950";
 
   return (
-    <form onSubmit={handleSubmit} noValidate autoComplete="off" className="flex flex-col gap-5" aria-label="Création de compte">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      autoComplete="off"
+      className="flex flex-col gap-5"
+      aria-label="Création de compte"
+    >
       {prefill?.unknownPhone && !error && (
         <Notice tone="info" title="Ce numéro n'a pas encore de compte">
           {prefill.pin ? "Votre numéro et votre code PIN sont repris. " : "Votre numéro est repris. "}
@@ -180,7 +244,9 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
 
       <fieldset>
         <legend className={legendClass}>
-          <span className={stepClass} aria-hidden="true">1</span>
+          <span className={stepClass} aria-hidden="true">
+            1
+          </span>
           Identité & contact
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -235,7 +301,9 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
 
       <fieldset>
         <legend className={legendClass}>
-          <span className={stepClass} aria-hidden="true">2</span>
+          <span className={stepClass} aria-hidden="true">
+            2
+          </span>
           Sécurité & espace
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -292,14 +360,18 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({ onSuccess, o
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" aria-hidden="true" />
             <div>
               <p className="text-[13.5px] font-semibold text-navy-900">
-                {selectedRole === "FORMATEUR" ? "Formateur Academy" : selectedRole === "VENDEUR" ? "Boutique & Vendeur" : "Prestataire Pro"}
+                {selectedRole === "FORMATEUR"
+                  ? "Formateur Academy"
+                  : selectedRole === "VENDEUR"
+                    ? "Boutique & Vendeur"
+                    : "Prestataire Pro"}
               </p>
               <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-700">
                 {selectedRole === "FORMATEUR"
                   ? "Examen du profil par la direction avec notifications WhatsApp et Email."
                   : selectedRole === "VENDEUR"
-                  ? "Vérification de boutique avec notifications WhatsApp et Email."
-                  : "Examen de conformité avec notifications WhatsApp et Email dès validation."}
+                    ? "Vérification de boutique avec notifications WhatsApp et Email."
+                    : "Examen de conformité avec notifications WhatsApp et Email dès validation."}
               </p>
             </div>
           </div>

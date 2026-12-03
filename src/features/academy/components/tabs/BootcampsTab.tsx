@@ -5,9 +5,24 @@ import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
 
 const BOOTCAMPS = [
-  { title: "Bootcamp Web Fullstack Next.js", duration: "12 semaines", tag: "Code & Cloud", desc: "De zéro à développeur opérationnel, prêt pour l'embauche." },
-  { title: "Bootcamp IA générative & Agents", duration: "14 semaines", tag: "IA & RAG", desc: "API Gemini, LangChain, n8n et fine-tuning sur des cas réels." },
-  { title: "Bootcamp DevOps & Cloud", duration: "16 semaines", tag: "DevOps", desc: "Docker, Kubernetes, CI/CD et infrastructures haute disponibilité." },
+  {
+    title: "Bootcamp Web Fullstack Next.js",
+    duration: "12 semaines",
+    tag: "Code & Cloud",
+    desc: "De zéro à développeur opérationnel, prêt pour l'embauche.",
+  },
+  {
+    title: "Bootcamp IA générative & Agents",
+    duration: "14 semaines",
+    tag: "IA & RAG",
+    desc: "API Gemini, LangChain, n8n et fine-tuning sur des cas réels.",
+  },
+  {
+    title: "Bootcamp DevOps & Cloud",
+    duration: "16 semaines",
+    tag: "DevOps",
+    desc: "Docker, Kubernetes, CI/CD et infrastructures haute disponibilité.",
+  },
 ];
 
 const PERKS = ["Projets réels d'entreprises", "Mentorat quotidien", "Demo Day avec des recruteurs"];
@@ -80,9 +95,15 @@ export const BootcampsTab: React.FC = () => {
         </span>
         <div className="flex-1">
           <p className="text-[17px] font-bold text-navy-900">Programme « 1 semaine = 1 application = 1 solution »</p>
-          <p className="text-[13.5px] text-ink-600">Chaque semaine, une application concrète construite de bout en bout.</p>
+          <p className="text-[13.5px] text-ink-600">
+            Chaque semaine, une application concrète construite de bout en bout.
+          </p>
         </div>
-        <Button variant="primary" onClick={() => navigate("une_semaine_une_solution")} iconRight={<ArrowRight className="h-4 w-4" />}>
+        <Button
+          variant="primary"
+          onClick={() => navigate("une_semaine_une_solution")}
+          iconRight={<ArrowRight className="h-4 w-4" />}
+        >
           Découvrir
         </Button>
       </Card>
@@ -91,7 +112,7 @@ export const BootcampsTab: React.FC = () => {
         open={!!track}
         onClose={() => setTrack(null)}
         title={sent ? "Candidature envoyée" : "Candidature bootcamp"}
-        description={sent ? undefined : track ?? undefined}
+        description={sent ? undefined : (track ?? undefined)}
       >
         {sent ? (
           <div className="flex flex-col items-center py-2 text-center">
@@ -99,7 +120,8 @@ export const BootcampsTab: React.FC = () => {
               <Users className="h-7 w-7" />
             </span>
             <p className="mt-3 text-[14px] text-ink-600">
-              Votre dossier pour « {track} » a été transmis sur WhatsApp. Notre équipe pédagogique vous recontacte sous 24 h pour le test d'admission.
+              Votre dossier pour « {track} » a été transmis sur WhatsApp. Notre équipe pédagogique vous recontacte sous
+              24 h pour le test d'admission.
             </p>
             <Button variant="primary" className="mt-5" onClick={() => setTrack(null)}>
               Fermer
@@ -107,14 +129,39 @@ export const BootcampsTab: React.FC = () => {
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <Input label="Nom et prénom" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" />
-            <Input label="Email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
-            <PhoneInput label="Téléphone / WhatsApp" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            <Select label="Niveau actuel" options={LEVELS} value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} />
+            <Input
+              label="Nom et prénom"
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              autoComplete="name"
+            />
+            <Input
+              label="Email"
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              autoComplete="email"
+            />
+            <PhoneInput
+              label="Téléphone / WhatsApp"
+              required
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+            <Select
+              label="Niveau actuel"
+              options={LEVELS}
+              value={form.experience}
+              onChange={(e) => setForm({ ...form, experience: e.target.value })}
+            />
             <Button type="submit" variant="primary" fullWidth size="lg">
               Envoyer ma candidature
             </Button>
-            <p className="text-center text-[12.5px] text-ink-500">Votre candidature est envoyée à notre équipe via WhatsApp.</p>
+            <p className="text-center text-[12.5px] text-ink-500">
+              Votre candidature est envoyée à notre équipe via WhatsApp.
+            </p>
           </form>
         )}
       </Dialog>

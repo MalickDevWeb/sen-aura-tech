@@ -23,13 +23,12 @@ export interface CloudinaryUploadResult {
 
 export type UploadProgressCallback = (percent: number, stage: string) => void;
 
-
 /** Upload un fichier via l'API authentifiée puis Cloudinary. */
 export async function uploadToCloudinary(
   fileOrBase64: File | Blob | string,
   folder: string = "sen_aura_tech_uploads",
   resourceType?: "image" | "video" | "auto",
-  onProgress?: UploadProgressCallback
+  onProgress?: UploadProgressCallback,
 ): Promise<CloudinaryUploadResult> {
   const isVideo =
     resourceType === "video" ||
@@ -49,14 +48,15 @@ export async function uploadToCloudinary(
       }
     }
 
-    const fileData = typeof fileOrBase64 === "string"
-      ? fileOrBase64
-      : await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(fileOrBase64);
-        });
+    const fileData =
+      typeof fileOrBase64 === "string"
+        ? fileOrBase64
+        : await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(fileOrBase64);
+          });
 
     onProgress?.(30, "Validation sécurisée du fichier...");
 
@@ -84,7 +84,9 @@ export async function uploadToCloudinary(
       resource_type: cloudJson.resource_type || (isVideo ? "video" : "image"),
       createdAt: new Date().toISOString(),
       provider: "cloudinary",
-      message: IS_MOCK_API ? "Média enregistré dans le navigateur (mode démo)." : "Média envoyé sur Cloudinary CDN avec succès !",
+      message: IS_MOCK_API
+        ? "Média enregistré dans le navigateur (mode démo)."
+        : "Média envoyé sur Cloudinary CDN avec succès !",
     };
   } catch (error: any) {
     console.warn("Cloudinary upload failed, fallback local:", error?.message || error);
@@ -97,8 +99,7 @@ export async function uploadToCloudinary(
       public_id: `local_${Date.now()}`,
       format: isVideo ? "mp4" : "jpg",
       bytes: 0,
-      original_filename:
-        fileOrBase64 instanceof File ? fileOrBase64.name : "upload",
+      original_filename: fileOrBase64 instanceof File ? fileOrBase64.name : "upload",
       resource_type: isVideo ? "video" : "image",
       createdAt: new Date().toISOString(),
       provider: "fallback",

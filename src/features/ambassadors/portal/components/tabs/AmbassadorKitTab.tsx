@@ -1,7 +1,11 @@
 import React, { useRef, useState } from "react";
 import { Download, FileText, Image as ImageIcon, MessageSquareText, Presentation, Sparkles } from "lucide-react";
 import { Badge, Button, Card, buttonClass, type NoticeTone } from "@/shared/ui";
-import { generateDigitalERPAffichePDF, generateOfficialPresentationPDF, generateSolarSecurityBrochurePDF } from "@/services/documents/pdfGenerator";
+import {
+  generateDigitalERPAffichePDF,
+  generateOfficialPresentationPDF,
+  generateSolarSecurityBrochurePDF,
+} from "@/services/documents/pdfGenerator";
 import { downloadSocialVisual } from "../kit/socialVisual";
 import { AmbassadorQr } from "../../../components/AmbassadorQr";
 
@@ -53,7 +57,12 @@ function downloadText(content: string, fileName: string) {
 }
 
 /** Kit marketing : documents officiels, logos, messages types et visuel personnalisé. */
-export const AmbassadorKitTab: React.FC<AmbassadorKitTabProps> = ({ ambassadorName, ambassadorCode, referralLink, notify }) => {
+export const AmbassadorKitTab: React.FC<AmbassadorKitTabProps> = ({
+  ambassadorName,
+  ambassadorCode,
+  referralLink,
+  notify,
+}) => {
   const qrRef = useRef<HTMLCanvasElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -72,26 +81,57 @@ export const AmbassadorKitTab: React.FC<AmbassadorKitTabProps> = ({ ambassadorNa
   };
 
   const DOCS = [
-    { id: "presentation", title: "Présentation officielle", type: "PDF", desc: "Présentation de l'entreprise et de ses pôles de compétences, pour vos rendez-vous.", Icon: Presentation, action: () => generateOfficialPresentationPDF("presentation-officielle-sen-aura-tech.pdf") },
-    { id: "affiche", title: "Affiche solutions digitales & ERP", type: "PDF", desc: "Visuel grand format à imprimer ou à publier sur vos réseaux.", Icon: ImageIcon, action: () => generateDigitalERPAffichePDF("affiche-solutions-digitales-erp-sen-aura-tech.pdf") },
-    { id: "brochure", title: "Brochure caméras & solaire", type: "PDF", desc: "Fiche technique pour vos prospects : villas, commerces, chantiers.", Icon: FileText, action: () => generateSolarSecurityBrochurePDF("brochure-cameras-solaire-sen-aura-tech.pdf") },
+    {
+      id: "presentation",
+      title: "Présentation officielle",
+      type: "PDF",
+      desc: "Présentation de l'entreprise et de ses pôles de compétences, pour vos rendez-vous.",
+      Icon: Presentation,
+      action: () => generateOfficialPresentationPDF("presentation-officielle-sen-aura-tech.pdf"),
+    },
+    {
+      id: "affiche",
+      title: "Affiche solutions digitales & ERP",
+      type: "PDF",
+      desc: "Visuel grand format à imprimer ou à publier sur vos réseaux.",
+      Icon: ImageIcon,
+      action: () => generateDigitalERPAffichePDF("affiche-solutions-digitales-erp-sen-aura-tech.pdf"),
+    },
+    {
+      id: "brochure",
+      title: "Brochure caméras & solaire",
+      type: "PDF",
+      desc: "Fiche technique pour vos prospects : villas, commerces, chantiers.",
+      Icon: FileText,
+      action: () => generateSolarSecurityBrochurePDF("brochure-cameras-solaire-sen-aura-tech.pdf"),
+    },
     {
       id: "messages",
       title: "Messages de prospection",
       type: "Texte",
       desc: "Quatre messages prêts à envoyer sur WhatsApp ou LinkedIn, avec votre lien personnel.",
       Icon: MessageSquareText,
-      action: () => downloadText(pitchTemplates(ambassadorCode, referralLink), `messages-prospection-sen-aura-tech-${ambassadorCode}.txt`),
+      action: () =>
+        downloadText(
+          pitchTemplates(ambassadorCode, referralLink),
+          `messages-prospection-sen-aura-tech-${ambassadorCode}.txt`,
+        ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <p className="text-[14.5px] text-ink-600">Les supports officiels pour présenter SEN AURA TECH. Utilisez toujours ces fichiers, sans modifier le logo ni les couleurs.</p>
+      <p className="text-[14.5px] text-ink-600">
+        Les supports officiels pour présenter SEN AURA TECH. Utilisez toujours ces fichiers, sans modifier le logo ni
+        les couleurs.
+      </p>
 
       {/* Visuel personnalisé */}
       <Card padding="lg" className="grid items-center gap-6 md:grid-cols-[minmax(0,260px)_1fr]">
-        <div className="relative mx-auto aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl bg-navy-900 p-4 text-on-strong" aria-hidden="true">
+        <div
+          className="relative mx-auto aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl bg-navy-900 p-4 text-on-strong"
+          aria-hidden="true"
+        >
           <span className="absolute -right-3 -top-6 h-28 w-3 rotate-[35deg] bg-gold-500" />
           <span className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-navy-800" />
           <div className="relative flex items-center gap-1.5">
@@ -105,7 +145,9 @@ export const AmbassadorKitTab: React.FC<AmbassadorKitTabProps> = ({ ambassadorNa
             <br />
             solaire ou sécurité ?
           </p>
-          <p className="relative mt-1.5 text-[9px] font-bold text-gold-500">Je vous mets en relation avec les experts SEN AURA TECH.</p>
+          <p className="relative mt-1.5 text-[9px] font-bold text-gold-500">
+            Je vous mets en relation avec les experts SEN AURA TECH.
+          </p>
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
             <div className="min-w-0">
               <p className="truncate text-[11px] font-extrabold">{ambassadorName}</p>
@@ -122,14 +164,24 @@ export const AmbassadorKitTab: React.FC<AmbassadorKitTabProps> = ({ ambassadorNa
           </Badge>
           <h3 className="mt-3 text-[18px] font-bold text-navy-900">Visuel pour vos réseaux sociaux</h3>
           <p className="mt-1 text-[14px] leading-relaxed text-ink-600">
-            Image carrée 1080 × 1080 aux couleurs officielles, avec votre nom, votre matricule et le QR code de votre lien personnel. Idéale pour WhatsApp, Facebook, Instagram et LinkedIn.
+            Image carrée 1080 × 1080 aux couleurs officielles, avec votre nom, votre matricule et le QR code de votre
+            lien personnel. Idéale pour WhatsApp, Facebook, Instagram et LinkedIn.
           </p>
           <Button
             className="mt-4"
             variant="secondary"
             loading={busy === "visual"}
             icon={<Download className="h-4 w-4" />}
-            onClick={() => run("visual", "Visuel réseaux sociaux", () => downloadSocialVisual({ name: ambassadorName, code: ambassadorCode, referralLink, qrCanvas: qrRef.current }))}
+            onClick={() =>
+              run("visual", "Visuel réseaux sociaux", () =>
+                downloadSocialVisual({
+                  name: ambassadorName,
+                  code: ambassadorCode,
+                  referralLink,
+                  qrCanvas: qrRef.current,
+                }),
+              )
+            }
           >
             Télécharger le visuel (PNG)
           </Button>
@@ -148,7 +200,14 @@ export const AmbassadorKitTab: React.FC<AmbassadorKitTabProps> = ({ ambassadorNa
             </div>
             <h3 className="mt-4 text-[15.5px] font-bold text-navy-900">{title}</h3>
             <p className="mt-1 flex-1 text-[13.5px] leading-relaxed text-ink-600">{desc}</p>
-            <Button variant="outline" size="sm" className="mt-4" loading={busy === id} icon={<Download className="h-4 w-4" />} onClick={() => run(id, title, action)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              loading={busy === id}
+              icon={<Download className="h-4 w-4" />}
+              onClick={() => run(id, title, action)}
+            >
               Télécharger
             </Button>
           </Card>

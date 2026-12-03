@@ -3,14 +3,36 @@ import { ArrowRight, FlaskConical } from "lucide-react";
 import { Badge, SectionHeading, cardClass } from "@/shared/ui";
 
 const LAB_PROJECTS = [
-  { title: "Assistant IA wolof & français", tag: "IA générative", text: "Synthèse vocale et compréhension des langues locales pour l'inclusion numérique.", stage: "Bêta test" },
-  { title: "Plateforme offline-first", tag: "Web & SMS", text: "Applications qui fonctionnent sans connexion stable, synchronisées par SMS.", stage: "Déployé en PME" },
-  { title: "IoT solaire & capteurs", tag: "Énergie", text: "Suivi à distance du rendement solaire et des pompes agricoles.", stage: "Prototype validé" },
-  { title: "Moteur SaaS multi-boutiques", tag: "Cloud", text: "Création instantanée de boutiques en ligne pour le commerce local.", stage: "En production" },
+  {
+    title: "Assistant IA wolof & français",
+    tag: "IA générative",
+    text: "Synthèse vocale et compréhension des langues locales pour l'inclusion numérique.",
+    stage: "Bêta test",
+  },
+  {
+    title: "Plateforme offline-first",
+    tag: "Web & SMS",
+    text: "Applications qui fonctionnent sans connexion stable, synchronisées par SMS.",
+    stage: "Déployé en PME",
+  },
+  {
+    title: "IoT solaire & capteurs",
+    tag: "Énergie",
+    text: "Suivi à distance du rendement solaire et des pompes agricoles.",
+    stage: "Prototype validé",
+  },
+  {
+    title: "Moteur SaaS multi-boutiques",
+    tag: "Cloud",
+    text: "Création instantanée de boutiques en ligne pour le commerce local.",
+    stage: "En production",
+  },
 ];
 
 /** SEN AURA LAB : projets de recherche ouverts aux partenaires de test. */
-export const PartnersLabInnovation: React.FC<{ onRequestAccess: (projectTitle: string) => void }> = ({ onRequestAccess }) => (
+export const PartnersLabInnovation: React.FC<{ onRequestAccess: (projectTitle: string) => void }> = ({
+  onRequestAccess,
+}) => (
   <section aria-labelledby="eco-lab">
     <SectionHeading
       title={<span id="eco-lab">SEN AURA LAB — innovation</span>}

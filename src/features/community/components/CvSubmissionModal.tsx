@@ -28,7 +28,13 @@ const SPECIALITIES = [
   "Autre domaine technique",
 ].map((v) => ({ value: v, label: v }));
 
-const LEVELS = ["Étudiant / Recherche de stage", "Junior (0-2 ans)", "Intermédiaire (2-4 ans)", "Senior (5 ans et +)", "Consultant / Freelance"].map((v) => ({
+const LEVELS = [
+  "Étudiant / Recherche de stage",
+  "Junior (0-2 ans)",
+  "Intermédiaire (2-4 ans)",
+  "Senior (5 ans et +)",
+  "Consultant / Freelance",
+].map((v) => ({
   value: v,
   label: v,
 }));
@@ -36,7 +42,11 @@ const LEVELS = ["Étudiant / Recherche de stage", "Junior (0-2 ans)", "Interméd
 const MAX_CV_MB = 20;
 const cvFileSchema = fileRule(["application/pdf"], MAX_CV_MB, "Le CV");
 /** Nom de fichier transmis comme simple libellé (caractères sûrs uniquement). */
-const safeFileName = (name: string) => name.replace(/[^\p{L}\p{N}._ -]/gu, "_").replace(/-{2,}/g, "-").slice(0, 160) || "cv.pdf";
+const safeFileName = (name: string) =>
+  name
+    .replace(/[^\p{L}\p{N}._ -]/gu, "_")
+    .replace(/-{2,}/g, "-")
+    .slice(0, 160) || "cv.pdf";
 
 /**
  * Dépôt de CV dans le vivier de talents : communityApi.submitCv (POST /api/community/cv-submission),
@@ -78,13 +88,25 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
         if (cvFile && loggedIn) {
           const upload = await uploadToCloudinary(cvFile, "community_cv", "auto");
           // Mode démo : un petit fichier revient en data URL (gardée dans le navigateur) → seule la référence est transmise.
-          if (upload.success && upload.secure_url) cvUrl = /^(https:\/\/|blob:)/.test(upload.secure_url) ? upload.secure_url : undefined;
-          else setUploadWarning(`Votre CV n'a pas pu être joint (${upload.message || "téléversement refusé"}). Vous pourrez l'envoyer plus tard.`);
+          if (upload.success && upload.secure_url)
+            cvUrl = /^(https:\/\/|blob:)/.test(upload.secure_url) ? upload.secure_url : undefined;
+          else
+            setUploadWarning(
+              `Votre CV n'a pas pu être joint (${upload.message || "téléversement refusé"}). Vous pourrez l'envoyer plus tard.`,
+            );
         }
-        const res = await communityApi.submitCv({ ...data, cvUrl, cvFileName: cvFile && loggedIn ? safeFileName(cvFile.name) : undefined });
+        const res = await communityApi.submitCv({
+          ...data,
+          cvUrl,
+          cvFileName: cvFile && loggedIn ? safeFileName(cvFile.name) : undefined,
+        });
         if (!res.ok) {
           setServerErrors((res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors);
-          setSubmitError(res.status === 0 ? "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez." : res.error || "Votre profil n'a pas pu être enregistré. Réessayez dans un instant.");
+          setSubmitError(
+            res.status === 0
+              ? "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez."
+              : res.error || "Votre profil n'a pas pu être enregistré. Réessayez dans un instant.",
+          );
           return;
         }
         setIsSuccess(true);
@@ -115,13 +137,16 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
       onClose={onDialogClose}
       size="lg"
       title={isSuccess ? undefined : "Déposer mon CV"}
-      description={isSuccess ? undefined : "Rejoignez le vivier de talents SEN AURA TECH : emplois, stages et missions freelance."}
+      description={
+        isSuccess ? undefined : "Rejoignez le vivier de talents SEN AURA TECH : emplois, stages et missions freelance."
+      }
       ariaLabel="Profil enregistré"
     >
       {isSuccess ? (
         <div className="space-y-6 pt-2">
           <SuccessPanel title="Profil enregistré">
-            Merci {fullName}. Votre profil a rejoint le vivier de compétences SEN AURA TECH ; nous vous contacterons au {formatSenegalPhone(phone)} dès qu'une opportunité correspond.
+            Merci {fullName}. Votre profil a rejoint le vivier de compétences SEN AURA TECH ; nous vous contacterons au{" "}
+            {formatSenegalPhone(phone)} dès qu'une opportunité correspond.
           </SuccessPanel>
           {uploadWarning && <FormNotice tone="warning">{uploadWarning}</FormNotice>}
           <div className="rounded-2xl border border-ink-100 bg-ink-50 p-4">
@@ -137,11 +162,23 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <fieldset className="space-y-4">
-            <legend className="mb-3 text-[12px] font-bold uppercase tracking-eyebrow text-gold-700">Identité & contact</legend>
-            <Input label="Nom complet" name="fullName" maxLength={80} required autoComplete="name" placeholder="Ex. : Cheikh Tidiane Diop" value={fullName} error={errors.fullName} onChange={(e) => {
-              setFullName(e.target.value);
-              clearError("fullName");
-            }} />
+            <legend className="mb-3 text-[12px] font-bold uppercase tracking-eyebrow text-gold-700">
+              Identité & contact
+            </legend>
+            <Input
+              label="Nom complet"
+              name="fullName"
+              maxLength={80}
+              required
+              autoComplete="name"
+              placeholder="Ex. : Cheikh Tidiane Diop"
+              value={fullName}
+              error={errors.fullName}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                clearError("fullName");
+              }}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <PhoneInput
                 label="Téléphone / WhatsApp"
@@ -151,15 +188,42 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
                 error={errors.phone}
                 onChange={(e) => setPhone(formatSenegalPhone(sanitizeSenegalPhoneInput(e.target.value)))}
               />
-              <Input label="E-mail" name="email" maxLength={160} type="email" required autoComplete="email" placeholder="prenom.nom@email.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+              <Input
+                label="E-mail"
+                name="email"
+                maxLength={160}
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="prenom.nom@email.com"
+                value={email}
+                error={errors.email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="mb-3 text-[12px] font-bold uppercase tracking-eyebrow text-gold-700">Profil & expérience</legend>
+            <legend className="mb-3 text-[12px] font-bold uppercase tracking-eyebrow text-gold-700">
+              Profil & expérience
+            </legend>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Select label="Domaine" name="speciality" error={errors.speciality} value={speciality} options={SPECIALITIES} onChange={(e) => setSpeciality(e.target.value)} />
-              <Select label="Expérience" name="experienceLevel" error={errors.experienceLevel} value={experienceLevel} options={LEVELS} onChange={(e) => setExperienceLevel(e.target.value)} />
+              <Select
+                label="Domaine"
+                name="speciality"
+                error={errors.speciality}
+                value={speciality}
+                options={SPECIALITIES}
+                onChange={(e) => setSpeciality(e.target.value)}
+              />
+              <Select
+                label="Expérience"
+                name="experienceLevel"
+                error={errors.experienceLevel}
+                value={experienceLevel}
+                options={LEVELS}
+                onChange={(e) => setExperienceLevel(e.target.value)}
+              />
             </div>
             <Input
               label="Profil LinkedIn"

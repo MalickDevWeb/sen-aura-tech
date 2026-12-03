@@ -28,11 +28,15 @@ export const ApplicationStep3: React.FC<ApplicationStep3Props> = ({ formData, er
               aria-checked={checked}
               onClick={() => handleDomainToggle(dom.id)}
               className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-[13.5px] font-medium transition-colors ${
-                checked ? "border-navy-900 bg-navy-50 text-navy-900" : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"
+                checked
+                  ? "border-navy-900 bg-navy-50 text-navy-900"
+                  : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"
               }`}
             >
               <span>{dom.label}</span>
-              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checked ? "border-navy-900 bg-navy-900 text-on-strong" : "border-ink-300 bg-white"}`}>
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checked ? "border-navy-900 bg-navy-900 text-on-strong" : "border-ink-300 bg-white"}`}
+              >
                 {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
               </span>
             </button>
@@ -48,7 +52,8 @@ export const ApplicationStep3: React.FC<ApplicationStep3Props> = ({ formData, er
 
     <p className="flex items-start gap-2.5 rounded-xl bg-gold-50 p-3.5 text-[13px] leading-relaxed text-ink-700">
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" aria-hidden="true" />
-      Plus vos secteurs sont ciblés, plus vite vos prospects sont vérifiés et protégés sous votre matricule d'ambassadeur.
+      Plus vos secteurs sont ciblés, plus vite vos prospects sont vérifiés et protégés sous votre matricule
+      d'ambassadeur.
     </p>
   </div>
 );

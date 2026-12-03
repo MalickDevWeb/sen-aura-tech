@@ -6,7 +6,16 @@
 import React, { useMemo, useState } from "react";
 import { Award, BarChart3, IdCard, MessageCircle, Users } from "lucide-react";
 import { StudentFileDialog } from "@/features/classroom";
-import { Badge, Button, DataTable, Dialog, Input, Notice, type DataTableAction, type DataTableColumn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  DataTable,
+  Dialog,
+  Input,
+  Notice,
+  type DataTableAction,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate } from "@/shared/utils/format";
 import { useValidatedForm } from "@/shared/validation";
@@ -20,7 +29,10 @@ interface TrainerStudentsPanelProps {
   onChanged: (enrollment: TrainerEnrollmentDTO) => void;
 }
 
-const PAYMENT: Record<TrainerEnrollmentDTO["paymentStatus"], { tone: "success" | "warning" | "neutral"; label: string }> = {
+const PAYMENT: Record<
+  TrainerEnrollmentDTO["paymentStatus"],
+  { tone: "success" | "warning" | "neutral"; label: string }
+> = {
   PAYE: { tone: "success", label: "Payé" },
   EN_ATTENTE: { tone: "warning", label: "Paiement en attente" },
   GRATUIT: { tone: "neutral", label: "Gratuit" },
@@ -45,20 +57,31 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
         </div>
       ),
     },
-    { key: "course", header: "Formation", render: (s) => <span className="line-clamp-2 text-ink-700">{s.courseTitle}</span> },
+    {
+      key: "course",
+      header: "Formation",
+      render: (s) => <span className="line-clamp-2 text-ink-700">{s.courseTitle}</span>,
+    },
     {
       key: "progress",
       header: "Progression",
       render: (s) => (
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink-100">
-            <span className={`block h-full rounded-full ${s.progressPercent >= 100 ? "bg-success-500" : "bg-gold-500"}`} style={{ width: `${s.progressPercent}%` }} />
+            <span
+              className={`block h-full rounded-full ${s.progressPercent >= 100 ? "bg-success-500" : "bg-gold-500"}`}
+              style={{ width: `${s.progressPercent}%` }}
+            />
           </span>
           <span className="whitespace-nowrap text-[12.5px] font-semibold">{s.progressPercent} %</span>
         </span>
       ),
     },
-    { key: "payment", header: "Paiement", render: (s) => <Badge tone={PAYMENT[s.paymentStatus].tone}>{PAYMENT[s.paymentStatus].label}</Badge> },
+    {
+      key: "payment",
+      header: "Paiement",
+      render: (s) => <Badge tone={PAYMENT[s.paymentStatus].tone}>{PAYMENT[s.paymentStatus].label}</Badge>,
+    },
     {
       key: "certificate",
       header: "Certificat",
@@ -72,7 +95,12 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
           <span className="text-[12.5px] text-ink-500">—</span>
         ),
     },
-    { key: "date", header: "Inscription", hideOnMobile: true, render: (s) => <span className="text-ink-700">{formatDate(s.createdAt) || "—"}</span> },
+    {
+      key: "date",
+      header: "Inscription",
+      hideOnMobile: true,
+      render: (s) => <span className="text-ink-700">{formatDate(s.createdAt) || "—"}</span>,
+    },
   ];
 
   const actions: DataTableAction<TrainerEnrollmentDTO>[] = [
@@ -99,24 +127,37 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
       icon: <MessageCircle className="h-4 w-4" />,
       hidden: (s) => !s.phone,
       onClick: () => {},
-      href: (s) => getWhatsAppLink(s.phone, `Bonjour ${s.studentName}, je suis votre formateur pour « ${s.courseTitle} » sur SEN AURA Academy.`),
+      href: (s) =>
+        getWhatsAppLink(
+          s.phone,
+          `Bonjour ${s.studentName}, je suis votre formateur pour « ${s.courseTitle} » sur SEN AURA Academy.`,
+        ),
     },
   ];
 
-  const completedWithoutCert = useMemo(() => enrollments.filter((e) => e.progressPercent >= 100 && !e.certificateId).length, [enrollments]);
+  const completedWithoutCert = useMemo(
+    () => enrollments.filter((e) => e.progressPercent >= 100 && !e.certificateId).length,
+    [enrollments],
+  );
 
   return (
     <>
-      <TabHeader title="Inscrits & certifications" count={enrollments.length} subtitle="Les apprenants inscrits à vos formations, leur progression et leurs certificats." />
+      <TabHeader
+        title="Inscrits & certifications"
+        count={enrollments.length}
+        subtitle="Les apprenants inscrits à vos formations, leur progression et leurs certificats."
+      />
 
       {issued && (
         <Notice tone="success" onClose={() => setIssued(null)} title={`Certificat ${issued.number} délivré`}>
-          Délivré à {issued.student}. Il est vérifiable dès maintenant sur l'Academy, rubrique « Vérifier un certificat ».
+          Délivré à {issued.student}. Il est vérifiable dès maintenant sur l'Academy, rubrique « Vérifier un certificat
+          ».
         </Notice>
       )}
       {completedWithoutCert > 0 && !issued && (
         <Notice tone="info">
-          {completedWithoutCert} apprenant{completedWithoutCert > 1 ? "s ont" : " a"} terminé une formation sans certificat : utilisez « Délivrer le certificat ».
+          {completedWithoutCert} apprenant{completedWithoutCert > 1 ? "s ont" : " a"} terminé une formation sans
+          certificat : utilisez « Délivrer le certificat ».
         </Notice>
       )}
 
@@ -136,7 +177,11 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
           { id: "cert", label: "Certifiés", match: (s) => !!s.certificateId },
         ]}
         pageSize={10}
-        empty={{ icon: <Users className="h-5 w-5" />, title: "Aucun apprenant inscrit pour le moment", text: "Les inscriptions à vos formations apparaîtront ici." }}
+        empty={{
+          icon: <Users className="h-5 w-5" />,
+          title: "Aucun apprenant inscrit pour le moment",
+          text: "Les inscriptions à vos formations apparaîtront ici.",
+        }}
       />
 
       <ProgressDialog enrollment={progressFor} onClose={() => setProgressFor(null)} onSaved={onChanged} />
@@ -155,7 +200,11 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
 
 /* ---------------- Progression ---------------- */
 
-const ProgressDialog: React.FC<{ enrollment: TrainerEnrollmentDTO | null; onClose: () => void; onSaved: (e: TrainerEnrollmentDTO) => void }> = ({ enrollment, onClose, onSaved }) => {
+const ProgressDialog: React.FC<{
+  enrollment: TrainerEnrollmentDTO | null;
+  onClose: () => void;
+  onSaved: (e: TrainerEnrollmentDTO) => void;
+}> = ({ enrollment, onClose, onSaved }) => {
   const [value, setValue] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -186,7 +235,7 @@ const ProgressDialog: React.FC<{ enrollment: TrainerEnrollmentDTO | null; onClos
         onSaved(r.data.enrollment);
         onClose();
       },
-      ev.currentTarget
+      ev.currentTarget,
     );
   };
 
@@ -233,7 +282,11 @@ const ProgressDialog: React.FC<{ enrollment: TrainerEnrollmentDTO | null; onClos
 
 /* ---------------- Délivrance du certificat ---------------- */
 
-const CertificateDialog: React.FC<{ enrollment: TrainerEnrollmentDTO | null; onClose: () => void; onIssued: (e: TrainerEnrollmentDTO) => void }> = ({ enrollment, onClose, onIssued }) => {
+const CertificateDialog: React.FC<{
+  enrollment: TrainerEnrollmentDTO | null;
+  onClose: () => void;
+  onIssued: (e: TrainerEnrollmentDTO) => void;
+}> = ({ enrollment, onClose, onIssued }) => {
   const [mention, setMention] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -264,7 +317,7 @@ const CertificateDialog: React.FC<{ enrollment: TrainerEnrollmentDTO | null; onC
         onIssued(r.data.enrollment);
         onClose();
       },
-      ev.currentTarget
+      ev.currentTarget,
     );
   };
 
@@ -289,7 +342,8 @@ const CertificateDialog: React.FC<{ enrollment: TrainerEnrollmentDTO | null; onC
       <form id={formId} onSubmit={onSubmit} noValidate className="space-y-3">
         {error && <Notice tone="error">{error}</Notice>}
         <p className="text-[13.5px] text-ink-700">
-          Un numéro unique sera attribué. Le certificat sera aussitôt vérifiable publiquement sur SEN AURA Academy ; cette action est définitive.
+          Un numéro unique sera attribué. Le certificat sera aussitôt vérifiable publiquement sur SEN AURA Academy ;
+          cette action est définitive.
         </p>
         <Input
           label="Mention (facultatif)"

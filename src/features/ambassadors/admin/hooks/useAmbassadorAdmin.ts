@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type { AmbassadorApplicationDTO, AmbassadorCommissionDTO, AmbassadorPayoutDTO, AmbassadorProspectDTO } from "@/services/api/contracts";
+import type {
+  AmbassadorApplicationDTO,
+  AmbassadorCommissionDTO,
+  AmbassadorPayoutDTO,
+  AmbassadorProspectDTO,
+} from "@/services/api/contracts";
 import { ambassadorsApi, type AmbassadorStatsDTO } from "@/services/api/endpoints/ambassadors";
 
 export type AdminSubTab = "applications" | "ambassadors" | "prospects" | "payouts";
@@ -39,5 +44,16 @@ export const useAmbassadorAdmin = () => {
     void fetchAllData();
   }, [fetchAllData]);
 
-  return { adminSubTab, setAdminSubTab, isLoading, loadError, fetchAllData, applications, prospects, commissions, payouts, stats };
+  return {
+    adminSubTab,
+    setAdminSubTab,
+    isLoading,
+    loadError,
+    fetchAllData,
+    applications,
+    prospects,
+    commissions,
+    payouts,
+    stats,
+  };
 };

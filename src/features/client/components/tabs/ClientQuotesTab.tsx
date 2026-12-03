@@ -6,7 +6,19 @@ import { patchClientData } from "../../hooks/useClientData";
 import { openQuoteDocument } from "@/features/documents";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
-import { Badge, Button, ConfirmDialog, Dialog, EmptyState, PriceDisplay, buttonClass, CellText, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  EmptyState,
+  PriceDisplay,
+  buttonClass,
+  CellText,
+  DataTable,
+  Notice,
+  type DataTableColumn,
+} from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate, poleLabel } from "@/shared/utils/format";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
@@ -24,7 +36,12 @@ const hasProposal = (q: any) => ["PROPOSITION_ENVOYEE", "VALIDE", "Validé"].inc
 /** Le client peut encore accepter ou refuser. */
 const awaitingDecision = (q: any) => q.status === "PROPOSITION_ENVOYEE";
 
-export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, loading, onOpenQuoteModal, setAdminQuotes }) => {
+export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({
+  myQuotes,
+  loading,
+  onOpenQuoteModal,
+  setAdminQuotes,
+}) => {
   const [selected, setSelected] = useState<any | null>(null);
   const [confirmRefuse, setConfirmRefuse] = useState<any | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -41,14 +58,22 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
       const res = await quotesApi.decide(q.id, decision);
       if (!res.ok) throw new Error(res.error || "La décision n'a pas pu être enregistrée.");
       // Statut renvoyé par le serveur ; à défaut, celui que la décision implique.
-      const fallback = { status: decision === "ACCEPTE" ? "VALIDE" : "REFUSE", clientDecision: decision === "ACCEPTE" ? "ACCEPTED" : "REJECTED" } as const;
-      const updates = res.data?.quote ? { status: res.data.quote.status, clientDecision: res.data.quote.clientDecision } : fallback;
+      const fallback = {
+        status: decision === "ACCEPTE" ? "VALIDE" : "REFUSE",
+        clientDecision: decision === "ACCEPTE" ? "ACCEPTED" : "REJECTED",
+      } as const;
+      const updates = res.data?.quote
+        ? { status: res.data.quote.status, clientDecision: res.data.quote.clientDecision }
+        : fallback;
       patchClientData({ quotes: myQuotes.map((item) => (item.id === q.id ? { ...item, ...updates } : item)) });
       setAdminQuotes((prev) => prev.map((item) => (item.id === q.id ? { ...item, ...updates } : item)));
       setSelected((cur: any) => (cur?.id === q.id ? { ...cur, ...updates } : cur));
       setFeedback({
         tone: "success",
-        text: decision === "ACCEPTE" ? `Proposition ${q.id} acceptée. Notre chef de projet va vous contacter.` : `Proposition ${q.id} refusée.`,
+        text:
+          decision === "ACCEPTE"
+            ? `Proposition ${q.id} acceptée. Notre chef de projet va vous contacter.`
+            : `Proposition ${q.id} refusée.`,
       });
     } catch (e: any) {
       setFeedback({ tone: "error", text: e?.message || "La décision n'a pas pu être enregistrée." });
@@ -81,7 +106,13 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
       key: "quote",
       header: "Devis",
       primary: true,
-      render: (q) => <CellText icon={<FileText className="h-4 w-4" />} title={q.serviceTitle || "Demande de devis"} sub={[q.id, poleLabel(q.pole)].filter(Boolean).join(" · ")} />,
+      render: (q) => (
+        <CellText
+          icon={<FileText className="h-4 w-4" />}
+          title={q.serviceTitle || "Demande de devis"}
+          sub={[q.id, poleLabel(q.pole)].filter(Boolean).join(" · ")}
+        />
+      ),
     },
     { key: "date", header: "Date", render: (q) => formatDate(q.createdAt) || "—" },
     {
@@ -129,7 +160,13 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
         actions={(q) => (
           <>
             {awaitingDecision(q) && (
-              <Button size="sm" variant="secondary" loading={busyId === q.id} icon={<Check className="h-4 w-4" />} onClick={() => decide(q, "ACCEPTE")}>
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={busyId === q.id}
+                icon={<Check className="h-4 w-4" />}
+                onClick={() => decide(q, "ACCEPTE")}
+              >
                 Accepter
               </Button>
             )}
@@ -159,7 +196,9 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
         onClose={closeDetail}
         size="lg"
         title={selected?.serviceTitle || "Détail du devis"}
-        description={selected ? [selected.id, poleLabel(selected.pole), selected.region].filter(Boolean).join(" · ") : undefined}
+        description={
+          selected ? [selected.id, poleLabel(selected.pole), selected.region].filter(Boolean).join(" · ") : undefined
+        }
         footer={
           selected && (
             <>
@@ -170,10 +209,20 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
               )}
               {awaitingDecision(selected) && (
                 <>
-                  <Button variant="ghost" icon={<X className="h-4 w-4" />} onClick={() => setConfirmRefuse(selected)} disabled={busyId === selected.id}>
+                  <Button
+                    variant="ghost"
+                    icon={<X className="h-4 w-4" />}
+                    onClick={() => setConfirmRefuse(selected)}
+                    disabled={busyId === selected.id}
+                  >
                     Refuser
                   </Button>
-                  <Button variant="secondary" icon={<Check className="h-4 w-4" />} loading={busyId === selected.id} onClick={() => decide(selected, "ACCEPTE")}>
+                  <Button
+                    variant="secondary"
+                    icon={<Check className="h-4 w-4" />}
+                    loading={busyId === selected.id}
+                    onClick={() => decide(selected, "ACCEPTE")}
+                  >
                     Accepter la proposition
                   </Button>
                 </>
@@ -186,7 +235,9 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
           <div className="space-y-5 text-[14px] text-ink-700">
             <div className="flex flex-wrap items-center gap-2">
               <BusinessStatus status={selected.status} />
-              <span className="text-[13px] text-ink-500">Demande du {formatDate(selected.createdAt, { withTime: true })}</span>
+              <span className="text-[13px] text-ink-500">
+                Demande du {formatDate(selected.createdAt, { withTime: true })}
+              </span>
             </div>
 
             {selected.description && <p className="whitespace-pre-line leading-relaxed">{selected.description}</p>}
@@ -205,10 +256,17 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
               <div className="rounded-2xl border border-ink-100 bg-ink-50 p-4">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-500">Montant proposé</p>
-                    <PriceDisplay amountFcfa={selected.proposalAmountFCFA || selected.budgetFCFA} className="text-[22px]" />
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-500">
+                      Montant proposé
+                    </p>
+                    <PriceDisplay
+                      amountFcfa={selected.proposalAmountFCFA || selected.budgetFCFA}
+                      className="text-[22px]"
+                    />
                   </div>
-                  {selected.validUntil && <p className="text-[13px] text-ink-600">Offre valable jusqu'au {formatDate(selected.validUntil)}</p>}
+                  {selected.validUntil && (
+                    <p className="text-[13px] text-ink-600">Offre valable jusqu'au {formatDate(selected.validUntil)}</p>
+                  )}
                 </div>
                 {selected.items?.length > 0 && (
                   <ul className="mt-4 divide-y divide-ink-100 rounded-xl border border-ink-100 bg-white">
@@ -238,13 +296,19 @@ export const ClientQuotesTab: React.FC<ClientQuotesTabProps> = ({ myQuotes, load
               </div>
             ) : (
               selected.status !== "REFUSE" && (
-                <Notice tone="info">Nos ingénieurs étudient votre demande. Le devis officiel (PDF) sera disponible ici dès la publication de la proposition.</Notice>
+                <Notice tone="info">
+                  Nos ingénieurs étudient votre demande. Le devis officiel (PDF) sera disponible ici dès la publication
+                  de la proposition.
+                </Notice>
               )
             )}
 
             {whatsapp && (
               <a
-                href={getWhatsAppLink(whatsapp, `Bonjour SEN AURA TECH, je vous contacte à propos de mon devis ${selected.id} (${selected.serviceTitle || ""}).`)}
+                href={getWhatsAppLink(
+                  whatsapp,
+                  `Bonjour SEN AURA TECH, je vous contacte à propos de mon devis ${selected.id} (${selected.serviceTitle || ""}).`,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonClass("ghost", "sm", "-ml-4")}

@@ -4,7 +4,17 @@ import { adminCoursesApi } from "@/services/api/endpoints/academy";
 import { adminCourseCreateSchema, courseUpdateSchema } from "@/services/api/contract/domains/academy.schemas";
 import { validate } from "@/shared/validation";
 import { formatCurrency } from "@/config/constants";
-import { Badge, Button, Card, CardHeader, StatCard, UserAvatar, DataTable, type DataTableColumn, useNotice } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  StatCard,
+  UserAvatar,
+  DataTable,
+  type DataTableColumn,
+  useNotice,
+} from "@/shared/ui";
 import { AdminFormDialog, type AdminField } from "../AdminFormDialog";
 import { AdminAcademyPayments } from "../AdminAcademyPayments";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
@@ -13,17 +23,43 @@ import { type AdminDashboardProps } from "../../types";
 const COURSE_FIELDS: AdminField[] = [
   { name: "title", label: "Titre de la formation", required: true },
   { name: "category", label: "Catégorie", required: true, placeholder: "Ex. IA & Data" },
-  { name: "priceFCFA", label: "Prix (FCFA)", type: "number", required: true, min: 0, hint: "0 pour une formation gratuite" },
+  {
+    name: "priceFCFA",
+    label: "Prix (FCFA)",
+    type: "number",
+    required: true,
+    min: 0,
+    hint: "0 pour une formation gratuite",
+  },
   { name: "duration", label: "Durée", placeholder: "Ex. 20 heures" },
-  { name: "level", label: "Niveau", type: "select", options: ["Tous niveaux", "Débutant", "Intermédiaire", "Avancé"].map((v) => ({ value: v, label: v })) },
-  { name: "status", label: "Publication", type: "select", options: [{ value: "BROUILLON", label: "Brouillon" }, { value: "PUBLIE", label: "Publier maintenant" }] },
+  {
+    name: "level",
+    label: "Niveau",
+    type: "select",
+    options: ["Tous niveaux", "Débutant", "Intermédiaire", "Avancé"].map((v) => ({ value: v, label: v })),
+  },
+  {
+    name: "status",
+    label: "Publication",
+    type: "select",
+    options: [
+      { value: "BROUILLON", label: "Brouillon" },
+      { value: "PUBLIE", label: "Publier maintenant" },
+    ],
+  },
   { name: "description", label: "Description", type: "textarea" },
 ];
 
 const isPublished = (c: any) => ["PUBLIE", "PUBLIÉ", "PUBLISHED"].includes(String(c.status).toUpperCase());
 const coursePrice = (c: any) => Number(c.price ?? c.priceFCFA) || 0;
 
-export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourses, setFormateurCourses, formateurStudents, setSelectedCertStudent, currency }) => {
+export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
+  formateurCourses,
+  setFormateurCourses,
+  formateurStudents,
+  setSelectedCertStudent,
+  currency,
+}) => {
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
@@ -47,7 +83,8 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
 
   const createCourse = async (_v: Record<string, string>, data: any) => {
     const res = await adminCoursesApi.create(data);
-    if (!res.ok || !res.data?.course) return { error: `Formation non créée : ${res.error}`, fieldErrors: (res.data as any)?.fieldErrors };
+    if (!res.ok || !res.data?.course)
+      return { error: `Formation non créée : ${res.error}`, fieldErrors: (res.data as any)?.fieldErrors };
     commit([res.data.course, ...courses]);
     notify("success", `Formation « ${res.data.course.title} » créée.`);
   };
@@ -84,7 +121,11 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
         <span className="flex min-w-0 items-center gap-3">
           {c.coverImage || c.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.coverImage || c.image} alt="" className="h-11 w-14 shrink-0 rounded-xl border border-ink-100 object-cover" />
+            <img
+              src={c.coverImage || c.image}
+              alt=""
+              className="h-11 w-14 shrink-0 rounded-xl border border-ink-100 object-cover"
+            />
           ) : (
             <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
               <GraduationCap className="h-5 w-5" />
@@ -92,15 +133,26 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
           )}
           <span className="min-w-0">
             <span className="block truncate font-semibold text-navy-900">{c.title || c.name}</span>
-            <span className="block truncate text-[12.5px] text-ink-600">{[c.instructorName || c.instructor, c.duration].filter(Boolean).join(" · ") || "—"}</span>
+            <span className="block truncate text-[12.5px] text-ink-600">
+              {[c.instructorName || c.instructor, c.duration].filter(Boolean).join(" · ") || "—"}
+            </span>
           </span>
         </span>
       ),
     },
     { key: "category", header: "Catégorie", render: (c) => c.category || "—" },
     { key: "enrolled", header: "Inscrits", render: (c) => Number(c.enrolled ?? c.studentsCount) || 0 },
-    { key: "price", header: "Prix", className: "whitespace-nowrap", render: (c) => (coursePrice(c) ? formatCurrency(coursePrice(c), currency) : "Gratuit") },
-    { key: "status", header: "Statut", render: (c) => (isPublished(c) ? <Badge tone="success">Publiée</Badge> : <Badge>Brouillon</Badge>) },
+    {
+      key: "price",
+      header: "Prix",
+      className: "whitespace-nowrap",
+      render: (c) => (coursePrice(c) ? formatCurrency(coursePrice(c), currency) : "Gratuit"),
+    },
+    {
+      key: "status",
+      header: "Statut",
+      render: (c) => (isPublished(c) ? <Badge tone="success">Publiée</Badge> : <Badge>Brouillon</Badge>),
+    },
   ];
 
   const studentColumns: DataTableColumn<any>[] = [
@@ -118,7 +170,11 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
         </span>
       ),
     },
-    { key: "course", header: "Formation", render: (s) => s.course || (Array.isArray(s.enrolledCourses) ? `${s.enrolledCourses.length} formation(s)` : "—") },
+    {
+      key: "course",
+      header: "Formation",
+      render: (s) => s.course || (Array.isArray(s.enrolledCourses) ? `${s.enrolledCourses.length} formation(s)` : "—"),
+    },
     {
       key: "progress",
       header: "Progression",
@@ -126,7 +182,10 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
         typeof s.progress === "number" ? (
           <span className="flex items-center gap-2">
             <span className="h-2 w-20 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-              <span className="block h-full rounded-full bg-gold-500" style={{ width: `${Math.min(100, s.progress)}%` }} />
+              <span
+                className="block h-full rounded-full bg-gold-500"
+                style={{ width: `${Math.min(100, s.progress)}%` }}
+              />
             </span>
             <span className="text-[12.5px] font-semibold">{s.progress}%</span>
           </span>
@@ -140,9 +199,24 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={<BookOpen className="h-5 w-5" />} value={courses.length} label="Formations" />
-        <StatCard icon={<Eye className="h-5 w-5" />} value={courses.filter(isPublished).length} label="Publiées" tone="success" />
-        <StatCard icon={<Users className="h-5 w-5" />} value={formateurStudents.length} label="Apprenants" tone="info" />
-        <StatCard icon={<Award className="h-5 w-5" />} value={formateurStudents.filter((s) => s.progress === 100).length} label="Formations terminées" tone="gold" />
+        <StatCard
+          icon={<Eye className="h-5 w-5" />}
+          value={courses.filter(isPublished).length}
+          label="Publiées"
+          tone="success"
+        />
+        <StatCard
+          icon={<Users className="h-5 w-5" />}
+          value={formateurStudents.length}
+          label="Apprenants"
+          tone="info"
+        />
+        <StatCard
+          icon={<Award className="h-5 w-5" />}
+          value={formateurStudents.filter((s) => s.progress === 100).length}
+          label="Formations terminées"
+          tone="gold"
+        />
       </div>
 
       {noticeEl}
@@ -168,10 +242,18 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
             </Button>
           }
           actions={[
-            { label: (c) => (isPublished(c) ? "Masquer" : "Publier"), icon: <EyeOff className="h-4 w-4" />, onClick: togglePublish },
+            {
+              label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
+              icon: <EyeOff className="h-4 w-4" />,
+              onClick: togglePublish,
+            },
             { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: deleteCourse },
           ]}
-          empty={{ icon: <GraduationCap className="h-5 w-5" />, title: "Aucune formation", text: "Créez une formation ou attendez les publications des formateurs." }}
+          empty={{
+            icon: <GraduationCap className="h-5 w-5" />,
+            title: "Aucune formation",
+            text: "Créez une formation ou attendez les publications des formateurs.",
+          }}
         />
       </Card>
 
@@ -187,14 +269,33 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({ formateurCourse
           searchPlaceholder="Rechercher un apprenant…"
           actions={
             setSelectedCertStudent
-              ? [{ label: "Aperçu du certificat", icon: <Award className="h-4 w-4" />, hidden: (s) => s.progress !== 100, onClick: (s) => setSelectedCertStudent(s) }]
+              ? [
+                  {
+                    label: "Aperçu du certificat",
+                    icon: <Award className="h-4 w-4" />,
+                    hidden: (s) => s.progress !== 100,
+                    onClick: (s) => setSelectedCertStudent(s),
+                  },
+                ]
               : []
           }
-          empty={{ icon: <Users className="h-5 w-5" />, title: "Aucun apprenant inscrit", text: "Les clients inscrits à une formation apparaîtront ici." }}
+          empty={{
+            icon: <Users className="h-5 w-5" />,
+            title: "Aucun apprenant inscrit",
+            text: "Les clients inscrits à une formation apparaîtront ici.",
+          }}
         />
       </Card>
 
-      <AdminFormDialog open={creating} onClose={() => setCreating(false)} title="Nouvelle formation" fields={COURSE_FIELDS} schema={adminCourseCreateSchema} submitLabel="Créer la formation" onSubmit={createCourse} />
+      <AdminFormDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nouvelle formation"
+        fields={COURSE_FIELDS}
+        schema={adminCourseCreateSchema}
+        submitLabel="Créer la formation"
+        onSubmit={createCourse}
+      />
       <AdminAcademyPayments currency={currency} />
       {confirmDialog}
     </div>

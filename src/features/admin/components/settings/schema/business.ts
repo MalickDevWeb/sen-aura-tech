@@ -28,18 +28,51 @@ export const commissionsSection: SectionDef = {
           min: 0,
           max: 100,
           hint: "Appliquée aux honoraires des formateurs (inscriptions payées).",
-          apply: (cfg, v) => setAt(setAt(cfg, "commissions.academyTrainerPercent", v), "commissions.academyPlatformPercent", Math.max(0, 100 - Number(v))),
+          apply: (cfg, v) =>
+            setAt(
+              setAt(cfg, "commissions.academyTrainerPercent", v),
+              "commissions.academyPlatformPercent",
+              Math.max(0, 100 - Number(v)),
+            ),
         },
-        { kind: "number", path: "commissions.academyPlatformPercent", label: "Part plateforme Academy", suffix: "%", readOnly: true, hint: "Calculée : 100 % − part formateurs." },
+        {
+          kind: "number",
+          path: "commissions.academyPlatformPercent",
+          label: "Part plateforme Academy",
+          suffix: "%",
+          readOnly: true,
+          hint: "Calculée : 100 % − part formateurs.",
+        },
       ],
     },
     {
       title: "Taux de commission",
       note: NOT_WIRED,
       fields: [
-        { kind: "number", path: "commissions.proServicesPercent", label: "Prestations des pros", suffix: "%", min: 0, max: 100 },
-        { kind: "number", path: "commissions.marketplaceVendorPercent", label: "Ventes des vendeurs", suffix: "%", min: 0, max: 100 },
-        { kind: "number", path: "commissions.enterpriseQuoteMarginPercent", label: "Marge projets grands comptes", suffix: "%", min: 0, max: 50 },
+        {
+          kind: "number",
+          path: "commissions.proServicesPercent",
+          label: "Prestations des pros",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "number",
+          path: "commissions.marketplaceVendorPercent",
+          label: "Ventes des vendeurs",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "number",
+          path: "commissions.enterpriseQuoteMarginPercent",
+          label: "Marge projets grands comptes",
+          suffix: "%",
+          min: 0,
+          max: 50,
+        },
       ],
     },
     {
@@ -49,9 +82,29 @@ export const commissionsSection: SectionDef = {
         text: "Les commissions des ambassadeurs suivent le barème du programme (10 à 20 % selon le montant) ou le taux personnel fixé à la validation de chaque ambassadeur.",
       },
       fields: [
-        { kind: "number", path: "commissions.ambassadorLevel1Percent", label: "Niveau 1 — parrainage direct", suffix: "%", min: 0, max: 100 },
-        { kind: "number", path: "commissions.ambassadorLevel2Percent", label: "Niveau 2 — filleuls", suffix: "%", min: 0, max: 100 },
-        { kind: "number", path: "commissions.ambassadorWelcomeBonusFCFA", label: "Bonus de bienvenue", suffix: "FCFA", min: 0 },
+        {
+          kind: "number",
+          path: "commissions.ambassadorLevel1Percent",
+          label: "Niveau 1 — parrainage direct",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "number",
+          path: "commissions.ambassadorLevel2Percent",
+          label: "Niveau 2 — filleuls",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "number",
+          path: "commissions.ambassadorWelcomeBonusFCFA",
+          label: "Bonus de bienvenue",
+          suffix: "FCFA",
+          min: 0,
+        },
       ],
     },
     {
@@ -71,8 +124,20 @@ export const commissionsSection: SectionDef = {
       title: "Retraits — à venir",
       note: { badge: NOT_WIRED.badge },
       fields: [
-        { kind: "number", path: "commissions.maxDailyWithdrawalFCFA", label: "Plafond quotidien", suffix: "FCFA", min: 0 },
-        { kind: "number", path: "commissions.withdrawalProcessingDelayHours", label: "Délai de traitement", suffix: "heures", min: 0 },
+        {
+          kind: "number",
+          path: "commissions.maxDailyWithdrawalFCFA",
+          label: "Plafond quotidien",
+          suffix: "FCFA",
+          min: 0,
+        },
+        {
+          kind: "number",
+          path: "commissions.withdrawalProcessingDelayHours",
+          label: "Délai de traitement",
+          suffix: "heures",
+          min: 0,
+        },
       ],
     },
   ],
@@ -89,8 +154,23 @@ export const financeSection: SectionDef = {
       title: "Devises",
       description: "Le taux euro sert à convertir les prix quand le visiteur choisit l'euro dans l'en-tête.",
       fields: [
-        { kind: "number", path: "finance.eurExchangeRate", label: "1 EUR en FCFA", suffix: "FCFA", min: 0, step: 0.001 },
-        { kind: "number", path: "finance.usdExchangeRate", label: "1 USD en FCFA", suffix: "FCFA", min: 0, step: 0.001, hint: "Pas encore utilisé." },
+        {
+          kind: "number",
+          path: "finance.eurExchangeRate",
+          label: "1 EUR en FCFA",
+          suffix: "FCFA",
+          min: 0,
+          step: 0.001,
+        },
+        {
+          kind: "number",
+          path: "finance.usdExchangeRate",
+          label: "1 USD en FCFA",
+          suffix: "FCFA",
+          min: 0,
+          step: 0.001,
+          hint: "Pas encore utilisé.",
+        },
       ],
     },
     {
@@ -98,7 +178,13 @@ export const financeSection: SectionDef = {
       note: NOT_WIRED,
       fields: [
         { kind: "number", path: "finance.vatTaxPercent", label: "TVA", suffix: "%", min: 0, max: 100 },
-        { kind: "number", path: "finance.minOrderAmountFCFA", label: "Montant minimum de commande", suffix: "FCFA", min: 0 },
+        {
+          kind: "number",
+          path: "finance.minOrderAmountFCFA",
+          label: "Montant minimum de commande",
+          suffix: "FCFA",
+          min: 0,
+        },
       ],
     },
     {
@@ -112,7 +198,12 @@ export const financeSection: SectionDef = {
   ],
 };
 
-const gateway = (key: "wave" | "orangeMoney" | "bankTransfer", title: string, account: string, merchant?: string): GroupDef => ({
+const gateway = (
+  key: "wave" | "orangeMoney" | "bankTransfer",
+  title: string,
+  account: string,
+  merchant?: string,
+): GroupDef => ({
   title,
   note: { badge: NOT_WIRED.badge },
   toggle: { kind: "toggle", path: `paymentGateways.${key}.enabled`, label: "Activé" },
@@ -126,7 +217,8 @@ export const paymentsSection: SectionDef = {
   id: "payments",
   label: "Moyens de paiement",
   icon: CreditCard,
-  description: "Coordonnées des moyens de paiement. Les règlements mobiles sont aujourd'hui validés par le canal WhatsApp officiel.",
+  description:
+    "Coordonnées des moyens de paiement. Les règlements mobiles sont aujourd'hui validés par le canal WhatsApp officiel.",
   roots: ["paymentGateways"],
   groups: [
     gateway("wave", "Wave", "Numéro Wave", "Nom du marchand"),
@@ -155,8 +247,22 @@ export const promosSection: SectionDef = {
       title: "Remises automatiques",
       note: { badge: NOT_WIRED.badge },
       fields: [
-        { kind: "number", path: "promotions.firstOrderDiscountPercent", label: "Premier achat", suffix: "%", min: 0, max: 100 },
-        { kind: "number", path: "promotions.studentAcademyDiscountPercent", label: "Étudiants Academy", suffix: "%", min: 0, max: 100 },
+        {
+          kind: "number",
+          path: "promotions.firstOrderDiscountPercent",
+          label: "Premier achat",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
+        {
+          kind: "number",
+          path: "promotions.studentAcademyDiscountPercent",
+          label: "Étudiants Academy",
+          suffix: "%",
+          min: 0,
+          max: 100,
+        },
       ],
     },
   ],
@@ -172,16 +278,35 @@ export const logisticsSection: SectionDef = {
     {
       title: "Régions desservies",
       description: "Régions proposées dans les filtres de la marketplace et les profils des prestataires.",
-      fields: [{ kind: "multi", path: "logistics.activeRegions", label: "Régions actives", options: DEFAULT_SYSTEM_CONFIG.logistics.activeRegions }],
+      fields: [
+        {
+          kind: "multi",
+          path: "logistics.activeRegions",
+          label: "Régions actives",
+          options: DEFAULT_SYSTEM_CONFIG.logistics.activeRegions,
+        },
+      ],
     },
     {
       title: "Frais de livraison",
       note: NOT_WIRED,
       fields: [
         { kind: "number", path: "logistics.dakarDeliveryFeeFCFA", label: "Dakar centre", suffix: "FCFA", min: 0 },
-        { kind: "number", path: "logistics.suburbsDeliveryFeeFCFA", label: "Banlieue et Rufisque", suffix: "FCFA", min: 0 },
+        {
+          kind: "number",
+          path: "logistics.suburbsDeliveryFeeFCFA",
+          label: "Banlieue et Rufisque",
+          suffix: "FCFA",
+          min: 0,
+        },
         { kind: "number", path: "logistics.regionsDeliveryFeeFCFA", label: "Régions", suffix: "FCFA", min: 0 },
-        { kind: "number", path: "logistics.freeShippingThresholdFCFA", label: "Livraison gratuite dès", suffix: "FCFA", min: 0 },
+        {
+          kind: "number",
+          path: "logistics.freeShippingThresholdFCFA",
+          label: "Livraison gratuite dès",
+          suffix: "FCFA",
+          min: 0,
+        },
       ],
     },
   ],

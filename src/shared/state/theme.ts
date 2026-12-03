@@ -10,7 +10,6 @@ import { THEME_STORAGE_KEY as STORAGE_KEY } from "./theme-script";
 export type Theme = "light" | "dark";
 const EVENT = "sat-theme-change";
 
-
 export function getTheme(): Theme {
   if (typeof document === "undefined") return "light";
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";

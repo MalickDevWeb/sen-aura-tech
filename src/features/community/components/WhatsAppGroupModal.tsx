@@ -73,8 +73,16 @@ export const WhatsAppGroupModal: React.FC<WhatsAppGroupModalProps> = ({ isOpen, 
     >
       <div className="grid items-center gap-6 sm:grid-cols-[220px_1fr]">
         <figure className="mx-auto flex w-full max-w-[220px] flex-col items-center rounded-2xl border border-ink-100 bg-white p-4 shadow-card">
-          <img src={qrSrc} alt="Code QR du groupe WhatsApp SEN AURA TECH" width={176} height={176} className="h-44 w-44 object-contain" />
-          <figcaption className="mt-3 text-center text-[12.5px] text-ink-600">Scannez avec l'appareil photo de votre téléphone</figcaption>
+          <img
+            src={qrSrc}
+            alt="Code QR du groupe WhatsApp SEN AURA TECH"
+            width={176}
+            height={176}
+            className="h-44 w-44 object-contain"
+          />
+          <figcaption className="mt-3 text-center text-[12.5px] text-ink-600">
+            Scannez avec l'appareil photo de votre téléphone
+          </figcaption>
         </figure>
 
         <div className="space-y-5">
@@ -90,14 +98,24 @@ export const WhatsAppGroupModal: React.FC<WhatsAppGroupModalProps> = ({ isOpen, 
           </ul>
 
           <div className="space-y-2">
-            <a href={groupLink} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg", "w-full")}>
+            <a
+              href={groupLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass("primary", "lg", "w-full")}
+            >
               <WhatsAppIcon className="h-5 w-5" />
               Rejoindre le groupe
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">(nouvel onglet)</span>
             </a>
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" size="sm" onClick={() => void handleCopyLink()} icon={copied ? <Check className="h-4 w-4 text-success-500" /> : <Copy className="h-4 w-4" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void handleCopyLink()}
+                icon={copied ? <Check className="h-4 w-4 text-success-500" /> : <Copy className="h-4 w-4" />}
+              >
                 <span aria-live="polite">{copied ? "Lien copié" : "Copier le lien"}</span>
               </Button>
               <Button variant="outline" size="sm" onClick={handleShare} icon={<Share2 className="h-4 w-4" />}>

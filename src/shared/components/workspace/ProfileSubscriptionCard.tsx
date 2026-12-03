@@ -39,13 +39,19 @@ export const PlanCard: React.FC<{
     <>
       <div className="flex items-start justify-between gap-2">
         <h4 className="text-[15px] font-bold text-navy-900">{plan.name}</h4>
-        {current ? <Badge tone="success">Actuelle</Badge> : plan.popular ? <Badge tone="gold">{plan.badge || "Populaire"}</Badge> : null}
+        {current ? (
+          <Badge tone="success">Actuelle</Badge>
+        ) : plan.popular ? (
+          <Badge tone="gold">{plan.badge || "Populaire"}</Badge>
+        ) : null}
       </div>
       <p className="mt-2">
         <PriceDisplay amountFcfa={price} className="text-[22px]" free="Gratuit" />
         {price > 0 && <span className="text-[13px] text-ink-500"> / {cycle === "YEARLY" ? "an" : "mois"}</span>}
       </p>
-      {plan.trialDays > 0 && <p className="text-[12.5px] font-semibold text-gold-700">{plan.trialDays} jours d'essai gratuit</p>}
+      {plan.trialDays > 0 && (
+        <p className="text-[12.5px] font-semibold text-gold-700">{plan.trialDays} jours d'essai gratuit</p>
+      )}
       <p className="mt-2 text-[13px] text-ink-600">{plan.description}</p>
       <ul className="mt-3 space-y-1.5 text-[13px] text-ink-700">
         {plan.features.map((f) => (
@@ -60,11 +66,18 @@ export const PlanCard: React.FC<{
   );
   const tone = selected || current ? "border-navy-900 ring-1 ring-navy-900" : plan.popular ? "border-gold-500" : "";
   return onSelect ? (
-    <button type="button" onClick={onSelect} aria-pressed={!!selected} className={`flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 text-left shadow-card transition-shadow hover:shadow-raised ${tone}`}>
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={!!selected}
+      className={`flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 text-left shadow-card transition-shadow hover:shadow-raised ${tone}`}
+    >
       {body}
     </button>
   ) : (
-    <div className={`flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-card ${tone}`}>{body}</div>
+    <div className={`flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-card ${tone}`}>
+      {body}
+    </div>
   );
 };
 
@@ -84,8 +97,12 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
             {subscription?.planName ? (
               <>
                 Formule actuelle : <span className="font-semibold text-navy-900">{subscription.planName}</span>
-                {subscription.status === "TRIAL" && subscription.trialEndsAt ? ` · essai jusqu'au ${formatDate(subscription.trialEndsAt)}` : ""}
-                {subscription.status === "ACTIVE" && subscription.expiresAt ? ` · renouvellement le ${formatDate(subscription.expiresAt)}` : ""}
+                {subscription.status === "TRIAL" && subscription.trialEndsAt
+                  ? ` · essai jusqu'au ${formatDate(subscription.trialEndsAt)}`
+                  : ""}
+                {subscription.status === "ACTIVE" && subscription.expiresAt
+                  ? ` · renouvellement le ${formatDate(subscription.expiresAt)}`
+                  : ""}
               </>
             ) : meta.requiresSubscription ? (
               "Aucune formule souscrite pour ce profil."
@@ -102,13 +119,21 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
           {meta.subscriptionPlans.map((plan) => {
             const current = subscription?.planId === plan.id;
             const action = current ? null : onSelectPlan ? (
-              <Button size="sm" variant={plan.popular ? "secondary" : "outline"} fullWidth onClick={() => onSelectPlan(plan)}>
+              <Button
+                size="sm"
+                variant={plan.popular ? "secondary" : "outline"}
+                fullWidth
+                onClick={() => onSelectPlan(plan)}
+              >
                 Choisir cette formule
               </Button>
             ) : (
               whatsapp && (
                 <a
-                  href={getWhatsAppLink(whatsapp, `Bonjour SEN AURA TECH, je souhaite souscrire à la formule « ${plan.name} » pour mon profil ${meta.title} (${store.currentUser.fullName || ""} — ${store.currentUser.phone || ""}).`)}
+                  href={getWhatsAppLink(
+                    whatsapp,
+                    `Bonjour SEN AURA TECH, je souhaite souscrire à la formule « ${plan.name} » pour mon profil ${meta.title} (${store.currentUser.fullName || ""} — ${store.currentUser.phone || ""}).`,
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonClass(plan.popular ? "secondary" : "outline", "sm", "w-full")}
@@ -121,7 +146,12 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
           })}
         </div>
       )}
-      {meta.requiresSubscription && <p className="mt-4 text-[12.5px] text-ink-500">Règlement par Wave, Orange Money ou carte ; l'abonnement est activé après validation par l'équipe SEN AURA TECH.</p>}
+      {meta.requiresSubscription && (
+        <p className="mt-4 text-[12.5px] text-ink-500">
+          Règlement par Wave, Orange Money ou carte ; l'abonnement est activé après validation par l'équipe SEN AURA
+          TECH.
+        </p>
+      )}
     </Card>
   );
 };

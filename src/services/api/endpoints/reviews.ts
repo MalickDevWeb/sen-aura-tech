@@ -1,5 +1,12 @@
 /** Avis clients & fiabilité (contrat : contract/domains/reviews.ts). */
-import type { ReliabilityRowDTO, ReliabilitySummaryDTO, ReviewCreateInput, ReviewDTO, ReviewableItemDTO, ReviewStatus } from "../contract/domains/reviews";
+import type {
+  ReliabilityRowDTO,
+  ReliabilitySummaryDTO,
+  ReviewCreateInput,
+  ReviewDTO,
+  ReviewableItemDTO,
+  ReviewStatus,
+} from "../contract/domains/reviews";
 import { request } from "../transport";
 
 const enc = encodeURIComponent;

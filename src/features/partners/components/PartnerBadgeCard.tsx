@@ -6,7 +6,12 @@
 import React, { useRef, useState } from "react";
 import { BadgeCheck, Check, Copy, Download, FileDown, MapPin, ShieldX } from "lucide-react";
 import { Button } from "@/shared/ui";
-import { OfficialQr, downloadOfficialBadgePdf, downloadOfficialBadgePng, type OfficialBadgeInput } from "@/shared/components/OfficialQr";
+import {
+  OfficialQr,
+  downloadOfficialBadgePdf,
+  downloadOfficialBadgePng,
+  type OfficialBadgeInput,
+} from "@/shared/components/OfficialQr";
 import { partnerVerifyPath, type PartnerDTO } from "@/services/api/contract/domains/quotes";
 
 const siteOrigin = () => (typeof window !== "undefined" ? window.location.origin : "https://www.senauratech.com");
@@ -43,8 +48,14 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
     setMessage(msg);
     setTimeout(() => setMessage((m) => (m === msg ? "" : m)), 3500);
   };
-  const png = () => announce(downloadOfficialBadgePng(badge()) ? "Badge téléchargé (PNG)." : "Le téléchargement a échoué. Réessayez.");
-  const pdf = async () => announce((await downloadOfficialBadgePdf(badge())) ? "Badge téléchargé (PDF A6, prêt à imprimer)." : "Le téléchargement a échoué. Réessayez.");
+  const png = () =>
+    announce(downloadOfficialBadgePng(badge()) ? "Badge téléchargé (PNG)." : "Le téléchargement a échoué. Réessayez.");
+  const pdf = async () =>
+    announce(
+      (await downloadOfficialBadgePdf(badge()))
+        ? "Badge téléchargé (PDF A6, prêt à imprimer)."
+        : "Le téléchargement a échoué. Réessayez.",
+    );
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -64,7 +75,12 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
       <Button size="sm" icon={<FileDown className="h-4 w-4" />} onClick={pdf} disabled={!active}>
         PDF
       </Button>
-      <Button size="sm" variant="ghost" icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} onClick={copy}>
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        onClick={copy}
+      >
         {copied ? "Copié" : "Copier le lien"}
       </Button>
     </div>
@@ -77,13 +93,33 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
           <OfficialQr ref={qrRef} value={link} size={256} title={`QR code du partenaire ${partner.id}`} />
         </div>
         <div className="flex min-w-0 flex-wrap gap-1 lg:flex-nowrap">
-          <Button size="icon" variant="ghost" aria-label={`Badge PNG de ${partner.companyName}`} title="Badge PNG" onClick={png} disabled={!active}>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={`Badge PNG de ${partner.companyName}`}
+            title="Badge PNG"
+            onClick={png}
+            disabled={!active}
+          >
             <Download className="h-4 w-4" />
           </Button>
-          <Button size="icon" variant="ghost" aria-label={`Badge PDF de ${partner.companyName}`} title="Badge PDF (A6)" onClick={pdf} disabled={!active}>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={`Badge PDF de ${partner.companyName}`}
+            title="Badge PDF (A6)"
+            onClick={pdf}
+            disabled={!active}
+          >
             <FileDown className="h-4 w-4" />
           </Button>
-          <Button size="icon" variant="ghost" aria-label={`Copier le lien de vérification de ${partner.companyName}`} title="Copier le lien" onClick={copy}>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={`Copier le lien de vérification de ${partner.companyName}`}
+            title="Copier le lien"
+            onClick={copy}
+          >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           </Button>
         </div>
@@ -98,16 +134,25 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
     <div className="space-y-4">
       {/* Carte officielle (couleurs fixes : reste lisible en mode sombre) */}
       <div className="relative overflow-hidden rounded-[22px] bg-[#082850] p-5 text-[#ffffff] shadow-raised sm:p-6">
-        <span aria-hidden="true" className="absolute -right-10 -top-16 h-48 w-48 rounded-full border-[10px] border-[#F4B917]/40" />
+        <span
+          aria-hidden="true"
+          className="absolute -right-10 -top-16 h-48 w-48 rounded-full border-[10px] border-[#F4B917]/40"
+        />
         <span aria-hidden="true" className="absolute -bottom-24 right-40 h-40 w-40 rounded-full bg-[#ffffff]/5" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#F4B917]">SEN AURA TECH</p>
             <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#F4B917] px-3 py-1 text-[12px] font-extrabold uppercase tracking-wide text-[#05172f]">
-              {active ? <BadgeCheck className="h-4 w-4" aria-hidden="true" /> : <ShieldX className="h-4 w-4" aria-hidden="true" />}
+              {active ? (
+                <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ShieldX className="h-4 w-4" aria-hidden="true" />
+              )}
               {active ? "Partenaire officiel" : "Badge inactif"}
             </p>
-            <p className="mt-4 font-display text-[24px] font-extrabold leading-tight text-[#ffffff] sm:text-[28px]">{partner.companyName}</p>
+            <p className="mt-4 font-display text-[24px] font-extrabold leading-tight text-[#ffffff] sm:text-[28px]">
+              {partner.companyName}
+            </p>
             <p className="mt-1 text-[14px] text-[#ffffff]/80">{partner.contactName}</p>
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#ffffff]/75">
               {partner.city && (
@@ -121,7 +166,12 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
             <p className="mt-4 font-mono text-[15px] font-bold tracking-wider text-[#F4B917]">N° {partner.id}</p>
           </div>
           <div className="w-36 shrink-0 self-center rounded-2xl bg-[#ffffff] p-2 sm:w-40">
-            <OfficialQr ref={qrRef} value={link} size={512} title={`QR code de vérification du partenaire ${partner.id}`} />
+            <OfficialQr
+              ref={qrRef}
+              value={link}
+              size={512}
+              title={`QR code de vérification du partenaire ${partner.id}`}
+            />
             <p className="mt-1 text-center text-[10.5px] font-semibold text-[#082850]">Scannez pour vérifier</p>
           </div>
         </div>
@@ -129,7 +179,10 @@ export const PartnerBadgeCard: React.FC<PartnerBadgeCardProps> = ({ partner, com
 
       {actions}
       <p role="status" aria-live="polite" className="min-h-[1.25rem] text-[13px] font-medium text-navy-700">
-        {message || (active ? "Imprimez ce badge ou partagez le lien : vos clients vérifient en un scan que vous êtes partenaire officiel." : "Votre badge n'est pas valable tant que le partenariat n'est pas actif.")}
+        {message ||
+          (active
+            ? "Imprimez ce badge ou partagez le lien : vos clients vérifient en un scan que vous êtes partenaire officiel."
+            : "Votre badge n'est pas valable tant que le partenariat n'est pas actif.")}
       </p>
     </div>
   );

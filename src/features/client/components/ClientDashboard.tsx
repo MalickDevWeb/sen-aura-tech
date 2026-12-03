@@ -38,7 +38,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   // Formations suivies : source unique de l'Academy (GET /api/courses/my-enrollments).
   const { enrollments, loading: enrollmentsLoading } = useMyEnrollments();
   // Données du compte connecté, servies par l'API de l'espace client (clientApi).
-  const { myQuotes, myOrders, myBookings, myTickets, myInvoices, loading, error, reload, handleSwitchToAmbassador } = useClientDashboard();
+  const { myQuotes, myOrders, myBookings, myTickets, myInvoices, loading, error, reload, handleSwitchToAmbassador } =
+    useClientDashboard();
 
   return (
     // Le menu de l'espace est rendu par le DashboardLayout partagé (config/menus.ts).
@@ -66,15 +67,32 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
         />
       )}
 
-      {clientTab === "quotes" && <ClientQuotesTab myQuotes={myQuotes} loading={loading} onOpenQuoteModal={onOpenQuoteModal} setAdminQuotes={setAdminQuotes} />}
-
-      {clientTab === "orders" && (
-        <ClientOrdersTab myOrders={myOrders} onNavigate={onNavigate} onRefresh={reload} refreshing={loading} syncError={error} />
+      {clientTab === "quotes" && (
+        <ClientQuotesTab
+          myQuotes={myQuotes}
+          loading={loading}
+          onOpenQuoteModal={onOpenQuoteModal}
+          setAdminQuotes={setAdminQuotes}
+        />
       )}
 
-      {clientTab === "bookings" && <ClientBookingsTab myBookings={myBookings} loading={loading} onNavigate={onNavigate} />}
+      {clientTab === "orders" && (
+        <ClientOrdersTab
+          myOrders={myOrders}
+          onNavigate={onNavigate}
+          onRefresh={reload}
+          refreshing={loading}
+          syncError={error}
+        />
+      )}
 
-      {clientTab === "courses" && <ClientCoursesTab count={enrollments.length} loading={enrollmentsLoading} onNavigate={onNavigate} />}
+      {clientTab === "bookings" && (
+        <ClientBookingsTab myBookings={myBookings} loading={loading} onNavigate={onNavigate} />
+      )}
+
+      {clientTab === "courses" && (
+        <ClientCoursesTab count={enrollments.length} loading={enrollmentsLoading} onNavigate={onNavigate} />
+      )}
 
       {clientTab === "invoices" && <ClientInvoicesTab myInvoices={myInvoices} onNavigate={onNavigate} />}
 
@@ -82,7 +100,9 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
 
       {clientTab === "reviews" && <ClientReviewsTab />}
 
-      {clientTab === "security" && <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />}
+      {clientTab === "security" && (
+        <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />
+      )}
     </div>
   );
 };

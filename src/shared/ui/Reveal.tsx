@@ -22,7 +22,14 @@ interface RevealProps {
 }
 
 /** Élément de liste qui apparaît en glissant vers le haut, en cascade avec ses voisins. */
-export const RevealItem: React.FC<RevealProps> = ({ index = 0, stagger = 0.1, distance = 40, className, style, children }) => {
+export const RevealItem: React.FC<RevealProps> = ({
+  index = 0,
+  stagger = 0.1,
+  distance = 40,
+  className,
+  style,
+  children,
+}) => {
   const reduce = useReducedMotion();
   return (
     <motion.li

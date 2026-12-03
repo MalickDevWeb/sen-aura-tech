@@ -51,7 +51,14 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     auth: ["VENDEUR"],
     request: `ProductInputDTO (name, category, priceFCFA, stock, mainMediaUrl obligatoires ; status PUBLIE|BROUILLON, défaut PUBLIE). ${PRODUCT_RULES}`,
     response: "201 { product: VendorProductDTO }",
-    errors: [E400_FIELDS, E401, { status: 403, when: "Rôle, lecture seule, ou boutique en attente de validation (« Votre boutique est en attente de validation… »)" }],
+    errors: [
+      E400_FIELDS,
+      E401,
+      {
+        status: 403,
+        when: "Rôle, lecture seule, ou boutique en attente de validation (« Votre boutique est en attente de validation… »)",
+      },
+    ],
     notes:
       "id généré par le serveur ; vendorId = sub ; vendorName = nom de la fiche boutique. Un produit PUBLIE apparaît aussitôt dans GET /api/db/products (boutique publique).",
     status: "done",
@@ -67,7 +74,10 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     errors: [
       E400_FIELDS,
       E401,
-      { status: 403, when: "Produit d'un autre vendeur (« Ce produit appartient à une autre boutique. ») ou produit SUSPENDU par l'admin" },
+      {
+        status: 403,
+        when: "Produit d'un autre vendeur (« Ce produit appartient à une autre boutique. ») ou produit SUSPENDU par l'admin",
+      },
       { status: 404, when: "Produit introuvable" },
     ],
     status: "done",
@@ -143,7 +153,8 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
       "description ≤ 3000 ; guarantees ≤ 2000 (une par ligne) ; logo vide ou média (mêmes formats que mainMediaUrl) ; isOpen booléen.",
     response: "{ profile: VendorShopProfileDTO }",
     errors: [E400_FIELDS, E401, E403_ROLE],
-    notes: "Le nouveau shopName est recopié dans vendorName de ses produits. isOpen=false : ses produits ne peuvent plus être commandés (409 au paiement).",
+    notes:
+      "Le nouveau shopName est recopié dans vendorName de ses produits. isOpen=false : ses produits ne peuvent plus être commandés (409 au paiement).",
     status: "done",
     owner: B,
   },
@@ -158,11 +169,12 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
       "CheckoutRequestDTO { items: [{ productId (A-Z a-z 0-9 _ -, ≤ 80), quantity 1–99 }] (1–50 lignes), paymentMethod: wave | orange_money, " +
       "customer: { fullName? (lettres, 2–80), phone? (sénégalais), address 3–200, region? ≤ 60 }, channel?: PANIER | EXPRESS }. " +
       "Sans session : fullName et phone obligatoires (commande invité).",
-    response: "201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: \"EN_ATTENTE\", amountFCFA, reference } }",
+    response:
+      '201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference } }',
     errors: [
       E400_FIELDS,
       { status: 403, when: "Jeton « Voir comme » (lecture seule)" },
-      { status: 404, when: "Produit introuvable ou non publié (fieldErrors[\"items.N.productId\"])" },
+      { status: 404, when: 'Produit introuvable ou non publié (fieldErrors["items.N.productId"])' },
       { status: 409, when: "Stock insuffisant, ou boutique du vendeur fermée" },
     ],
     notes:
@@ -179,7 +191,8 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     auth: "user",
     response: "{ count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)",
     errors: [E401],
-    notes: "Commandes dont userId = sub (toutes lignes, tous vendeurs). ADMIN : toutes. Même forme que GET /api/client/orders.",
+    notes:
+      "Commandes dont userId = sub (toutes lignes, tous vendeurs). ADMIN : toutes. Même forme que GET /api/client/orders.",
     status: "done",
     owner: B,
   },
@@ -189,7 +202,10 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     path: "/api/orders/:id",
     auth: "user",
     response: "{ order: ShopOrderDTO }",
-    errors: [E401, { status: 404, when: "Commande introuvable ou d'un autre client (pas de distinction, pour ne rien révéler)" }],
+    errors: [
+      E401,
+      { status: 404, when: "Commande introuvable ou d'un autre client (pas de distinction, pour ne rien révéler)" },
+    ],
     status: "done",
     owner: B,
   },
@@ -198,9 +214,16 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/db/orders",
     auth: "user",
-    request: "OrderDTO hérité { id?, items: CartItemDTO[], paymentMethod, shippingAddress, region } — converti en CheckoutRequestDTO (mêmes règles).",
-    response: "201 { order: ShopOrderDTO } — ou 200 { order, duplicate: true } si `id` existe déjà pour ce client (idempotent)",
-    errors: [E400_FIELDS, E401, { status: 404, when: "Produit introuvable" }, { status: 409, when: "id déjà utilisé par un autre compte, ou stock insuffisant" }],
+    request:
+      "OrderDTO hérité { id?, items: CartItemDTO[], paymentMethod, shippingAddress, region } — converti en CheckoutRequestDTO (mêmes règles).",
+    response:
+      "201 { order: ShopOrderDTO } — ou 200 { order, duplicate: true } si `id` existe déjà pour ce client (idempotent)",
+    errors: [
+      E400_FIELDS,
+      E401,
+      { status: 404, when: "Produit introuvable" },
+      { status: 409, when: "id déjà utilisé par un autre compte, ou stock insuffisant" },
+    ],
     notes: "Compatibilité (store.placeOrder). Les nouveaux écrans utilisent POST /api/checkout/process.",
     status: "done",
     owner: B,
@@ -220,10 +243,12 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     method: "PUT",
     path: "/api/db/orders/:id",
     auth: ["ADMIN"],
-    request: "AdminOrderUpdateDTO { status?: EN_ATTENTE|EN_PREPARATION|EXPEDIEE|LIVREE|ANNULEE, paymentStatus?: EN_ATTENTE|SUCCES|ECHEC } (au moins un)",
+    request:
+      "AdminOrderUpdateDTO { status?: EN_ATTENTE|EN_PREPARATION|EXPEDIEE|LIVREE|ANNULEE, paymentStatus?: EN_ATTENTE|SUCCES|ECHEC } (au moins un)",
     response: "{ order: ShopOrderDTO }",
     errors: [E400_FIELDS, E401, E403_ROLE, { status: 404, when: "Commande introuvable" }],
-    notes: "Confirmation du paiement Wave / Orange Money (paymentStatus SUCCES) ; ANNULEE restitue le stock. Journalisé.",
+    notes:
+      "Confirmation du paiement Wave / Orange Money (paymentStatus SUCCES) ; ANNULEE restitue le stock. Journalisé.",
     status: "done",
     owner: B,
   },
@@ -237,7 +262,7 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     request: `ProductInputDTO (name, category, priceFCFA, stock obligatoires ; mainMediaUrl facultatif ; featured ; status PUBLIE|BROUILLON|SUSPENDU). ${PRODUCT_RULES}`,
     response: "201 { product: VendorProductDTO }",
     errors: [E400_FIELDS, E401, E403_ROLE],
-    notes: "Produit officiel : vendorId = \"sat-official\", vendorName = \"SEN AURA TECH\".",
+    notes: 'Produit officiel : vendorId = "sat-official", vendorName = "SEN AURA TECH".',
     status: "done",
     owner: B,
   },
@@ -249,7 +274,8 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     request: `ProductInputDTO partiel. ${PRODUCT_RULES}`,
     response: "{ product: VendorProductDTO }",
     errors: [E400_FIELDS, E401, E403_ROLE, { status: 404, when: "Produit introuvable" }],
-    notes: "L'admin peut modifier tout produit (y compris d'un vendeur) et le SUSPENDRE (masqué de la boutique, non modifiable par le vendeur).",
+    notes:
+      "L'admin peut modifier tout produit (y compris d'un vendeur) et le SUSPENDRE (masqué de la boutique, non modifiable par le vendeur).",
     status: "done",
     owner: B,
   },
@@ -291,7 +317,8 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/marketplace/bookings",
     auth: "user",
-    response: "{ bookings: MyBookingDTO[] } — `as: \"CLIENT\"` (clientId = sub) ou `as: \"PRO\"` (fiche du pro rattachée à sub)",
+    response:
+      '{ bookings: MyBookingDTO[] } — `as: "CLIENT"` (clientId = sub) ou `as: "PRO"` (fiche du pro rattachée à sub)',
     errors: [E401],
     status: "done",
     owner: B,
@@ -301,9 +328,15 @@ export const SHOP_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/db/bookings",
     auth: "user",
-    request: "BookingDTO hérité { id?, proId, date, time, address, description? } — mêmes règles que POST /api/marketplace/book",
+    request:
+      "BookingDTO hérité { id?, proId, date, time, address, description? } — mêmes règles que POST /api/marketplace/book",
     response: "201 { booking } — ou 200 { booking, duplicate: true } si `id` existe déjà pour ce client (idempotent)",
-    errors: [E400_FIELDS, E401, { status: 404, when: "Professionnel introuvable" }, { status: 409, when: "id déjà utilisé par un autre compte" }],
+    errors: [
+      E400_FIELDS,
+      E401,
+      { status: 404, when: "Professionnel introuvable" },
+      { status: 409, when: "id déjà utilisé par un autre compte" },
+    ],
     notes: "Compatibilité (store.addBooking). Les nouveaux écrans utilisent POST /api/marketplace/book.",
     status: "done",
     owner: B,

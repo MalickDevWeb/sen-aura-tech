@@ -26,14 +26,31 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({ course, 
   ].filter(Boolean) as { icon: React.ReactNode; label: string; href: string }[];
 
   return (
-    <Dialog open onClose={onClose} size="lg" title={c.title} description={[c.category, c.level].filter(Boolean).join(" · ")}>
+    <Dialog
+      open
+      onClose={onClose}
+      size="lg"
+      title={c.title}
+      description={[c.category, c.level].filter(Boolean).join(" · ")}
+    >
       <div className="space-y-5">
         <div className="overflow-hidden rounded-2xl bg-ink-50">
           {c.videoUrl ? (
-            <video src={c.videoUrl} poster={c.thumbnail} controls playsInline className="aspect-video w-full bg-navy-950 object-contain" />
+            <video
+              src={c.videoUrl}
+              poster={c.thumbnail}
+              controls
+              playsInline
+              className="aspect-video w-full bg-navy-950 object-contain"
+            />
           ) : c.thumbnail ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.thumbnail} alt={c.title} className="aspect-video w-full object-cover" referrerPolicy="no-referrer" />
+            <img
+              src={c.thumbnail}
+              alt={c.title}
+              className="aspect-video w-full object-cover"
+              referrerPolicy="no-referrer"
+            />
           ) : (
             <div className="flex aspect-video items-center justify-center">
               <MediaThumb alt="Aucun média" size={64} />
@@ -49,7 +66,8 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({ course, 
             </Badge>
           )}
           <Badge tone="gold">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" /> {c.studentsCount} inscrit{c.studentsCount > 1 ? "s" : ""}
+            <Users className="h-3.5 w-3.5" aria-hidden="true" /> {c.studentsCount} inscrit
+            {c.studentsCount > 1 ? "s" : ""}
           </Badge>
         </div>
 
@@ -74,7 +92,9 @@ export const CoursePreviewModal: React.FC<CoursePreviewModalProps> = ({ course, 
             <ul className="divide-y divide-ink-100 rounded-2xl border border-ink-100">
               {resources.map((r) => (
                 <li key={r.href} className="flex items-center gap-3 px-4 py-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">{r.icon}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
+                    {r.icon}
+                  </span>
                   <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-navy-900">{r.label}</span>
                   <a href={r.href} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "sm")}>
                     Ouvrir <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

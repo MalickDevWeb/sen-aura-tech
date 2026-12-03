@@ -60,7 +60,11 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
       onEnrolled(course.id);
       return;
     }
-    setError(r.status === 0 ? "Connexion au serveur impossible. Réessayez dans un instant." : r.error || "Inscription impossible pour le moment.");
+    setError(
+      r.status === 0
+        ? "Connexion au serveur impossible. Réessayez dans un instant."
+        : r.error || "Inscription impossible pour le moment.",
+    );
     setPhase("error");
   };
 
@@ -73,7 +77,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
         studentPhone: store.currentUser.phone || "",
         level: course.level,
         enrollmentRef: enrollmentId,
-      })
+      }),
     );
   };
 
@@ -90,7 +94,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
         description: `Formation ${course.category} par ${course.instructor}${course.duration ? ` (${course.duration})` : ""}`,
         specs: { Niveau: course.level || "Tous niveaux", Certificat: course.certificate ? "Inclus" : "Non" },
       },
-      1
+      1,
     );
     onClose();
     openCart();
@@ -104,13 +108,19 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
   const meta = [
     course.duration && { icon: <Clock className="h-4 w-4" />, label: course.duration },
     course.level && { icon: <BarChart3 className="h-4 w-4" />, label: course.level },
-    { icon: <Users className="h-4 w-4" />, label: `${course.studentsCount} inscrit${course.studentsCount > 1 ? "s" : ""}` },
+    {
+      icon: <Users className="h-4 w-4" />,
+      label: `${course.studentsCount} inscrit${course.studentsCount > 1 ? "s" : ""}`,
+    },
     course.certificate && { icon: <Award className="h-4 w-4" />, label: "Certificat inclus" },
   ].filter(Boolean) as { icon: React.ReactNode; label: string }[];
 
   return (
     <Dialog open={!!course} onClose={onClose} size="lg" bare>
-      <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 h-9 w-9 rounded-full bg-white/90 shadow-card" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-3 h-9 w-9 rounded-full bg-white/90 shadow-card"
+      />
       <CourseThumb src={course.thumbnail} alt={course.title} className="h-48 w-full sm:h-60" />
 
       <div className="p-5 sm:p-7">
@@ -122,7 +132,9 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
             <h2 className="mt-4 text-[20px] font-extrabold text-navy-900">Inscription enregistrée</h2>
             <p className="mt-1 max-w-md text-[14px] text-ink-600">
               Vous êtes inscrit à « {course.title} ».
-              {course.priceFCFA > 0 ? " Finalisez le paiement par Wave ou Orange Money pour activer votre accès." : " Retrouvez la formation dans votre espace."}
+              {course.priceFCFA > 0
+                ? " Finalisez le paiement par Wave ou Orange Money pour activer votre accès."
+                : " Retrouvez la formation dans votre espace."}
             </p>
             {enrollmentId && <p className="mt-2 text-[12.5px] text-ink-500">Référence : {enrollmentId}</p>}
             <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -145,7 +157,9 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
         ) : (
           <>
             <Badge tone="info">{course.category}</Badge>
-            <h2 className="mt-2 pr-6 text-[20px] font-extrabold leading-tight text-navy-900 sm:text-[24px]">{course.title}</h2>
+            <h2 className="mt-2 pr-6 text-[20px] font-extrabold leading-tight text-navy-900 sm:text-[24px]">
+              {course.title}
+            </h2>
             <Rating value={course.rating} count={course.reviewsCount} className="mt-2" />
 
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-ink-600">
@@ -161,7 +175,9 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
               <UserAvatar name={course.instructor} src={course.instructorAvatar} size={40} />
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-semibold text-navy-900">{course.instructor}</p>
-                {course.instructorRole && <p className="truncate text-[12.5px] text-ink-600">{course.instructorRole}</p>}
+                {course.instructorRole && (
+                  <p className="truncate text-[12.5px] text-ink-600">{course.instructorRole}</p>
+                )}
               </div>
             </div>
 
@@ -185,7 +201,9 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
                       <ol className="mt-2 space-y-1.5">
                         {course.curriculum.map((m, i) => (
                           <li key={`${i}-${m}`} className="flex gap-2.5 text-[13.5px] text-ink-700">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-50 text-[11px] font-bold text-navy-700">{i + 1}</span>
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-50 text-[11px] font-bold text-navy-700">
+                              {i + 1}
+                            </span>
                             {m}
                           </li>
                         ))}
@@ -206,7 +224,10 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
                   ))}
                 </ul>
               ) : (
-                <EmptyState title="Aucun avis pour le moment" text="Les avis des apprenants apparaîtront ici après les premières sessions." />
+                <EmptyState
+                  title="Aucun avis pour le moment"
+                  text="Les avis des apprenants apparaîtront ici après les premières sessions."
+                />
               )}
             </div>
 

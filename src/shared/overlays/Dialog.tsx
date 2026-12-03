@@ -26,7 +26,9 @@ function useOverlay(open: boolean, onClose: () => void, panel: React.RefObject<H
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
       if (e.key === "Tab" && panel.current) {
-        const focusables = panel.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const focusables = panel.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -75,7 +77,19 @@ export interface DialogProps {
   children: React.ReactNode;
 }
 
-export const Dialog: React.FC<DialogProps> = ({ open, onClose, title, description, size = "md", footer, bare, ariaLabel, labelledBy, closeTone = "default", children }) => {
+export const Dialog: React.FC<DialogProps> = ({
+  open,
+  onClose,
+  title,
+  description,
+  size = "md",
+  footer,
+  bare,
+  ariaLabel,
+  labelledBy,
+  closeTone = "default",
+  children,
+}) => {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useOverlay(open, onClose, panel);
@@ -99,7 +113,9 @@ export const Dialog: React.FC<DialogProps> = ({ open, onClose, title, descriptio
           aria-label="Fermer"
           data-dialog-close
           className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full ${
-            closeTone === "light" ? "bg-white/15 text-on-strong hover:bg-white/25" : "text-ink-500 hover:bg-ink-100 hover:text-navy-900"
+            closeTone === "light"
+              ? "bg-white/15 text-on-strong hover:bg-white/25"
+              : "text-ink-500 hover:bg-ink-100 hover:text-navy-900"
           }`}
         >
           <X className="h-5 w-5" />
@@ -107,7 +123,8 @@ export const Dialog: React.FC<DialogProps> = ({ open, onClose, title, descriptio
         {bare ? (
           children
         ) : (
-          <div className="p-6 sm:p-7">
+          // Téléphone : marge basse + zone de la barre d'accueil de l'iPhone (viewport-fit=cover)
+          <div className="px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-7">
             {title && (
               <h2 id={titleId} className="pr-8 text-[19px] font-extrabold text-navy-900">
                 {title}
@@ -115,12 +132,17 @@ export const Dialog: React.FC<DialogProps> = ({ open, onClose, title, descriptio
             )}
             {description && <p className="mt-1 text-[14px] text-ink-600">{description}</p>}
             <div className={title || description ? "mt-5" : ""}>{children}</div>
-            {footer && <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>}
+            {/* Téléphone : boutons collés en bas pendant le défilement d'un long contenu */}
+            {footer && (
+              <div className="sticky bottom-0 -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] mt-6 flex flex-col-reverse gap-2 bg-white px-6 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:bg-transparent sm:p-0">
+                {footer}
+              </div>
+            )}
           </div>
         )}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 
@@ -155,7 +177,12 @@ export const Drawer: React.FC<DrawerProps> = ({ open, onClose, title, side = "ri
           <h2 id={titleId} className="text-[17px] font-extrabold text-navy-900">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -163,7 +190,7 @@ export const Drawer: React.FC<DrawerProps> = ({ open, onClose, title, side = "ri
         {footer && <div className="border-t border-ink-100 p-5">{footer}</div>}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 
@@ -179,7 +206,16 @@ export interface ConfirmDialogProps {
   loading?: boolean;
 }
 
-export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ open, onClose, onConfirm, title, message, confirmLabel = "Confirmer", danger, loading }) => (
+export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  message,
+  confirmLabel = "Confirmer",
+  danger,
+  loading,
+}) => (
   <Dialog
     open={open}
     onClose={onClose}

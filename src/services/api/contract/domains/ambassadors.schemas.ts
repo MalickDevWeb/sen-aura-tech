@@ -8,18 +8,40 @@
  * Fichier séparé de `ambassadors.ts` : le générateur `npm run contract` (Node, sans alias `@/`) importe le registre
  * des routes, il ne doit donc pas charger zod / `@/shared/validation`.
  */
-import { amountFCFA, code, email, httpsUrl, intRange, longText, oneOf, personName, phoneSN, shortText, tagList, z } from "@/shared/validation";
+import {
+  amountFCFA,
+  code,
+  email,
+  httpsUrl,
+  intRange,
+  longText,
+  oneOf,
+  personName,
+  phoneSN,
+  shortText,
+  tagList,
+  z,
+} from "@/shared/validation";
 
 export const AMBASSADOR_TIER_VALUES = ["BRONZE", "SILVER", "GOLD", "ELITE"] as const;
 export const APPLICATION_DECISIONS = ["VALIDE", "REFUSE", "COMPLEMENT_DEMANDE", "SUSPENDU"] as const;
-export const PROSPECT_STATUS_VALUES = ["NOUVEAU", "CONTACTE", "PROPOSITION_ENVOYEE", "NEGOCIATION", "PROJET_SIGNE", "PAYE", "PERDU"] as const;
+export const PROSPECT_STATUS_VALUES = [
+  "NOUVEAU",
+  "CONTACTE",
+  "PROPOSITION_ENVOYEE",
+  "NEGOCIATION",
+  "PROJET_SIGNE",
+  "PAYE",
+  "PERDU",
+] as const;
 /** Étapes réservées à l'équipe SEN AURA TECH (elles créent / valident une commission). */
 export const ADMIN_ONLY_PROSPECT_STATUSES = ["PROJET_SIGNE", "PAYE"] as const;
 export const AMBASSADOR_PAYOUT_METHODS = ["WAVE", "ORANGE_MONEY", "VIREMENT"] as const;
 export const MIN_PAYOUT_FCFA = 5_000;
 
 /** Champ facultatif : chaîne vide → undefined. */
-const optional = <T extends z.ZodTypeAny>(schema: T) => z.union([z.literal("").transform(() => undefined), schema]).optional();
+const optional = <T extends z.ZodTypeAny>(schema: T) =>
+  z.union([z.literal("").transform(() => undefined), schema]).optional();
 
 /** Montant facultatif saisi dans un champ texte (vide → undefined). */
 const optionalAmount = (label: string, opts?: { min?: number; max?: number }) =>
@@ -58,8 +80,13 @@ export const ambassadorApplySchema = z.object({
   profession: shortText("La profession", { min: 2, max: 120 }),
   experience: longText("L'expérience", { min: 10, max: 3000 }),
   skills: tagList("Les compétences", { max: 15, itemMax: 40 }).optional(),
-  contactDomains: z.array(shortText("Le secteur", { min: 1, max: 60 })).min(1, "Choisissez au moins un secteur.").max(12, "12 secteurs maximum."),
-  socialNetworks: z.record(z.string().max(20), shortText("Le réseau social", { min: 0, max: 300, required: false })).optional(),
+  contactDomains: z
+    .array(shortText("Le secteur", { min: 1, max: 60 }))
+    .min(1, "Choisissez au moins un secteur.")
+    .max(12, "12 secteurs maximum."),
+  socialNetworks: z
+    .record(z.string().max(20), shortText("Le réseau social", { min: 0, max: 300, required: false }))
+    .optional(),
   motivation: longText("La motivation", { min: 20, max: 3000 }),
   cvUrl: httpsUrl("Le lien du CV"),
   linkedinUrl: httpsUrl("Le lien LinkedIn"),
@@ -144,7 +171,9 @@ export type ProspectUpdateInput = z.input<typeof prospectUpdateSchema>;
 export const prospectStatusSchema = z.object({
   status: oneOf(PROSPECT_STATUS_VALUES, "L'étape"),
   signedAmountFCFA: optionalAmount("Le montant signé", { min: 1, max: 5_000_000_000 }),
-  commissionRatePercent: z.union([z.literal("").transform(() => undefined), intRange("Le taux de commission", 1, 100)]).optional(),
+  commissionRatePercent: z
+    .union([z.literal("").transform(() => undefined), intRange("Le taux de commission", 1, 100)])
+    .optional(),
 });
 export type ProspectStatusInput = z.input<typeof prospectStatusSchema>;
 
@@ -162,18 +191,33 @@ export const payoutRequestSchema = z
   .object({
     amountFCFA: amountFCFA("Le montant", { min: MIN_PAYOUT_FCFA, max: 100_000_000 }),
     payoutMethod: oneOf(AMBASSADOR_PAYOUT_METHODS, "Le moyen de versement"),
-    payoutPhone: z.string({ message: "Le compte de réception est obligatoire." }).trim().max(40, "Compte de réception trop long."),
+    payoutPhone: z
+      .string({ message: "Le compte de réception est obligatoire." })
+      .trim()
+      .max(40, "Compte de réception trop long."),
   })
   .superRefine((v, ctx) => {
     if (v.payoutMethod === "VIREMENT") {
-      if (!/^[A-Z0-9 ]{10,40}$/i.test(v.payoutPhone)) ctx.addIssue({ code: "custom", path: ["payoutPhone"], message: "IBAN / RIB invalide (10 à 40 lettres et chiffres)." });
+      if (!/^[A-Z0-9 ]{10,40}$/i.test(v.payoutPhone))
+        ctx.addIssue({
+          code: "custom",
+          path: ["payoutPhone"],
+          message: "IBAN / RIB invalide (10 à 40 lettres et chiffres).",
+        });
     } else {
       const res = phoneSN("Le numéro de réception").safeParse(v.payoutPhone);
-      if (!res.success) ctx.addIssue({ code: "custom", path: ["payoutPhone"], message: res.error.issues[0]?.message || "Numéro invalide." });
+      if (!res.success)
+        ctx.addIssue({
+          code: "custom",
+          path: ["payoutPhone"],
+          message: res.error.issues[0]?.message || "Numéro invalide.",
+        });
     }
   })
   // Numéro Wave / OM enregistré au format normalisé (+221 …), comme les autres téléphones.
-  .transform((v) => (v.payoutMethod === "VIREMENT" ? v : { ...v, payoutPhone: phoneSN("Le numéro de réception").parse(v.payoutPhone) }));
+  .transform((v) =>
+    v.payoutMethod === "VIREMENT" ? v : { ...v, payoutPhone: phoneSN("Le numéro de réception").parse(v.payoutPhone) },
+  );
 export type PayoutRequestInput = z.input<typeof payoutRequestSchema>;
 
 export const payoutProcessSchema = z
@@ -185,12 +229,21 @@ export const payoutProcessSchema = z
         .trim()
         .min(4, "La référence : 4 caractères minimum.")
         .max(60, "La référence : 60 caractères maximum.")
-        .regex(/^[A-Za-z0-9._/-]+$/, "La référence ne doit contenir que des lettres, chiffres, points, tirets ou barres obliques.")
+        .regex(
+          /^[A-Za-z0-9._/-]+$/,
+          "La référence ne doit contenir que des lettres, chiffres, points, tirets ou barres obliques.",
+        ),
     ),
     notes: optional(longText("La note", { min: 0, max: 1000, required: false })),
   })
   .superRefine((v, ctx) => {
-    if (v.decision === "PAYE" && !v.transactionRef) ctx.addIssue({ code: "custom", path: ["transactionRef"], message: "Saisissez la référence de la transaction effectuée." });
-    if (v.decision === "REJETE" && (v.notes || "").length < 5) ctx.addIssue({ code: "custom", path: ["notes"], message: "Indiquez le motif du rejet (5 caractères minimum)." });
+    if (v.decision === "PAYE" && !v.transactionRef)
+      ctx.addIssue({
+        code: "custom",
+        path: ["transactionRef"],
+        message: "Saisissez la référence de la transaction effectuée.",
+      });
+    if (v.decision === "REJETE" && (v.notes || "").length < 5)
+      ctx.addIssue({ code: "custom", path: ["notes"], message: "Indiquez le motif du rejet (5 caractères minimum)." });
   });
 export type PayoutProcessInput = z.input<typeof payoutProcessSchema>;

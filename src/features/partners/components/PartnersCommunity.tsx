@@ -10,7 +10,10 @@ const PERKS = [
 ];
 
 /** Communauté SEN AURA : groupe WhatsApp officiel, dépôt de CV, réseaux sociaux. */
-export const PartnersCommunity: React.FC<{ onJoinWhatsApp: () => void; onSubmitCv: () => void }> = ({ onJoinWhatsApp, onSubmitCv }) => (
+export const PartnersCommunity: React.FC<{ onJoinWhatsApp: () => void; onSubmitCv: () => void }> = ({
+  onJoinWhatsApp,
+  onSubmitCv,
+}) => (
   <section aria-labelledby="eco-community" className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
     <div>
       <SectionHeading

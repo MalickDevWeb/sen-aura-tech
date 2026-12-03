@@ -6,12 +6,42 @@ import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 
 const SERVICES = [
-  { tab: "solutions_numeriques", title: "Solutions Numériques", text: "Développement web et mobile, ERP, CRM, agents IA et cloud.", image: "/images/pages/solutions.webp" },
-  { tab: "infrastructures_techniques", title: "Infrastructures Tech", text: "Vidéosurveillance, fibre, réseaux, contrôle d'accès et solaire.", image: "/images/pages/infrastructures.webp" },
-  { tab: "conseil", title: "Conseil & Ingénierie", text: "Audit sécurité, transformation digitale et gestion de projet.", image: "/images/pages/conseil.webp" },
-  { tab: "academy", title: "Academy", text: "Formations, e-learning, bootcamps et certifications.", image: "/images/pages/academy.webp" },
-  { tab: "marketplace", title: "Marketplace des Pros", text: "Trouvez un professionnel vérifié près de chez vous.", image: "/images/pages/marketplace.webp" },
-  { tab: "boutique", title: "Boutique", text: "Matériel informatique, caméras, solaire, paiement Wave / OM.", image: "/images/pages/boutique.webp" },
+  {
+    tab: "solutions_numeriques",
+    title: "Solutions Numériques",
+    text: "Développement web et mobile, ERP, CRM, agents IA et cloud.",
+    image: "/images/pages/solutions.webp",
+  },
+  {
+    tab: "infrastructures_techniques",
+    title: "Infrastructures Tech",
+    text: "Vidéosurveillance, fibre, réseaux, contrôle d'accès et solaire.",
+    image: "/images/pages/infrastructures.webp",
+  },
+  {
+    tab: "conseil",
+    title: "Conseil & Ingénierie",
+    text: "Audit sécurité, transformation digitale et gestion de projet.",
+    image: "/images/pages/conseil.webp",
+  },
+  {
+    tab: "academy",
+    title: "Academy",
+    text: "Formations, e-learning, bootcamps et certifications.",
+    image: "/images/pages/academy.webp",
+  },
+  {
+    tab: "marketplace",
+    title: "Marketplace des Pros",
+    text: "Trouvez un professionnel vérifié près de chez vous.",
+    image: "/images/pages/marketplace.webp",
+  },
+  {
+    tab: "boutique",
+    title: "Boutique",
+    text: "Matériel informatique, caméras, solaire, paiement Wave / OM.",
+    image: "/images/pages/boutique.webp",
+  },
 ];
 
 export const ServicesOverviewPage: React.FC = () => {
@@ -31,17 +61,35 @@ export const ServicesOverviewPage: React.FC = () => {
         <ul className="mt-6 grid gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
           {SERVICES.map((s) => (
             <li key={s.tab}>
-              <button type="button" onClick={() => navigate(s.tab)} className={`${cardClass} group flex w-full items-center gap-3.5 overflow-hidden p-3 text-left transition-all max-lg:active:bg-ink-50 lg:block lg:p-0 lg:hover:-translate-y-1 lg:hover:shadow-raised`}>
+              <button
+                type="button"
+                onClick={() => navigate(s.tab)}
+                className={`${cardClass} group flex w-full items-center gap-3.5 overflow-hidden p-3 text-left transition-all max-lg:active:bg-ink-50 lg:block lg:p-0 lg:hover:-translate-y-1 lg:hover:shadow-raised`}
+              >
                 {/* Mobile : vignette carrée à gauche (maquettes) ; bureau : grande image en tête de carte */}
                 <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl lg:aspect-[16/9] lg:h-auto lg:w-full lg:rounded-none">
-                  <Image src={s.image} alt="" fill sizes="(min-width: 1024px) 380px, 64px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <Image
+                    src={s.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 380px, 64px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </span>
                 <span className="block min-w-0 flex-1 lg:p-5">
                   <span className="flex items-center gap-3">
-                    {SECTION_ICONS[s.tab] && <span className="hidden lg:contents"><IconTile icon={SECTION_ICONS[s.tab]} size="sm" /></span>}
-                    <span className="block text-[15.5px] font-bold leading-snug text-navy-900 lg:text-[17px]">{s.title}</span>
+                    {SECTION_ICONS[s.tab] && (
+                      <span className="hidden lg:contents">
+                        <IconTile icon={SECTION_ICONS[s.tab]} size="sm" />
+                      </span>
+                    )}
+                    <span className="block text-[15.5px] font-bold leading-snug text-navy-900 lg:text-[17px]">
+                      {s.title}
+                    </span>
                   </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-ink-600 line-clamp-2 lg:mt-1 lg:text-[14px] lg:leading-relaxed lg:line-clamp-none">{s.text}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-ink-600 line-clamp-2 lg:mt-1 lg:text-[14px] lg:leading-relaxed lg:line-clamp-none">
+                    {s.text}
+                  </span>
                   <span className="mt-3 hidden items-center gap-1.5 text-[13.5px] font-semibold text-navy-900 group-hover:text-gold-700 lg:inline-flex">
                     En savoir plus <ArrowRight className="h-4 w-4" />
                   </span>

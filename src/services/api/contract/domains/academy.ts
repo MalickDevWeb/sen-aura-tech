@@ -190,7 +190,10 @@ export interface TrainerEarningsDTO {
 const C = "c-academy-formateur" as const;
 const E401: EndpointError = { status: 401, when: "Pas de session valide" };
 const E403_ROLE: EndpointError = { status: 403, when: "Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)" };
-const E403_OWNER: EndpointError = { status: 403, when: "La formation (ou l'inscription) appartient à un autre formateur" };
+const E403_OWNER: EndpointError = {
+  status: 403,
+  when: "La formation (ou l'inscription) appartient à un autre formateur",
+};
 const E404_COURSE: EndpointError = { status: 404, when: "Formation introuvable" };
 const E400_COURSE: EndpointError = {
   status: 400,
@@ -246,7 +249,8 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     request: "certificateId : numéro inscrit sur le certificat (ex. SAT-CERT-2026-0042), insensible à la casse",
     response: "{ valid: true, certificate: VerifiedCertificateDTO }",
     errors: [{ status: 404, when: "Aucun certificat délivré sous ce numéro → { valid: false, error }" }],
-    notes: "Ne renvoie que des informations publiques (titulaire, formation, date, mention, formateur, volume horaire). Jamais de téléphone.",
+    notes:
+      "Ne renvoie que des informations publiques (titulaire, formation, date, mention, formateur, volume horaire). Jamais de téléphone.",
     status: "done",
     owner: C,
   },
@@ -259,7 +263,8 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     response: "{ courses: TrainerCourseDTO[] (avec enrollmentsCount), count }",
     errors: [E401, E403_ROLE],
-    notes: "Formateur : ses formations (publiées ET brouillons). Admin : toutes, ou celles d'un formateur avec ?ownerId=.",
+    notes:
+      "Formateur : ses formations (publiées ET brouillons). Admin : toutes, ou celles d'un formateur avec ?ownerId=.",
     status: "done",
     owner: C,
   },
@@ -292,7 +297,13 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     path: "/api/trainer/courses/:id",
     auth: ["FORMATEUR"],
     response: "{ id }",
-    errors: [E401, E403_ROLE, E403_OWNER, E404_COURSE, { status: 409, when: "Des apprenants sont inscrits : passer la formation en brouillon plutôt que la supprimer" }],
+    errors: [
+      E401,
+      E403_ROLE,
+      E403_OWNER,
+      E404_COURSE,
+      { status: 409, when: "Des apprenants sont inscrits : passer la formation en brouillon plutôt que la supprimer" },
+    ],
     status: "done",
     owner: C,
   },
@@ -306,7 +317,8 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     request: "?courseId= (facultatif, doit être une formation du formateur)",
     response: "{ enrollments: TrainerEnrollmentDTO[], count }",
     errors: [E401, E403_ROLE, E403_OWNER],
-    notes: "Inscriptions aux formations du formateur connecté uniquement (admin : toutes). Téléphone de l'apprenant inclus pour le suivi pédagogique.",
+    notes:
+      "Inscriptions aux formations du formateur connecté uniquement (admin : toutes). Téléphone de l'apprenant inclus pour le suivi pédagogique.",
     status: "done",
     owner: C,
   },
@@ -317,7 +329,14 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     request: "{ progressPercent: entier 0–100 }",
     response: "{ enrollment: TrainerEnrollmentDTO }",
-    errors: [{ status: 400, when: "Progression hors 0–100" }, E401, E403_ROLE, E403_OWNER, { status: 404, when: "Inscription introuvable" }, { status: 409, when: "Certificat déjà délivré : progression figée" }],
+    errors: [
+      { status: 400, when: "Progression hors 0–100" },
+      E401,
+      E403_ROLE,
+      E403_OWNER,
+      { status: 404, when: "Inscription introuvable" },
+      { status: 409, when: "Certificat déjà délivré : progression figée" },
+    ],
     status: "done",
     owner: C,
   },
@@ -335,7 +354,8 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
       { status: 404, when: "Inscription introuvable" },
       { status: 409, when: "Formation non terminée (progression < 100 %) ou certificat déjà délivré" },
     ],
-    notes: "Attribue un numéro unique SAT-CERT-<année>-<NNNN>, journalisé (auditLog). Le certificat devient aussitôt vérifiable via GET /api/certificates/verify/:id.",
+    notes:
+      "Attribue un numéro unique SAT-CERT-<année>-<NNNN>, journalisé (auditLog). Le certificat devient aussitôt vérifiable via GET /api/certificates/verify/:id.",
     status: "done",
     owner: C,
   },
@@ -358,8 +378,14 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     request: "TrainerProfileDTO partiel (sans status)",
     response: "{ profile: TrainerProfileDTO }",
-    errors: [{ status: 400, when: "Nom affiché < 2 car., tarif horaire négatif, > 20 certifications" }, E401, E403_ROLE, { status: 404, when: "Aucun profil FORMATEUR" }],
-    notes: "Met à jour le profil FORMATEUR (GET /api/profiles le reflète) ; le nouveau nom affiché est repris sur les fiches de SES formations.",
+    errors: [
+      { status: 400, when: "Nom affiché < 2 car., tarif horaire négatif, > 20 certifications" },
+      E401,
+      E403_ROLE,
+      { status: 404, when: "Aucun profil FORMATEUR" },
+    ],
+    notes:
+      "Met à jour le profil FORMATEUR (GET /api/profiles le reflète) ; le nouveau nom affiché est repris sur les fiches de SES formations.",
     status: "done",
     owner: C,
   },
@@ -370,7 +396,8 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     response: "{ earnings: TrainerEarningsDTO }",
     errors: [E401, E403_ROLE],
-    notes: "Calculé sur les inscriptions PAYE de SES formations × part formateur (70 %). Les inscriptions EN_ATTENTE ne sont pas disponibles.",
+    notes:
+      "Calculé sur les inscriptions PAYE de SES formations × part formateur (70 %). Les inscriptions EN_ATTENTE ne sont pas disponibles.",
     status: "done",
     owner: C,
   },
@@ -381,7 +408,11 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     request: "{ amountFCFA: entier ≥ 5 000, method: WAVE | ORANGE_MONEY | VIREMENT, phone: string }",
     response: "{ payout: TrainerPayoutDTO } (201) — statut EN_ATTENTE jusqu'au traitement par l'admin",
-    errors: [{ status: 400, when: "Montant < 5 000, supérieur au solde disponible, moyen ou téléphone invalide" }, E401, E403_ROLE],
+    errors: [
+      { status: 400, when: "Montant < 5 000, supérieur au solde disponible, moyen ou téléphone invalide" },
+      E401,
+      E403_ROLE,
+    ],
     status: "done",
     owner: C,
   },
@@ -392,7 +423,8 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/courses",
     auth: ["ADMIN"],
-    request: "CourseWriteDTO (+ ownerId facultatif : compte formateur ; sinon formation « SEN AURA Academy »). Média principal facultatif.",
+    request:
+      "CourseWriteDTO (+ ownerId facultatif : compte formateur ; sinon formation « SEN AURA Academy »). Média principal facultatif.",
     response: "{ course: TrainerCourseDTO } (201)",
     errors: [E400_COURSE, E401, E403_ROLE, { status: 404, when: "ownerId inconnu" }],
     notes: `Statut par défaut BROUILLON côté admin. ${COURSE_WRITE_RULES}`,
@@ -404,7 +436,7 @@ export const ACADEMY_ENDPOINTS: EndpointSpec[] = [
     method: "PUT",
     path: "/api/courses/:id",
     auth: ["ADMIN"],
-    request: "CourseWriteDTO partiel (ex. { status: \"PUBLIE\" } pour publier)",
+    request: 'CourseWriteDTO partiel (ex. { status: "PUBLIE" } pour publier)',
     response: "{ course: TrainerCourseDTO }",
     errors: [E400_COURSE, E401, E403_ROLE, E404_COURSE],
     status: "done",

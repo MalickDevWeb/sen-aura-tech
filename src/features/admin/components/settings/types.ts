@@ -28,13 +28,23 @@ interface BaseField {
 }
 
 export type FieldDef =
-  | (BaseField & { kind: "text"; type?: "text" | "email" | "url" | "tel"; placeholder?: string; transform?: (v: string) => string })
+  | (BaseField & {
+      kind: "text";
+      type?: "text" | "email" | "url" | "tel";
+      placeholder?: string;
+      transform?: (v: string) => string;
+    })
   | (BaseField & { kind: "textarea"; rows?: number; placeholder?: string })
   | (BaseField & { kind: "number"; suffix?: string; min?: number; max?: number; step?: number })
   | (BaseField & { kind: "toggle" })
   | (BaseField & { kind: "select"; options: { value: string; label: string }[] })
   | (BaseField & { kind: "datetime" })
-  | (BaseField & { kind: "image"; folder: string; presets?: { label: string; url: string }[]; shape?: "square" | "wide" })
+  | (BaseField & {
+      kind: "image";
+      folder: string;
+      presets?: { label: string; url: string }[];
+      shape?: "square" | "wide";
+    })
   | (BaseField & { kind: "list"; placeholder?: string })
   | (BaseField & { kind: "multi"; options: string[] });
 

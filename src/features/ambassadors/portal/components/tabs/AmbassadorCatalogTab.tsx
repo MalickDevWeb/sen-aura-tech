@@ -55,7 +55,10 @@ const SOLUTIONS = [
 /** Solutions à recommander, avec partage direct du lien de parrainage. */
 export const AmbassadorCatalogTab: React.FC<{ referralLink: string }> = ({ referralLink }) => (
   <div className="space-y-5">
-    <p className="text-[14.5px] text-ink-600">Présentez ces solutions à votre réseau et partagez-les avec votre lien personnel : chaque demande reçue vous est attribuée.</p>
+    <p className="text-[14.5px] text-ink-600">
+      Présentez ces solutions à votre réseau et partagez-les avec votre lien personnel : chaque demande reçue vous est
+      attribuée.
+    </p>
     <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {SOLUTIONS.map(({ id, title, desc, problem, target, startingPriceFCFA, Icon }) => {
         const est = commissionFor(startingPriceFCFA);
@@ -96,7 +99,12 @@ export const AmbassadorCatalogTab: React.FC<{ referralLink: string }> = ({ refer
                 <PriceDisplay variant="amount" amountFcfa={est.amountFcfa} className="text-gold-700!" />
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <a href={`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("secondary", "sm")}
+                >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
                 </a>
                 <CopyLinkButton value={referralLink} label="Mon lien" variant="outline" size="sm" />

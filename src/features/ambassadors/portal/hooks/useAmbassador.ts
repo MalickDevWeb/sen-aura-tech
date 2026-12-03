@@ -10,7 +10,8 @@ import {
 import { store } from "@/shared/state/store";
 import { OPEN_PROSPECT_STATUSES, SIGNED_PROSPECT_STATUSES } from "../../constants/program";
 
-export type AmbassadorTab = "overview" | "profile" | "catalog" | "prospects" | "projects" | "commissions" | "kit" | "leaderboard";
+export type AmbassadorTab =
+  "overview" | "profile" | "catalog" | "prospects" | "projects" | "commissions" | "kit" | "leaderboard";
 
 export type LeaderboardRow = AmbassadorLeaderboardRowDTO;
 
@@ -25,7 +26,13 @@ export type AmbassadorAccountStatus = "loading" | "ready" | "not-ambassador" | "
 
 export type AmbassadorAccount = AmbassadorMeDTO;
 
-const EMPTY_SUMMARY: AmbassadorCommissionSummaryDTO = { totalEarnedFCFA: 0, pendingFCFA: 0, paidFCFA: 0, requestedFCFA: 0, availableForWithdrawalFCFA: 0 };
+const EMPTY_SUMMARY: AmbassadorCommissionSummaryDTO = {
+  totalEarnedFCFA: 0,
+  pendingFCFA: 0,
+  paidFCFA: 0,
+  requestedFCFA: 0,
+  availableForWithdrawalFCFA: 0,
+};
 
 export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: string) => void } = {}) => {
   const [account, setAccount] = useState<AmbassadorAccount | null>(null);
@@ -52,7 +59,7 @@ export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: 
   const fetchAmbassadorData = useCallback(async () => {
     setIsLoading(true);
     const me = await ambassadorsApi.me();
-    const mine = me.ok ? me.data?.ambassador ?? null : null;
+    const mine = me.ok ? (me.data?.ambassador ?? null) : null;
     setAccount(mine);
     if (!mine) {
       setAccountStatus(me.status === 404 ? "not-ambassador" : "error");
@@ -69,7 +76,11 @@ export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: 
     setAccountStatus("ready");
     setAccountMessage("");
     // Le serveur limite de toute façon prospects, commissions et retraits au matricule de la session.
-    const [p, c, l] = await Promise.all([ambassadorsApi.myProspects(mine.ambassadorCode), ambassadorsApi.myCommissions(mine.ambassadorCode), ambassadorsApi.leaderboard()]);
+    const [p, c, l] = await Promise.all([
+      ambassadorsApi.myProspects(mine.ambassadorCode),
+      ambassadorsApi.myCommissions(mine.ambassadorCode),
+      ambassadorsApi.leaderboard(),
+    ]);
     if (p.ok) setProspects(p.data?.prospects ?? []);
     if (c.ok) {
       setCommissions(c.data?.commissions ?? []);
@@ -101,11 +112,23 @@ export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: 
   };
 
   return {
-    ambassadorCode, ambassadorName, referralLink,
+    ambassadorCode,
+    ambassadorName,
+    referralLink,
     /** Fiche ambassadeur du compte : "not-ambassador" = pas encore validé (afficher accountMessage). */
-    ambassadorAccount: account, accountStatus, accountMessage, applicationStatus, loadError,
-    activeTab, setActiveTab,
-    prospects, commissions, payouts, leaderboard, isLoading, fetchAmbassadorData,
+    ambassadorAccount: account,
+    accountStatus,
+    accountMessage,
+    applicationStatus,
+    loadError,
+    activeTab,
+    setActiveTab,
+    prospects,
+    commissions,
+    payouts,
+    leaderboard,
+    isLoading,
+    fetchAmbassadorData,
     kpis,
   };
 };

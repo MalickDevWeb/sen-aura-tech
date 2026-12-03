@@ -54,7 +54,11 @@ export const WeeklySolutionDialog: React.FC<WeeklySolutionDialogProps> = ({ item
         <div className="mt-5">
           <div className="aspect-[2/1] overflow-hidden rounded-2xl bg-ink-100">
             {/* eslint-disable-next-line @next/next/no-img-element -- image saisie par l'administration (URL libre) */}
-            <img src={images[active]} alt={`${item.title} — visuel ${active + 1}`} className="h-full w-full object-cover" />
+            <img
+              src={images[active]}
+              alt={`${item.title} — visuel ${active + 1}`}
+              className="h-full w-full object-cover"
+            />
           </div>
           {images.length > 1 && (
             <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Galerie">
@@ -82,7 +86,9 @@ export const WeeklySolutionDialog: React.FC<WeeklySolutionDialogProps> = ({ item
           <Clock className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
           <div>
             <dt className="text-[12px] text-ink-600">Durée du sprint</dt>
-            <dd className="text-[15px] font-bold text-navy-900">{item.durationDays ? `${item.durationDays} jours` : "—"}</dd>
+            <dd className="text-[15px] font-bold text-navy-900">
+              {item.durationDays ? `${item.durationDays} jours` : "—"}
+            </dd>
           </div>
         </div>
         <div className="flex items-center gap-3 rounded-2xl bg-ink-50 p-4">
@@ -112,7 +118,10 @@ export const WeeklySolutionDialog: React.FC<WeeklySolutionDialogProps> = ({ item
           <h3 className="text-[14px] font-bold text-navy-900">Technologies</h3>
           <ul className="mt-2 flex flex-wrap gap-2">
             {item.technologies.map((t) => (
-              <li key={t} className="rounded-full border border-ink-200 px-3 py-1 text-[12.5px] font-semibold text-navy-900">
+              <li
+                key={t}
+                className="rounded-full border border-ink-200 px-3 py-1 text-[12.5px] font-semibold text-navy-900"
+              >
                 {t}
               </li>
             ))}

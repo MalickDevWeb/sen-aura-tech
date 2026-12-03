@@ -10,7 +10,11 @@ const enc = encodeURIComponent;
 export const quotesApi = {
   /** POST /api/quotes/submit — 201 { quoteId, quote } (200 + duplicate si renvoi de la même demande). */
   submit(input: QuoteSubmitInput) {
-    return request<{ quoteId: string; quote: QuoteDTO; duplicate?: boolean; referrerAccepted?: boolean }>("POST", "/api/quotes/submit", { body: input });
+    return request<{ quoteId: string; quote: QuoteDTO; duplicate?: boolean; referrerAccepted?: boolean }>(
+      "POST",
+      "/api/quotes/submit",
+      { body: input },
+    );
   },
   /** GET /api/quotes — client : ses devis ; admin : tous. */
   list(status?: QuoteDTO["status"]) {

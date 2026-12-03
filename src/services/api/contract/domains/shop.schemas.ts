@@ -8,7 +8,17 @@
  * Fichier séparé de `shop.ts` : le générateur `npm run contract` (Node, sans alias `@/`) importe le registre
  * des routes, il ne doit donc pas charger zod / `@/shared/validation`.
  */
-import { amountFCFA, futureDate, intRange, longText, oneOf, personName, phoneSN, shortText, z } from "@/shared/validation";
+import {
+  amountFCFA,
+  futureDate,
+  intRange,
+  longText,
+  oneOf,
+  personName,
+  phoneSN,
+  shortText,
+  z,
+} from "@/shared/validation";
 
 export const PRODUCT_STATUSES = ["PUBLIE", "BROUILLON", "SUSPENDU"] as const;
 export const VENDOR_PRODUCT_STATUSES = ["PUBLIE", "BROUILLON"] as const;
@@ -16,10 +26,17 @@ export const ORDER_STATUSES = ["EN_ATTENTE", "EN_PREPARATION", "EXPEDIEE", "LIVR
 export const PAYMENT_STATUSES = ["EN_ATTENTE", "SUCCES", "ECHEC"] as const;
 export const CHECKOUT_PAYMENT_METHODS = ["wave", "orange_money"] as const;
 
-export const PRODUCT_LIMITS = { priceMax: 100_000_000, stockMax: 100_000, galleryMax: 3, quantityMax: 99, linesMax: 50 } as const;
+export const PRODUCT_LIMITS = {
+  priceMax: 100_000_000,
+  stockMax: 100_000,
+  galleryMax: 3,
+  quantityMax: 99,
+  linesMax: 50,
+} as const;
 
 /** Média : https/http, chemin du site, data URL image/vidéo (mode démo) ou URL d'objet (mode démo, gros fichier). */
-const MEDIA_URL = /^(https?:\/\/[^\s<>"']+|\/[^\s<>"']*|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^\s<>"']+)$/;
+const MEDIA_URL =
+  /^(https?:\/\/[^\s<>"']+|\/[^\s<>"']*|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^\s<>"']+)$/;
 export const mediaUrl = (label: string) =>
   z
     .string({ message: `${label} est obligatoire.` })
@@ -39,7 +56,10 @@ const optionalShort = (label: string, max = 120) => shortText(label, { required:
 const optionalLong = (label: string, max = 3000) => longText(label, { required: false, max }).optional();
 
 const specsSchema = z
-  .record(shortText("Le nom de caractéristique", { min: 1, max: 60 }), shortText("La valeur de caractéristique", { min: 1, max: 200 }))
+  .record(
+    shortText("Le nom de caractéristique", { min: 1, max: 60 }),
+    shortText("La valeur de caractéristique", { min: 1, max: 200 }),
+  )
   .refine((r) => Object.keys(r).length <= 20, "20 caractéristiques maximum.");
 
 /* ------------------------------------------------------------------ */
@@ -54,7 +74,10 @@ const productFields = {
   stock: intRange("Le stock", 0, PRODUCT_LIMITS.stockMax),
   mainMediaUrl: mediaUrl("Le média principal"),
   mediaType: oneOf(["image", "video"] as const, "Le type de média").optional(),
-  galleryImages: z.array(mediaUrl("La photo complémentaire")).max(PRODUCT_LIMITS.galleryMax, "3 photos complémentaires maximum.").optional(),
+  galleryImages: z
+    .array(mediaUrl("La photo complémentaire"))
+    .max(PRODUCT_LIMITS.galleryMax, "3 photos complémentaires maximum.")
+    .optional(),
   videoUrl: mediaUrl("La vidéo").optional(),
   description: optionalLong("La description", 5000),
   specs: specsSchema.optional(),
@@ -107,7 +130,9 @@ const customerBase = {
 
 const checkoutBase = {
   items: z
-    .array(z.object({ productId: entityId("Le produit"), quantity: intRange("La quantité", 1, PRODUCT_LIMITS.quantityMax) }))
+    .array(
+      z.object({ productId: entityId("Le produit"), quantity: intRange("La quantité", 1, PRODUCT_LIMITS.quantityMax) }),
+    )
     .min(1, "Votre panier est vide.")
     .max(PRODUCT_LIMITS.linesMax, `${PRODUCT_LIMITS.linesMax} articles différents maximum par commande.`),
   paymentMethod: oneOf(CHECKOUT_PAYMENT_METHODS, "Le moyen de paiement"),
@@ -139,8 +164,14 @@ export const vendorOrderStatusSchema = z.object({ status: oneOf(ORDER_STATUSES, 
 
 /** Mise à jour d'une commande par l'admin (PUT /api/db/orders/:id). */
 export const adminOrderUpdateSchema = z
-  .object({ status: oneOf(ORDER_STATUSES, "Le statut").optional(), paymentStatus: oneOf(PAYMENT_STATUSES, "Le statut de paiement").optional() })
-  .refine((v) => v.status !== undefined || v.paymentStatus !== undefined, "Indiquez un statut ou un statut de paiement.");
+  .object({
+    status: oneOf(ORDER_STATUSES, "Le statut").optional(),
+    paymentStatus: oneOf(PAYMENT_STATUSES, "Le statut de paiement").optional(),
+  })
+  .refine(
+    (v) => v.status !== undefined || v.paymentStatus !== undefined,
+    "Indiquez un statut ou un statut de paiement.",
+  );
 
 /* ------------------------------------------------------------------ */
 /* Fiche boutique                                                      */
@@ -152,11 +183,15 @@ export const vendorProfileSchema = z.object({
   region: optionalShort("La région", 60),
   address: optionalShort("L'adresse", 200),
   /** Vide autorisé (aucun numéro public). */
-  phone: z.preprocess((v) => (v === "" || v === null ? undefined : v), phoneSN("Le téléphone").optional()).transform((v) => v ?? ""),
+  phone: z
+    .preprocess((v) => (v === "" || v === null ? undefined : v), phoneSN("Le téléphone").optional())
+    .transform((v) => v ?? ""),
   description: optionalLong("La présentation", 3000),
   guarantees: optionalLong("Les garanties", 2000),
   /** Vide autorisé (pas de logo). */
-  logo: z.preprocess((v) => (v === "" || v === null ? undefined : v), mediaUrl("Le logo").optional()).transform((v) => v ?? ""),
+  logo: z
+    .preprocess((v) => (v === "" || v === null ? undefined : v), mediaUrl("Le logo").optional())
+    .transform((v) => v ?? ""),
   isOpen: z.boolean({ message: "L'état de la boutique est invalide." }).optional(),
 });
 

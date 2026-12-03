@@ -5,7 +5,11 @@
  */
 import React, { useLayoutEffect, useRef, useState } from "react";
 
-export const FitToWidth: React.FC<{ width: number; className?: string; children: React.ReactNode }> = ({ width, className = "", children }) => {
+export const FitToWidth: React.FC<{ width: number; className?: string; children: React.ReactNode }> = ({
+  width,
+  className = "",
+  children,
+}) => {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -29,7 +33,16 @@ export const FitToWidth: React.FC<{ width: number; className?: string; children:
 
   return (
     <div ref={outer} data-fit-outer className={`w-full overflow-hidden ${className}`} style={{ height }}>
-      <div ref={inner} data-fit-inner style={{ width, transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "top left", marginInline: scale < 1 ? undefined : "auto" }}>
+      <div
+        ref={inner}
+        data-fit-inner
+        style={{
+          width,
+          transform: scale < 1 ? `scale(${scale})` : undefined,
+          transformOrigin: "top left",
+          marginInline: scale < 1 ? undefined : "auto",
+        }}
+      >
         {children}
       </div>
     </div>

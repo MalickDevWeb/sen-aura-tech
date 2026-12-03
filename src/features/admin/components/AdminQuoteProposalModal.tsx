@@ -24,7 +24,14 @@ interface AdminQuoteProposalModalProps {
 
 const DEFAULT_EXPERT = "Équipe Ingénierie SEN AURA TECH";
 
-export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = ({ isOpen, onClose, quote, adminPros, currency, onPublish }) => {
+export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = ({
+  isOpen,
+  onClose,
+  quote,
+  adminPros,
+  currency,
+  onPublish,
+}) => {
   const [proposalAmount, setProposalAmount] = useState<number>(0);
   const [adminNotes, setAdminNotes] = useState("");
   const [validUntil, setValidUntil] = useState("");
@@ -48,7 +55,7 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
     setItems(
       quote.items?.length
         ? quote.items
-        : [{ description: quote.serviceTitle, quantity: 1, unitPriceFCFA: initialAmount, totalFCFA: initialAmount }]
+        : [{ description: quote.serviceTitle, quantity: 1, unitPriceFCFA: initialAmount, totalFCFA: initialAmount }],
     );
     setError("");
     form.setServerErrors(null);
@@ -66,7 +73,8 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
   const updateItem = (index: number, field: keyof QuoteItemDTO, value: any) => {
     const next = [...items];
     const item = { ...next[index], [field]: value };
-    if (field === "quantity" || field === "unitPriceFCFA") item.totalFCFA = Number(item.quantity) * Number(item.unitPriceFCFA);
+    if (field === "quantity" || field === "unitPriceFCFA")
+      item.totalFCFA = Number(item.quantity) * Number(item.unitPriceFCFA);
     next[index] = item;
     recompute(next);
   };
@@ -74,7 +82,14 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
   const handlePublish = async () => {
     setError("");
     const expertPhone = adminPros.find((p) => p.fullName === assignedExpert)?.phone || "+221 70 533 46 11";
-    const proposal = { proposalAmountFCFA: proposalAmount, items, adminNotes, validUntil, assignedExpertName: assignedExpert, assignedExpertPhone: expertPhone };
+    const proposal = {
+      proposalAmountFCFA: proposalAmount,
+      items,
+      adminNotes,
+      validUntil,
+      assignedExpertName: assignedExpert,
+      assignedExpertPhone: expertPhone,
+    };
     await form.submit(
       proposal,
       async (data) => {
@@ -94,7 +109,7 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
           setIsPublishing(false);
         }
       },
-      formRef.current
+      formRef.current,
     );
   };
 
@@ -125,7 +140,12 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
       description="Fixez le montant officiel, le détail des prestations et les conditions de réalisation."
       footer={
         <>
-          <Button variant="outline" icon={<Download className="h-4 w-4" />} onClick={handleDownloadAdminPDF} className="sm:mr-auto">
+          <Button
+            variant="outline"
+            icon={<Download className="h-4 w-4" />}
+            onClick={handleDownloadAdminPDF}
+            className="sm:mr-auto"
+          >
             Aperçu PDF
           </Button>
           <Button variant="ghost" onClick={onClose}>
@@ -139,7 +159,10 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
     >
       <div ref={formRef} className="space-y-5">
         {(error || form.errors._form) && (
-          <p role="alert" className="rounded-xl border border-danger-500/40 bg-danger-500/10 px-4 py-3 text-[13.5px] text-navy-900">
+          <p
+            role="alert"
+            className="rounded-xl border border-danger-500/40 bg-danger-500/10 px-4 py-3 text-[13.5px] text-navy-900"
+          >
             {error || form.errors._form}
           </p>
         )}
@@ -147,12 +170,16 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
           <div>
             <dt className="text-[12px] text-ink-600">Demandeur</dt>
             <dd className="font-semibold text-navy-900">{quote.userName}</dd>
-            <dd className="text-ink-700">{[quote.userPhone, quote.userEmail, quote.region].filter(Boolean).join(" · ")}</dd>
+            <dd className="text-ink-700">
+              {[quote.userPhone, quote.userEmail, quote.region].filter(Boolean).join(" · ")}
+            </dd>
           </div>
           <div>
             <dt className="text-[12px] text-ink-600">Projet</dt>
             <dd className="font-semibold text-navy-900">{quote.serviceTitle}</dd>
-            <dd className="text-ink-700">Budget client : {quote.budgetFCFA ? formatCurrency(quote.budgetFCFA, currency) : "non précisé"}</dd>
+            <dd className="text-ink-700">
+              Budget client : {quote.budgetFCFA ? formatCurrency(quote.budgetFCFA, currency) : "non précisé"}
+            </dd>
           </div>
         </dl>
 
@@ -188,7 +215,13 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
             label="Expert / chef de projet"
             value={assignedExpert}
             onChange={(e) => setAssignedExpert(e.target.value)}
-            options={[{ value: DEFAULT_EXPERT, label: DEFAULT_EXPERT }, ...adminPros.map((p) => ({ value: p.fullName, label: `${p.fullName}${p.category ? ` (${p.category})` : ""}` }))]}
+            options={[
+              { value: DEFAULT_EXPERT, label: DEFAULT_EXPERT },
+              ...adminPros.map((p) => ({
+                value: p.fullName,
+                label: `${p.fullName}${p.category ? ` (${p.category})` : ""}`,
+              })),
+            ]}
           />
         </div>
 
@@ -207,7 +240,10 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
           </div>
           <ul className="divide-y divide-ink-100">
             {items.map((it, idx) => (
-              <li key={idx} className="grid grid-cols-2 items-center gap-2 px-4 py-3 sm:grid-cols-[1fr_5rem_8rem_8rem_auto]">
+              <li
+                key={idx}
+                className="grid grid-cols-2 items-center gap-2 px-4 py-3 sm:grid-cols-[1fr_5rem_8rem_8rem_auto]"
+              >
                 <input
                   name={`items.${idx}.description`}
                   aria-invalid={!!form.errors[`items.${idx}.description`] || undefined}
@@ -238,7 +274,9 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
                   onChange={(e) => updateItem(idx, "unitPriceFCFA", Number(e.target.value))}
                   className={`${inputClass} h-10`}
                 />
-                <span className="whitespace-nowrap text-[13.5px] font-semibold text-navy-900 sm:text-right">{formatCurrency(it.totalFCFA, currency)}</span>
+                <span className="whitespace-nowrap text-[13.5px] font-semibold text-navy-900 sm:text-right">
+                  {formatCurrency(it.totalFCFA, currency)}
+                </span>
                 <button
                   type="button"
                   onClick={() => recompute(items.filter((_, i) => i !== idx))}
@@ -248,7 +286,9 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
                   <Trash2 className="h-4 w-4" />
                 </button>
                 {(() => {
-                  const lineError = ["description", "quantity", "unitPriceFCFA", "totalFCFA"].map((k) => form.errors[`items.${idx}.${k}`]).find(Boolean);
+                  const lineError = ["description", "quantity", "unitPriceFCFA", "totalFCFA"]
+                    .map((k) => form.errors[`items.${idx}.${k}`])
+                    .find(Boolean);
                   return lineError ? (
                     <p role="alert" className="col-span-2 text-[12.5px] text-danger-500 sm:col-span-5">
                       Ligne {idx + 1} : {lineError}
@@ -257,7 +297,11 @@ export const AdminQuoteProposalModal: React.FC<AdminQuoteProposalModalProps> = (
                 })()}
               </li>
             ))}
-            {!items.length && <li className="px-4 py-4 text-center text-[13px] text-ink-600">Aucune ligne : le montant total sera publié seul.</li>}
+            {!items.length && (
+              <li className="px-4 py-4 text-center text-[13px] text-ink-600">
+                Aucune ligne : le montant total sera publié seul.
+              </li>
+            )}
           </ul>
         </fieldset>
 

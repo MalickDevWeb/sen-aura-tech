@@ -59,7 +59,16 @@ export const ActionConfirmModal: React.FC<Props> = ({ config, onClose }) => {
         open
         onClose={handleCancel}
         onConfirm={handleConfirm}
-        title={type === "danger" ? title : <span className="flex items-center gap-2">{ICONS[type]}{title}</span>}
+        title={
+          type === "danger" ? (
+            title
+          ) : (
+            <span className="flex items-center gap-2">
+              {ICONS[type]}
+              {title}
+            </span>
+          )
+        }
         message={<span className="whitespace-pre-line">{message}</span>}
         confirmLabel={confirmText}
         danger={type === "danger"}

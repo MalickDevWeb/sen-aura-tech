@@ -11,7 +11,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { adminApi } from "@/services/api/endpoints/admin";
 import { healthApi } from "@/services/api/endpoints/config";
 import { ticketsApi } from "@/services/api/endpoints/tickets";
-import type { AdminProfileDTO, AdminUserDTO, AuditEntryDTO, SpaceEntryDTO } from "@/services/api/contract/domains/admin";
+import type {
+  AdminProfileDTO,
+  AdminUserDTO,
+  AuditEntryDTO,
+  SpaceEntryDTO,
+} from "@/services/api/contract/domains/admin";
 import { store } from "@/shared/state/store";
 
 export type ProfileStatus = "ACTIVE" | "PENDING" | "SUSPENDED";
@@ -70,13 +75,16 @@ export function useAdminProfiles() {
   }, [reload]);
 
   /** Renvoie un message d'erreur, ou null si la mise à jour est enregistrée (avec le compte mis à jour). */
-  const setStatus = useCallback(async (id: string, status: ProfileStatus): Promise<{ error: string | null; user?: AdminUserDTO }> => {
-    const res = await adminApi.setProfileStatus(id, status);
-    if (!res.ok || !res.data?.profile) return { error: res.error || "Mise à jour refusée." };
-    const updated = res.data.profile;
-    setProfiles((list) => list.map((p) => (p.id === id ? updated : p)));
-    return { error: null, user: res.data.user };
-  }, []);
+  const setStatus = useCallback(
+    async (id: string, status: ProfileStatus): Promise<{ error: string | null; user?: AdminUserDTO }> => {
+      const res = await adminApi.setProfileStatus(id, status);
+      if (!res.ok || !res.data?.profile) return { error: res.error || "Mise à jour refusée." };
+      const updated = res.data.profile;
+      setProfiles((list) => list.map((p) => (p.id === id ? updated : p)));
+      return { error: null, user: res.data.user };
+    },
+    [],
+  );
 
   const remove = useCallback(async (id: string): Promise<string | null> => {
     const res = await adminApi.deleteProfile(id);
@@ -152,8 +160,15 @@ export function useApiHealth() {
     const latencyMs = Math.round(performance.now() - started);
     setHealth(
       res.ok
-        ? { state: "up", latencyMs, databaseConfigured: !!res.data?.databaseConfigured, mode: res.data?.mode, serverTime: res.data?.timestamp, checkedAt: Date.now() }
-        : { state: "down", latencyMs: res.status ? latencyMs : undefined, checkedAt: Date.now() }
+        ? {
+            state: "up",
+            latencyMs,
+            databaseConfigured: !!res.data?.databaseConfigured,
+            mode: res.data?.mode,
+            serverTime: res.data?.timestamp,
+            checkedAt: Date.now(),
+          }
+        : { state: "down", latencyMs: res.status ? latencyMs : undefined, checkedAt: Date.now() },
     );
   }, []);
 
@@ -184,7 +199,10 @@ export function useSupportTickets() {
   }, [reload]);
 
   /** Remplace un ticket après une réponse / un changement de statut confirmé par le serveur. */
-  const replace = useCallback((ticket: any) => setTickets((list) => list.map((t) => (t.id === ticket.id ? ticket : t))), []);
+  const replace = useCallback(
+    (ticket: any) => setTickets((list) => list.map((t) => (t.id === ticket.id ? ticket : t))),
+    [],
+  );
 
   return { tickets, loading, error, reload, replace };
 }

@@ -24,7 +24,10 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
             <UserAvatar name={pro.fullName} src={pro.avatar || null} size={84} className="ring-4 ring-white" />
           </span>
           {pro.verified && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white sm:h-7 sm:w-7" title="Profil vérifié">
+            <span
+              className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white sm:h-7 sm:w-7"
+              title="Profil vérifié"
+            >
               <BadgeCheck className="h-4 w-4 text-gold-600 sm:h-5 sm:w-5" aria-label="Profil vérifié" />
             </span>
           )}
@@ -39,7 +42,13 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
           </Button>
         </span>
         <span className="hidden sm:block">
-          <Button size="md" fullWidth icon={<CalendarCheck className="h-4 w-4" />} onClick={() => onBook(pro.id)} aria-label={`Réserver ${pro.fullName}`}>
+          <Button
+            size="md"
+            fullWidth
+            icon={<CalendarCheck className="h-4 w-4" />}
+            onClick={() => onBook(pro.id)}
+            aria-label={`Réserver ${pro.fullName}`}
+          >
             Réserver
           </Button>
         </span>
@@ -54,7 +63,11 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
         {pro.region}
         {pro.completedJobs > 0 && <span className="hidden sm:inline">· {pro.completedJobs} missions</span>}
       </p>
-      <Rating value={pro.rating} count={pro.reviewsCount > 0 ? pro.reviewsCount : undefined} className="mt-1.5 text-[12px]" />
+      <Rating
+        value={pro.rating}
+        count={pro.reviewsCount > 0 ? pro.reviewsCount : undefined}
+        className="mt-1.5 text-[12px]"
+      />
       {pro.skills.length > 0 && (
         <div className="mt-3 hidden flex-wrap justify-center gap-1.5 sm:flex">
           {pro.skills.slice(0, 2).map((s) => (
@@ -62,7 +75,11 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
               {s}
             </Badge>
           ))}
-          {pro.skills.length > 2 && <Badge tone="neutral" className="text-[11.5px]">+{pro.skills.length - 2}</Badge>}
+          {pro.skills.length > 2 && (
+            <Badge tone="neutral" className="text-[11.5px]">
+              +{pro.skills.length - 2}
+            </Badge>
+          )}
         </div>
       )}
       {pro.hourlyRateFCFA > 0 && (

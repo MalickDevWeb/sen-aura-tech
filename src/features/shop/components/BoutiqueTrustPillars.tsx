@@ -3,7 +3,11 @@ import { CreditCard, PhoneCall, ShieldCheck, Truck } from "lucide-react";
 import { cardClass } from "@/shared/ui";
 
 const PILLARS = [
-  { icon: Truck, title: "Livraison rapide 24/48 h", text: "Dakar, Thiès, Saint-Louis et toutes les régions du Sénégal." },
+  {
+    icon: Truck,
+    title: "Livraison rapide 24/48 h",
+    text: "Dakar, Thiès, Saint-Louis et toutes les régions du Sénégal.",
+  },
   { icon: ShieldCheck, title: "Matériel 100 % original", text: "Produits sous garantie constructeur certifiée." },
   { icon: CreditCard, title: "Paiement mobile", text: "Wave, Orange Money, Free Money et virement." },
   { icon: PhoneCall, title: "Support & devis pro", text: "Facture proforma NINEA pour les entreprises." },

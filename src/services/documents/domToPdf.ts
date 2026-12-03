@@ -31,7 +31,8 @@ export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions)
   if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await toPng(node, options).catch(() => undefined);
   const dataUrl = await toPng(node, options);
 
-  const orientation = opts.orientation === "auto" || !opts.orientation ? (width >= height ? "landscape" : "portrait") : opts.orientation;
+  const orientation =
+    opts.orientation === "auto" || !opts.orientation ? (width >= height ? "landscape" : "portrait") : opts.orientation;
   const pdf = new jsPDF({ orientation, unit: "mm", format: "a4", compress: true });
   const margin = opts.margin ?? 8;
   const pw = pdf.internal.pageSize.getWidth();
@@ -62,7 +63,12 @@ export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions)
     }
   }
 
-  pdf.setProperties({ title: opts.title || opts.fileName, subject: opts.subject || "", author: "SEN AURA TECH", creator: "SEN AURA TECH" });
+  pdf.setProperties({
+    title: opts.title || opts.fileName,
+    subject: opts.subject || "",
+    author: "SEN AURA TECH",
+    creator: "SEN AURA TECH",
+  });
   pdf.save(opts.fileName.endsWith(".pdf") ? opts.fileName : `${opts.fileName}.pdf`);
   return pdf.output("blob");
 }

@@ -39,8 +39,18 @@ export const AdminMissionsTab: React.FC<AdminDashboardProps> = ({ currency }) =>
       ),
     },
     { key: "place", header: "Lieu", render: (m) => m.address || m.region || "—" },
-    { key: "date", header: "Date", className: "whitespace-nowrap", render: (m) => [formatDate(m.date), m.time].filter(Boolean).join(" à ") || "—" },
-    { key: "amount", header: "Montant estimé", className: "whitespace-nowrap", render: (m) => (m.estimatedFCFA ? formatCurrency(m.estimatedFCFA, currency) : "—") },
+    {
+      key: "date",
+      header: "Date",
+      className: "whitespace-nowrap",
+      render: (m) => [formatDate(m.date), m.time].filter(Boolean).join(" à ") || "—",
+    },
+    {
+      key: "amount",
+      header: "Montant estimé",
+      className: "whitespace-nowrap",
+      render: (m) => (m.estimatedFCFA ? formatCurrency(m.estimatedFCFA, currency) : "—"),
+    },
     { key: "status", header: "Statut", render: (m) => <BusinessStatus status={m.status || "EN_ATTENTE"} /> },
   ];
 
@@ -48,9 +58,24 @@ export const AdminMissionsTab: React.FC<AdminDashboardProps> = ({ currency }) =>
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={<Clock className="h-5 w-5" />} value={bookings.filter(isOngoing).length} label="En cours" />
-        <StatCard icon={<CheckCircle2 className="h-5 w-5" />} value={bookings.filter(isDone).length} label="Terminées" tone="success" />
-        <StatCard icon={<Ban className="h-5 w-5" />} value={bookings.filter(isCancelled).length} label="Annulées" tone="info" />
-        <StatCard icon={<Wallet className="h-5 w-5" />} value={formatCurrency(volume, currency)} label="Volume estimé" tone="gold" />
+        <StatCard
+          icon={<CheckCircle2 className="h-5 w-5" />}
+          value={bookings.filter(isDone).length}
+          label="Terminées"
+          tone="success"
+        />
+        <StatCard
+          icon={<Ban className="h-5 w-5" />}
+          value={bookings.filter(isCancelled).length}
+          label="Annulées"
+          tone="info"
+        />
+        <StatCard
+          icon={<Wallet className="h-5 w-5" />}
+          value={formatCurrency(volume, currency)}
+          label="Volume estimé"
+          tone="gold"
+        />
       </div>
 
       <Card padding="lg">
@@ -69,7 +94,11 @@ export const AdminMissionsTab: React.FC<AdminDashboardProps> = ({ currency }) =>
             { id: "DONE", label: "Terminées", match: isDone },
             { id: "CANCELLED", label: "Annulées", match: isCancelled },
           ]}
-          empty={{ icon: <Wrench className="h-5 w-5" />, title: "Aucune intervention", text: "Les réservations effectuées par les clients apparaîtront ici." }}
+          empty={{
+            icon: <Wrench className="h-5 w-5" />,
+            title: "Aucune intervention",
+            text: "Les réservations effectuées par les clients apparaîtront ici.",
+          }}
         />
       </Card>
     </div>

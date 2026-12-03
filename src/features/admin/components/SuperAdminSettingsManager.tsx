@@ -5,7 +5,8 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Info, RotateCcw, Upload } from "lucide-react";
-import { getLastConfigSync,
+import {
+  getLastConfigSync,
   DEFAULT_SYSTEM_CONFIG,
   loadSystemConfig,
   resetSystemConfigToDefaults,
@@ -29,7 +30,10 @@ interface SuperAdminSettingsManagerProps {
 
 const SAVED_BY = "Super Admin";
 
-export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps> = ({ onConfigSaved, initialSection }) => {
+export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps> = ({
+  onConfigSaved,
+  initialSection,
+}) => {
   const saved = useSystemConfig();
   const [draft, setDraft] = useState<SystemConfig>(saved);
   const [activeId, setActiveId] = useState(initialSection ?? SETTINGS_SECTIONS[0].id);
@@ -39,8 +43,13 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
   const fileRef = useRef<HTMLInputElement>(null);
 
   const dirtyIds = useMemo(
-    () => new Set(SETTINGS_SECTIONS.filter((s) => s.roots.some((r) => differs(getAt(draft, r), getAt(saved, r)))).map((s) => s.id)),
-    [draft, saved]
+    () =>
+      new Set(
+        SETTINGS_SECTIONS.filter((s) => s.roots.some((r) => differs(getAt(draft, r), getAt(saved, r)))).map(
+          (s) => s.id,
+        ),
+      ),
+    [draft, saved],
   );
   const dirty = dirtyIds.size > 0;
 
@@ -87,7 +96,10 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
       setFeedback(
         synced
           ? { tone: "success", text: `Enregistré et publié à ${time}.` }
-          : { tone: "error", text: "Enregistré sur cet appareil, mais pas sur le serveur : vérifiez votre connexion et votre session admin, puis réessayez." }
+          : {
+              tone: "error",
+              text: "Enregistré sur cet appareil, mais pas sur le serveur : vérifiez votre connexion et votre session admin, puis réessayez.",
+            },
       );
     } catch {
       setFeedback({ tone: "error", text: "Échec de l'enregistrement." });
@@ -127,8 +139,11 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
         setDraft(next);
         setFeedback(
           issues.length
-            ? { tone: "error", text: `Fichier importé avec ${issues.length} valeur(s) refusée(s) — ${issues[0].label} : ${issues[0].message}. Corrigez avant d'enregistrer.` }
-            : { tone: "info", text: "Fichier importé : vérifiez les sections puis enregistrez." }
+            ? {
+                tone: "error",
+                text: `Fichier importé avec ${issues.length} valeur(s) refusée(s) — ${issues[0].label} : ${issues[0].message}. Corrigez avant d'enregistrer.`,
+              }
+            : { tone: "info", text: "Fichier importé : vérifiez les sections puis enregistrez." },
         );
       } catch {
         setFeedback({ tone: "error", text: "Fichier invalide : ce n'est pas une configuration SEN AURA TECH." });
@@ -155,10 +170,20 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
             <Button variant="outline" size="sm" icon={<Download className="h-4 w-4" />} onClick={handleExport}>
               Exporter
             </Button>
-            <Button variant="outline" size="sm" icon={<Upload className="h-4 w-4" />} onClick={() => fileRef.current?.click()}>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<Upload className="h-4 w-4" />}
+              onClick={() => fileRef.current?.click()}
+            >
               Importer
             </Button>
-            <Button variant="ghost" size="sm" icon={<RotateCcw className="h-4 w-4" />} onClick={() => setResetOpen(true)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<RotateCcw className="h-4 w-4" />}
+              onClick={() => setResetOpen(true)}
+            >
               Valeurs par défaut
             </Button>
             <input
@@ -185,7 +210,9 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
         onSelect={setActiveId}
         dirtyIds={dirtyIds}
         sectionBadge={
-          section.id === "security" && draft.security.maintenanceMode ? <Badge tone="danger">Maintenance active</Badge> : null
+          section.id === "security" && draft.security.maintenanceMode ? (
+            <Badge tone="danger">Maintenance active</Badge>
+          ) : null
         }
         saveBar={
           <SaveBar

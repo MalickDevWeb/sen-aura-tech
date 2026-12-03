@@ -10,10 +10,16 @@ import type { EstimatorField, EstimatorValues, PoleEstimator as Estimator } from
 
 const optionClass = (active: boolean) =>
   `rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] transition-colors ${
-    active ? "border-navy-900 bg-navy-50 font-semibold text-navy-900" : "border-ink-200 bg-white text-ink-700 hover:border-navy-300"
+    active
+      ? "border-navy-900 bg-navy-50 font-semibold text-navy-900"
+      : "border-ink-200 bg-white text-ink-700 hover:border-navy-300"
   }`;
 
-const FieldControl: React.FC<{ field: EstimatorField; value: EstimatorValues[string]; onChange: (v: EstimatorValues[string]) => void }> = ({ field, value, onChange }) => {
+const FieldControl: React.FC<{
+  field: EstimatorField;
+  value: EstimatorValues[string];
+  onChange: (v: EstimatorValues[string]) => void;
+}> = ({ field, value, onChange }) => {
   if (field.kind === "range") {
     const n = Number(value);
     return (
@@ -47,8 +53,11 @@ const FieldControl: React.FC<{ field: EstimatorField; value: EstimatorValues[str
 
   const isMulti = field.kind === "multi";
   const selected = isMulti ? (Array.isArray(value) ? value : []) : [String(value)];
-  const options = isMulti ? field.options.map((o) => ({ value: o, label: o, hint: undefined as string | undefined })) : field.options;
-  const toggle = (v: string) => onChange(isMulti ? (selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v]) : v);
+  const options = isMulti
+    ? field.options.map((o) => ({ value: o, label: o, hint: undefined as string | undefined }))
+    : field.options;
+  const toggle = (v: string) =>
+    onChange(isMulti ? (selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v]) : v);
 
   return (
     <fieldset>
@@ -60,7 +69,13 @@ const FieldControl: React.FC<{ field: EstimatorField; value: EstimatorValues[str
         {options.map((o) => {
           const active = selected.includes(o.value);
           return (
-            <button key={o.value} type="button" aria-pressed={active} onClick={() => toggle(o.value)} className={`${optionClass(active)} flex items-start gap-2`}>
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggle(o.value)}
+              className={`${optionClass(active)} flex items-start gap-2`}
+            >
               {isMulti && (
                 <span
                   aria-hidden="true"
@@ -81,7 +96,11 @@ const FieldControl: React.FC<{ field: EstimatorField; value: EstimatorValues[str
   );
 };
 
-export const PoleEstimator: React.FC<{ estimator: Estimator; currency: "FCFA" | "EUR"; onQuote: (title: string) => void }> = ({ estimator, currency, onQuote }) => {
+export const PoleEstimator: React.FC<{
+  estimator: Estimator;
+  currency: "FCFA" | "EUR";
+  onQuote: (title: string) => void;
+}> = ({ estimator, currency, onQuote }) => {
   const [values, setValues] = useState<EstimatorValues>(estimator.initial);
   const fmt = (n: number) => formatCurrency(Math.round(n), currency);
   const result = estimator.compute(values, fmt);
@@ -94,27 +113,53 @@ export const PoleEstimator: React.FC<{ estimator: Estimator; currency: "FCFA" | 
           <p className="mt-1 text-[14px] text-ink-600">{estimator.subtitle}</p>
         </div>
         {estimator.fields.map((f) => (
-          <FieldControl key={f.id} field={f} value={values[f.id]} onChange={(v) => setValues((prev) => ({ ...prev, [f.id]: v }))} />
+          <FieldControl
+            key={f.id}
+            field={f}
+            value={values[f.id]}
+            onChange={(v) => setValues((prev) => ({ ...prev, [f.id]: v }))}
+          />
         ))}
       </Card>
 
       <Card padding="lg" className="flex flex-col border-gold-200 bg-gold-50/60 lg:sticky lg:top-24 lg:self-start">
         <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-gold-700">{estimator.resultLabel}</p>
         {result.amountFcfa !== undefined && (
-          <p className="mt-2 font-display text-[30px] font-extrabold leading-tight text-navy-900 lg:text-[34px]" aria-live="polite">
+          <p
+            className="mt-2 font-display text-[30px] font-extrabold leading-tight text-navy-900 lg:text-[34px]"
+            aria-live="polite"
+          >
             {fmt(result.amountFcfa)}
           </p>
         )}
         <dl className="mt-4 divide-y divide-gold-200/70 text-[13.5px]">
           {result.lines.map((l) => (
-            <div key={l.label} className={result.amountFcfa !== undefined ? "flex items-start justify-between gap-4 py-2.5" : "py-2.5"}>
+            <div
+              key={l.label}
+              className={result.amountFcfa !== undefined ? "flex items-start justify-between gap-4 py-2.5" : "py-2.5"}
+            >
               <dt className="text-ink-600">{l.label}</dt>
-              <dd className={`font-semibold text-navy-900 ${result.amountFcfa !== undefined ? "whitespace-nowrap text-right" : "mt-0.5"}`}>{l.value}</dd>
+              <dd
+                className={`font-semibold text-navy-900 ${result.amountFcfa !== undefined ? "whitespace-nowrap text-right" : "mt-0.5"}`}
+              >
+                {l.value}
+              </dd>
             </div>
           ))}
         </dl>
-        {result.amountFcfa !== undefined && <p className="mt-3 text-[12px] text-ink-500">Estimation indicative HT, confirmée après visite ou échange technique.</p>}
-        <Button variant="secondary" size="lg" fullWidth className="mt-5" icon={<FileText className="h-4 w-4" />} onClick={() => onQuote(result.quoteTitle)}>
+        {result.amountFcfa !== undefined && (
+          <p className="mt-3 text-[12px] text-ink-500">
+            Estimation indicative HT, confirmée après visite ou échange technique.
+          </p>
+        )}
+        <Button
+          variant="secondary"
+          size="lg"
+          fullWidth
+          className="mt-5"
+          icon={<FileText className="h-4 w-4" />}
+          onClick={() => onQuote(result.quoteTitle)}
+        >
           {estimator.cta}
         </Button>
       </Card>

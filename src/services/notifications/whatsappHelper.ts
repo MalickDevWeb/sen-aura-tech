@@ -1,9 +1,9 @@
 // Nettoyage et formatage du numéro au format international (Ex: Sénégal +221)
 export function cleanPhoneForWhatsApp(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  if (digits.startsWith('221') && digits.length === 12) return digits;
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("221") && digits.length === 12) return digits;
   if (digits.length === 9) return `221${digits}`;
-  return digits.length > 0 ? digits : '221705334611';
+  return digits.length > 0 ? digits : "221705334611";
 }
 
 // Générateur de lien WhatsApp wa.me
@@ -14,10 +14,46 @@ export function getWhatsAppLink(phone: string, text: string): string {
 
 // Liste de motifs triviaux ou trop faciles à deviner à interdire
 const FORBIDDEN_PATTERNS = new Set([
-  '000000', '111111', '222222', '333333', '444444', '555555', '666666', '777777', '888888', '999999',
-  '123456', '654321', '012345', '543210', '121212', '123123', '987654', '456789', '112233', '101010',
-  '0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888', '9999',
-  '1234', '4321', '1212', '1313', '2424', '6969', '0007', '2024', '2025', '2026'
+  "000000",
+  "111111",
+  "222222",
+  "333333",
+  "444444",
+  "555555",
+  "666666",
+  "777777",
+  "888888",
+  "999999",
+  "123456",
+  "654321",
+  "012345",
+  "543210",
+  "121212",
+  "123123",
+  "987654",
+  "456789",
+  "112233",
+  "101010",
+  "0000",
+  "1111",
+  "2222",
+  "3333",
+  "4444",
+  "5555",
+  "6666",
+  "7777",
+  "8888",
+  "9999",
+  "1234",
+  "4321",
+  "1212",
+  "1313",
+  "2424",
+  "6969",
+  "0007",
+  "2024",
+  "2025",
+  "2026",
 ]);
 
 /**
@@ -25,14 +61,14 @@ const FORBIDDEN_PATTERNS = new Set([
  * Utilise l'API Web Crypto pour une imprévisibilité maximale et élimine tout motif simple.
  */
 export function generateRandomPin(length: number = 6): string {
-  let pin = '';
+  let pin = "";
   let attempts = 0;
 
   while (attempts < 50) {
     attempts++;
     // Utilisation de CSPRNG (Cryptographically Secure Pseudo-Random Number Generator)
     const array = new Uint32Array(length);
-    if (typeof window !== 'undefined' && window.crypto) {
+    if (typeof window !== "undefined" && window.crypto) {
       window.crypto.getRandomValues(array);
     } else {
       for (let i = 0; i < length; i++) {
@@ -42,7 +78,7 @@ export function generateRandomPin(length: number = 6): string {
 
     pin = Array.from(array)
       .map((n) => (n % 10).toString())
-      .join('');
+      .join("");
 
     // Vérifier que le premier chiffre n'est pas 0 si possible, ou au moins non trivial
     if (!FORBIDDEN_PATTERNS.has(pin)) {
@@ -55,16 +91,21 @@ export function generateRandomPin(length: number = 6): string {
   }
 
   // Fallback haute sécurité
-  return (Math.floor(100000 + Math.random() * 900000)).toString();
+  return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
 // 1. Message pour l'Envoi des Identifiants lors de la Réinitialisation par l'Admin (Admin -> Client)
-export function generateResetPinWhatsAppMsg(userName: string, phone: string, newPin: string, userRole: string = 'Utilisateur / Client'): string {
-  const cleanNum = phone.replace(/\D/g, '');
-  const formatted = cleanNum.startsWith('221') ? `+${cleanNum}` : `+221 ${cleanNum}`;
+export function generateResetPinWhatsAppMsg(
+  userName: string,
+  phone: string,
+  newPin: string,
+  userRole: string = "Utilisateur / Client",
+): string {
+  const cleanNum = phone.replace(/\D/g, "");
+  const formatted = cleanNum.startsWith("221") ? `+${cleanNum}` : `+221 ${cleanNum}`;
   return `🔑 *SEN AURA TECH - Votre Nouveau Code PIN de Connexion*
 
-Bonjour *${userName || 'Cher Membre'}* (${userRole}),
+Bonjour *${userName || "Cher Membre"}* (${userRole}),
 Votre demande de réinitialisation de code d'accès a été traitée avec succès par l'Administrateur SEN AURA TECH.
 
 📱 *Numéro de Connexion :* ${formatted}
@@ -81,13 +122,13 @@ Ne transmettez jamais ce code à un tiers. Vous pourrez le modifier à tout mome
 
 // 1.b Message envoyé par le Client à l'Admin pour demander la réinitialisation (Client -> Admin)
 export function generateForgotPinRequestWhatsAppMsg(userPhone: string, userName?: string): string {
-  const cleanNum = userPhone.replace(/\D/g, '');
-  const formatted = cleanNum.startsWith('221') ? `+${cleanNum}` : `+221 ${cleanNum}`;
+  const cleanNum = userPhone.replace(/\D/g, "");
+  const formatted = cleanNum.startsWith("221") ? `+${cleanNum}` : `+221 ${cleanNum}`;
   return `🔐 *SEN AURA TECH - Demande de Réinitialisation de Code PIN*
 
 Bonjour Administrateur SEN AURA TECH,
 J'ai oublié mon Code PIN secret pour mon compte associé au numéro :
-📱 *Numéro :* ${formatted}${userName ? `\n👤 *Nom :* ${userName}` : ''}
+📱 *Numéro :* ${formatted}${userName ? `\n👤 *Nom :* ${userName}` : ""}
 
 Merci de bien vouloir générer un nouveau code PIN sécurisé et de me le renvoyer directement ici sur WhatsApp afin que je puisse me reconnecter.`;
 }
@@ -109,19 +150,19 @@ export function generateApprovalWhatsAppMsg(
   userName: string,
   phone: string,
   pin: string,
-  type: 'projet' | 'ambassadeur' | 'client' = 'client',
-  details: string = ''
+  type: "projet" | "ambassadeur" | "client" = "client",
+  details: string = "",
 ): string {
   const titleMap = {
-    projet: '🚀 *SEN AURA TECH - Validation de Projet*',
-    ambassadeur: '🌟 *SEN AURA TECH - Bienvenue dans le Réseau Ambassadeur*',
-    client: '💼 *SEN AURA TECH - Activation de Votre Compte Client*'
+    projet: "🚀 *SEN AURA TECH - Validation de Projet*",
+    ambassadeur: "🌟 *SEN AURA TECH - Bienvenue dans le Réseau Ambassadeur*",
+    client: "💼 *SEN AURA TECH - Activation de Votre Compte Client*",
   };
 
   const descMap = {
-    projet: `Votre projet tech ${details ? `(*${details}*)` : ''} a été validé avec succès par l'équipe d'ingénierie SEN AURA TECH !`,
-    ambassadeur: `Votre profil Ambassadeur ${details ? `(#${details})` : ''} est officiellement activé. Vous pouvez dès maintenant enregistrer des prospects et toucher vos commissions !`,
-    client: `Votre compte client a été créé et activé avec succès.`
+    projet: `Votre projet tech ${details ? `(*${details}*)` : ""} a été validé avec succès par l'équipe d'ingénierie SEN AURA TECH !`,
+    ambassadeur: `Votre profil Ambassadeur ${details ? `(#${details})` : ""} est officiellement activé. Vous pouvez dès maintenant enregistrer des prospects et toucher vos commissions !`,
+    client: `Votre compte client a été créé et activé avec succès.`,
   };
 
   return `${titleMap[type]}
@@ -213,7 +254,7 @@ Bonjour l'équipe SEN AURA ACADEMY,
 Je souhaite m'inscrire et régler les frais de la formation suivante :
 
 📚 *Formation :* *${params.courseTitle}*
-${params.level ? `🎯 *Niveau :* ${params.level}\n` : ''}💰 *Frais d'inscription :* *${params.priceFCFA.toLocaleString("fr-FR")} FCFA*
+${params.level ? `🎯 *Niveau :* ${params.level}\n` : ""}💰 *Frais d'inscription :* *${params.priceFCFA.toLocaleString("fr-FR")} FCFA*
 🔖 *Réf Inscription :* ${ref}
 
 👤 *Apprenant(e) :* ${params.studentName}
@@ -237,7 +278,7 @@ Je souhaite régler la facture officielle suivante :
 
 📄 *N° Facture :* *${params.invoiceNumber}*
 👤 *Client :* ${params.clientName}
-${params.description ? `📋 *Objet :* ${params.description}\n` : ''}💰 *Montant Total :* *${params.totalFCFA.toLocaleString("fr-FR")} FCFA*
+${params.description ? `📋 *Objet :* ${params.description}\n` : ""}💰 *Montant Total :* *${params.totalFCFA.toLocaleString("fr-FR")} FCFA*
 
 💳 *Mode de Règlement :* Paiement Mobile WhatsApp (Wave / Orange Money)
 Merci de me transmettre le lien Wave ou QR code de paiement afin que je vous renvoie la capture de confirmation.`;
@@ -276,4 +317,3 @@ export function redirectToWhatsAppPayment(text: string, businessPhone: string = 
   const url = getWhatsAppLink(businessPhone, text);
   window.open(url, "_blank");
 }
-

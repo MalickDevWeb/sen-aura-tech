@@ -24,7 +24,9 @@ export const configRoutes: MockRoute[] = [
       // Même schéma que le formulaire de configuration (textes, liens, médias) → 400 + fieldErrors.
       const checked = validate(siteConfigSchema, config);
       if (!checked.ok) {
-        return fail(400, Object.values(checked.errors)[0] || "Configuration invalide.", { fieldErrors: checked.errors });
+        return fail(400, Object.values(checked.errors)[0] || "Configuration invalide.", {
+          fieldErrors: checked.errors,
+        });
       }
       if (new Blob([JSON.stringify(config)]).size > MAX_CONFIG_BYTES) {
         return fail(413, "Configuration trop volumineuse (images à téléverser plutôt qu'intégrer).");

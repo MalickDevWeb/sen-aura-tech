@@ -3,7 +3,12 @@
  * (`@/shared/components/OfficialQr`, aussi utilisée par les partenaires).
  * Le QR encode SON lien public de vérification + parrainage (`/ambassadeurs?amb=<MATRICULE>`).
  */
-import { OfficialQr, downloadOfficialBadgePdf, downloadOfficialBadgePng, type OfficialBadgeInput } from "@/shared/components/OfficialQr";
+import {
+  OfficialQr,
+  downloadOfficialBadgePdf,
+  downloadOfficialBadgePng,
+  type OfficialBadgeInput,
+} from "@/shared/components/OfficialQr";
 
 export const AmbassadorQr = OfficialQr;
 
@@ -29,4 +34,5 @@ const toBadge = ({ canvas, matricule, fullName, link }: BadgeInput): OfficialBad
 export const downloadAmbassadorQrPng = (input: BadgeInput): boolean => downloadOfficialBadgePng(toBadge(input));
 
 /** Télécharge le badge QR en PDF (format A6 portrait, prêt à imprimer). */
-export const downloadAmbassadorQrPdf = (input: BadgeInput): Promise<boolean> => downloadOfficialBadgePdf(toBadge(input));
+export const downloadAmbassadorQrPdf = (input: BadgeInput): Promise<boolean> =>
+  downloadOfficialBadgePdf(toBadge(input));

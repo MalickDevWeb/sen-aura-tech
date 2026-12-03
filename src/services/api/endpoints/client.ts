@@ -3,12 +3,7 @@
  * Contrat : contract/domains/workspace.ts. Écritures du client : quotesApi.decide (devis), ticketsApi.create (support).
  */
 import type { BookingDTO, QuoteRequestDTO } from "../contract/types";
-import type {
-  ClientCourseDTO,
-  ClientOrderDTO,
-  ClientStatsDTO,
-  ClientTicketDTO,
-} from "../contract/domains/workspace";
+import type { ClientCourseDTO, ClientOrderDTO, ClientStatsDTO, ClientTicketDTO } from "../contract/domains/workspace";
 import { request } from "../transport";
 
 export const clientApi = {

@@ -50,10 +50,14 @@ export const BRAND_CONFIG = {
         "https://chat.whatsapp.com/LK5n8rhjbtfD4RVMeeZmon?s=cl&p=a&ilr=4"
       );
     },
-    intro: "SEN-AURA-TECH est une communauté dédiée au numérique, à l'informatique, à l'innovation et aux opportunités professionnelles au Sénégal.",
-    objective: "Notre objectif est de créer une communauté dynamique permettant à ses membres de découvrir des opportunités d'emploi, appels à candidatures, stages, missions, formations et projets numériques.",
-    jobMatching: "Lorsqu'une offre d'emploi ou un appel à candidature correspondant aux compétences recherchées est publié, les membres de la communauté SEN-AURA-TECH peuvent être informés en priorité et avoir la possibilité de transmettre leur CV et leur candidature selon les modalités indiquées dans l'annonce.",
-    cvSharing: "Les membres peuvent également partager leur CV et leur profil professionnel afin de faciliter leur mise en relation avec les opportunités correspondant à leurs compétences.",
+    intro:
+      "SEN-AURA-TECH est une communauté dédiée au numérique, à l'informatique, à l'innovation et aux opportunités professionnelles au Sénégal.",
+    objective:
+      "Notre objectif est de créer une communauté dynamique permettant à ses membres de découvrir des opportunités d'emploi, appels à candidatures, stages, missions, formations et projets numériques.",
+    jobMatching:
+      "Lorsqu'une offre d'emploi ou un appel à candidature correspondant aux compétences recherchées est publié, les membres de la communauté SEN-AURA-TECH peuvent être informés en priorité et avoir la possibilité de transmettre leur CV et leur candidature selon les modalités indiquées dans l'annonce.",
+    cvSharing:
+      "Les membres peuvent également partager leur CV et leur profil professionnel afin de faciliter leur mise en relation avec les opportunités correspondant à leurs compétences.",
     offerings: [
       { id: "web", label: "Création de sites web", icon: "🌐" },
       { id: "software", label: "Développement de logiciels et applications", icon: "💻" },
@@ -81,8 +85,20 @@ export const BRAND_CONFIG = {
   },
   get paymentMethods() {
     return [
-      { id: "whatsapp_wave", name: "Wave via WhatsApp", icon: "🌊", badge: "Paiement 100% Instantané", color: "bg-cyan-500" },
-      { id: "whatsapp_om", name: "Orange Money via WhatsApp", icon: "🟠", badge: "Direct & Sécurisé", color: "bg-orange-500" },
+      {
+        id: "whatsapp_wave",
+        name: "Wave via WhatsApp",
+        icon: "🌊",
+        badge: "Paiement 100% Instantané",
+        color: "bg-cyan-500",
+      },
+      {
+        id: "whatsapp_om",
+        name: "Orange Money via WhatsApp",
+        icon: "🟠",
+        badge: "Direct & Sécurisé",
+        color: "bg-orange-500",
+      },
     ];
   },
 };
@@ -96,4 +112,3 @@ export function formatCurrency(amountFcfa: number, currency: "FCFA" | "EUR" = "F
   }
   return `${amountFcfa.toLocaleString("fr-FR")} FCFA`;
 }
-

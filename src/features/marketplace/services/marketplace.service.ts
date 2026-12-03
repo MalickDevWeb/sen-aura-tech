@@ -50,7 +50,11 @@ export const marketplaceService = {
   async createBooking(body: BookingRequestDTO): Promise<BookingResult> {
     const res = await marketplaceApi.book(body);
     if (!res.ok || !res.data?.booking) {
-      return { ok: false, error: res.error || "La réservation n'a pas pu être enregistrée.", fieldErrors: (res.data as any)?.fieldErrors };
+      return {
+        ok: false,
+        error: res.error || "La réservation n'a pas pu être enregistrée.",
+        fieldErrors: (res.data as any)?.fieldErrors,
+      };
     }
     const booking = res.data.booking;
     store.bookings.unshift(booking as any);

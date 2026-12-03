@@ -14,27 +14,65 @@ interface AmbassadorCommissionsTabProps {
   onWithdrawRequest: () => void;
 }
 
-
-export const AmbassadorCommissionsTab: React.FC<AmbassadorCommissionsTabProps> = ({ commissions, payouts, kpis, isLoading, onWithdrawRequest }) => {
+export const AmbassadorCommissionsTab: React.FC<AmbassadorCommissionsTabProps> = ({
+  commissions,
+  payouts,
+  kpis,
+  isLoading,
+  onWithdrawRequest,
+}) => {
   const rows = [...commissions].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-5 rounded-2xl bg-navy-900 p-6 shadow-card sm:flex-row sm:items-center sm:justify-between lg:p-8">
         <div>
           <p className="text-[13.5px] font-medium text-on-strong/75">Solde disponible au retrait</p>
-          <PriceDisplay variant="amount" amountFcfa={isLoading ? 0 : kpis.availableFCFA} className="mt-1 block font-display text-[30px] text-gold-400!" />
-          <p className="mt-1 text-[13px] text-on-strong/70">Commissions acquises, moins les retraits versés ou en cours. Retrait par Wave, Orange Money ou virement.</p>
+          <PriceDisplay
+            variant="amount"
+            amountFcfa={isLoading ? 0 : kpis.availableFCFA}
+            className="mt-1 block font-display text-[30px] text-gold-400!"
+          />
+          <p className="mt-1 text-[13px] text-on-strong/70">
+            Commissions acquises, moins les retraits versés ou en cours. Retrait par Wave, Orange Money ou virement.
+          </p>
         </div>
-        <Button variant="secondary" size="lg" onClick={onWithdrawRequest} disabled={isLoading || kpis.availableFCFA <= 0} icon={<Wallet className="h-4 w-4" />} className="shrink-0">
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={onWithdrawRequest}
+          disabled={isLoading || kpis.availableFCFA <= 0}
+          icon={<Wallet className="h-4 w-4" />}
+          className="shrink-0"
+        >
           Demander un retrait
         </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard tone="gold" icon={<Wallet className="h-5 w-5" />} value={<PriceDisplay variant="amount" amountFcfa={kpis.totalEarnedFCFA} />} label="Total gagné" />
-        <StatCard tone="success" icon={<BadgeCheck className="h-5 w-5" />} value={<PriceDisplay variant="amount" amountFcfa={kpis.paidFCFA} />} label="Déjà versé" />
-        <StatCard tone="info" icon={<Clock3 className="h-5 w-5" />} value={<PriceDisplay variant="amount" amountFcfa={kpis.pendingFCFA} />} label="En attente client" />
-        <StatCard tone="navy" icon={<Wallet className="h-5 w-5" />} value={<PriceDisplay variant="amount" amountFcfa={kpis.requestedFCFA} />} label="Retraits en cours" />
+        <StatCard
+          tone="gold"
+          icon={<Wallet className="h-5 w-5" />}
+          value={<PriceDisplay variant="amount" amountFcfa={kpis.totalEarnedFCFA} />}
+          label="Total gagné"
+        />
+        <StatCard
+          tone="success"
+          icon={<BadgeCheck className="h-5 w-5" />}
+          value={<PriceDisplay variant="amount" amountFcfa={kpis.paidFCFA} />}
+          label="Déjà versé"
+        />
+        <StatCard
+          tone="info"
+          icon={<Clock3 className="h-5 w-5" />}
+          value={<PriceDisplay variant="amount" amountFcfa={kpis.pendingFCFA} />}
+          label="En attente client"
+        />
+        <StatCard
+          tone="navy"
+          icon={<Wallet className="h-5 w-5" />}
+          value={<PriceDisplay variant="amount" amountFcfa={kpis.requestedFCFA} />}
+          label="Retraits en cours"
+        />
       </div>
 
       <Card>
@@ -56,7 +94,14 @@ export const AmbassadorCommissionsTab: React.FC<AmbassadorCommissionsTabProps> =
               ),
             },
             { key: "rate", header: "Taux", align: "center", render: (c) => `${c.commissionRatePercent} %` },
-            { key: "amount", header: "Commission", align: "right", render: (c) => <PriceDisplay variant="amount" amountFcfa={c.commissionAmountFCFA} className="whitespace-nowrap" /> },
+            {
+              key: "amount",
+              header: "Commission",
+              align: "right",
+              render: (c) => (
+                <PriceDisplay variant="amount" amountFcfa={c.commissionAmountFCFA} className="whitespace-nowrap" />
+              ),
+            },
             {
               key: "paid",
               header: "Versement",
@@ -70,7 +115,12 @@ export const AmbassadorCommissionsTab: React.FC<AmbassadorCommissionsTabProps> =
                   <span className="text-ink-400">—</span>
                 ),
             },
-            { key: "status", header: "Statut", align: "center", render: (c) => <AmbassadorStatusBadge status={c.status} /> },
+            {
+              key: "status",
+              header: "Statut",
+              align: "center",
+              render: (c) => <AmbassadorStatusBadge status={c.status} />,
+            },
           ]}
           empty={
             <EmptyState
@@ -89,13 +139,44 @@ export const AmbassadorCommissionsTab: React.FC<AmbassadorCommissionsTabProps> =
           rows={payouts}
           rowKey={(p) => p.id}
           columns={[
-            { key: "date", header: "Demandé le", render: (p) => <span className="whitespace-nowrap">{formatDate(p.requestedAt) || "—"}</span> },
-            { key: "method", header: "Moyen", render: (p) => `${paymentLabel(p.payoutMethod) || p.payoutMethod} · ${p.payoutPhone}` },
-            { key: "ref", header: "Référence du versement", render: (p) => <span className="text-[12.5px] text-ink-600">{p.transactionRef || (p.status === "REJETE" ? p.notes || "—" : "—")}</span> },
-            { key: "amount", header: "Montant", align: "right", render: (p) => <PriceDisplay variant="amount" amountFcfa={p.amountFCFA} className="whitespace-nowrap" /> },
-            { key: "status", header: "Statut", align: "center", render: (p) => <AmbassadorStatusBadge status={p.status} /> },
+            {
+              key: "date",
+              header: "Demandé le",
+              render: (p) => <span className="whitespace-nowrap">{formatDate(p.requestedAt) || "—"}</span>,
+            },
+            {
+              key: "method",
+              header: "Moyen",
+              render: (p) => `${paymentLabel(p.payoutMethod) || p.payoutMethod} · ${p.payoutPhone}`,
+            },
+            {
+              key: "ref",
+              header: "Référence du versement",
+              render: (p) => (
+                <span className="text-[12.5px] text-ink-600">
+                  {p.transactionRef || (p.status === "REJETE" ? p.notes || "—" : "—")}
+                </span>
+              ),
+            },
+            {
+              key: "amount",
+              header: "Montant",
+              align: "right",
+              render: (p) => <PriceDisplay variant="amount" amountFcfa={p.amountFCFA} className="whitespace-nowrap" />,
+            },
+            {
+              key: "status",
+              header: "Statut",
+              align: "center",
+              render: (p) => <AmbassadorStatusBadge status={p.status} />,
+            },
           ]}
-          empty={<EmptyState icon={<Wallet className="h-5 w-5" />} title={isLoading ? "Chargement…" : "Aucune demande de retrait"} />}
+          empty={
+            <EmptyState
+              icon={<Wallet className="h-5 w-5" />}
+              title={isLoading ? "Chargement…" : "Aucune demande de retrait"}
+            />
+          }
         />
       </Card>
     </div>

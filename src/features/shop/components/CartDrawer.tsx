@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Check, LogIn, MapPin, MessageCircle, Package, ShieldCheck, ShoppingBag, Smartphone, Trash2 } from "lucide-react";
+import {
+  Check,
+  LogIn,
+  MapPin,
+  MessageCircle,
+  Package,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Trash2,
+} from "lucide-react";
 import { store } from "@/shared/state/store";
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
@@ -9,7 +19,11 @@ import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { QuantityStepper } from "@/shared/components/catalog";
 import { useValidatedForm } from "@/shared/validation";
 import { checkoutSchema, guestCheckoutSchema } from "@/services/api/contract/domains/shop.schemas";
-import type { CheckoutPaymentMethod, CheckoutRequestDTO, CheckoutResponseDTO } from "@/services/api/contract/domains/shop.types";
+import type {
+  CheckoutPaymentMethod,
+  CheckoutRequestDTO,
+  CheckoutResponseDTO,
+} from "@/services/api/contract/domains/shop.types";
 import { openPaymentOnWhatsApp, PAYMENT_LABELS, placeOrder } from "../services/order.service";
 
 const PAYMENT_METHODS: CheckoutPaymentMethod[] = ["wave", "orange_money"];
@@ -24,7 +38,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
   const { navigate, openAuth } = useSiteNav();
   const goToBoutique = () => navigate("boutique");
   const accountPhone = () =>
-    store.isLoggedIn && store.currentUser.phone && store.currentUser.phone !== "+221" ? store.currentUser.phone.replace("+221", "").trim() : "";
+    store.isLoggedIn && store.currentUser.phone && store.currentUser.phone !== "+221"
+      ? store.currentUser.phone.replace("+221", "").trim()
+      : "";
   const [phoneNumber, setPhoneNumber] = useState<string>(accountPhone);
   const [fullName, setFullName] = useState<string>(store.isLoggedIn ? store.currentUser.fullName || "" : "");
   const [address, setAddress] = useState<string>("");
@@ -34,7 +50,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
   const [orderSuccess, setOrderSuccess] = useState<CheckoutResponseDTO | null>(null);
   const [, setTick] = useState<number>(0);
   const loggedIn = store.isLoggedIn;
-  const { errors, submit, clearError, setServerErrors } = useValidatedForm(loggedIn ? checkoutSchema : guestCheckoutSchema);
+  const { errors, submit, clearError, setServerErrors } = useValidatedForm(
+    loggedIn ? checkoutSchema : guestCheckoutSchema,
+  );
   const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -109,7 +127,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
         setOrderSuccess(r.data);
         openPaymentOnWhatsApp(r.data);
       },
-      formRef.current
+      formRef.current,
     );
     if (!valid) setError("Vérifiez les informations de livraison ci-dessus.");
   };
@@ -128,7 +146,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
           paymentMethod={`${PAYMENT_LABELS[orderSuccess.payment.method]} — en attente de paiement`}
           deliveryCity={orderSuccess.order.shippingAddress}
           currency={currency}
-          items={orderSuccess.order.items.map((i) => ({ title: i.product.name, quantity: i.quantity, unitPriceFCFA: i.product.priceFCFA, totalFCFA: i.lineTotalFCFA }))}
+          items={orderSuccess.order.items.map((i) => ({
+            title: i.product.name,
+            quantity: i.quantity,
+            unitPriceFCFA: i.product.priceFCFA,
+            totalFCFA: i.lineTotalFCFA,
+          }))}
           onClose={() => {
             setOrderSuccess(null);
             onClose();
@@ -161,7 +184,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
                 {isProcessing ? "Enregistrement de la commande…" : "Valider la commande"}
               </Button>
               <p className="flex items-center justify-center gap-1.5 text-[12px] text-ink-500">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Paiement {PAYMENT_LABELS[paymentMethod]} après enregistrement, confirmé par SEN AURA TECH
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Paiement {PAYMENT_LABELS[paymentMethod]}{" "}
+                après enregistrement, confirmé par SEN AURA TECH
               </p>
             </div>
           )
@@ -190,14 +214,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
                 <li key={item.product.id} className="flex gap-3 py-3 first:pt-0">
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink-50">
                     {item.product.image ? (
-                      <img src={item.product.image} alt={item.product.name} referrerPolicy="no-referrer" className="h-full w-full object-contain p-1" />
+                      <img
+                        src={item.product.image}
+                        alt={item.product.name}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain p-1"
+                      />
                     ) : (
                       <Package className="h-6 w-6 text-ink-300" aria-hidden="true" />
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-2">
-                      <p className="line-clamp-2 flex-1 text-[14px] font-semibold leading-snug text-navy-900">{item.product.name}</p>
+                      <p className="line-clamp-2 flex-1 text-[14px] font-semibold leading-snug text-navy-900">
+                        {item.product.name}
+                      </p>
                       <button
                         type="button"
                         onClick={() => store.removeFromCart(item.product.id)}
@@ -230,8 +261,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
               {!loggedIn && (
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-600">
                   Commande sans compte possible.
-                  <button type="button" onClick={() => openAuth()} className="inline-flex items-center gap-1 font-semibold text-navy-800 underline underline-offset-2">
-                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> Se connecter pour la suivre dans « Mes commandes »
+                  <button
+                    type="button"
+                    onClick={() => openAuth()}
+                    className="inline-flex items-center gap-1 font-semibold text-navy-800 underline underline-offset-2"
+                  >
+                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> Se connecter pour la suivre dans « Mes
+                    commandes »
                   </button>
                 </p>
               )}
@@ -275,7 +311,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
                 error={errors["customer.phone"]}
               />
               <div>
-                <p id="cart-payment" className="mb-2 text-[13px] font-semibold text-navy-900">Moyen de paiement</p>
+                <p id="cart-payment" className="mb-2 text-[13px] font-semibold text-navy-900">
+                  Moyen de paiement
+                </p>
                 {/* Mobile et tablette : grandes lignes à cocher (maquette « Paiement ») ; ordinateur : pastilles */}
                 <div role="radiogroup" aria-labelledby="cart-payment" className="grid gap-2 lg:hidden">
                   {PAYMENT_METHODS.map((id) => {
@@ -291,7 +329,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
                           selected ? "border-navy-900 ring-1 ring-navy-900" : "border-ink-200"
                         }`}
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-800" aria-hidden="true">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-800"
+                          aria-hidden="true"
+                        >
                           <Smartphone className="h-[18px] w-[18px]" />
                         </span>
                         {PAYMENT_LABELS[id]}
@@ -317,8 +358,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
               </div>
               <p className="flex items-start gap-2 text-[12.5px] text-ink-600">
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
-                La commande est d'abord enregistrée, puis le récapitulatif s'ouvre dans WhatsApp pour le règlement. Elle reste « en attente de
-                paiement » jusqu'à la confirmation de SEN AURA TECH.
+                La commande est d'abord enregistrée, puis le récapitulatif s'ouvre dans WhatsApp pour le règlement. Elle
+                reste « en attente de paiement » jusqu'à la confirmation de SEN AURA TECH.
               </p>
             </section>
           </div>

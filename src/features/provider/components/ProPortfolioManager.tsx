@@ -86,7 +86,11 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
       {error && <Notice tone="error">{error}</Notice>}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Chargement du portfolio">
+        <div
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          aria-busy="true"
+          aria-label="Chargement du portfolio"
+        >
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-72 animate-pulse rounded-2xl bg-ink-100" />
           ))}
@@ -109,12 +113,30 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
           {portfolio.map((item) => {
             const hidden = item.isActive === false;
             return (
-              <Card as="li" key={item.id} padding="none" className={`flex flex-col overflow-hidden ${hidden ? "opacity-70" : ""}`}>
+              <Card
+                as="li"
+                key={item.id}
+                padding="none"
+                className={`flex flex-col overflow-hidden ${hidden ? "opacity-70" : ""}`}
+              >
                 <div className="relative aspect-[4/3] bg-ink-100">
                   {item.mainMediaType === "video" && item.mainMediaUrl ? (
-                    <video src={item.mainMediaUrl} controls preload="none" playsInline className="h-full w-full object-cover" />
+                    <video
+                      src={item.mainMediaUrl}
+                      controls
+                      preload="none"
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
                   ) : item.mainMediaUrl ? (
-                    <Image src={item.mainMediaUrl} alt={item.title || ""} fill unoptimized sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+                    <Image
+                      src={item.mainMediaUrl}
+                      alt={item.title || ""}
+                      fill
+                      unoptimized
+                      sizes="(min-width: 1024px) 33vw, 100vw"
+                      className="object-cover"
+                    />
                   ) : (
                     <span className="flex h-full items-center justify-center text-ink-400">
                       <ImageIcon className="h-8 w-8" aria-hidden="true" />
@@ -133,10 +155,18 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
                       <span className="truncate">{item.location || "—"}</span>
                     </span>
-                    {Number(item.estimatedCostFCFA) > 0 && <PriceDisplay amountFcfa={item.estimatedCostFCFA} className="shrink-0" />}
+                    {Number(item.estimatedCostFCFA) > 0 && (
+                      <PriceDisplay amountFcfa={item.estimatedCostFCFA} className="shrink-0" />
+                    )}
                   </div>
                   <div className="mt-auto flex gap-2 border-t border-ink-100 pt-3">
-                    <Button size="sm" variant="outline" className="flex-1" icon={<Pencil className="h-4 w-4" />} onClick={() => onEdit?.(item)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1"
+                      icon={<Pencil className="h-4 w-4" />}
+                      onClick={() => onEdit?.(item)}
+                    >
                       Modifier
                     </Button>
                     <Button
@@ -144,12 +174,25 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
                       variant="ghost"
                       className="h-9 w-9"
                       loading={toggling === item.id}
-                      icon={toggling === item.id ? undefined : hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                      icon={
+                        toggling === item.id ? undefined : hidden ? (
+                          <Eye className="h-4 w-4" />
+                        ) : (
+                          <EyeOff className="h-4 w-4" />
+                        )
+                      }
                       aria-label={hidden ? "Afficher sur mon profil" : "Masquer de mon profil"}
                       title={hidden ? "Afficher" : "Masquer"}
                       onClick={() => handleToggleActive(item)}
                     />
-                    <Button size="icon" variant="ghost" className="h-9 w-9 text-danger-500" icon={<Trash2 className="h-4 w-4" />} aria-label="Supprimer la réalisation" onClick={() => setToDelete(item)} />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-9 w-9 text-danger-500"
+                      icon={<Trash2 className="h-4 w-4" />}
+                      aria-label="Supprimer la réalisation"
+                      onClick={() => setToDelete(item)}
+                    />
                   </div>
                 </div>
               </Card>
@@ -163,7 +206,9 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
         onClose={closeDelete}
         onConfirm={handleDelete}
         title="Supprimer cette réalisation ?"
-        message={toDelete ? `« ${toDelete.title} » sera retirée de votre profil. Cette action est irréversible.` : undefined}
+        message={
+          toDelete ? `« ${toDelete.title} » sera retirée de votre profil. Cette action est irréversible.` : undefined
+        }
         confirmLabel="Supprimer"
         danger
         loading={deleting}

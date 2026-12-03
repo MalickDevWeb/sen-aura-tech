@@ -128,13 +128,28 @@ function RowActions<T>({ row, actions, compact }: { row: T; actions: DataTableAc
         );
         if (a.href) {
           return (
-            <a key={i} href={a.href(row)} target="_blank" rel="noopener noreferrer" className={cls} title={label} onClick={() => a.onClick(row)}>
+            <a
+              key={i}
+              href={a.href(row)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cls}
+              title={label}
+              onClick={() => a.onClick(row)}
+            >
               {body}
             </a>
           );
         }
         return (
-          <button key={i} type="button" className={cls} title={label} disabled={a.disabled?.(row)} onClick={() => a.onClick(row)}>
+          <button
+            key={i}
+            type="button"
+            className={cls}
+            title={label}
+            disabled={a.disabled?.(row)}
+            onClick={() => a.onClick(row)}
+          >
             {body}
           </button>
         );
@@ -182,7 +197,9 @@ export function DataTable<T>({
 
   const filtered = useMemo(() => {
     const f = filters?.find((o) => o.id === activeFilter);
-    return rows.filter((r) => (!f?.match || f.match(r)) && (!query || !searchText || searchText(r).toLowerCase().includes(query)));
+    return rows.filter(
+      (r) => (!f?.match || f.match(r)) && (!query || !searchText || searchText(r).toLowerCase().includes(query)),
+    );
   }, [rows, filters, activeFilter, query, searchText]);
 
   useEffect(() => setPage(0), [query, activeFilter, rows.length]);
@@ -197,7 +214,11 @@ export function DataTable<T>({
   const details = columns.filter((c) => c !== primary && c !== aside && !c.hideOnMobile);
 
   const renderActions = (row: T, compact: boolean) =>
-    typeof actions === "function" ? actions(row) : actions?.length ? <RowActions row={row} actions={actions} compact={compact} /> : null;
+    typeof actions === "function" ? (
+      actions(row)
+    ) : actions?.length ? (
+      <RowActions row={row} actions={actions} compact={compact} />
+    ) : null;
   const hasActions = typeof actions === "function" || !!actions?.length;
 
   const filterItems = filters?.map((o) => ({
@@ -205,7 +226,9 @@ export function DataTable<T>({
     label: (
       <>
         {o.label}
-        <span className="rounded-full bg-ink-100 px-1.5 text-[11.5px] font-semibold text-ink-700">{o.match ? rows.filter(o.match).length : rows.length}</span>
+        <span className="rounded-full bg-ink-100 px-1.5 text-[11.5px] font-semibold text-ink-700">
+          {o.match ? rows.filter(o.match).length : rows.length}
+        </span>
       </>
     ),
   }));
@@ -216,7 +239,10 @@ export function DataTable<T>({
   let body: React.ReactNode;
   if (loading && filtered.length === 0) {
     body = (
-      <div className={`${frameClass} flex items-center justify-center gap-2 px-6 py-12 text-[14px] text-ink-600`} role="status">
+      <div
+        className={`${frameClass} flex items-center justify-center gap-2 px-6 py-12 text-[14px] text-ink-600`}
+        role="status"
+      >
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Chargement…
       </div>
     );
@@ -226,7 +252,7 @@ export function DataTable<T>({
     ) : isEmptyConfig(empty) ? (
       <EmptyState icon={empty.icon} title={empty.title} text={empty.text} action={empty.action} />
     ) : (
-      (empty as React.ReactNode) ?? <EmptyState title="Aucun élément pour le moment" />
+      ((empty as React.ReactNode) ?? <EmptyState title="Aucun élément pour le moment" />)
     );
   } else {
     body = (
@@ -247,7 +273,10 @@ export function DataTable<T>({
                     </th>
                   ))}
                   {hasActions && (
-                    <th scope="col" className={`${STICKY_ACTIONS} bg-ink-50 whitespace-nowrap px-4 py-3 text-right text-[12px] 2xl:px-5 font-semibold uppercase tracking-[0.04em] text-ink-600`}>
+                    <th
+                      scope="col"
+                      className={`${STICKY_ACTIONS} bg-ink-50 whitespace-nowrap px-4 py-3 text-right text-[12px] 2xl:px-5 font-semibold uppercase tracking-[0.04em] text-ink-600`}
+                    >
                       {actionsHeader}
                     </th>
                   )}
@@ -255,9 +284,15 @@ export function DataTable<T>({
               </thead>
               <tbody className="divide-y divide-ink-100">
                 {visible.map((row) => (
-                  <tr key={rowKey(row)} className={`align-middle transition-colors ${highlight?.(row) ? "bg-gold-50" : "bg-white hover:bg-ink-50"}`}>
+                  <tr
+                    key={rowKey(row)}
+                    className={`align-middle transition-colors ${highlight?.(row) ? "bg-gold-50" : "bg-white hover:bg-ink-50"}`}
+                  >
                     {columns.map((c) => (
-                      <td key={c.key} className={`px-4 py-3.5 text-navy-900 2xl:px-5 ${ALIGN[c.align ?? "left"]} ${c.className ?? ""}`}>
+                      <td
+                        key={c.key}
+                        className={`px-4 py-3.5 text-navy-900 2xl:px-5 ${ALIGN[c.align ?? "left"]} ${c.className ?? ""}`}
+                      >
                         {c.render(row)}
                       </td>
                     ))}
@@ -278,7 +313,10 @@ export function DataTable<T>({
           {visible.map((row) => {
             const rowActions = hasActions ? renderActions(row, false) : null;
             return (
-              <li key={rowKey(row)} className={`${cardClass} p-4 ${highlight?.(row) ? "border-gold-300! bg-gold-50!" : ""}`}>
+              <li
+                key={rowKey(row)}
+                className={`${cardClass} p-4 ${highlight?.(row) ? "border-gold-300! bg-gold-50!" : ""}`}
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 text-[14px] text-navy-900">{primary.render(row)}</div>
                   {aside && <div className="shrink-0">{aside.render(row)}</div>}
@@ -287,31 +325,52 @@ export function DataTable<T>({
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-ink-100 pt-3">
                     {details.map((c) => (
                       <div key={c.key} className="min-w-0">
-                        <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-500">{c.header}</dt>
+                        <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-500">
+                          {c.header}
+                        </dt>
                         <dd className="mt-0.5 min-w-0 break-words text-[13.5px] text-navy-900">{c.render(row)}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
-                {rowActions && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3">{rowActions}</div>}
+                {rowActions && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3">
+                    {rowActions}
+                  </div>
+                )}
               </li>
             );
           })}
         </ul>
 
         {pageCount > 1 && (
-          <nav className="flex items-center justify-between gap-3 text-[13px] text-ink-600" aria-label={`Pagination — ${label}`}>
+          <nav
+            className="flex items-center justify-between gap-3 text-[13px] text-ink-600"
+            aria-label={`Pagination — ${label}`}
+          >
             <span>
               {current * size + 1}–{Math.min(filtered.length, (current + 1) * size)} sur {filtered.length}
             </span>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="Page précédente" className={pagerBtn}>
+              <button
+                type="button"
+                onClick={() => setPage(current - 1)}
+                disabled={current === 0}
+                aria-label="Page précédente"
+                className={pagerBtn}
+              >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <span className="px-2 font-semibold text-navy-900">
                 {current + 1} / {pageCount}
               </span>
-              <button type="button" onClick={() => setPage(current + 1)} disabled={current >= pageCount - 1} aria-label="Page suivante" className={pagerBtn}>
+              <button
+                type="button"
+                onClick={() => setPage(current + 1)}
+                disabled={current >= pageCount - 1}
+                aria-label="Page suivante"
+                className={pagerBtn}
+              >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
@@ -328,7 +387,16 @@ export function DataTable<T>({
     <div className="space-y-4">
       {hasToolbar && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {searchText ? <SearchBar value={search ?? localSearch} onChange={setQuery} placeholder={searchPlaceholder} className="w-full sm:max-w-sm" /> : <span />}
+          {searchText ? (
+            <SearchBar
+              value={search ?? localSearch}
+              onChange={setQuery}
+              placeholder={searchPlaceholder}
+              className="w-full sm:max-w-sm"
+            />
+          ) : (
+            <span />
+          )}
           {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
         </div>
       )}
@@ -340,11 +408,22 @@ export function DataTable<T>({
 
 /* ---------------- Cellules ---------------- */
 /** Cellule sur deux lignes : intitulé + précision (référence, catégorie…), avec pastille d'icône optionnelle. */
-export const CellText: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; icon?: React.ReactNode }> = ({ title, sub, icon }) => (
+export const CellText: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; icon?: React.ReactNode }> = ({
+  title,
+  sub,
+  icon,
+}) => (
   <span className="flex min-w-0 items-center gap-3">
-    {icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-700">{icon}</span>}
+    {icon && (
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-700">
+        {icon}
+      </span>
+    )}
     <span className="min-w-0 md:max-w-[17rem] 2xl:max-w-[26rem]">
-      <span className="line-clamp-2 font-semibold text-navy-900 md:line-clamp-1" title={typeof title === "string" ? title : undefined}>
+      <span
+        className="line-clamp-2 font-semibold text-navy-900 md:line-clamp-1"
+        title={typeof title === "string" ? title : undefined}
+      >
         {title}
       </span>
       {sub && <span className="block truncate text-[12.5px] text-ink-500">{sub}</span>}
@@ -353,6 +432,7 @@ export const CellText: React.FC<{ title: React.ReactNode; sub?: React.ReactNode;
 );
 
 /** Texte secondaire d'une cellule (date, référence) : gris, sans retour à la ligne. */
-export const CellMuted: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <span className={`whitespace-nowrap text-ink-600 ${className}`}>{children}</span>
-);
+export const CellMuted: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = "",
+}) => <span className={`whitespace-nowrap text-ink-600 ${className}`}>{children}</span>;

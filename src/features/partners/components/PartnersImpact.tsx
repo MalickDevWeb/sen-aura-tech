@@ -17,7 +17,12 @@ export const PartnersImpact: React.FC<{ onPropose: () => void }> = ({ onPropose 
         title={<span id="eco-impact">Projets à impact social</span>}
         subtitle="Chaque trimestre, SEN AURA TECH accompagne une structure locale dans sa transformation numérique."
       />
-      <Button variant="secondary" icon={<HandHeart className="h-4 w-4" />} onClick={onPropose} className="self-start lg:self-auto">
+      <Button
+        variant="secondary"
+        icon={<HandHeart className="h-4 w-4" />}
+        onClick={onPropose}
+        className="self-start lg:self-auto"
+      >
         Proposer un projet
       </Button>
     </div>

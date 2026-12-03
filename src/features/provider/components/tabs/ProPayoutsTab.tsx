@@ -2,9 +2,27 @@ import React, { useCallback, useState } from "react";
 import { Wallet, ArrowDownToLine, TrendingUp, Send, Smartphone } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
-import { Button, Dialog, EmptyState, Input, PhoneInput, PriceDisplay, StatCard, CellText, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  Input,
+  PhoneInput,
+  PriceDisplay,
+  StatCard,
+  CellText,
+  DataTable,
+  Notice,
+  type DataTableColumn,
+} from "@/shared/ui";
 import type { PayoutMethod, PayoutResult } from "../../hooks/useProDashboard";
-import { WORKSPACE_LIMITS, proPayoutSchema, type ProEarningsDTO, type ProPayoutDTO, type ProPayoutInput } from "@/services/api/contract/domains/workspace";
+import {
+  WORKSPACE_LIMITS,
+  proPayoutSchema,
+  type ProEarningsDTO,
+  type ProPayoutDTO,
+  type ProPayoutInput,
+} from "@/services/api/contract/domains/workspace";
 import { useValidatedForm } from "@/shared/validation";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate, paymentLabel } from "@/shared/utils/format";
@@ -69,7 +87,7 @@ export const ProPayoutsTab: React.FC<ProPayoutsTabProps> = ({ earnings, payouts,
         setAmount("");
         setOpen(false);
       },
-      root
+      root,
     );
   };
 
@@ -78,12 +96,23 @@ export const ProPayoutsTab: React.FC<ProPayoutsTabProps> = ({ earnings, payouts,
       key: "payout",
       header: "Retrait",
       primary: true,
-      render: (p) => <CellText icon={<ArrowDownToLine className="h-4 w-4" />} title={paymentLabel(p.paymentMethod) || "Mobile Money"} sub={p.transactionRef || p.id} />,
+      render: (p) => (
+        <CellText
+          icon={<ArrowDownToLine className="h-4 w-4" />}
+          title={paymentLabel(p.paymentMethod) || "Mobile Money"}
+          sub={p.transactionRef || p.id}
+        />
+      ),
     },
     { key: "date", header: "Date", render: (p) => formatDate(p.requestedAt || p.createdAt || p.timestamp) || "—" },
     { key: "phone", header: "Numéro", render: (p) => p.phone || "—" },
     { key: "amount", header: "Montant", render: (p) => <PriceDisplay amountFcfa={Number(p.amountFCFA) || 0} /> },
-    { key: "status", header: "Statut", aside: true, render: (p) => <BusinessStatus status={p.status || "EN_ATTENTE"} /> },
+    {
+      key: "status",
+      header: "Statut",
+      aside: true,
+      render: (p) => <BusinessStatus status={p.status || "EN_ATTENTE"} />,
+    },
   ];
 
   return (
@@ -92,7 +121,13 @@ export const ProPayoutsTab: React.FC<ProPayoutsTabProps> = ({ earnings, payouts,
         title="Portefeuille Wave / OM"
         subtitle="Vos gains d'interventions et vos demandes de retrait vers Wave, Orange Money ou Free Money."
         actions={
-          <Button variant="secondary" size="sm" icon={<Send className="h-4 w-4" />} onClick={() => setOpen(true)} disabled={balance < MIN_PAYOUT}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Send className="h-4 w-4" />}
+            onClick={() => setOpen(true)}
+            disabled={balance < MIN_PAYOUT}
+          >
             Demander un retrait
           </Button>
         }
@@ -100,19 +135,38 @@ export const ProPayoutsTab: React.FC<ProPayoutsTabProps> = ({ earnings, payouts,
 
       {receipt && (
         <Notice tone="success">
-          Demande de retrait enregistrée : <strong>{formatCurrency(Number(receipt.amountFCFA) || 0)}</strong> vers {paymentLabel(receipt.paymentMethod)} {receipt.phone}. Référence{" "}
-          <strong>{receipt.transactionRef || receipt.id}</strong> — statut « En attente » jusqu'au traitement par SEN AURA TECH.
+          Demande de retrait enregistrée : <strong>{formatCurrency(Number(receipt.amountFCFA) || 0)}</strong> vers{" "}
+          {paymentLabel(receipt.paymentMethod)} {receipt.phone}. Référence{" "}
+          <strong>{receipt.transactionRef || receipt.id}</strong> — statut « En attente » jusqu'au traitement par SEN
+          AURA TECH.
         </Notice>
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <StatCard icon={<Wallet className="h-5 w-5" />} value={<PriceDisplay amountFcfa={balance} />} label="Solde disponible" tone="gold" />
-        <StatCard icon={<TrendingUp className="h-5 w-5" />} value={<PriceDisplay amountFcfa={earnings.totalEarnedFCFA} />} label="Gains des missions terminées" tone="success" />
-        <StatCard icon={<ArrowDownToLine className="h-5 w-5" />} value={<PriceDisplay amountFcfa={earnings.paidOutFCFA} />} label="Retraits demandés" tone="navy" />
+        <StatCard
+          icon={<Wallet className="h-5 w-5" />}
+          value={<PriceDisplay amountFcfa={balance} />}
+          label="Solde disponible"
+          tone="gold"
+        />
+        <StatCard
+          icon={<TrendingUp className="h-5 w-5" />}
+          value={<PriceDisplay amountFcfa={earnings.totalEarnedFCFA} />}
+          label="Gains des missions terminées"
+          tone="success"
+        />
+        <StatCard
+          icon={<ArrowDownToLine className="h-5 w-5" />}
+          value={<PriceDisplay amountFcfa={earnings.paidOutFCFA} />}
+          label="Retraits demandés"
+          tone="navy"
+        />
       </div>
 
       {balance < MIN_PAYOUT && !loading && (
-        <p className="text-[13px] text-ink-600">Le retrait est possible à partir de {formatCurrency(MIN_PAYOUT)} de solde disponible.</p>
+        <p className="text-[13px] text-ink-600">
+          Le retrait est possible à partir de {formatCurrency(MIN_PAYOUT)} de solde disponible.
+        </p>
       )}
 
       <section className="space-y-3">
@@ -123,11 +177,22 @@ export const ProPayoutsTab: React.FC<ProPayoutsTabProps> = ({ earnings, payouts,
           rowKey={(p) => p.id || p.transactionRef}
           columns={columns}
           loading={loading}
-          empty={<EmptyState icon={<Wallet className="h-5 w-5" />} title="Aucun retrait pour le moment" text="Vos demandes de retrait et leur statut apparaîtront ici." />}
+          empty={
+            <EmptyState
+              icon={<Wallet className="h-5 w-5" />}
+              title="Aucun retrait pour le moment"
+              text="Vos demandes de retrait et leur statut apparaîtront ici."
+            />
+          }
         />
       </section>
 
-      <Dialog open={open} onClose={closeDialog} title="Demander un retrait" description={`Solde disponible : ${formatCurrency(balance)}`}>
+      <Dialog
+        open={open}
+        onClose={closeDialog}
+        title="Demander un retrait"
+        description={`Solde disponible : ${formatCurrency(balance)}`}
+      >
         <form onSubmit={submit} noValidate className="space-y-4">
           {error && <Notice tone="error">{error}</Notice>}
           <fieldset>
@@ -137,10 +202,19 @@ export const ProPayoutsTab: React.FC<ProPayoutsTabProps> = ({ earnings, payouts,
                 <label
                   key={m.id}
                   className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border px-2 py-3 text-center text-[13px] font-semibold transition-colors ${
-                    method === m.id ? "border-navy-900 bg-navy-50 text-navy-900" : "border-ink-200 text-ink-700 hover:bg-ink-50"
+                    method === m.id
+                      ? "border-navy-900 bg-navy-50 text-navy-900"
+                      : "border-ink-200 text-ink-700 hover:bg-ink-50"
                   }`}
                 >
-                  <input type="radio" name="paymentMethod" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} className="sr-only" />
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value={m.id}
+                    checked={method === m.id}
+                    onChange={() => setMethod(m.id)}
+                    className="sr-only"
+                  />
                   <Smartphone className="h-4 w-4" aria-hidden="true" />
                   {m.label}
                 </label>

@@ -24,7 +24,11 @@ export function getTransport(): Promise<Transport> {
   return API_MODE === "mock" ? loadMockTransport() : Promise.resolve(httpTransport);
 }
 
-export async function request<T = any>(method: HttpMethod, path: string, options: ApiRequestOptions = {}): Promise<ApiResult<T>> {
+export async function request<T = any>(
+  method: HttpMethod,
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<ApiResult<T>> {
   let res: ApiResult<T>;
   try {
     const transport = await getTransport();
@@ -46,7 +50,9 @@ export async function request<T = any>(method: HttpMethod, path: string, options
 function notifyReadOnlyBlocked(message?: string | null): void {
   if (typeof window === "undefined") return;
   if (!decodeTokenPayload<{ readOnly?: boolean }>(getAuthToken())?.readOnly) return;
-  window.dispatchEvent(new CustomEvent("sat:read-only-blocked", { detail: { message: message || "Mode consultation : lecture seule." } }));
+  window.dispatchEvent(
+    new CustomEvent("sat:read-only-blocked", { detail: { message: message || "Mode consultation : lecture seule." } }),
+  );
 }
 
 /** Vrai pour `/api/...` (relatif ou sur la même origine). */

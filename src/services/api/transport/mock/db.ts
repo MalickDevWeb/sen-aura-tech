@@ -60,7 +60,11 @@ export interface MockUser {
 export type MockSubscriptionRow = ProfileSubscriptionRowDTO;
 export type MockProfileRow = ProfileRowDTO;
 
-export type MockProduct = ProductDTO & { ownerId: string; status: "PUBLIE" | "BROUILLON" | "SUSPENDU"; rating?: number };
+export type MockProduct = ProductDTO & {
+  ownerId: string;
+  status: "PUBLIE" | "BROUILLON" | "SUSPENDU";
+  rating?: number;
+};
 export type MockCourse = CourseDTO & {
   ownerId: string;
   /** Alias attendus par certains écrans (forme du backend actuel). */
@@ -85,7 +89,10 @@ export type MockProvider = ProfessionalDTO & {
   isOnline?: boolean;
   updatedAt?: string;
 };
-export type MockOrder = OrderDTO & { vendorIds: string[]; status: "EN_ATTENTE" | "EN_PREPARATION" | "EXPEDIEE" | "LIVREE" | "ANNULEE" };
+export type MockOrder = OrderDTO & {
+  vendorIds: string[];
+  status: "EN_ATTENTE" | "EN_PREPARATION" | "EXPEDIEE" | "LIVREE" | "ANNULEE";
+};
 
 export interface MockMission {
   id: string;
