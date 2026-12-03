@@ -225,10 +225,10 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
         ) : (
           <>
             <TabHeader title="Mes formations" subtitle="Vos modules sur SEN AURA Academy (publiés et brouillons) et leurs inscriptions." actions={newModuleButton} />
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3">
               <StatCard icon={<BookOpen className="h-5 w-5" />} value={courses.length} label="Formations" tone="navy" />
               <StatCard icon={<GraduationCap className="h-5 w-5" />} value={enrollments.length} label="Inscriptions" tone="gold" />
-              <div className="col-span-2 lg:col-span-1">
+              <div>
                 <StatCard icon={<Users className="h-5 w-5" />} value={learners} label="Apprenants suivis" tone="info" onClick={() => setFormateurTab("students")} />
               </div>
             </div>

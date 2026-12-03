@@ -26,12 +26,13 @@ export const StatCard: React.FC<{ icon: React.ReactNode; value: React.ReactNode;
 }) => {
   const body = (
     <>
-      <span className={`mx-auto flex h-10 w-10 items-center justify-center rounded-xl ${STAT_TONES[tone]}`}>{icon}</span>
-      <span className="mt-2 block text-[22px] font-extrabold leading-none text-navy-900">{value}</span>
-      <span className="mt-1 block text-[12.5px] text-ink-600">{label}</span>
+      {/* Mobile et tablette : tuile compacte (maquettes) ; ordinateur inchangé */}
+      <span className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl lg:h-10 lg:w-10 ${STAT_TONES[tone]}`}>{icon}</span>
+      <span className="mt-1.5 block text-[19px] font-extrabold leading-none text-navy-900 lg:mt-2 lg:text-[22px]">{value}</span>
+      <span className="mt-1 block text-[11.5px] leading-tight text-ink-600 lg:text-[12.5px] lg:leading-normal">{label}</span>
     </>
   );
-  const cls = `${cardClass} block w-full p-4 text-center`;
+  const cls = `${cardClass} block w-full px-2 py-3 text-center lg:p-4`;
   return onClick ? (
     <button type="button" onClick={onClick} className={`${cls} transition-shadow hover:shadow-raised`}>
       {body}
@@ -63,17 +64,20 @@ export const ActivityList: React.FC<{ items: ActivityItem[]; empty?: React.React
               <span className="block truncate text-[14px] font-semibold text-navy-900">{it.title}</span>
               {it.subtitle && <span className="block truncate text-[12.5px] text-ink-600">{it.subtitle}</span>}
             </span>
-            {it.meta && <span className="shrink-0 text-[12px] text-ink-500">{it.meta}</span>}
+            {/* Mobile et tablette : le statut passe sous le titre (sinon il tronque le titre) */}
+            {it.meta && <span className={`shrink-0 text-[12px] text-ink-500 max-lg:justify-self-start ${it.icon ? "max-lg:col-start-2" : ""}`}>{it.meta}</span>}
           </>
         );
+        // Sous lg : grille icône | texte, statut en 2e ligne ; sur ordinateur : une seule ligne flex
+        const mobileGrid = `max-lg:grid max-lg:gap-x-3 max-lg:gap-y-1.5 ${it.icon ? "max-lg:grid-cols-[2.5rem_minmax(0,1fr)]" : "max-lg:grid-cols-1"}`;
         return (
           <li key={it.id}>
             {it.onClick ? (
-              <button type="button" onClick={it.onClick} className="flex w-full items-center gap-3 py-3 text-left hover:bg-ink-50">
+              <button type="button" onClick={it.onClick} className={`flex w-full items-center gap-3 py-3 text-left hover:bg-ink-50 ${mobileGrid}`}>
                 {row}
               </button>
             ) : (
-              <div className="flex items-center gap-3 py-3">{row}</div>
+              <div className={`flex items-center gap-3 py-3 ${mobileGrid}`}>{row}</div>
             )}
           </li>
         );
