@@ -118,7 +118,6 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
                   currency={currency}
                   handleOpenQuoteModal={handleOpenQuoteModal}
                   setIsAiDrawerOpen={setIsAiDrawerOpen}
-                  setIsCartOpen={setIsCartOpen}
                 />
               </Suspense>
             </PublicLayout>

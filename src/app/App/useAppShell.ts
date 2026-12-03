@@ -7,6 +7,7 @@ import { pathForTab } from "@/shared/routes";
 import { store } from "@/shared/state/store";
 import type { PoleType } from "@/services/api/contracts";
 import { hydrateSystemConfigFromServer, isModuleOn, type useSystemConfig } from "@/config/system-config";
+import { useAppEvent } from "@/shared/shell";
 
 /** Navigation (onglet ↔ URL), session, fenêtres globales et accès maintenance de l'application. */
 export function useAppShell(initialTab: string, config: ReturnType<typeof useSystemConfig>) {
@@ -60,6 +61,8 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState<boolean>(false);
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState<boolean>(false);
+  // Un module peut demander l'assistant IA sans connaître la coque (événement typé)
+  useAppEvent("AI_ASSISTANT_OPEN", () => setIsAiDrawerOpen(true));
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState<boolean>(false);
   const [invoiceModalData, setInvoiceModalData] = useState<Partial<InvoiceData> | undefined>(undefined);

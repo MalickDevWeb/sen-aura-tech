@@ -5,6 +5,7 @@ import { AIAssistantDrawer } from "@/features/ai-assistant";
 import { AuthModal } from "@/features/auth";
 import { CertificateHost, OfficialInvoiceModal, QuoteDocumentHost } from "@/features/documents";
 import { isModuleOn, type useSystemConfig } from "@/config/system-config";
+import { DialogHost } from "@/shared/components/DialogHost";
 import type { AppShell } from "./useAppShell";
 
 /** Tiroirs et fenêtres globaux (hors gabarits : ils ne se démontent pas à la navigation). */
@@ -19,6 +20,8 @@ export const GlobalOverlays: React.FC<{
   const { isInvoiceModalOpen, setIsInvoiceModalOpen, invoiceModalData } = a;
   return (
     <>
+      {/* Confirmations et saisies ouvertes par les modules (confirmAction, askText) */}
+      <DialogHost />
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} currency={currency} />
 
       <QuoteModal
