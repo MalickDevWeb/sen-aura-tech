@@ -356,5 +356,16 @@ const k2 = await request("POST", "/api/checkout/process", {
 });
 check(k1.ok && k2.status === 422, "même clé pour une autre commande : refusée (422)", `${k1.status} ${k2.status}`);
 
+/* ---------------- Suites par sujet (scripts/api-tests/*.mjs) ---------------- */
+// Chaque fichier exporte `default async ({ call, request, login, check, jiti })` ; exécutés par ordre alphabétique.
+const { readdirSync } = await import("node:fs");
+const SUITES = fileURLToPath(new URL("./api-tests/", import.meta.url));
+for (const file of readdirSync(SUITES)
+  .filter((f) => f.endsWith(".mjs"))
+  .sort()) {
+  const suite = await import(new URL(`./api-tests/${file}`, import.meta.url).href);
+  await suite.default({ call, request, login, check, jiti });
+}
+
 console.log(failed ? `\n${failed} cas en échec` : "\nL'API simulée applique toutes les règles");
 process.exit(failed ? 1 : 0);
