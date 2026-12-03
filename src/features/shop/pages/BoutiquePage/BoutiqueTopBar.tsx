@@ -1,8 +1,8 @@
 import React from "react";
-import { Headphones, Search, ShieldCheck, ShoppingCart, Truck, Wallet } from "lucide-react";
+import { Search, ShoppingCart } from "lucide-react";
 import { Container } from "@/shared/ui";
 
-/** Barre de la boutique : nom, recherche, panier et promesses. */
+/** Barre de la boutique : nom, recherche et panier. */
 export const BoutiqueTopBar: React.FC<{
   searchQuery: string;
   setSearchQuery: (q: string) => void;
@@ -57,25 +57,5 @@ export const BoutiqueTopBar: React.FC<{
         )}
       </button>
     </Container>
-    {/* Promesses */}
-    <div className="border-t border-ink-100 bg-navy-900">
-      <Container>
-        <ul className="no-scrollbar flex gap-6 overflow-x-auto py-2 text-[12.5px] font-semibold text-on-strong">
-          {[
-            { icon: Truck, text: "Livraison partout au Sénégal" },
-            { icon: Wallet, text: "Paiement Wave ou Orange Money" },
-            { icon: ShieldCheck, text: "Produits neufs et garantis" },
-            { icon: Headphones, text: "Conseil d'un technicien" },
-          ].map((x) => {
-            const Icon = x.icon;
-            return (
-              <li key={x.text} className="flex shrink-0 items-center gap-1.5">
-                <Icon className="h-4 w-4 text-gold-500" aria-hidden="true" /> {x.text}
-              </li>
-            );
-          })}
-        </ul>
-      </Container>
-    </div>
   </div>
 );
