@@ -90,6 +90,31 @@ Règles contrôlées par `npm run check:arch` (avertissements pendant la migrati
 Un texte envoyé au client (WhatsApp, e-mail) s'écrit dans `services/notifications/messages/`, jamais dans un composant.
 Aucun code PIN ni secret n'est généré dans le navigateur : c'est le serveur qui les crée.
 
+## Contrat de la coque et registre des modules (préparation des micro-frontends)
+
+Un module (`features/<metier>`) ne connaît de l'application que le **contrat de la coque** `@/shared/shell` :
+
+- **Session** : `useSession()` (connexion, utilisateur, rôle, « Voir comme », lecture seule ; re-rendu automatique),
+  `getSession()` hors React, `sessionActions` (connexion, déconnexion, changement d'espace, `refresh()`).
+- **Panier** : `useCart()` (articles, nombre, total), `cartActions` (`add`, `remove`, `clear`).
+- **Événements typés** : `emit("ORDER_COMPLETED", …)`, `on(…)`, `useAppEvent(…)` (désabonnement automatique).
+  La liste et le contenu de chaque événement sont dans `shared/shell/events.ts`.
+- **Actions du site** : `useSiteNav()` (devise, devis, panier, connexion, navigation).
+- **Registre** : chaque module déclare dans `features/<metier>/module.ts` ses pages publiques (onglet, chemin,
+  chargement à la demande, habillage), son espace connecté par rôle (menu + écran), son interrupteur du Pilotage et
+  son contexte d'API, avec `defineModule()`. La coque lit le registre (`createModuleRegistry`), qui refuse les
+  doublons (onglet, chemin, rôle).
+
+Règles (avertissements pendant la migration, bloquantes avec `npm run check:arch:strict`) :
+
+- **R9** — un module n'importe pas un autre module : il passe par le registre ou par le contrat de la coque.
+- **R10** — un module n'importe ni `@/shared/state/store` ni `@/shared/state/event-bus`.
+
+**Sortir un module** (le jour où une équipe ou un rythme de mise en ligne l'exige) : déplacer `features/<metier>` dans
+sa propre application Next.js servie sous son chemin (Multi-Zones), qui fournit le même contrat `@/shared/shell` ;
+`shared/ui`, `services/api` (contrat + client), `domains/` et les ports deviennent des paquets partagés.
+Le reste du site ne change pas. Tests : `npm run test:shell`.
+
 ## Où ajouter quoi
 
 - **Nouvelle page publique** : `features/<metier>/pages/MaPage.tsx`, exportée dans `features/<metier>/index.ts`,

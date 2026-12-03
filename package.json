@@ -14,6 +14,7 @@
     "check:arch:strict": "node scripts/check-architecture.mjs --strict",
     "test:domains": "node scripts/test-domains.mjs",
     "test:api": "node scripts/test-mock-api.mjs",
+    "test:shell": "node scripts/test-shell.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\""
   },

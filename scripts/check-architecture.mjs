@@ -11,6 +11,8 @@
  *  R6  liens WhatsApp (wa.me) et window.open uniquement dans services/notifications (contact.ts, messages/*)
  *  R7  localStorage / sessionStorage uniquement via @/shared/storage (couches techniques exceptées)
  *  R8  plus d'import de l'ancien « whatsappHelper » : utiliser @/services/notifications et @/services/payments
+ *  R9  un module (features/x) n'importe pas un autre module : registre des modules ou contrat @/shared/shell
+ *  R10 un module ne lit pas le store ni l'event-bus directement : useSession / useCart / useAppEvent (@/shared/shell)
  *
  * Sortie : liste des écarts ; code 1 s'il y en a (à brancher dans la CI).
  */
@@ -76,6 +78,15 @@ for (const abs of files) {
     // R8 (avertissement)
     if (/whatsappHelper$/.test(spec) && !rel.startsWith("src/services/notifications/")) {
       warnings.push(`R8 ${rel} importe ${spec} (obsolète) : @/services/notifications ou @/services/payments`);
+    }
+
+    // R9 – R10 (avertissements)
+    const other = /^@\/features\/([^/]+)/.exec(spec);
+    if (ownFeature && other && other[1] !== ownFeature) {
+      warnings.push(`R9 ${rel} importe le module « ${other[1]} » : registre des modules ou @/shared/shell`);
+    }
+    if (ownFeature && /^@\/shared\/state\/(store|event-bus)$/.test(spec)) {
+      warnings.push(`R10 ${rel} importe ${spec} : useSession / useCart / useAppEvent (@/shared/shell)`);
     }
 
     // R1
