@@ -52,7 +52,8 @@ src/
 2. **shared/ ne connaît pas les métiers.** `shared/`, `services/` et `config/` n'importent jamais `features/` ni `app/`.
 3. **Un feature n'est utilisé que par son `index.ts`** (son API publique) :
    `import { QuoteModal } from "@/features/quotes"` — jamais `@/features/quotes/components/...`.
-   Seule exception : `app/App.tsx` importe directement `CartDrawer` et `MaintenanceControlPanel`
+   Seule exception : le shell de l'application importe directement `CartDrawer` (`app/App/GlobalOverlays.tsx`) et
+   `MaintenanceControlPanel` (`app/App/App.tsx`)
    pour ne pas faire entrer les pages chargées à la demande (Boutique, Administration) dans le bundle initial.
 4. **Pas de dépendance circulaire entre features.** Si deux features partagent un composant, il descend dans `shared/`.
    Sens actuel : `account → client, provider, seller, trainer, admin, documents, ambassadors` ;
@@ -71,7 +72,7 @@ src/
 
 - **Nouvelle page publique** : `features/<metier>/pages/MaPage.tsx`, exportée dans `features/<metier>/index.ts`,
   puis ajout de l'onglet dans `app/router/tabs.ts` (`PUBLIC_TABS`), d'un `lazy(() => import("@/features/<metier>"))`
-  dans `app/App.tsx` et, si besoin, d'un lien dans `shared/layouts/public/site-nav.ts`.
+  dans `app/App/lazyPages.ts` et, si besoin, d'un lien dans `shared/layouts/public/site-nav.ts`.
 - **Nouveau métier** : `features/<metier>/` avec `pages/`, `components/`, `hooks/` et un `index.ts`.
 - **Nouvelle popup** : la fenêtre se construit avec `Dialog` / `Drawer` / `ConfirmDialog` de `shared/overlays`.
   Popup d'un seul métier → `features/<metier>/components/` ; utilisée par plusieurs → `shared/components/`.

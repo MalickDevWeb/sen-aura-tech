@@ -1,12 +1,11 @@
-import React, { useRef, useState } from "react";
-import { Camera, Check, Copy, Crop, Download, FileDown, MessageCircle, QrCode, Trash2, Upload } from "lucide-react";
-import { PhotoCropper } from "@/shared/components/PhotoCropper";
+import React from "react";
+import { Camera, Check, Copy, Download, FileDown, MessageCircle, QrCode } from "lucide-react";
 import { Button, Chips, Dialog } from "@/shared/ui";
-import { downloadElementAsPDF, downloadElementAsPNG, getElementAsPngFile } from "@/services/documents/pdfGenerator";
-import { brandNavy } from "./card-utils";
 import type { AmbassadorCardData, Side } from "./card-utils";
 import { CardFace } from "./CardFace";
+import { PhotoDialog } from "./PhotoDialog";
 import { QrDialog } from "./QrDialog";
+import { useOfficialCard } from "./useOfficialCard";
 
 interface OfficialAmbassadorCardProps {
   data: AmbassadorCardData;
@@ -23,120 +22,28 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
   referralLink,
   onUpdatePhoto,
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [side, setSide] = useState<Side>("front");
-  const [photoUrl, setPhotoUrl] = useState<string | undefined>(data.photoUrl);
-  const [busy, setBusy] = useState<"png" | "pdf" | "share" | null>(null);
-  const [status, setStatus] = useState<string>("");
-  const [copied, setCopied] = useState(false);
-  const [photoOpen, setPhotoOpen] = useState(false);
-  /** Image en cours de recadrage (fichier choisi ou photo actuelle) */
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const [qrOpen, setQrOpen] = useState(false);
-  const [shareNoticeOpen, setShareNoticeOpen] = useState(false);
-
-  const code = data.ambassadorCode || "AMBASSADEUR";
-  const pngName = `Carte_Ambassadeur_SEN_AURA_TECH_${code}_${side === "front" ? "recto" : "verso"}.png`;
-
-  const announce = (msg: string) => {
-    setStatus(msg);
-    setTimeout(() => setStatus((s) => (s === msg ? "" : s)), 4000);
-  };
-
-  const setPhoto = (url?: string) => {
-    setPhotoUrl(url);
-    if (url && onUpdatePhoto) onUpdatePhoto(url);
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      announce("Choisissez une image de moins de 5 Mo.");
-      return;
-    }
-    const reader = new FileReader();
-    // Étape suivante : cadrage (déplacer, agrandir) avant d'enregistrer
-    reader.onloadend = () => setCropSrc(reader.result as string);
-    reader.readAsDataURL(file);
-  };
-
-  const handleDownloadPNG = async () => {
-    if (!cardRef.current) return;
-    setBusy("png");
-    const ok = await downloadElementAsPNG(cardRef.current, pngName, { backgroundColor: brandNavy(), pixelRatio: 3 });
-    announce(ok ? "Carte téléchargée en PNG haute définition." : "Le téléchargement de l'image a échoué. Réessayez.");
-    setBusy(null);
-  };
-
-  const handleDownloadPDF = async () => {
-    if (!cardRef.current) return;
-    setBusy("pdf");
-    try {
-      await downloadElementAsPDF(cardRef.current, `Carte_Ambassadeur_SEN_AURA_TECH_${code}.pdf`, {
-        orientation: "landscape",
-        format: "a4",
-      });
-      announce("Carte téléchargée en PDF.");
-    } catch {
-      announce("La génération du PDF a échoué. Réessayez.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const shareMessage =
-    `Carte officielle d'ambassadeur SEN AURA TECH\n\n` +
-    `Nom : ${data.fullName}\nMatricule : ${code}\n` +
-    (data.region ? `Région : ${data.region}\n` : "") +
-    `\nDécouvrez nos solutions : ${referralLink}` +
-    (data.phone ? `\nContact direct : ${data.phone}` : "");
-
-  const handleShareWhatsApp = async () => {
-    if (!cardRef.current) return;
-    setBusy("share");
-    try {
-      const file = await getElementAsPngFile(cardRef.current, pngName, { backgroundColor: brandNavy(), pixelRatio: 3 });
-      if (file && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ title: `Carte d'ambassadeur — ${data.fullName}`, text: shareMessage, files: [file] });
-          return;
-        } catch {
-          /* partage annulé ou refusé : on passe au repli WhatsApp Web */
-        }
-      }
-      if (file) {
-        const url = URL.createObjectURL(file);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = file.name;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-      window.open(
-        `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
-      setShareNoticeOpen(true);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(referralLink);
-      setCopied(true);
-      announce("Lien de parrainage copié.");
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      window.prompt("Copiez ce lien :", referralLink);
-    }
-  };
+  const card = useOfficialCard(data, referralLink, onUpdatePhoto);
+  const {
+    cardRef,
+    side,
+    setSide,
+    photoUrl,
+    busy,
+    status,
+    copied,
+    setPhotoOpen,
+    qrOpen,
+    setQrOpen,
+    shareNoticeOpen,
+    setShareNoticeOpen,
+    code,
+    pngName,
+    announce,
+    handleDownloadPNG,
+    handleDownloadPDF,
+    handleShareWhatsApp,
+    handleCopyLink,
+  } = card;
 
   return (
     <div className="space-y-5">
@@ -227,64 +134,7 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
       />
 
       {/* Photo */}
-      <Dialog
-        open={photoOpen}
-        onClose={() => {
-          setPhotoOpen(false);
-          setCropSrc(null);
-        }}
-        size="sm"
-        title={cropSrc ? "Cadrer la photo" : "Photo de la carte"}
-        description={
-          cropSrc
-            ? "Déplacez et agrandissez la photo pour obtenir le meilleur cadrage."
-            : "Une photo de face, nette et sur fond clair. JPG, PNG ou WebP, 5 Mo maximum."
-        }
-      >
-        <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*" className="hidden" />
-        {cropSrc ? (
-          <PhotoCropper
-            src={cropSrc}
-            onCancel={() => setCropSrc(null)}
-            onConfirm={(url) => {
-              setPhoto(url);
-              setCropSrc(null);
-              setPhotoOpen(false);
-              announce("Photo mise à jour.");
-            }}
-          />
-        ) : (
-          <div className="space-y-2">
-            <Button fullWidth onClick={() => fileInputRef.current?.click()} icon={<Upload className="h-4 w-4" />}>
-              {photoUrl ? "Importer une autre photo" : "Importer une photo"}
-            </Button>
-            {photoUrl && (
-              <Button
-                fullWidth
-                variant="outline"
-                onClick={() => setCropSrc(photoUrl)}
-                icon={<Crop className="h-4 w-4" />}
-              >
-                Recadrer la photo
-              </Button>
-            )}
-            {photoUrl && (
-              <Button
-                fullWidth
-                variant="ghost"
-                onClick={() => {
-                  setPhoto(undefined);
-                  setPhotoOpen(false);
-                  announce("Photo retirée : vos initiales s'affichent sur la carte.");
-                }}
-                icon={<Trash2 className="h-4 w-4" />}
-              >
-                Retirer la photo
-              </Button>
-            )}
-          </div>
-        )}
-      </Dialog>
+      <PhotoDialog card={card} />
 
       {/* Repli du partage WhatsApp (pas de partage de fichier natif) */}
       <Dialog

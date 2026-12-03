@@ -18,8 +18,8 @@ const SRC = path.join(ROOT, "src");
 
 /** Exceptions documentées dans ARCHITECTURE.md (chargement à la demande). */
 const ALLOWED_DEEP = new Set([
-  "src/app/App.tsx -> @/features/shop/components/CartDrawer",
-  "src/app/App.tsx -> @/features/admin/components/MaintenanceControlPanel",
+  "src/app/App/GlobalOverlays.tsx -> @/features/shop/components/CartDrawer",
+  "src/app/App/App.tsx -> @/features/admin/components/MaintenanceControlPanel",
 ]);
 
 const files = [];

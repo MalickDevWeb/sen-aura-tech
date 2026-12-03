@@ -4,29 +4,18 @@
  * Données réelles : useVendorSpace (/api/vendor/products, /api/vendor/orders).
  */
 import React, { useMemo, useState } from "react";
-import { Boxes, Eye, Minus, Package, PackageX, Pencil, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { store } from "@/shared/state/store";
-import { formatCurrency } from "@/config/constants";
 import { getActiveSystemConfig } from "@/config/system-config";
-import {
-  Badge,
-  Button,
-  Chips,
-  ConfirmDialog,
-  EmptyState,
-  StatCard,
-  inputClass,
-  DataTable,
-  Notice,
-  type DataTableColumn,
-} from "@/shared/ui";
+import { ConfirmDialog, Notice } from "@/shared/ui";
 import { VendorProductUploadForm } from "../VendorProductUploadForm";
-import { normalizeOrderStatus, productMedia, productPrice, useVendorSpace } from "../../hooks/useVendorSpace";
+import { normalizeOrderStatus, useVendorSpace } from "../../hooks/useVendorSpace";
 import { VendeurProfileEditor } from "../VendeurProfileEditor";
 import { VendorAnalyticsTab } from "./VendorAnalyticsTab";
 import { VendorOrdersTab } from "./VendorOrdersTab";
-import { MediaThumb, TrialNotice } from "@/shared/components/workspace/SpaceKit";
+import { TrialNotice } from "@/shared/components/workspace/SpaceKit";
 import { TabHeader } from "@/shared/components/workspace";
+import { LOW_STOCK, buildProductColumns, renderProductActions, type StockFilter } from "./productColumns";
+import { StockOverview } from "./StockOverview";
 
 interface VendeurDashboardProps {
   vendeurTab: string;
@@ -36,18 +25,6 @@ interface VendeurDashboardProps {
   setConfirmConfig: (config: any) => void;
   setSelectedVendorProductForMedia: (product: any) => void;
 }
-
-const LOW_STOCK = 3;
-type StockFilter = "all" | "in" | "low" | "out";
-
-const stockBadge = (stock: number) =>
-  stock <= 0 ? (
-    <Badge tone="danger">Rupture</Badge>
-  ) : stock <= LOW_STOCK ? (
-    <Badge tone="warning">Stock faible</Badge>
-  ) : (
-    <Badge tone="success">En stock</Badge>
-  );
 
 export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({
   vendeurTab,
@@ -101,95 +78,17 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({
   };
 
   /* ---------- Colonnes ---------- */
-  const productColumns: DataTableColumn<any>[] = [
-    {
-      key: "product",
-      header: "Produit",
-      primary: true,
-      render: (p) => (
-        <div className="flex min-w-0 items-center gap-3">
-          <MediaThumb
-            url={productMedia(p)}
-            type={p.mediaType}
-            alt={p.name || p.title}
-            onClick={() => setSelectedVendorProductForMedia(p)}
-          />
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-navy-900">{p.name || p.title}</p>
-            <p className="truncate text-[12.5px] text-ink-500">{[p.category, p.brand].filter(Boolean).join(" · ")}</p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: "price",
-      header: "Prix",
-      align: "right",
-      render: (p) => <span className="font-semibold">{formatCurrency(productPrice(p), currency)}</span>,
-    },
-    {
-      key: "stock",
-      header: "Stock",
-      align: "center",
-      render: (p) => (
-        <div className="inline-flex items-center gap-1 rounded-full border border-ink-200 p-0.5">
-          <button
-            type="button"
-            onClick={() => changeStock(p, -1)}
-            disabled={busyId === p.id || (Number(p.stock) || 0) <= 0}
-            aria-label={`Retirer une unité de ${p.name}`}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-navy-900 hover:bg-ink-100 disabled:opacity-40"
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-          <span className="min-w-8 text-center text-[13.5px] font-semibold tabular-nums">{Number(p.stock) || 0}</span>
-          <button
-            type="button"
-            onClick={() => changeStock(p, 1)}
-            disabled={busyId === p.id}
-            aria-label={`Ajouter une unité à ${p.name}`}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-navy-900 hover:bg-ink-100 disabled:opacity-40"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ),
-    },
-    { key: "status", header: "Disponibilité", render: (p) => stockBadge(Number(p.stock) || 0) },
-  ];
-
-  const productActions = (p: any) => (
-    <>
-      <Button
-        size="icon"
-        variant="ghost"
-        aria-label={`Voir les médias de ${p.name}`}
-        title="Médias"
-        onClick={() => setSelectedVendorProductForMedia(p)}
-      >
-        <Eye className="h-4 w-4" />
-      </Button>
-      <Button
-        size="icon"
-        variant="ghost"
-        aria-label={`Modifier ${p.name}`}
-        title="Modifier"
-        onClick={() => setEditing(p)}
-      >
-        <Pencil className="h-4 w-4" />
-      </Button>
-      <Button
-        size="icon"
-        variant="ghost"
-        aria-label={`Supprimer ${p.name}`}
-        title="Supprimer"
-        className="text-danger-500"
-        onClick={() => setToDelete(p)}
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
-    </>
-  );
+  const productColumns = buildProductColumns({
+    currency,
+    busyId,
+    onMedia: setSelectedVendorProductForMedia,
+    changeStock,
+  });
+  const productActions = renderProductActions({
+    onMedia: setSelectedVendorProductForMedia,
+    onEdit: setEditing,
+    onDelete: setToDelete,
+  });
 
   const subscribe = () =>
     setConfirmConfig({
@@ -233,90 +132,21 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({
             />
           </>
         ) : (
-          <>
-            <TabHeader
-              title="Produits & stocks"
-              subtitle="Gérez votre catalogue, vos quantités disponibles et vos médias."
-              actions={
-                <Button
-                  variant="secondary"
-                  icon={<Plus className="h-4 w-4" />}
-                  onClick={() => setVendeurTab("add_product")}
-                >
-                  Publier un produit
-                </Button>
-              }
-            />
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <StatCard icon={<Package className="h-5 w-5" />} value={v.products.length} label="Produits" tone="navy" />
-              <StatCard icon={<Boxes className="h-5 w-5" />} value={totalUnits} label="Unités en stock" tone="info" />
-              <StatCard
-                icon={<PackageX className="h-5 w-5" />}
-                value={outOfStock}
-                label="En rupture"
-                tone="gold"
-                onClick={() => setStockFilter("out")}
-              />
-              <StatCard
-                icon={<ShoppingBag className="h-5 w-5" />}
-                value={pendingOrders}
-                label="Commandes à traiter"
-                tone="success"
-                onClick={() => setVendeurTab("orders")}
-              />
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Chips<StockFilter>
-                items={[
-                  { id: "all", label: `Tous (${v.products.length})` },
-                  { id: "in", label: "En stock" },
-                  { id: "low", label: "Stock faible" },
-                  { id: "out", label: "Rupture" },
-                ]}
-                value={stockFilter}
-                onChange={setStockFilter}
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Rechercher un produit…"
-                aria-label="Rechercher un produit"
-                className={`${inputClass} sm:w-64`}
-              />
-            </div>
-            <DataTable
-              label="Mes produits"
-              rows={filteredProducts}
-              columns={productColumns}
-              rowKey={(p) => String(p.id)}
-              actions={productActions}
-              loading={v.loading}
-              empty={
-                <EmptyState
-                  icon={<Package className="h-5 w-5" />}
-                  title={v.products.length ? "Aucun produit ne correspond à ce filtre" : "Votre catalogue est vide"}
-                  text={
-                    v.products.length
-                      ? undefined
-                      : "Publiez votre premier produit avec ses photos ou sa vidéo pour le rendre visible dans la boutique."
-                  }
-                  action={
-                    !v.products.length && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        icon={<Plus className="h-4 w-4" />}
-                        onClick={() => setVendeurTab("add_product")}
-                      >
-                        Publier un produit
-                      </Button>
-                    )
-                  }
-                />
-              }
-            />
-          </>
+          <StockOverview
+            products={v.products}
+            loading={v.loading}
+            filteredProducts={filteredProducts}
+            totalUnits={totalUnits}
+            outOfStock={outOfStock}
+            pendingOrders={pendingOrders}
+            stockFilter={stockFilter}
+            setStockFilter={setStockFilter}
+            query={query}
+            setQuery={setQuery}
+            columns={productColumns}
+            actions={productActions}
+            setVendeurTab={setVendeurTab}
+          />
         ))}
 
       {/* ---------------- Publier un produit ---------------- */}

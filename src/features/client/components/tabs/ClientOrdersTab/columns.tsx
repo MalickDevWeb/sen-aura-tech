@@ -1,0 +1,38 @@
+import { ShoppingBag } from "lucide-react";
+import { PriceDisplay, CellText, type DataTableColumn } from "@/shared/ui";
+import { formatDate, paymentLabel } from "@/shared/utils/format";
+import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+
+const itemsSummary = (o: any) =>
+  (o.items || [])
+    .map((it: any) => it.product?.name ?? it.name)
+    .filter(Boolean)
+    .join(", ");
+
+const itemsCount = (o: any) => (o.items || []).reduce((n: number, it: any) => n + (Number(it.quantity) || 1), 0);
+
+/** Colonnes du tableau « Mes commandes boutique ». */
+export const orderColumns: DataTableColumn<any>[] = [
+  {
+    key: "order",
+    header: "Commande",
+    primary: true,
+    render: (o) => (
+      <CellText
+        icon={<ShoppingBag className="h-4 w-4" />}
+        title={`Commande #${o.id}`}
+        sub={itemsSummary(o) || "Boutique SEN AURA TECH"}
+      />
+    ),
+  },
+  { key: "date", header: "Date", render: (o) => formatDate(o.createdAt) || "—" },
+  { key: "items", header: "Articles", render: (o) => itemsCount(o) },
+  { key: "total", header: "Total", render: (o) => <PriceDisplay amountFcfa={o.totalFCFA} /> },
+  { key: "payment", header: "Paiement", hideOnMobile: true, render: (o) => paymentLabel(o.paymentMethod) || "—" },
+  {
+    key: "status",
+    header: "Statut",
+    aside: true,
+    render: (o) => <BusinessStatus status={o.status || o.paymentStatus} />,
+  },
+];

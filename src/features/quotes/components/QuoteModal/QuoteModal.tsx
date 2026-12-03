@@ -1,31 +1,13 @@
 /** Fenêtre de demande de devis en 4 étapes. */
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { ArrowLeft, ArrowRight, LogIn, Send } from "lucide-react";
-import { store } from "@/shared/state/store";
-import { BRAND_CONFIG } from "@/config/constants";
-import type { PoleType } from "@/services/api/contract/types";
-import { quoteContactSchema, quoteDetailsSchema, quoteProjectSchema } from "@/services/api/contract/domains/quotes";
-import { validate, type FieldErrors } from "@/shared/validation";
-import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
-import { Button, Dialog, Input, PhoneInput, PriceDisplay, Select, Textarea } from "@/shared/ui";
+import { Button, Dialog, PriceDisplay } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { FormNotice, StepIndicator, SummaryList } from "@/shared/components/forms/FormBlocks";
-import { useStableHandler } from "@/shared/hooks/useStableHandler";
-import { sendQuoteRequest } from "../../services/quoteSubmission";
 import { QuoteSuccess } from "./QuoteSuccess";
-import {
-  DEFAULT_TIMEFRAME,
-  POLES,
-  POLE_OPTIONS_MAP,
-  PROJECT_TYPES,
-  QuoteModalProps,
-  STEPS,
-  STEP_FIELDS,
-  STEP_SCHEMAS,
-  TIMEFRAMES,
-  isAuthenticated,
-  poleLabel,
-} from "./constants";
+import { STEPS, poleLabel, type QuoteModalProps } from "./constants";
+import { QuoteStepContact, QuoteStepDetails, QuoteStepProject } from "./QuoteSteps";
+import { useQuoteForm } from "./useQuoteForm";
 
 /**
  * Demande de devis en 4 étapes (projet → détails → contact → récapitulatif) dans un Dialog.
@@ -42,133 +24,28 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   onOpenAuthModal,
 }) => {
   const nav = useSiteNav();
-  const [step, setStep] = useState(0);
-  const [pole, setPole] = useState<PoleType>(defaultPole);
-  const [serviceTitle, setServiceTitle] = useState(defaultServiceTitle);
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
-  const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME);
-  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
-  const [budget, setBudget] = useState("");
-  const [description, setDescription] = useState("");
-  const [region, setRegion] = useState("Dakar");
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [quoteCreated, setQuoteCreated] = useState<string | null>(null);
-
-  const handleClose = useStableHandler(onClose);
-
-  // Ouverture : reprise du brouillon éventuel, sinon valeurs reçues ; coordonnées du compte.
-  useEffect(() => {
-    if (!isOpen) return;
-    const user = store.currentUser;
-    const draft = store.getQuoteDraft();
-    const hasDraft = Boolean(draft && draft.serviceTitle);
-    setPole((hasDraft && draft?.pole) || defaultPole);
-    setServiceTitle((hasDraft && draft?.serviceTitle) || defaultServiceTitle);
-    setDescription((hasDraft && draft?.description) || "");
-    setBudget(hasDraft && draft?.budgetFCFA ? String(draft.budgetFCFA) : "");
-    setRegion((hasDraft && draft?.region) || (isAuthenticated() && user.region) || "Dakar");
-    setTimeframe((hasDraft && draft?.timeframe) || DEFAULT_TIMEFRAME);
-    setSelectedOptions((hasDraft && draft?.options) || []);
-    setFullName((hasDraft && draft?.userName) || (isAuthenticated() ? user.fullName || "" : ""));
-    setPhone(formatSenegalPhone((hasDraft && draft?.userPhone) || (isAuthenticated() ? user.phone || "" : "")));
-    setEmail((hasDraft && draft?.userEmail) || (isAuthenticated() ? user.email || "" : ""));
-    setStep(0);
-    setErrors({});
-    setSubmitError(null);
-    setQuoteCreated(null);
-  }, [isOpen, defaultPole, defaultServiceTitle]);
-
-  const loggedIn = isAuthenticated();
-  const availableOptions = POLE_OPTIONS_MAP[pole] || POLE_OPTIONS_MAP.SOLUTIONS_NUMERIQUES;
-  const budgetFCFA = budget && Number.isFinite(Number(budget)) ? Number(budget) : undefined;
-  const values = {
+  const q = useQuoteForm({ isOpen, onClose, defaultPole, defaultServiceTitle, onOpenAuthModal });
+  const {
+    step,
+    setStep,
     pole,
     serviceTitle,
     projectType,
-    description,
-    options: selectedOptions,
-    budgetFCFA: budget,
     timeframe,
+    selectedOptions,
+    description,
     region,
-    userName: fullName,
-    userPhone: phone,
-    userEmail: email,
-  };
-
-  const toggleOption = (opt: string) =>
-    setSelectedOptions((cur) => (cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt]));
-
-  /** Valide une étape avec le schéma du contrat ; focus sur le premier champ en erreur. */
-  const validateStep = (s: number): boolean => {
-    const res = validate(STEP_SCHEMAS[s], values);
-    setErrors(res.errors);
-    if (!res.ok) {
-      const first = Object.keys(res.errors)[0];
-      requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${CSS.escape(first)}"]`)?.focus());
-    }
-    return res.ok;
-  };
-
-  const validateAll = () => {
-    for (let s = 0; s < STEP_SCHEMAS.length; s++) {
-      if (!validateStep(s)) {
-        setStep(s);
-        return null;
-      }
-    }
-    return {
-      ...validate(quoteProjectSchema, values).data!,
-      ...validate(quoteDetailsSchema, values).data!,
-      ...validate(quoteContactSchema, values).data!,
-    };
-  };
-
-  const goNext = () => {
-    if (validateStep(step)) setStep((s) => Math.min(s + 1, STEPS.length - 1));
-  };
-
-  const submit = async () => {
-    setSubmitError(null);
-    const data = validateAll();
-    if (!data) return;
-
-    // Visiteur : on garde la saisie (validée), la connexion finalisera l'envoi.
-    if (!isAuthenticated()) {
-      store.saveQuoteDraft({ ...data, projectType: data.projectType } as Parameters<typeof store.saveQuoteDraft>[0]);
-      handleClose();
-      onOpenAuthModal?.();
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const outcome = await sendQuoteRequest(data);
-      if (!outcome.ok) {
-        if (outcome.fieldErrors && Object.keys(outcome.fieldErrors).length) {
-          setErrors(outcome.fieldErrors);
-          const firstField = Object.keys(outcome.fieldErrors)[0];
-          const target = STEP_FIELDS.findIndex((fields) => fields.includes(firstField));
-          if (target >= 0) setStep(target);
-        }
-        setSubmitError(outcome.error || "La demande n'a pas pu être enregistrée. Réessayez.");
-        return;
-      }
-      setQuoteCreated(outcome.quote?.id ?? null);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (step < STEPS.length - 1) goNext();
-    else void submit();
-  };
+    fullName,
+    phone,
+    email,
+    isSubmitting,
+    submitError,
+    quoteCreated,
+    handleClose,
+    loggedIn,
+    budgetFCFA,
+    onSubmit,
+  } = q;
 
   const summaryRows = [
     { label: "Pôle", value: poleLabel(pole) },
@@ -209,158 +86,11 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
         <form onSubmit={onSubmit} noValidate className="space-y-6">
           <StepIndicator steps={STEPS} current={step} />
 
-          {step === 0 && (
-            <div className="space-y-4">
-              <Select
-                label="Pôle d'expertise"
-                name="pole"
-                required
-                value={pole}
-                error={errors.pole}
-                options={POLES}
-                onChange={(e) => {
-                  setPole(e.target.value as PoleType);
-                  setSelectedOptions([]);
-                }}
-              />
-              <Input
-                label="Intitulé du projet ou de la prestation"
-                name="serviceTitle"
-                maxLength={150}
-                required
-                value={serviceTitle}
-                error={errors.serviceTitle}
-                placeholder="Ex. : ERP de gestion de stock, installation solaire 10 kVA…"
-                onChange={(e) => setServiceTitle(e.target.value)}
-              />
-              <Select
-                label="Nature du projet"
-                name="projectType"
-                error={errors.projectType}
-                value={projectType}
-                options={PROJECT_TYPES.map((t) => ({ value: t, label: t }))}
-                onChange={(e) => setProjectType(e.target.value)}
-              />
-              <Textarea
-                label="Description du besoin"
-                name="description"
-                maxLength={3000}
-                required
-                rows={4}
-                value={description}
-                error={errors.description}
-                placeholder="Fonctionnalités attendues, contraintes, existant…"
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-          )}
+          {step === 0 && <QuoteStepProject q={q} />}
 
-          {step === 1 && (
-            <div className="space-y-4">
-              <fieldset>
-                <legend className="mb-2 text-[13px] font-semibold text-navy-900">
-                  Options souhaitées <span className="font-normal text-ink-500">(plusieurs choix possibles)</span>
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {availableOptions.map((opt) => {
-                    const on = selectedOptions.includes(opt);
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => toggleOption(opt)}
-                        className={`inline-flex min-h-9 items-center rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors ${
-                          on
-                            ? "bg-navy-900 text-on-strong"
-                            : "border border-ink-200 bg-white text-navy-900 hover:bg-ink-100"
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input
-                  label="Budget indicatif (FCFA)"
-                  name="budgetFCFA"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  step={25000}
-                  value={budget}
-                  error={errors.budgetFCFA}
-                  hint={
-                    budgetFCFA ? (
-                      <PriceDisplay amountFcfa={budgetFCFA} className="font-semibold text-ink-600" />
-                    ) : (
-                      "Facultatif"
-                    )
-                  }
-                  placeholder="Ex. : 500000"
-                  onChange={(e) => setBudget(e.target.value)}
-                />
-                <Select
-                  label="Échéance souhaitée"
-                  name="timeframe"
-                  error={errors.timeframe}
-                  value={timeframe}
-                  options={TIMEFRAMES.map((t) => ({ value: t, label: t }))}
-                  onChange={(e) => setTimeframe(e.target.value)}
-                />
-              </div>
-              <Select
-                label="Zone géographique du projet"
-                name="region"
-                error={errors.region}
-                value={region}
-                options={BRAND_CONFIG.regions.map((r) => ({ value: r, label: `${r} (Sénégal)` }))}
-                onChange={(e) => setRegion(e.target.value)}
-              />
-            </div>
-          )}
+          {step === 1 && <QuoteStepDetails q={q} />}
 
-          {step === 2 && (
-            <div className="space-y-4">
-              <FormNotice tone="info">
-                {loggedIn
-                  ? `Connecté en tant que ${store.currentUser.fullName || store.currentUser.phone} : la demande sera liée à votre compte.`
-                  : "Vous pourrez vous connecter ou créer votre compte à la dernière étape ; votre saisie est conservée."}
-              </FormNotice>
-              <Input
-                label="Nom complet"
-                name="userName"
-                maxLength={80}
-                required
-                autoComplete="name"
-                value={fullName}
-                error={errors.userName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <PhoneInput
-                  label="Téléphone / WhatsApp"
-                  name="userPhone"
-                  required
-                  value={phone}
-                  error={errors.userPhone}
-                  onChange={(e) => setPhone(formatSenegalPhone(sanitizeSenegalPhoneInput(e.target.value)))}
-                />
-                <Input
-                  label="E-mail"
-                  name="userEmail"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  error={errors.userEmail}
-                  hint="Facultatif"
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-            </div>
-          )}
+          {step === 2 && <QuoteStepContact q={q} />}
 
           {step === 3 && (
             <div className="space-y-4">

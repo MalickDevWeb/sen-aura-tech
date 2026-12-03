@@ -1,0 +1,143 @@
+/** Routes historiques « todo » des domaines d (client, prestataire), e (ambassadeurs) et f (admin). */
+import type { EndpointSpec } from "../endpoints";
+import { AMB, D, F, todo } from "./helpers";
+
+export const TODO_D_E_F: EndpointSpec[] = [
+  // d. Espace client, espace prestataire
+  todo(
+    D,
+    "GET",
+    "/api/client/orders",
+    "user",
+    ["features/client/hooks/useClientRemoteSync.ts"],
+    "Commandes de l'utilisateur connecté uniquement.",
+  ),
+  todo(D, "GET", "/api/pro/profile", "user", [
+    "features/provider/components/ProProfileEditor.tsx",
+    "features/provider/hooks/useProDashboard.ts",
+  ]),
+  todo(D, "POST", "/api/pro/profile", ["PROFESSIONAL"], ["features/provider/components/ProProfileEditor.tsx"]),
+  todo(D, "PUT", "/api/pro/profile", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "POST", "/api/db/providers/sync", "user", ["features/provider/components/ProProfileEditor.tsx"]),
+  todo(D, "GET", "/api/pro/missions", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "POST", "/api/pro/missions/:id/accept", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "PUT", "/api/pro/missions/:id/status", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "GET", "/api/pro/stats", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "GET", "/api/pro/earnings", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "POST", "/api/pro/payouts/request", ["PROFESSIONAL"], ["features/provider/hooks/useProDashboard.ts"]),
+  todo(D, "GET", "/api/pro/bookings", ["PROFESSIONAL"], ["features/account/hooks/useDashboardData.ts"]),
+  todo(
+    D,
+    "GET",
+    "/api/pro/portfolio",
+    ["PROFESSIONAL"],
+    ["features/provider/components/ProPortfolioManager.tsx"],
+    "Paramètre ?proId= pour la vue publique / admin.",
+  ),
+  todo(D, "POST", "/api/pro/portfolio", ["PROFESSIONAL"], ["features/provider/components/ProPortfolioUploadForm.tsx"]),
+  todo(
+    D,
+    "PUT",
+    "/api/pro/portfolio/:id",
+    ["PROFESSIONAL"],
+    ["features/provider/components/ProPortfolioUploadForm.tsx", "features/provider/components/ProPortfolioManager.tsx"],
+  ),
+  todo(
+    D,
+    "DELETE",
+    "/api/pro/portfolio/:id",
+    ["PROFESSIONAL"],
+    ["features/provider/components/ProPortfolioManager.tsx"],
+  ),
+
+  // e. Ambassadeurs
+  todo(AMB, "POST", "/api/ambassadors/apply", "public", [
+    "features/ambassadors/application/hooks/useAmbassadorApplication.ts",
+  ]),
+  todo(AMB, "GET", "/api/ambassadors/me", "user", ["features/ambassadors/portal/hooks/useAmbassador.ts"]),
+  todo(
+    AMB,
+    "GET",
+    "/api/ambassadors/prospects/:ambassadorCode",
+    "user",
+    ["features/ambassadors/portal/api/ambassador.api.ts"],
+    "Ambassadeur : ses prospects uniquement.",
+  ),
+  todo(AMB, "POST", "/api/ambassadors/prospects", "user", [
+    "features/ambassadors/portal/api/ambassador.api.ts",
+    "features/ambassadors/admin/api/ambassador-admin.api.ts",
+  ]),
+  todo(AMB, "GET", "/api/ambassadors/commissions/:ambassadorCode", "user", [
+    "features/ambassadors/portal/api/ambassador.api.ts",
+  ]),
+  todo(AMB, "GET", "/api/ambassadors/leaderboard", "user", ["features/ambassadors/portal/api/ambassador.api.ts"]),
+  todo(AMB, "POST", "/api/ambassadors/payouts/request", "user", ["features/ambassadors/portal/api/ambassador.api.ts"]),
+  todo(
+    AMB,
+    "GET",
+    "/api/ambassadors/applications",
+    ["ADMIN"],
+    ["features/ambassadors/admin/api/ambassador-admin.api.ts"],
+  ),
+  todo(
+    AMB,
+    "POST",
+    "/api/ambassadors/applications/:id/status",
+    ["ADMIN"],
+    ["features/ambassadors/admin/api/ambassador-admin.api.ts"],
+  ),
+  todo(AMB, "GET", "/api/ambassadors/prospects", ["ADMIN"], ["features/ambassadors/admin/api/ambassador-admin.api.ts"]),
+  todo(
+    AMB,
+    "PUT",
+    "/api/ambassadors/prospects/:id/status",
+    ["ADMIN"],
+    ["features/ambassadors/admin/api/ambassador-admin.api.ts"],
+  ),
+  todo(
+    AMB,
+    "GET",
+    "/api/ambassadors/commissions",
+    ["ADMIN"],
+    ["features/ambassadors/admin/api/ambassador-admin.api.ts"],
+  ),
+  todo(AMB, "GET", "/api/ambassadors/payouts", ["ADMIN"], ["features/ambassadors/admin/api/ambassador-admin.api.ts"]),
+  todo(
+    AMB,
+    "POST",
+    "/api/ambassadors/payouts/:id/process",
+    ["ADMIN"],
+    ["features/ambassadors/admin/api/ambassador-admin.api.ts"],
+  ),
+  todo(AMB, "GET", "/api/ambassadors/stats", ["ADMIN"], ["features/ambassadors/admin/api/ambassador-admin.api.ts"]),
+
+  // f. Admin
+  todo(F, "GET", "/api/db/users", ["ADMIN"], ["features/account/hooks/useDashboardData.ts"]),
+  todo(F, "PUT", "/api/admin/users/:id", ["ADMIN"], ["features/admin/components/tabs/AdminUsersTab.tsx"]),
+  todo(F, "DELETE", "/api/admin/users/:id", ["ADMIN"], ["features/admin/components/tabs/AdminUsersTab.tsx"]),
+  todo(F, "PUT", "/api/admin/users/:phone/status", ["ADMIN"], ["features/auth/services/securityPinService.ts"]),
+  todo(F, "POST", "/api/admin/users/reset-pin", ["ADMIN"], ["features/auth/services/securityPinService.ts"]),
+  todo(F, "GET", "/api/admin/profiles", ["ADMIN"], ["features/admin/hooks/useAdminData.ts"]),
+  todo(
+    F,
+    "PUT",
+    "/api/admin/profiles/:id/status",
+    ["ADMIN"],
+    ["features/admin/hooks/useAdminData.ts"],
+    "Validation d'un profil pro : passe l'abonnement PENDING_PAYMENT → ACTIVE.",
+  ),
+  todo(F, "DELETE", "/api/admin/profiles/:id", ["ADMIN"], ["features/admin/hooks/useAdminData.ts"]),
+  todo(F, "GET", "/api/admin/security/blocked-ips", ["ADMIN"], ["features/admin/components/SecurityFirewallPanel.tsx"]),
+  todo(F, "GET", "/api/admin/security/settings", ["ADMIN"], ["features/admin/components/SecurityFirewallPanel.tsx"]),
+  todo(F, "POST", "/api/admin/security/settings", ["ADMIN"], ["features/admin/components/SecurityFirewallPanel.tsx"]),
+  todo(F, "POST", "/api/admin/security/unblock", ["ADMIN"], ["features/admin/components/SecurityFirewallPanel.tsx"]),
+  todo(
+    F,
+    "POST",
+    "/api/admin/view-as/:userId",
+    ["ADMIN"],
+    [],
+    "NOUVEAU « Voir comme » : jeton readOnly 15 min { sub: cible, impersonatedBy: admin }, journalisé (auditLog) ; session.ts gère déjà readOnly/impersonatedBy et le routeur refuse les écritures.",
+  ),
+  todo(F, "POST", "/api/admin/view-as/stop", "user", [], "NOUVEAU : rend la session admin d'origine."),
+];
