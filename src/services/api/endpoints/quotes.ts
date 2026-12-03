@@ -1,6 +1,6 @@
 /**
  * Devis — fonctions typées (contrat : contract/domains/quotes.ts). Réponses passées par ../mappers/quotes.ts.
- * Client : ses devis ; admin : tous, proposition commerciale ; propriétaire : acceptation / refus.
+ * Client : ses devis ; admin : tous, mise à l'étude, proposition commerciale ; propriétaire : acceptation / refus.
  */
 import type { QuoteDecisionInput, QuoteDTO, QuoteProposalInput, QuoteSubmitInput } from "../contract/domains/quotes";
 import { request } from "../transport";
@@ -27,6 +27,10 @@ export const quotesApi = {
   /** GET /api/db/quotes — admin. */
   listAll() {
     return mapped(request("GET", "/api/db/quotes"), quoteList);
+  },
+  /** POST /api/v1/devis/admin/devis/:id/etude — admin : EN_ATTENTE → EN_ETUDE (409 sinon). */
+  startReview(id: string) {
+    return mapped(request("POST", `/api/v1/devis/admin/devis/${enc(id)}/etude`), oneQuote);
   },
   /** PUT /api/quotes/:id/proposal — admin. */
   publishProposal(id: string, proposal: QuoteProposalInput) {

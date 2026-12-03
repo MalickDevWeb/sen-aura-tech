@@ -14,7 +14,7 @@ interface CvSubmissionModalProps {
 
 /**
  * Dépôt de CV dans le vivier de talents : communityApi.submitCv (POST /api/community/cv-submission),
- * fichier PDF téléversé (/api/upload, réservé aux comptes connectés). Validation : cvSubmissionSchema (même schéma que le serveur).
+ * fichier PDF téléversé (envoi direct signé, réservé aux comptes connectés). Validation : cvSubmissionSchema (même schéma que le serveur).
  */
 export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, onClose }) => {
   const cv = useCvSubmission(onClose);

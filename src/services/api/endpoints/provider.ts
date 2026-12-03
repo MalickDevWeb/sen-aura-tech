@@ -10,6 +10,7 @@ import type {
   ProPayoutInput,
   ProProfileUpdateInput,
 } from "../contract/domains/workspace";
+import type { MissionPublishData } from "../contract/domains/prestations-v1";
 import { request } from "../transport";
 import { f, mapped, shape } from "../mappers/core";
 import { toBooking, toMarketplaceBooking } from "../mappers/shop";
@@ -42,6 +43,9 @@ export const providerApi = {
     mapped(request("POST", `/api/pro/missions/${id(missionId)}/accept`), oneMission),
   updateMissionStatus: (missionId: string, input: ProMissionStatusInput) =>
     mapped(request("PUT", `/api/pro/missions/${id(missionId)}/status`, { body: input }), oneMission),
+  /** Admin : publie une mission (ouverte à une spécialité, ou adressée à une fiche). 201 { mission }. */
+  publishMission: (input: MissionPublishData) =>
+    mapped(request("POST", "/api/v1/prestations/admin/missions", { body: input }), oneMission),
 
   stats: () => mapped(request("GET", "/api/pro/stats"), shape({ stats: f.obj(toProStats) })),
   earnings: () =>

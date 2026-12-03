@@ -4,6 +4,9 @@
  * Les anciens liens « /?tab=… » restent acceptés (QR codes déjà imprimés, favoris).
  */
 
+/** Adresse officielle du site (liens imprimés produits hors navigateur). */
+export const SITE_ORIGIN = "https://www.senauratech.com";
+
 /** Onglet (vue interne de l'application) → chemin public. */
 export const TAB_PATHS: Record<string, string> = {
   home: "/",
@@ -24,6 +27,9 @@ export const TAB_PATHS: Record<string, string> = {
   mentions_legales: "/mentions-legales",
   confidentialite: "/confidentialite",
   conditions_generales: "/conditions-generales",
+  paiement_retour: "/paiement/retour",
+  paiement_simulation: "/paiement/simulation",
+  verification_facture: "/factures/verification",
 };
 
 const PATH_TABS: Record<string, string> = Object.fromEntries(
@@ -39,10 +45,36 @@ export function pathForTab(tab: string, query?: Record<string, string | undefine
   return qs ? `${base}?${qs}` : base;
 }
 
+/** Lien imprimé sur une facture (QR code) : /factures/<numéro>/verification. */
+const INVOICE_VERIFY_RE = /^\/factures\/([^/]+)\/verification$/;
+
 /** Onglet correspondant à un chemin (« /academy/ » → « academy ») ; null si inconnu. */
 export function tabForPath(pathname: string): string | null {
   const clean = pathname.replace(/\/+$/, "") || "/";
+  if (INVOICE_VERIFY_RE.test(clean)) return "verification_facture";
   return PATH_TABS[clean] ?? null;
+}
+
+/** Chemin public de vérification d'une facture. */
+export function invoiceVerificationPath(invoiceNumber: string): string {
+  return `/factures/${encodeURIComponent(invoiceNumber)}/verification`;
+}
+
+/** Adresse complète de vérification (origine du site ; adresse officielle hors navigateur). */
+export function invoiceVerificationUrl(invoiceNumber: string): string {
+  const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin : SITE_ORIGIN;
+  return `${origin}${invoiceVerificationPath(invoiceNumber)}`;
+}
+
+/** Numéro de facture contenu dans le chemin (« /factures/FAC-2026-0001/verification »), sinon null. */
+export function invoiceNumberFromPath(pathname: string): string | null {
+  const m = INVOICE_VERIFY_RE.exec(pathname.replace(/\/+$/, ""));
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
 }
 
 /** Segments des pages publiques (génération statique des pages Next.js). */

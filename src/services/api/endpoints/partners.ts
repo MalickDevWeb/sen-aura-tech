@@ -3,6 +3,7 @@
  * Un partenaire est un compte relié à une fiche partenaire : il ne voit que SES projets, statistiques et retraits.
  */
 import type { PartnerApplyInput, PartnerDTO, PartnerPayoutRequestInput } from "../contract/domains/quotes";
+import type { PartnerProjectCreateInput, PartnerProjectStatusInput } from "../contract/domains/partenaires-v1";
 import { request } from "../transport";
 import type { ApiResult } from "../transport/types";
 import { f, mapped, shape } from "../mappers/core";
@@ -19,6 +20,7 @@ export interface PartnerErrorBody {
 const withErrors = <T>(call: Promise<ApiResult<T>>) => call as Promise<ApiResult<T & PartnerErrorBody>>;
 
 const onePartner = shape({ partner: f.obj(toPartner) });
+const oneProject = shape({ project: f.obj(toPartnerProject) });
 
 export const partnersApi = {
   /** POST /api/partners/apply — public. */
@@ -69,5 +71,16 @@ export const partnersApi = {
   /** Admin. */
   setStatus(id: string, status: PartnerDTO["status"]) {
     return mapped(request("PUT", `/api/partners/${enc(id)}/status`, { body: { status } }), onePartner);
+  },
+  /** Admin : enregistre un projet apporté par un partenaire VALIDE (commission absente = barème). */
+  createProject(input: PartnerProjectCreateInput) {
+    return withErrors(mapped(request("POST", "/api/v1/partenaires/admin/projets", { body: input }), oneProject));
+  },
+  /** Admin : EN_COURS → LIVRE → PAYE (PAYE rend la commission acquise). */
+  setProjectStatus(projectId: string, status: PartnerProjectStatusInput["status"]) {
+    return mapped(
+      request("PUT", `/api/v1/partenaires/admin/projets/${enc(projectId)}/statut`, { body: { status } }),
+      oneProject,
+    );
   },
 };

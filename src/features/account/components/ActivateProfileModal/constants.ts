@@ -42,13 +42,6 @@ export const REGIONS = [
   "Kédougou",
 ].map((r) => ({ value: r, label: r }));
 
-export const PAYMENT_METHODS = [
-  { id: "WAVE", label: "Wave" },
-  { id: "ORANGE_MONEY", label: "Orange Money" },
-  { id: "FREE_MONEY", label: "Free Money" },
-  { id: "CARD", label: "Carte bancaire" },
-] as const;
-
 export const STEP_TITLES: Record<Step, string> = {
   1: "Quel espace professionnel activer ?",
   2: "Votre activité",

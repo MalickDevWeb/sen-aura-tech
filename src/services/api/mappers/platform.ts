@@ -88,7 +88,7 @@ export const toInvoiceDocument = mapper<InvoiceDocumentDTO>({
 
 /* ---------------- Téléversements ---------------- */
 
-/** Résultat de POST /api/upload (noms Cloudinary en snake_case ; la forme camelCase est aussi acceptée). */
+/** Réponse de Cloudinary (envoi direct) ou de POST /api/upload : noms en snake_case ; la forme camelCase est aussi acceptée. */
 export const toUploadResult = mapper<UploadResultDTO>({
   secure_url: f.str().from("secureUrl", "url"),
   public_id: f.str().from("publicId"),

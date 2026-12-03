@@ -24,7 +24,7 @@ import type { VendorShopProfileDTO } from "../../contract/domains/shop.types";
 import type { TrainerPayoutDTO } from "../../contract/domains/academy";
 import { buildSeed } from "./seed";
 
-export const MOCK_DB_VERSION = 2;
+export const MOCK_DB_VERSION = 3;
 const DB_KEY = `sat_mock_db_v${MOCK_DB_VERSION}`;
 
 /* ------------------------------------------------------------------ */
@@ -117,6 +117,8 @@ export interface MockMission {
   completedAt?: string;
   technicianReport?: string;
   completionPhoto?: string;
+  /** Devis accepté d'où vient la mission (publiée par l'admin). */
+  devisId?: string;
 }
 
 export interface MockEnrollment {

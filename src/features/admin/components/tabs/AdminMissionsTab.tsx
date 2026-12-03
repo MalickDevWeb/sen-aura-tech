@@ -7,6 +7,7 @@ import { Card, CardHeader, StatCard, DataTable, type DataTableColumn } from "@/s
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { formatDate } from "@/shared/utils/format";
 import { type AdminDashboardProps } from "../../types";
+import { PublishedMissionsCard } from "./AdminMissionsTab/PublishedMissionsCard";
 
 const isDone = (b: BookingDTO) => b.status === "TERMINEE";
 const isCancelled = (b: BookingDTO) => b.status === "ANNULEE";
@@ -78,8 +79,10 @@ export const AdminMissionsTab: React.FC<AdminDashboardProps> = ({ currency }) =>
         />
       </div>
 
+      <PublishedMissionsCard />
+
       <Card padding="lg">
-        <CardHeader title={`Interventions & missions (${bookings.length})`} />
+        <CardHeader title={`Réservations marketplace (${bookings.length})`} />
         <DataTable
           pageSize={10}
           label="Interventions"

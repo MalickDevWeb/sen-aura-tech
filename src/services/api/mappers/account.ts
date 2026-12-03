@@ -16,7 +16,7 @@ import type {
   UserProfileDataDTO,
   UserRole,
 } from "../contract/types";
-import { f, isRecord, mapper, type Field } from "./core";
+import { f, isRecord, mapper, shape, type Field } from "./core";
 
 /* ---------------- Valeurs fermées (une valeur inconnue devient l'état neutre) ---------------- */
 
@@ -99,6 +99,9 @@ export const toAccount = mapper<AccountDTO>({
   proFreeTrialActive: f.optBool(),
   createdAt: f.optDate(),
 });
+
+/** « Mon compte » (PATCH /api/v1/identite/comptes/moi) : le compte tel qu'enregistré. */
+export const toMyAccount = shape({ user: f.obj(toAccount) });
 
 /**
  * Session (GET /api/auth/session ; même forme pour « Voir comme »). Le jeton est transmis tel quel ;

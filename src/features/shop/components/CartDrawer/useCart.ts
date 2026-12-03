@@ -8,7 +8,7 @@ import type {
   CheckoutRequestDTO,
   CheckoutResponseDTO,
 } from "@/services/api/contract/domains/shop.types";
-import { openPaymentOnWhatsApp, placeOrder } from "../../services/order.service";
+import { placeOrder } from "../../services/order.service";
 
 /** Panier : contenu, coordonnées de livraison, moyen de paiement et validation de la commande. */
 export function useCart(isOpen: boolean) {
@@ -99,8 +99,8 @@ export function useCart(isOpen: boolean) {
           setError(r.error);
           return;
         }
+        // Le règlement se fait dans la confirmation (étape de paiement partagée).
         setOrderSuccess(r.data);
-        openPaymentOnWhatsApp(r.data);
       },
       formRef.current,
     );

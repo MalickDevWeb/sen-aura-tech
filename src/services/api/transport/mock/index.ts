@@ -13,6 +13,7 @@ import { profileRoutes } from "./handlers/profiles";
 import { configRoutes } from "./handlers/config";
 import { catalogRoutes } from "./handlers/catalog";
 import { mediaRoutes } from "./handlers/media";
+import { identiteV1Routes } from "./handlers/identite-v1";
 import { quotesRoutes } from "./handlers/quotes";
 import { shopRoutes } from "./handlers/shop";
 import { academyRoutes } from "./handlers/academy";
@@ -21,8 +22,12 @@ import { ambassadorsRoutes } from "./handlers/ambassadors";
 import { adminRoutes } from "./handlers/admin";
 import { reviewsRoutes } from "./handlers/reviews";
 import { classroomRoutes } from "./handlers/classroom";
+import { paymentsRoutes } from "./handlers/payments";
+import { documentsV1Routes } from "./handlers/documents";
+import { abonnementsRoutes } from "./handlers/abonnements";
 
 registerRoutes([...authRoutes, ...profileRoutes, ...configRoutes, ...catalogRoutes, ...mediaRoutes]);
+registerRoutes(identiteV1Routes);
 // Domaines (un fichier par domaine, voir handlers/<domaine>.ts)
 registerRoutes([
   ...quotesRoutes,
@@ -33,6 +38,9 @@ registerRoutes([
   ...adminRoutes,
   ...reviewsRoutes,
   ...classroomRoutes,
+  ...paymentsRoutes,
+  ...documentsV1Routes,
+  ...abonnementsRoutes,
 ]);
 
 function headersToRecord(headers?: HeadersInit): Record<string, string> {

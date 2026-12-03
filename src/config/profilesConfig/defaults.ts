@@ -34,9 +34,9 @@ export function buildDefaultUserProfiles(user: Partial<UserDTO>): Record<string,
   if (user.role && user.role !== "CLIENT" && user.role !== "ADMIN") {
     const meta = PROFILES_METADATA[user.role as ProfileType];
     if (meta) {
-      const defaultPlan = meta.subscriptionPlans[0];
+      // Valeur d'attente locale : la formule réelle (et son prix) vient du serveur (GET /api/profiles).
       const trialEnds = new Date();
-      trialEnds.setDate(trialEnds.getDate() + (defaultPlan.trialDays || 30));
+      trialEnds.setDate(trialEnds.getDate() + 30);
 
       initialProfiles[user.role] = {
         type: user.role as ProfileType,
@@ -49,13 +49,13 @@ export function buildDefaultUserProfiles(user: Partial<UserDTO>): Record<string,
         region: user.region || "Dakar",
         subscription: {
           profileType: user.role as ProfileType,
-          planId: defaultPlan.id,
-          planName: defaultPlan.name,
+          planId: "pending",
+          planName: "En attente de validation",
           billingCycle: "MONTHLY",
-          priceFCFA: defaultPlan.priceMonthlyFCFA,
+          priceFCFA: 0,
           status: user.proStatus === "ACTIF_ABONNE" ? "ACTIVE" : "TRIAL",
           trialEndsAt: trialEnds.toISOString(),
-          features: defaultPlan.features,
+          features: meta.coreFeatures,
           activatedAt: now,
         },
         createdAt: now,

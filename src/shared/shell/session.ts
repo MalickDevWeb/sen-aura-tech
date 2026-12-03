@@ -86,6 +86,8 @@ export const sessionActions = {
   activateProFreeTrial: (...args: Parameters<typeof store.activateProFreeTrial>) => store.activateProFreeTrial(...args),
   /** Formation ajoutée à la liste « inscrit » de la session (après confirmation du serveur) */
   markEnrolled: (courseId: string) => store.enrollCourse(courseId),
+  /** « Mon compte » : nom, e-mail, région (enregistrés par le serveur, puis repris dans la session affichée) */
+  updateMyAccount: (...args: Parameters<typeof store.updateMyAccount>) => store.updateMyAccount(...args),
   /** Prévenir les écrans qu'un profil a changé (photo, nom, abonnement…) */
   refresh: () => {
     emit("SESSION_UPDATED", null);

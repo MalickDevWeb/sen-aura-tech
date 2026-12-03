@@ -1,5 +1,5 @@
 /**
- * Zone de dépôt de fichier → Cloudinary (via /api/upload, services/api/cloudinary).
+ * Zone de dépôt de fichier → Cloudinary (envoi direct signé, services/api/cloudinary).
  * Une seule implémentation partagée par les formulaires Vendeur, Formateur et Pro.
  *   - mode complet : grande zone pointillée claire, aperçu, remplacer / retirer
  *   - mode `compact` : vignette carrée (galerie, logo, avatar)

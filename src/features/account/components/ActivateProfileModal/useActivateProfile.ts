@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getSession, sessionActions } from "@/shared/shell";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
-import { PAYMENT_METHODS, PROFESSIONS, SELECTABLE, type Step } from "./constants";
+import { useSubscriptionPlans, type SubscriptionPaymentOption } from "@/shared/components/workspace/subscription";
+import { PROFESSIONS, SELECTABLE, type Step } from "./constants";
 
 /** État du parcours d'activation : étapes, informations d'activité, formule et envoi de la demande. */
 export function useActivateProfile(initialProfile: ProfileType | undefined, onClose: () => void) {
@@ -20,7 +21,7 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
   const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [selectedPlanId, setSelectedPlanId] = useState("");
   const [isFreeTrialMode, setIsFreeTrialMode] = useState(true);
-  const [paymentMethod, setPaymentMethod] = useState<(typeof PAYMENT_METHODS)[number]["id"]>("WAVE");
+  const [paymentMethod, setPaymentMethod] = useState<SubscriptionPaymentOption>("WAVE");
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,16 +39,22 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
     }
   }, [preset]);
 
+  // Catalogue servi par le serveur (prix fixés par lui) : toutes les formules, chargées une fois.
+  const { plans: allPlans, loading: plansLoading, error: plansError } = useSubscriptionPlans();
+  const plans = allPlans.filter((p) => p.profileType === selectedType);
+
   useEffect(() => {
-    const plans = PROFILES_METADATA[selectedType]?.subscriptionPlans || [];
-    setSelectedPlanId((plans.find((p) => p.popular) || plans[0])?.id || "");
-  }, [selectedType]);
+    const ofType = allPlans.filter((p) => p.profileType === selectedType);
+    setSelectedPlanId((ofType.find((p) => p.popular) || ofType[0])?.id || "");
+  }, [selectedType, allPlans]);
 
   const meta = PROFILES_METADATA[selectedType] || PROFILES_METADATA.PROFESSIONAL;
-  const plan = meta.subscriptionPlans.find((p) => p.id === selectedPlanId) || meta.subscriptionPlans[0];
-  const priceToPay = isFreeTrialMode ? 0 : billingCycle === "YEARLY" ? plan.priceYearlyFCFA : plan.priceMonthlyFCFA;
+  const plan = plans.find((p) => p.id === selectedPlanId) || plans[0];
+  const priceToPay =
+    isFreeTrialMode || !plan ? 0 : billingCycle === "YEARLY" ? plan.priceYearlyFCFA : plan.priceMonthlyFCFA;
 
   const handleActivate = async () => {
+    if (!plan) return setError(plansError || "Les formules ne sont pas encore chargées : réessayez dans un instant.");
     setIsProcessing(true);
     setError("");
     try {
@@ -110,6 +117,10 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
     close,
     meta,
     plan,
+    plans,
+    allPlans,
+    plansLoading,
+    plansError,
     priceToPay,
     handleActivate,
   };

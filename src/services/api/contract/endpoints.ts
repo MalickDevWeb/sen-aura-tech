@@ -32,6 +32,14 @@ import { AMBASSADORS_ENDPOINTS } from "./domains/ambassadors";
 import { ADMIN_ENDPOINTS } from "./domains/admin";
 import { REVIEWS_ENDPOINTS } from "./domains/reviews";
 import { CLASSROOM_ENDPOINTS } from "./domains/classroom";
+import { TECHNIQUES_V1_ENDPOINTS } from "./domains/techniques-v1";
+import { IDENTITE_V1_ENDPOINTS } from "./domains/identite-v1";
+import { DEVIS_V1_ENDPOINTS } from "./domains/devis-v1";
+import { PAYMENTS_ENDPOINTS } from "./domains/payments";
+import { DOCUMENTS_ENDPOINTS } from "./domains/documents";
+import { PRESTATIONS_V1_ENDPOINTS } from "./domains/prestations-v1";
+import { PARTENAIRES_V1_ENDPOINTS } from "./domains/partenaires-v1";
+import { ABONNEMENTS_ENDPOINTS } from "./domains/abonnements";
 
 export type EndpointAuth = "public" | "user" | UserRole[];
 
@@ -82,6 +90,14 @@ const DOMAINS: EndpointSpec[] = [
   ...ADMIN_ENDPOINTS,
   ...REVIEWS_ENDPOINTS,
   ...CLASSROOM_ENDPOINTS,
+  ...TECHNIQUES_V1_ENDPOINTS,
+  ...IDENTITE_V1_ENDPOINTS,
+  ...DEVIS_V1_ENDPOINTS,
+  ...PAYMENTS_ENDPOINTS,
+  ...DOCUMENTS_ENDPOINTS,
+  ...PRESTATIONS_V1_ENDPOINTS,
+  ...PARTENAIRES_V1_ENDPOINTS,
+  ...ABONNEMENTS_ENDPOINTS,
 ];
 const specified = new Set(DOMAINS.map((e) => `${e.method} ${e.path}`));
 

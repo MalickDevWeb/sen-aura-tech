@@ -11,6 +11,7 @@ import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import { useClientDashboard } from "@/features/client";
 import { useMyEnrollments } from "@/features/academy";
 import { DisconnectedState } from "../../components/DisconnectedState";
+import { AccountTabGate } from "../../components/AccountSettings/AccountTabGate";
 
 import { useDashboardAuth } from "../../hooks/useDashboardAuth";
 import { useDashboardProAccess } from "../../hooks/useDashboardProAccess";
@@ -151,51 +152,53 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         setConfirmConfig={s.setConfirmConfig}
       />
 
-      <ClientSpaceSections
-        role={role}
-        inPartnerSpace={inPartnerSpace}
-        partnerTab={partnerTab}
-        setPartnerTab={setPartnerTab}
-        tabs={tabs}
-        s={s}
-        currency={currency}
-        onNavigate={onNavigate}
-        onOpenQuoteModal={onOpenQuoteModal}
-        handleOpenActivationModal={handleOpenActivationModal}
-      />
+      <AccountTabGate activeTab={activeTab}>
+        <ClientSpaceSections
+          role={role}
+          inPartnerSpace={inPartnerSpace}
+          partnerTab={partnerTab}
+          setPartnerTab={setPartnerTab}
+          tabs={tabs}
+          s={s}
+          currency={currency}
+          onNavigate={onNavigate}
+          onOpenQuoteModal={onOpenQuoteModal}
+          handleOpenActivationModal={handleOpenActivationModal}
+        />
 
-      <ProRoleDashboards
-        role={role}
-        activeTab={activeTab}
-        isRoleActive={isRoleActive}
-        tabs={tabs}
-        data={data}
-        s={s}
-        currency={currency}
-        onNavigate={onNavigate}
-      />
-
-      {role === "ADMIN" && (
-        <AdminDashboardSection
+        <ProRoleDashboards
+          role={role}
+          activeTab={activeTab}
+          isRoleActive={isRoleActive}
           tabs={tabs}
           data={data}
           s={s}
           currency={currency}
           onNavigate={onNavigate}
-          onOpenAuthModal={onOpenAuthModal}
-          isRoleActive={isRoleActive}
-          setProRoleActivations={setProRoleActivations}
         />
-      )}
 
-      {role === "AMBASSADOR" && (
-        <AmbassadorDashboardPage
-          currency={currency}
-          activeTab={tabs.ambassadorTab as any}
-          setActiveTab={tabs.setAmbassadorTab}
-          onNavigateToPublic={() => onNavigate?.("ambassadeur")}
-        />
-      )}
+        {role === "ADMIN" && (
+          <AdminDashboardSection
+            tabs={tabs}
+            data={data}
+            s={s}
+            currency={currency}
+            onNavigate={onNavigate}
+            onOpenAuthModal={onOpenAuthModal}
+            isRoleActive={isRoleActive}
+            setProRoleActivations={setProRoleActivations}
+          />
+        )}
+
+        {role === "AMBASSADOR" && (
+          <AmbassadorDashboardPage
+            currency={currency}
+            activeTab={tabs.ambassadorTab as any}
+            setActiveTab={tabs.setAmbassadorTab}
+            onNavigateToPublic={() => onNavigate?.("ambassadeur")}
+          />
+        )}
+      </AccountTabGate>
 
       <DashboardModals
         s={s}

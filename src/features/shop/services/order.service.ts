@@ -10,7 +10,7 @@ import type {
 } from "@/services/api/contract/domains/shop.types";
 import type { FieldErrors } from "@/shared/validation";
 import { cartActions } from "@/shared/shell";
-import { paymentLabel, startPayment, type PaymentStart } from "@/services/payments";
+import { paymentLabel } from "@/services/payments";
 
 export const PAYMENT_LABELS: Record<CheckoutPaymentMethod, string> = {
   wave: paymentLabel("wave"),
@@ -34,20 +34,4 @@ export async function placeOrder(body: CheckoutRequestDTO, { clearCart = false }
   // Historique local de la session (l'espace client relit ses commandes sur le serveur).
   cartActions.orderConfirmed(order, { clearCart });
   return { ok: true, data: res.data };
-}
-
-/**
- * Lance le règlement de la commande confirmée (référence serveur) avec le moyen de paiement en service :
- * aujourd'hui WhatsApp (récapitulatif prérempli), demain Wave / Orange Money directement (@/services/payments).
- */
-export function openPaymentOnWhatsApp(data: CheckoutResponseDTO): Promise<PaymentStart> {
-  const { order } = data;
-  return startPayment({
-    purpose: "ORDER",
-    reference: order.id,
-    amountFCFA: order.totalFCFA,
-    customer: { name: order.userName, phone: order.customerPhone || "" },
-    deliveryAddress: [order.shippingAddress, order.region].filter(Boolean).join(", "),
-    items: order.items.map((i) => ({ name: i.product.name, quantity: i.quantity, priceFCFA: i.product.priceFCFA })),
-  });
 }

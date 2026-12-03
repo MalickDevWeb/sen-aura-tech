@@ -7,14 +7,17 @@ import { ICONS, PROFESSIONS, REGIONS, SELECTABLE } from "./constants";
 import type { ActivateProfileState } from "./useActivateProfile";
 
 /** Étape 1 : choix du profil professionnel. */
-export const StepChooseProfile: React.FC<{ a: ActivateProfileState }> = ({ a: { selectedType, setSelectedType } }) => (
+export const StepChooseProfile: React.FC<{ a: ActivateProfileState }> = ({
+  a: { selectedType, setSelectedType, allPlans },
+}) => (
   <div className="space-y-4">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {SELECTABLE.map((type) => {
         const m = PROFILES_METADATA[type];
         const Icon = ICONS[type];
         const selected = selectedType === type;
-        const fromPrice = Math.min(...m.subscriptionPlans.map((p) => p.priceMonthlyFCFA));
+        // Prix d'appel : plus petite formule du catalogue servi par le serveur.
+        const prices = allPlans.filter((p) => p.profileType === type).map((p) => p.priceMonthlyFCFA);
         return (
           <button
             key={type}
@@ -31,9 +34,11 @@ export const StepChooseProfile: React.FC<{ a: ActivateProfileState }> = ({ a: { 
             </span>
             <span className="mt-3 text-[15px] font-bold text-navy-900">{m.title}</span>
             <span className="mt-1 line-clamp-3 text-[13px] text-ink-600">{m.description}</span>
-            <span className="mt-3 border-t border-ink-100 pt-2 text-[13px] text-ink-600">
-              Dès <PriceDisplay amountFcfa={fromPrice} className="text-[14px]" /> / mois
-            </span>
+            {prices.length > 0 && (
+              <span className="mt-3 border-t border-ink-100 pt-2 text-[13px] text-ink-600">
+                Dès <PriceDisplay amountFcfa={Math.min(...prices)} className="text-[14px]" /> / mois
+              </span>
+            )}
           </button>
         );
       })}
@@ -99,7 +104,8 @@ export const StepDone: React.FC<{ a: ActivateProfileState }> = ({ a: { meta, pla
       <CheckCircle2 className="h-7 w-7" />
     </span>
     <p className="text-[15px] text-navy-900">
-      Votre demande de profil <span className="font-semibold">{meta.title}</span> ({plan.name}) est enregistrée.
+      Votre demande de profil <span className="font-semibold">{meta.title}</span>
+      {plan ? ` (${plan.name})` : ""} est enregistrée.
     </p>
     <p className="text-[14px] text-ink-600">
       {isFreeTrialMode

@@ -1,11 +1,14 @@
 import { IS_MOCK_API } from "./config";
-import { MEDIA_LIMITS, mediaKindForMime } from "./contract/media";
+import { checkMediaUpload } from "./contract/media";
 import { uploadsApi } from "./endpoints/uploads";
+import { toUploadResult } from "./mappers/platform";
+import { sendToCloudinary } from "./media-upload/cloudinary-direct";
 
 /**
- * Téléversement de médias SEN AURA TECH.
- * Mode http : via l'API authentifiée vers Cloudinary. Mode démo : le faux serveur applique les mêmes
- * contrôles (type, taille, dossier) et renvoie une URL locale au navigateur.
+ * Téléversement de médias SEN AURA TECH : envoi direct signé.
+ *  1. le serveur vérifie dossier, type et taille puis signe l'envoi (POST /api/v1/techniques/medias/signatures) ;
+ *  2. le navigateur envoie le fichier en multipart DIRECTEMENT à Cloudinary, avec la progression réelle.
+ * Le secret Cloudinary reste sur le serveur. Mode démo : signature et envoi simulés dans le navigateur (aucun réseau).
  */
 
 export interface CloudinaryUploadResult {
@@ -23,7 +26,19 @@ export interface CloudinaryUploadResult {
 
 export type UploadProgressCallback = (percent: number, stage: string) => void;
 
-/** Upload un fichier via l'API authentifiée puis Cloudinary. */
+/** Part de la barre de progression avant l'envoi (contrôles + signature). */
+const SIGNED_AT = 10;
+
+async function toBlob(fileOrBase64: File | Blob | string): Promise<Blob> {
+  if (typeof fileOrBase64 !== "string") return fileOrBase64;
+  return (await fetch(fileOrBase64)).blob();
+}
+
+async function sender() {
+  return IS_MOCK_API ? (await import("./transport/mock/direct-upload")).simulateDirectUpload : sendToCloudinary;
+}
+
+/** Envoie un fichier (ou une data URL) dans `folder` ; ne lève jamais d'erreur (échec → `success: false`). */
 export async function uploadToCloudinary(
   fileOrBase64: File | Blob | string,
   folder: string = "sen_aura_tech_uploads",
@@ -32,64 +47,54 @@ export async function uploadToCloudinary(
 ): Promise<CloudinaryUploadResult> {
   const isVideo =
     resourceType === "video" ||
-    (fileOrBase64 instanceof File && fileOrBase64.type.startsWith("video/")) ||
+    (fileOrBase64 instanceof Blob && fileOrBase64.type.startsWith("video/")) ||
     (typeof fileOrBase64 === "string" && fileOrBase64.startsWith("data:video/"));
+  const filename = fileOrBase64 instanceof File ? fileOrBase64.name : "upload";
 
-  onProgress?.(10, "Préparation du fichier...");
+  onProgress?.(5, "Préparation du fichier...");
 
   try {
-    if (typeof fileOrBase64 !== "string") {
-      const mimeType = fileOrBase64.type.toLowerCase();
-      const kind = mediaKindForMime(mimeType);
-      if (!kind) throw new Error(`Type de fichier non accepté (${mimeType || "inconnu"}).`);
-      const maxBytes = MEDIA_LIMITS[kind];
-      if (fileOrBase64.size > maxBytes) {
-        throw new Error(`Fichier trop volumineux. Limite : ${Math.round(maxBytes / 1024 / 1024)} Mo.`);
-      }
-    }
+    const file = await toBlob(fileOrBase64);
+    const mimeType = file.type.toLowerCase();
+    const check = checkMediaUpload({ folder, mimeType, size: file.size });
+    if ("error" in check) throw new Error(check.error);
 
-    const fileData =
-      typeof fileOrBase64 === "string"
-        ? fileOrBase64
-        : await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(fileOrBase64);
-          });
-
-    onProgress?.(30, "Validation sécurisée du fichier...");
-
-    const response = await uploadsApi.upload({
-      file: fileData,
-      filename: fileOrBase64 instanceof File ? fileOrBase64.name : "upload",
+    const signed = await uploadsApi.sign({
       folder,
       resourceType: resourceType || (isVideo ? "video" : "auto"),
+      filename,
+      size: file.size,
+      mimeType,
     });
+    if (!signed.ok || !signed.data) throw new Error(signed.error || `Envoi refusé (${signed.status})`);
+    onProgress?.(SIGNED_AT, "Envoi sécurisé du fichier...");
 
-    const cloudJson = response.data;
-    if (!response.ok || !cloudJson?.secure_url) {
-      throw new Error(response.error || `Upload refusé (${response.status})`);
-    }
+    const send = await sender();
+    const raw = await send(file, filename, signed.data, (fraction) =>
+      onProgress?.(SIGNED_AT + Math.round(fraction * (99 - SIGNED_AT)), "Envoi sécurisé du fichier..."),
+    );
+    const uploaded = toUploadResult(raw);
+    if (!uploaded.secure_url) throw new Error("Réponse du stockage illisible : le média n'a pas été enregistré.");
 
     onProgress?.(100, "Média téléversé avec succès !");
 
     return {
       success: true,
-      secure_url: cloudJson.secure_url,
-      public_id: cloudJson.public_id,
-      format: cloudJson.format || (isVideo ? "mp4" : "jpg"),
-      bytes: cloudJson.bytes,
-      original_filename: cloudJson.original_filename || "upload",
-      resource_type: cloudJson.resource_type || (isVideo ? "video" : "image"),
+      secure_url: uploaded.secure_url,
+      public_id: uploaded.public_id,
+      format: uploaded.format || (isVideo ? "mp4" : "jpg"),
+      bytes: uploaded.bytes,
+      original_filename: uploaded.original_filename || filename,
+      resource_type: uploaded.resource_type || (isVideo ? "video" : "image"),
       createdAt: new Date().toISOString(),
       provider: "cloudinary",
       message: IS_MOCK_API
         ? "Média enregistré dans le navigateur (mode démo)."
         : "Média envoyé sur Cloudinary CDN avec succès !",
     };
-  } catch (error: any) {
-    console.warn("Cloudinary upload failed, fallback local:", error?.message || error);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn("Cloudinary upload failed, fallback local:", message);
 
     onProgress?.(100, "Aperçu local généré !");
 
@@ -99,11 +104,11 @@ export async function uploadToCloudinary(
       public_id: `local_${Date.now()}`,
       format: isVideo ? "mp4" : "jpg",
       bytes: 0,
-      original_filename: fileOrBase64 instanceof File ? fileOrBase64.name : "upload",
+      original_filename: filename,
       resource_type: isVideo ? "video" : "image",
       createdAt: new Date().toISOString(),
       provider: "fallback",
-      message: error?.message || "Le fichier n'a pas été stocké.",
+      message: message || "Le fichier n'a pas été stocké.",
     };
   }
 }

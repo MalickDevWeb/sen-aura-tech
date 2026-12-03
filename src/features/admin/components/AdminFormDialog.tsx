@@ -12,7 +12,7 @@ import { useValidatedForm, z } from "@/shared/validation";
 export interface AdminField {
   name: string;
   label: string;
-  type?: "text" | "email" | "number" | "tel" | "url" | "select" | "textarea";
+  type?: "text" | "email" | "number" | "tel" | "url" | "date" | "select" | "textarea";
   required?: boolean;
   placeholder?: string;
   hint?: string;

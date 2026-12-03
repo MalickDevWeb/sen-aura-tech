@@ -83,7 +83,9 @@ export const FOUNDATION_PLATFORM: EndpointSpec[] = [
       E401,
     ],
     notes:
-      "Règles dans contract/media.ts. Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).",
+      "Compatibilité : le frontend envoie désormais le fichier directement à Cloudinary après signature " +
+      "(POST /api/v1/techniques/medias/signatures). Règles dans contract/media.ts. " +
+      "Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).",
     status: "done",
     owner: "socle",
   },
@@ -93,6 +95,8 @@ export const FOUNDATION_PLATFORM: EndpointSpec[] = [
     path: "/api/upload/config",
     auth: "public",
     response: "{ configured: boolean, cloudName?, provider }",
+    notes:
+      "configured = clés CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY et CLOUDINARY_API_SECRET présentes sur le serveur.",
     status: "done",
     owner: "socle",
   },

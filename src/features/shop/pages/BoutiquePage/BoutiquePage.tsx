@@ -11,7 +11,8 @@ import { BoutiqueExpressOrderModal } from "../../components/BoutiqueExpressOrder
 import { PRODUCT_CATEGORIES } from "../../constants/categories";
 import type { ProductDTO } from "@/services/api/contract/types";
 import type { CheckoutResponseDTO } from "@/services/api/contract/domains/shop.types";
-import { openPaymentOnWhatsApp, PAYMENT_LABELS } from "../../services/order.service";
+import { PAYMENT_LABELS } from "../../services/order.service";
+import { OrderPaymentStep } from "../../components/OrderPaymentStep";
 import { AddedToast } from "./AddedToast";
 import { BoutiqueTopBar } from "./BoutiqueTopBar";
 import { CategorySidebar } from "./CategorySidebar";
@@ -41,7 +42,6 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   const handleExpressOrdered = (result: CheckoutResponseDTO) => {
     setExpressProduct(null);
     setExpressResult(result);
-    openPaymentOnWhatsApp(result);
   };
 
   const categoryItems = [
@@ -172,6 +172,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
             totalFCFA: i.lineTotalFCFA,
           }))}
           onClose={() => setExpressResult(null)}
+          payment={<OrderPaymentStep result={expressResult} express />}
         />
       )}
     </div>

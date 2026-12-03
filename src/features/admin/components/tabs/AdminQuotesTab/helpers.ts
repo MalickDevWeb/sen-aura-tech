@@ -1,5 +1,6 @@
 /** Devis (admin) : champs de création, filtres de statut, lien WhatsApp et PDF d'un devis. */
 import type { QuoteRequestDTO } from "@/services/api/contracts";
+import { checkQuoteReview } from "@/domains/devis";
 import { openQuoteDocument } from "@/features/documents";
 import { POLE_LABELS } from "@/shared/utils/format";
 import type { AdminField } from "../../AdminFormDialog";
@@ -34,6 +35,8 @@ export const NEW_QUOTE_FIELDS: AdminField[] = [
 ];
 
 export const isPending = (q: QuoteRequestDTO) => q.status === "EN_ATTENTE" || q.status === "EN_ETUDE";
+/** « Mettre en étude » : seulement pour une demande encore en attente (règle du domaine Devis). */
+export const canStartReview = (q: QuoteRequestDTO) => checkQuoteReview(q.status) === null;
 export const isValidated = (q: QuoteRequestDTO) => q.status === "VALIDE" || (q.status as string) === "Validé";
 
 export const waLink = (q: QuoteRequestDTO) =>

@@ -84,8 +84,8 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
               </p>
             </div>
           </div>
-          <Button size="sm" variant="secondary" onClick={() => setProTab("profile")}>
-            Voir les formules
+          <Button size="sm" variant="secondary" onClick={() => setProTab("subscription")}>
+            Mon abonnement
           </Button>
         </Card>
       )}

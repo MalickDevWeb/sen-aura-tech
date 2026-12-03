@@ -1,4 +1,4 @@
-/** Profils métier : descriptions, avantages et formules d'abonnement. */
+/** Profils métier : descriptions et avantages (les formules et leurs prix sont servis par le serveur). */
 import type { ProfileType } from "@/services/api/contracts";
 import type { ProfileMetadata } from "./types";
 import { CLIENT_METADATA, VENDEUR_METADATA } from "./metadata-client-vendor";

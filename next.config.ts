@@ -5,6 +5,17 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+  // Anciens liens imprimés sur les factures (/verify-invoice?ref=FAC-…) → page de vérification actuelle
+  async redirects() {
+    return [
+      {
+        source: "/verify-invoice",
+        has: [{ type: "query", key: "ref", value: "(?<ref>FAC-[0-9A-Za-z-]+)" }],
+        destination: "/factures/:ref/verification",
+        permanent: true,
+      },
+    ];
+  },
   // Développement en mode « http » : /api/* est relayé vers le backend local (futur serveur Rust).
   // En mode démo (par défaut), aucun appel ne part vers /api.
   async rewrites() {

@@ -48,6 +48,8 @@ export interface OfficialInvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialInvoice?: Partial<InvoiceData>;
+  /** Facture enregistrée à reprendre telle quelle (GET /api/v1/documents/factures/:numero) */
+  invoiceNumber?: string;
   currency?: "FCFA" | "EUR";
 }
 

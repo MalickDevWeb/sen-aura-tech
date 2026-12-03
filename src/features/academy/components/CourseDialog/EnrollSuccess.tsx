@@ -1,15 +1,15 @@
-/** Confirmation d'inscription : référence, paiement Wave / Orange Money si payante, accès à l'espace. */
+/** Confirmation d'inscription : référence, étape de paiement partagée si payante, accès à l'espace. */
 import React from "react";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/shared/ui";
+import { PaymentStep } from "@/shared/components/payment";
 import type { AcademyCourse } from "../courseUtils";
 
 export const EnrollSuccess: React.FC<{
   course: AcademyCourse;
   enrollmentId?: string;
-  onPay: () => void;
   onGoDashboard: () => void;
-}> = ({ course, enrollmentId, onPay, onGoDashboard }) => (
+}> = ({ course, enrollmentId, onGoDashboard }) => (
   <div className="flex flex-col items-center py-4 text-center">
     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-100 text-gold-700">
       <CheckCircle2 className="h-7 w-7" />
@@ -22,13 +22,16 @@ export const EnrollSuccess: React.FC<{
         : " Retrouvez la formation dans votre espace."}
     </p>
     {enrollmentId && <p className="mt-2 text-[12.5px] text-ink-500">Référence : {enrollmentId}</p>}
-    <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-      {course.priceFCFA > 0 && (
-        <Button variant="secondary" icon={<MessageCircle className="h-4 w-4" />} onClick={onPay}>
-          Payer par Wave / Orange Money
-        </Button>
-      )}
-      <Button variant="primary" onClick={onGoDashboard}>
+    {course.priceFCFA > 0 && enrollmentId && (
+      <PaymentStep
+        purpose="COURSE"
+        reference={enrollmentId}
+        amountFCFA={course.priceFCFA}
+        className="mt-6 w-full max-w-md text-left"
+      />
+    )}
+    <div className="mt-4 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <Button variant={course.priceFCFA > 0 ? "outline" : "primary"} onClick={onGoDashboard}>
         Aller à mon espace
       </Button>
     </div>

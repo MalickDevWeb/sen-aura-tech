@@ -26,6 +26,7 @@ import {
   Trophy,
   UserCheck,
   Users,
+  Wallet,
   Wrench,
 } from "lucide-react";
 import type { RoleMenuConfig } from "./types";
@@ -67,6 +68,7 @@ export const ADMIN_MENU: RoleMenuConfig = {
     { id: "ambassadors", label: "Ambassadeurs", icon: Users },
     { id: "partners", label: "Partenaires", icon: Handshake },
     { id: "store", label: "Boutique & ventes", icon: ShoppingBag, match: ["shop"] },
+    { id: "payments", label: "Paiements", icon: Wallet },
     { id: "academy", label: "Academy & cours", icon: GraduationCap },
     { id: "logs", label: "Logs & métriques", icon: Server },
     { id: "missions", label: "Interventions & missions", icon: Wrench },

@@ -1,18 +1,20 @@
 import React from "react";
 import { getSession } from "@/shared/shell";
+import { Button } from "@/shared/ui";
 import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import { useClientDashboard } from "../hooks/useClientDashboard";
 import { UserSecurityTab } from "@/features/auth";
 import { ClientReviewsTab, PendingReviewsCard } from "@/features/reviews";
 import { useMyEnrollments } from "@/features/academy";
+import { MyDocumentsPanel } from "@/features/documents";
 
 import { ClientOverviewTab } from "./tabs/ClientOverviewTab";
 import { ClientQuotesTab } from "./tabs/ClientQuotesTab";
 import { ClientOrdersTab } from "./tabs/ClientOrdersTab";
 import { ClientBookingsTab } from "./tabs/ClientBookingsTab";
 import { ClientCoursesTab } from "./tabs/ClientCoursesTab";
-import { ClientInvoicesTab } from "./tabs/ClientInvoicesTab";
 import { ClientMessagesTab } from "./tabs/ClientMessagesTab";
+import { ClientPaymentsTab } from "./tabs/ClientPaymentsTab";
 
 interface ClientDashboardProps {
   clientTab: string;
@@ -38,7 +40,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   // Formations suivies : source unique de l'Academy (GET /api/courses/my-enrollments).
   const { enrollments, loading: enrollmentsLoading } = useMyEnrollments();
   // Données du compte connecté, servies par l'API de l'espace client (clientApi).
-  const { myQuotes, myOrders, myBookings, myTickets, myInvoices, loading, error, reload, handleSwitchToAmbassador } =
+  const { myQuotes, myOrders, myBookings, myTickets, loading, error, reload, handleSwitchToAmbassador } =
     useClientDashboard();
 
   return (
@@ -94,7 +96,19 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
         <ClientCoursesTab count={enrollments.length} loading={enrollmentsLoading} onNavigate={onNavigate} />
       )}
 
-      {clientTab === "invoices" && <ClientInvoicesTab myInvoices={myInvoices} onNavigate={onNavigate} />}
+      {clientTab === "invoices" && (
+        <MyDocumentsPanel
+          emptyAction={
+            onNavigate && (
+              <Button size="sm" variant="outline" onClick={() => onNavigate("boutique")}>
+                Parcourir la boutique
+              </Button>
+            )
+          }
+        />
+      )}
+
+      {clientTab === "payments" && <ClientPaymentsTab />}
 
       {clientTab === "messages" && <ClientMessagesTab tickets={myTickets} loading={loading} onTicketCreated={reload} />}
 

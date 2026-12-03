@@ -8,7 +8,6 @@
 import React, { useState } from "react";
 import { getSession, sessionActions } from "@/shared/shell";
 import { Plus } from "lucide-react";
-import { getActiveSystemConfig } from "@/config/system-config";
 import { Button, ConfirmDialog, Notice } from "@/shared/ui";
 import { FormateurCourseUploadForm } from "../FormateurCourseUploadForm";
 import { TrainerStudentsPanel } from "../TrainerStudentsPanel";
@@ -43,7 +42,6 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
   formateurTab,
   setFormateurTab,
   currency,
-  setConfirmConfig,
   setFormateurCourses,
   setFormateurStudents,
   setFormateurBalance,
@@ -56,8 +54,6 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
   /** Formation ouverte dans le studio (programme, séances, devoirs, corrections) */
   const [studio, setStudio] = useState<{ id: string; title: string } | null>(null);
 
-  const config = getActiveSystemConfig();
-
   /* ---------- Formations ---------- */
   const courseColumns = buildCourseColumns(currency, setSelectedCoursePreview);
   const courseActions = renderCourseActions({
@@ -68,13 +64,8 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
     onDelete: setToDelete,
   });
 
-  const subscribe = () =>
-    setConfirmConfig({
-      isAlert: true,
-      title: "Abonnement formateur",
-      message: `Pour garder vos modules en ligne après l'essai gratuit, réglez l'abonnement formateur (25 000 FCFA/mois) par Wave ou Orange Money au ${config.contacts?.whatsapp || "numéro SEN AURA TECH"}.`,
-      onConfirm: () => {},
-    });
+  // Fin d'essai : formules et prix servis par le serveur, dans « Mon abonnement ».
+  const subscribe = () => setFormateurTab("subscription");
 
   const newModuleButton = (
     <Button variant="secondary" icon={<Plus className="h-4 w-4" />} onClick={() => setFormateurTab("assignments")}>

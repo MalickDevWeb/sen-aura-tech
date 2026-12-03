@@ -6,6 +6,7 @@ import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { PAYMENT_LABELS } from "../../services/order.service";
 import { CartDelivery } from "./CartDelivery";
 import { CartItemList } from "./CartItemList";
+import { OrderPaymentStep } from "../OrderPaymentStep";
 import { useCart } from "./useCart";
 
 interface CartDrawerProps {
@@ -54,6 +55,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
             setOrderSuccess(null);
             onClose();
           }}
+          payment={<OrderPaymentStep result={orderSuccess} />}
         />
       )}
 

@@ -5,7 +5,6 @@ import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { cartActions, getSession, sessionActions } from "@/shared/shell";
 import { getAuthToken } from "@/services/api";
 import { academyApi } from "@/services/api/endpoints/academy";
-import { startPayment } from "@/services/payments";
 import { AcademyCourse } from "../courseUtils";
 import { CourseThumb } from "../CourseCard";
 import { EnrollSuccess } from "./EnrollSuccess";
@@ -69,18 +68,6 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     setPhase("error");
   };
 
-  const handlePay = () => {
-    const { user } = getSession();
-    void startPayment({
-      purpose: "COURSE",
-      reference: enrollmentId || "",
-      amountFCFA: course.priceFCFA,
-      customer: { name: user.fullName || "Apprenant(e)", phone: user.phone || "" },
-      description: course.title,
-      level: course.level,
-    });
-  };
-
   const handleAddToCart = () => {
     cartActions.add(
       {
@@ -123,7 +110,6 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
           <EnrollSuccess
             course={course}
             enrollmentId={enrollmentId}
-            onPay={handlePay}
             onGoDashboard={() => {
               onClose();
               navigate("dashboard");

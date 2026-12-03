@@ -2,6 +2,10 @@
 import { formatPhone, hashPin, type MockProfileRow, type MockUser } from "../db";
 import { TEST_ACCOUNTS } from "../test-accounts";
 import { ID, daysAgo, inDays } from "./helpers";
+import { seedPlanFields } from "./plans";
+
+/** Formule de démo : code du catalogue, cycle et échéance (en jours, négative = passée). */
+type SeedPlan = { id: string; cycle?: "MONTHLY" | "YEARLY" | "FREE"; expiresInDays?: number };
 
 export function seedUsers(): MockUser[] {
   return TEST_ACCOUNTS.map((a, i) => {
@@ -31,7 +35,7 @@ function activeProfile(
   userId: string,
   type: MockProfileRow["profile_type"],
   fields: Partial<MockProfileRow>,
-  plan: { id: string; name: string; price: number; cycle?: string },
+  plan: SeedPlan,
   createdDaysAgo: number,
 ): MockProfileRow {
   const id = `profile-${userId}-${type}`;
@@ -53,14 +57,10 @@ function activeProfile(
       {
         id: `sub-${userId}-${type}`,
         user_profile_id: id,
-        plan_id: plan.id,
-        plan_name: plan.name,
-        billing_cycle: plan.cycle || "MONTHLY",
-        price_fcfa: plan.price,
-        payment_method: plan.price ? "WAVE" : "FREE",
+        ...seedPlanFields(type, plan.id, plan.cycle || "MONTHLY"),
+        payment_method: plan.cycle === "FREE" ? "FREE" : "WAVE",
         status: "ACTIVE",
-        expires_at: inDays(25),
-        features: [],
+        expires_at: plan.cycle === "FREE" ? null : inDays(plan.expiresInDays ?? 25),
         created_at: daysAgo(createdDaysAgo),
       },
     ],
@@ -71,7 +71,7 @@ function pendingProfile(
   userId: string,
   type: MockProfileRow["profile_type"],
   fields: Partial<MockProfileRow>,
-  plan: { id: string; name: string; price: number },
+  plan: SeedPlan,
   createdDaysAgo: number,
 ): MockProfileRow {
   const row = activeProfile(userId, type, fields, plan, createdDaysAgo);
@@ -94,7 +94,7 @@ export function seedProfiles(): MockProfileRow[] {
         region: "Ziguinchor",
         address: "Boucotte, Ziguinchor",
       },
-      { id: "vendeur-pro", name: "Boutique Pro", price: 14900 },
+      { id: "vendeur_starter" },
       2,
     ),
     activeProfile(
@@ -107,7 +107,7 @@ export function seedProfiles(): MockProfileRow[] {
         region: "Dakar",
         address: "Grand Yoff, Dakar",
       },
-      { id: "pro-standard", name: "Pro Standard", price: 9900 },
+      { id: "pro_business", expiresInDays: 6 },
       100,
     ),
     activeProfile(
@@ -120,7 +120,7 @@ export function seedProfiles(): MockProfileRow[] {
         region: "Dakar",
         address: "Avenue Lamine Guèye, Plateau, Dakar",
       },
-      { id: "vendeur-pro", name: "Boutique Pro", price: 14900 },
+      { id: "vendeur_pro" },
       95,
     ),
     activeProfile(
@@ -133,7 +133,7 @@ export function seedProfiles(): MockProfileRow[] {
         region: "Thiès",
         address: "Route de Dakar, Thiès",
       },
-      { id: "vendeur-pro", name: "Boutique Pro", price: 14900 },
+      { id: "vendeur_starter", cycle: "YEARLY", expiresInDays: 240 },
       90,
     ),
     activeProfile(
@@ -145,7 +145,7 @@ export function seedProfiles(): MockProfileRow[] {
         bio: "Ingénieure logiciel, formatrice React et Python.",
         region: "Dakar",
       },
-      { id: "formateur-standard", name: "Formateur Standard", price: 9900 },
+      { id: "academy_pro" },
       85,
     ),
     activeProfile(
@@ -157,14 +157,14 @@ export function seedProfiles(): MockProfileRow[] {
         bio: "Expert réseaux et cybersécurité, certifié CCNA et ISO 27001.",
         region: "Saint-Louis",
       },
-      { id: "formateur-standard", name: "Formateur Standard", price: 9900 },
+      { id: "academy_starter", expiresInDays: 12 },
       80,
     ),
     activeProfile(
       ID.ambassador,
       "AMBASSADOR",
       { display_name: "Ousmane Gueye", profession: "Commercial terrain", region: "Thiès" },
-      { id: "ambassadeur-gratuit", name: "Réseau Ambassadeur", price: 0, cycle: "FREE" },
+      { id: "ambassador_free", cycle: "FREE" },
       70,
     ),
     {
@@ -172,7 +172,7 @@ export function seedProfiles(): MockProfileRow[] {
         ID.proPending,
         "PROFESSIONAL",
         { display_name: "Lamine Faye", profession: "Climatisation", region: "Kaolack" },
-        { id: "pending", name: "En attente de validation", price: 0 },
+        { id: "pro_starter" },
         3,
       ),
       status: "PENDING",

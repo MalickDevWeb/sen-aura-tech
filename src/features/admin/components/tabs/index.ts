@@ -12,3 +12,4 @@ export * from "./AdminSettingsTab";
 export * from "./AdminSecurityTab";
 export * from "./AdminSpacesTab";
 export * from "./AdminPartnersTab";
+export * from "./AdminPaymentsTab";

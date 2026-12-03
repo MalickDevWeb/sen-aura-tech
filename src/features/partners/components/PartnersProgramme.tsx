@@ -1,19 +1,11 @@
 import React, { useState } from "react";
 import { Calculator, Cpu, Globe, Send, Share2, Target, TrendingUp, UserPlus } from "lucide-react";
 import { Button, Card, CardHeader, PriceDisplay, SectionHeading, cardClass } from "@/shared/ui";
+import { PARTNER_COMMISSION_TIERS, partnerCommissionFor } from "@/domains/partenaires";
 
-/** Barème des commissions apporteur (taux appliqué au montant signé). */
-const COMMISSION_TIERS = [
-  { upTo: 100_000, rate: 10, label: "Jusqu'à" },
-  { upTo: 500_000, rate: 12, label: "Jusqu'à" },
-  { upTo: 1_000_000, rate: 15, label: "Jusqu'à" },
-  { upTo: Infinity, rate: 20, label: "Au-delà de" },
-] as const;
-
-export function commissionFor(amountFcfa: number) {
-  const tier = COMMISSION_TIERS.find((t) => amountFcfa <= t.upTo) ?? COMMISSION_TIERS[COMMISSION_TIERS.length - 1];
-  return { rate: tier.rate, amount: Math.round((amountFcfa * tier.rate) / 100) };
-}
+/** Barème des commissions apporteur : règle du domaine Partenaires (la même que celle appliquée par le serveur). */
+const COMMISSION_TIERS = PARTNER_COMMISSION_TIERS;
+const commissionFor = partnerCommissionFor;
 
 const PARTNER_TYPES = [
   {

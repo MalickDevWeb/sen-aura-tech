@@ -6,7 +6,9 @@ import {
   proReceiptSchema,
   whatsappTemplateSchema,
 } from "../../../../contract/domains/quotes";
+import { invoiceVerificationUrl } from "@/shared/routes";
 import { audit, commit, newId } from "../../db";
+import { eurOf, invoiceStore, sellerInfoFrom, usdOf } from "../documents/invoices";
 import { fail, ok, type MockRoute } from "../../router";
 import {
   type ArchivedDocument,
@@ -29,7 +31,8 @@ export const documentsRoutes: MockRoute[] = [
       if (parsed.error) return parsed.error;
       const v = parsed.data;
       const user = ctx.user!;
-      const d = domainA(ctx.db);
+      // Factures des commandes d'abord : les numéros restent uniques et dans l'ordre
+      const d = invoiceStore(ctx.db);
       const admin = isAdmin(ctx);
       const items = v.items.map((it) => ({
         ...it,
@@ -51,23 +54,7 @@ export const documentsRoutes: MockRoute[] = [
         paymentStatus: "EN_ATTENTE",
         documentType: v.documentType,
         // Informations du vendeur : réglages de l'admin (jamais de NINEA / RCCM d'exemple)
-        sellerInfo: (() => {
-          const site = (ctx.db.config?.site ?? {}) as {
-            legal?: Record<string, string>;
-            contacts?: Record<string, string>;
-            branding?: Record<string, string>;
-          };
-          return {
-            companyName: [site.legal?.companyName || "SEN AURA TECH", site.legal?.legalForm].filter(Boolean).join(" "),
-            tagline: site.branding?.tagline || "INNOVER • CONNECTER • TRANSFORMER",
-            address: site.legal?.headOffice || site.contacts?.address || "",
-            phone: site.contacts?.whatsapp || site.contacts?.phone || "+221 70 533 46 11",
-            email: site.contacts?.email || "",
-            website: "www.senauratech.com",
-            ninea: site.legal?.ninea || "",
-            rccm: site.legal?.rccm || "",
-          };
-        })(),
+        sellerInfo: sellerInfoFrom(ctx.db),
         // Non-admin : le client est toujours le compte connecté.
         clientInfo: {
           name: admin ? v.clientName || "Client" : user.fullName,
@@ -80,11 +67,11 @@ export const documentsRoutes: MockRoute[] = [
         vatRate,
         vatFCFA: vat,
         totalFCFA: total,
-        totalEUR: Math.round((total / 655.957) * 100) / 100,
-        totalUSD: Math.round((total / 600) * 100) / 100,
+        totalEUR: eurOf(total),
+        totalUSD: usdOf(total),
         paymentMethod: v.paymentMethod || "WAVE",
         notes: "Document généré en mode démo : non valable comme facture fiscale.",
-        verificationUrl: `https://www.senauratech.com/verify-invoice?ref=${encodeURIComponent(invoiceNumber)}`,
+        verificationUrl: invoiceVerificationUrl(invoiceNumber),
         ownerId: user.id,
         sourceId: v.sourceId,
         createdAt: new Date().toISOString(),

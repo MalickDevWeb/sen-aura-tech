@@ -1,4 +1,7 @@
-/** Chargement de la facture : reprise d'un document existant ou génération par le serveur. */
+/**
+ * Chargement de la facture : facture enregistrée sur le serveur (`savedNumber`, GET /api/v1/documents/factures/:numero),
+ * reprise d'un document fourni par l'écran, ou génération par le serveur.
+ */
 import { useCallback, useEffect, useState } from "react";
 import { useSystemConfig } from "@/config/system-config";
 import { documentsApi } from "@/services/api/endpoints/documents";
@@ -7,7 +10,7 @@ import { validate } from "@/shared/validation";
 import type { InvoiceData } from "./invoice-data";
 import { legalIds, sellerFromConfig, userClientInfo } from "./invoice-data";
 
-export function useInvoiceLoader(isOpen: boolean, initialInvoice?: Partial<InvoiceData>) {
+export function useInvoiceLoader(isOpen: boolean, initialInvoice?: Partial<InvoiceData>, savedNumber?: string) {
   const siteConfig = useSystemConfig();
   const [invoice, setInvoice] = useState<InvoiceData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -52,11 +55,35 @@ export function useInvoiceLoader(isOpen: boolean, initialInvoice?: Partial<Invoi
     }
   }, [initialInvoice]);
 
+  const fetchSavedInvoice = useCallback(async (invoiceNumber: string) => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const res = await documentsApi.invoice(invoiceNumber);
+      if (res.ok && res.data?.invoice) setInvoice(res.data.invoice);
+      else
+        setLoadError(
+          res.status === 0
+            ? "Le serveur ne répond pas. Réessayez dans un instant."
+            : res.error || "La facture n'a pas pu être chargée.",
+        );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const reload = useCallback(
+    () => (savedNumber ? fetchSavedInvoice(savedNumber) : fetchInvoiceFromBackend()),
+    [savedNumber, fetchSavedInvoice, fetchInvoiceFromBackend],
+  );
+
   useEffect(() => {
     if (!isOpen) return;
     setNotice(null);
     setInvoice(null);
-    if (initialInvoice?.invoiceNumber) {
+    if (savedNumber) {
+      void fetchSavedInvoice(savedNumber);
+    } else if (initialInvoice?.invoiceNumber) {
       const subtotal = initialInvoice.subtotalFCFA || initialInvoice.totalFCFA || 0;
       const vat = initialInvoice.vatFCFA || 0;
       setInvoice({
@@ -80,12 +107,13 @@ export function useInvoiceLoader(isOpen: boolean, initialInvoice?: Partial<Invoi
         totalUSD: initialInvoice.totalUSD || 0,
         paymentMethod: initialInvoice.paymentMethod || "WAVE",
         notes: initialInvoice.notes,
-        verificationUrl: `https://www.senauratech.com/verify-invoice?ref=${initialInvoice.invoiceNumber}`,
+        // Lien de vérification seulement s'il vient du serveur (jamais un lien vers une facture non enregistrée)
+        verificationUrl: initialInvoice.verificationUrl,
       });
     } else {
       void fetchInvoiceFromBackend();
     }
-  }, [isOpen, initialInvoice, fetchInvoiceFromBackend]);
+  }, [isOpen, initialInvoice, savedNumber, fetchSavedInvoice, fetchInvoiceFromBackend]);
 
-  return { invoice, isLoading, loadError, notice, setNotice, fetchInvoiceFromBackend };
+  return { invoice, isLoading, loadError, notice, setNotice, reload };
 }

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { quoteActions, sessionData } from "@/shared/shell";
-import { Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ClipboardCheck, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { quoteSubmitSchema } from "@/services/api/contract/domains/quotes";
@@ -10,7 +10,7 @@ import { AdminFormDialog } from "../../AdminFormDialog";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { type AdminDashboardProps } from "../../../types";
 import { quoteColumns } from "./columns";
-import { NEW_QUOTE_FIELDS, isPending, isValidated, waLink } from "./helpers";
+import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, waLink } from "./helpers";
 import { QuoteDetailDialog } from "./QuoteDetailDialog";
 
 export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
@@ -60,6 +60,14 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
     setAdminQuotes([saved, ...adminQuotes.filter((q) => q.id !== saved.id)]);
     notify("success", `Devis ${saved.id} créé.`);
   };
+  /** EN_ATTENTE → EN_ETUDE : le client voit « En étude » et ne peut plus annuler sa demande. */
+  const startReview = async (q: QuoteRequestDTO) => {
+    const res = await quotesApi.startReview(q.id);
+    if (!res.ok || !res.data?.quote) return notify("error", `Devis ${q.id} : ${res.error}`);
+    const saved = res.data.quote as unknown as QuoteRequestDTO;
+    setAdminQuotes(adminQuotes.map((item) => (item.id === saved.id ? saved : item)));
+    notify("success", `Devis ${q.id} mis en étude : le client voit désormais « En étude ».`);
+  };
   const columns = quoteColumns(currency);
 
   return (
@@ -103,6 +111,12 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               tone: "primary",
               onClick: (q) => setSelectedQuoteForProposal(q),
             },
+            {
+              label: "Mettre en étude",
+              icon: <ClipboardCheck className="h-4 w-4" />,
+              hidden: (q) => !canStartReview(q),
+              onClick: (q) => void startReview(q),
+            },
             { label: "Détail", icon: <Eye className="h-4 w-4" />, onClick: (q) => setDetail(q) },
             {
               label: "WhatsApp",
@@ -141,6 +155,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         onClose={() => setDetail(null)}
         currency={currency}
         recordDecision={recordDecision}
+        startReview={startReview}
         setSelectedQuoteForProposal={setSelectedQuoteForProposal}
       />
 

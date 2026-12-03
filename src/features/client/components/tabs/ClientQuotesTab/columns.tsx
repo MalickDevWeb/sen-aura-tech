@@ -30,7 +30,7 @@ export const quoteColumns: DataTableColumn<any>[] = [
           Budget <PriceDisplay amountFcfa={q.budgetFCFA} className="font-semibold" />
         </span>
       ) : (
-        <span className="text-ink-500">En étude</span>
+        <span className="text-ink-500">Proposition à venir</span>
       ),
   },
   { key: "status", header: "Statut", aside: true, render: (q) => <BusinessStatus status={q.status} /> },

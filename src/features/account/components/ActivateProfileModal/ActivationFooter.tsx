@@ -34,8 +34,8 @@ export const ActivationFooter: React.FC<{
       >
         Retour
       </Button>
-      <Button variant="secondary" loading={isProcessing} onClick={handleActivate}>
-        {isFreeTrialMode ? `Demander l'essai de ${plan.trialDays || 30} jours` : "Envoyer ma demande"}
+      <Button variant="secondary" loading={isProcessing} onClick={handleActivate} disabled={!plan}>
+        {isFreeTrialMode ? `Demander l'essai de ${plan?.trialDays || 30} jours` : "Envoyer ma demande"}
       </Button>
     </>
   ) : (

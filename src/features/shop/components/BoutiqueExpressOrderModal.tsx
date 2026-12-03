@@ -9,6 +9,7 @@ import { Button, Dialog, Input, Notice, PhoneInput, PriceDisplay, Select } from 
 import { DELIVERY_CITIES } from "../constants/categories";
 import { PAYMENT_LABELS, placeOrder } from "../services/order.service";
 import { ProductThumb } from "./BoutiqueProductCard";
+import { useCheckoutMethods } from "./CartDrawer/PaymentPicker";
 
 interface BoutiqueExpressOrderModalProps {
   product: ProductDTO | null;
@@ -18,10 +19,6 @@ interface BoutiqueExpressOrderModalProps {
 }
 
 const FORM_ID = "boutique-express-order";
-const PAYMENT_OPTIONS = (Object.keys(PAYMENT_LABELS) as (keyof typeof PAYMENT_LABELS)[]).map((v) => ({
-  value: v,
-  label: PAYMENT_LABELS[v],
-}));
 const nationalPhone = (p?: string) => (p || "").replace(/^\s*\+?221\s*/, "");
 
 /** Commande express d'un produit (avec ou sans compte) : enregistrée par le serveur, paiement Wave / Orange Money ensuite. */
@@ -41,6 +38,10 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const paymentOptions = useCheckoutMethods(paymentMethod, setPaymentMethod).map((v) => ({
+    value: v,
+    label: PAYMENT_LABELS[v],
+  }));
 
   // Pré-remplissage avec le compte connecté à chaque ouverture.
   useEffect(() => {
@@ -161,7 +162,7 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
               name="paymentMethod"
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value as keyof typeof PAYMENT_LABELS)}
-              options={PAYMENT_OPTIONS}
+              options={paymentOptions}
               error={errors.paymentMethod}
             />
           </div>
@@ -170,9 +171,8 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
           )}
           <p className="flex items-start gap-2.5 rounded-2xl bg-navy-50 p-3 text-[13px] text-navy-800">
             <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
-            Après enregistrement, le récapitulatif s'ouvre dans WhatsApp : réglez par {PAYMENT_LABELS[paymentMethod]} en
-            rappelant la référence. La commande reste « en attente de paiement » jusqu'à la confirmation de SEN AURA
-            TECH.
+            Après enregistrement, vous réglez par {PAYMENT_LABELS[paymentMethod]} depuis la confirmation. La commande
+            reste « en attente de paiement » jusqu'à la confirmation du paiement.
           </p>
         </form>
       )}

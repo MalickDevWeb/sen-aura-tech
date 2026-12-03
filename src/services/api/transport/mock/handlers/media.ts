@@ -1,12 +1,14 @@
 /**
  * Téléversement de médias en mode démo : mêmes contrôles (type, taille, dossier) que l'API,
- * mais le fichier reste dans le navigateur. Petits fichiers → data URL (survit au rechargement) ;
+ * mais le fichier reste dans le navigateur. Envoi direct : signature simulée ici, envoi simulé par
+ * ../direct-upload.ts. POST /api/upload (data URL) est conservé pour la compatibilité. Petits fichiers → data URL (survit au rechargement) ;
  * gros fichiers → URL d'objet (valable jusqu'au rechargement, pour ne pas saturer le localStorage).
  */
 import {
   MEDIA_FOLDERS,
   MEDIA_LIMITS,
   MEDIA_MIME_TYPES,
+  checkMediaUpload,
   mediaKindForMime,
   storageForFolder,
 } from "../../../contract/media";
@@ -22,6 +24,30 @@ export const mediaRoutes: MockRoute[] = [
     path: "/api/upload/config",
     auth: "public",
     handler: () => ok({ configured: true, provider: "mock", cloudName: "mode-demo" }),
+  },
+  {
+    /** Signature simulée d'un envoi direct (aucune clé : le vrai serveur signe avec CLOUDINARY_API_SECRET). */
+    method: "POST",
+    path: "/api/v1/techniques/medias/signatures",
+    auth: "user",
+    handler: (ctx) => {
+      const folder = str(ctx.body?.folder, 100);
+      const mimeType = str(ctx.body?.mimeType, 100).toLowerCase();
+      const check = checkMediaUpload({ folder, mimeType, size: Number(ctx.body?.size) });
+      if ("error" in check) return fail(check.status, check.error);
+      const resourceType = check.kind;
+      return ok({
+        cloudName: "mode-demo",
+        apiKey: "mode-demo",
+        timestamp: Math.floor(Date.now() / 1000),
+        signature: newId("SIGNATURE-DEMO"),
+        folder,
+        publicId: newId("MOCK"),
+        resourceType,
+        uploadUrl: `mock://cloudinary/mode-demo/${resourceType}/upload`,
+        maxBytes: MEDIA_LIMITS[resourceType],
+      });
+    },
   },
   {
     method: "POST",

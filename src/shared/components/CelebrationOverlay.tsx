@@ -23,6 +23,8 @@ interface CelebrationOverlayProps {
     totalFCFA?: number;
   }>;
   onClose: () => void;
+  /** Étape de paiement (PaymentStep) : affichée sous le reçu ; la fenêtre ne se ferme plus toute seule. */
+  payment?: React.ReactNode;
 }
 
 /** Durée avant fermeture automatique (suspendue au survol ou dès que l'utilisateur interagit). */
@@ -47,10 +49,11 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
   currency,
   items,
   onClose,
+  payment,
 }) => {
   const [remaining, setRemaining] = useState(AUTO_DISMISS_SECONDS);
   const [paused, setPaused] = useState(false);
-  const [kept, setKept] = useState(false);
+  const [kept, setKept] = useState(!!payment);
   const handleClose = useStableHandler(onClose);
   const closedRef = useRef(false);
 
@@ -140,10 +143,14 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
       >
         <SuccessPanel title={customerName ? `Merci, ${customerName} !` : "Merci pour votre commande !"}>
           Votre commande <strong className="font-semibold text-navy-900">SEN AURA TECH</strong> est enregistrée.
-          Finalisez le paiement sur WhatsApp pour lancer la livraison.
+          {payment
+            ? "Réglez maintenant pour lancer la livraison."
+            : "Finalisez le paiement sur WhatsApp pour lancer la livraison."}
         </SuccessPanel>
 
         <SummaryList rows={rows} />
+
+        {payment}
 
         <FormNotice tone="info">Livraison sous 24 à 48 h après confirmation du paiement.</FormNotice>
 

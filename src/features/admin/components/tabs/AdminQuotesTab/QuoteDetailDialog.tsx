@@ -1,18 +1,19 @@
 /** Devis (admin) : fenêtre de détail d'une demande (client, montants, description) et actions associées. */
 import React from "react";
-import { CheckCircle2, Download, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Download, Sparkles, XCircle } from "lucide-react";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { formatCurrency } from "@/config/constants";
 import { Badge, Button, Dialog } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { POLE_LABELS, formatDate } from "@/shared/utils/format";
-import { downloadPdf, isPending } from "./helpers";
+import { canStartReview, downloadPdf, isPending } from "./helpers";
 
 interface QuoteDetailDialogProps {
   detail: QuoteRequestDTO | null;
   onClose: () => void;
   currency: "FCFA" | "EUR";
   recordDecision: (q: QuoteRequestDTO, decision: "ACCEPTE" | "REFUSE") => void;
+  startReview: (q: QuoteRequestDTO) => Promise<void>;
   setSelectedQuoteForProposal: (q: QuoteRequestDTO | null) => void;
 }
 
@@ -21,6 +22,7 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
   onClose,
   currency,
   recordDecision,
+  startReview,
   setSelectedQuoteForProposal,
 }) => (
   <Dialog
@@ -44,6 +46,18 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
           >
             PDF
           </Button>
+          {canStartReview(detail) && (
+            <Button
+              variant="outline"
+              icon={<ClipboardCheck className="h-4 w-4" />}
+              onClick={() => {
+                onClose();
+                void startReview(detail);
+              }}
+            >
+              Mettre en étude
+            </Button>
+          )}
           {detail.status === "PROPOSITION_ENVOYEE" && (
             <>
               <Button

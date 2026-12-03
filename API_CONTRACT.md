@@ -35,18 +35,18 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 
 | Domaine | Futur service | Préfixes | Routes |
 | --- | --- | --- | --- |
-| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 26 |
+| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 27 |
 | Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 18 |
-| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
+| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 29 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 34 |
-| Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 6 |
+| Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 7 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 19 |
-| Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 9 |
-| Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
+| Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 11 |
+| Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 14 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
-| Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 0 |
-| Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 0 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 6 |
+| Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 13 |
+| Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 3 |
 
 ## Comptes TEST (mode démo uniquement)
 
@@ -192,13 +192,14 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : { file: data URL base64, filename, folder (liste MEDIA_FOLDERS), resourceType: image|video|auto }
 - **Réponse** : UploadResultDTO { secure_url, public_id, format, bytes, original_filename, resource_type }
 - **Erreurs** : 400 Fichier non data URL ou dossier non autorisé ; 413 Image > 10 Mo, vidéo > 50 Mo, PDF > 20 Mo ; 415 Type non accepté (jpeg/png/webp/gif, mp4/webm/quicktime, pdf) ; 401 Pas de session valide
-- **Notes** : Règles dans contract/media.ts. Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).
+- **Notes** : Compatibilité : le frontend envoie désormais le fichier directement à Cloudinary après signature (POST /api/v1/techniques/medias/signatures). Règles dans contract/media.ts. Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).
 
 ### `GET /api/upload/config`
 
 - **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : public
 - **Réponse** : { configured: boolean, cloudName?, provider }
+- **Notes** : configured = clés CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY et CLOUDINARY_API_SECRET présentes sur le serveur.
 
 ### `POST /api/quotes/submit`
 
@@ -1408,6 +1409,211 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : submissionSchema { answerText?, link? (https), quizAnswers? }
 - **Réponse** : { submission: SubmissionDTO } (201) — quiz corrigé immédiatement (seuil de réussite Academy)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Quiz déjà passé, ou travail déjà corrigé
+
+### `POST /api/v1/techniques/medias/signatures`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : connecté
+- **Requête** : MediaSignatureInput { folder (liste MEDIA_FOLDERS), resourceType?: image|video|auto, filename? ≤ 255, size (octets, entier ≥ 1), mimeType }
+- **Réponse** : MediaSignatureDTO { cloudName, apiKey, timestamp, signature, folder, publicId, resourceType: image|video|raw, uploadUrl, maxBytes }
+- **Erreurs** : 400 Dossier non autorisé ou taille invalide ; 401 Pas de session valide ; 403 Jeton « Voir comme » (écriture) ; 413 Image > 10 Mo, vidéo > 50 Mo, PDF > 20 Mo ; 415 Type non accepté (jpeg/png/webp/gif, mp4/webm/quicktime, pdf) ; 503 Clés Cloudinary absentes de la configuration du serveur
+- **Notes** : signature = SHA-1 hexadécimal de « folder=<folder>&public_id=<publicId>&timestamp=<timestamp> » + secret du compte du dossier (principal, academy ou commerce). Le navigateur envoie ensuite à uploadUrl, en multipart/form-data : file, api_key, timestamp, signature, folder, public_id (XMLHttpRequest, progression réelle) et garde secure_url, public_id, format, bytes, original_filename, resource_type. Clés serveur : CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (api/.env.example). Mode démo : signature simulée (cloudName « mode-demo », uploadUrl « mock://… ») et envoi simulé dans le navigateur, sans réseau.
+
+### `PATCH /api/v1/identite/comptes/moi`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Requête** : AccountUpdateInput { fullName? (lettres, 2–80), email? (valide, ≤ 160, minuscules ; vide = inchangé), region? (2–60, sans HTML ni SQL) } — au moins un champ (accountUpdateSchema)
+- **Réponse** : { user: AccountDTO }
+- **Erreurs** : 400 Aucun champ (« Aucune modification demandée. ») ou champ invalide : `{ error, fieldErrors }` ; 401 Pas de session valide ; 403 Jeton « Voir comme » (écriture) ; 409 E-mail déjà enregistré sur un autre compte
+- **Notes** : Le compte modifié est TOUJOURS celui de la session (aucun identifiant envoyé). Écran « Mon compte » de chaque espace (même écran pour tous les rôles) ; la session affichée reprend le compte renvoyé. Action journalisée USER_UPDATED (champs modifiés).
+
+### `POST /api/v1/devis/admin/devis/:id/etude`
+
+- **Domaine** : Devis & projets → `quotes-service`
+- **Accès** : ADMIN
+- **Requête** : Aucun corps (numéro du devis DEV-AAAA-NNNN dans le chemin)
+- **Réponse** : { quote: QuoteDTO } (status EN_ETUDE)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN ou jeton « Voir comme » (écriture) ; 404 Devis introuvable ; 409 Devis pas EN_ATTENTE (« Seule une demande en attente peut être mise à l'étude. »)
+- **Notes** : Admin → Devis & projets : action « Mettre en étude » (devis EN_ATTENTE seulement). Le client ne peut plus annuler sa demande (DELETE /api/quotes/:id → 409). Action journalisée QUOTE_IN_REVIEW.
+
+### `GET /api/v1/paiements/moyens`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : public
+- **Réponse** : { methods: PaymentMethodPublicDTO[] } — moyens activés (operator, label, mode, merchantNumber? en MANUEL)
+
+### `GET /api/v1/paiements/admin/moyens`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Réponse** : { methods: PaymentMethodAdminDTO[] } — + enabled, keysConfigured (booléen, jamais la clé)
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `PUT /api/v1/paiements/admin/moyens/:operateur`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : paymentMethodUpdateSchema { enabled, mode: MANUEL | AUTOMATIQUE, merchantNumber? (obligatoire en MANUEL activé) }
+- **Réponse** : { method: PaymentMethodAdminDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Moyen de paiement inconnu. ; 422 AUTOMATIQUE sans clés configurées (fieldErrors.mode)
+
+### `POST /api/v1/paiements/paiements`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : public
+- **Requête** : paymentInitiateSchema { purpose, reference (id de l'objet), method: wave | orange_money, phone? (invité) } + Idempotency-Key
+- **Réponse** : 201 { payment: PaymentDTO, next: PaymentStartDTO { mode: redirect | manual, url, instructions?, merchantNumber? } }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 403 Paiement d'un autre compte, ou téléphone différent (invité), ou lecture seule ; 404 Aucun paiement en attente pour cette référence. ; 409 Paiement déjà confirmé, remboursé ou annulé ; 422 Moyen de paiement désactivé
+- **Notes** : Depuis ECHOUE : le paiement repasse EN_ATTENTE (nouvel essai). Mode démo : redirection vers /paiement/simulation.
+
+### `GET /api/v1/paiements/paiements`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : connecté
+- **Réponse** : { count, payments: PaymentDTO[] } — paiements du compte connecté, plus récents d'abord
+- **Erreurs** : 401 Pas de session valide
+
+### `GET /api/v1/paiements/paiements/:id`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : public
+- **Requête** : ?phone= (obligatoire sans session : téléphone enregistré du paiement invité)
+- **Réponse** : { payment: PaymentDTO } — statut à jour (page /paiement/retour)
+- **Erreurs** : 401 Ni session ni téléphone ; 404 Paiement introuvable
+
+### `GET /api/v1/paiements/admin/paiements`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : ?status= (défaut EN_ATTENTE, ALL) &purpose= &method= &refundRequired=
+- **Réponse** : { count, payments: PaymentDTO[] }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `POST /api/v1/paiements/paiements/:id/confirmation`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : paymentConfirmSchema { operatorReference?, note? } + Idempotency-Key
+- **Réponse** : { payment: PaymentDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Paiement annulé, ou référence opérateur déjà utilisée
+- **Notes** : L'objet est servi : commande → paiement SUCCES, inscription → PAYE.
+
+### `POST /api/v1/paiements/paiements/:id/echec`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : paymentFailSchema { reason? }
+- **Réponse** : { payment: PaymentDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Déjà confirmé, annulé ou déjà en échec
+
+### `POST /api/v1/paiements/paiements/:id/remboursements`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : paymentRefundSchema { amountFCFA ≥ 1, reason 5–1000, operatorReference (unique) } + Idempotency-Key
+- **Réponse** : 201 { payment: PaymentDTO, refund: RefundDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Paiement non confirmé, ou référence déjà utilisée ; 422 Montant supérieur au reste remboursable
+
+### `POST /api/v1/paiements/rappels/:operateur`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : public
+- **Requête** : Corps brut de l'opérateur + en-tête de signature (mode démo : X-Sat-Demo-Signature, voir services/payments/demo-callback.ts)
+- **Réponse** : { received: true }
+- **Erreurs** : 401 Signature absente ou invalide ; 404 Opérateur inconnu
+
+### `GET /api/v1/paiements/admin/reversements`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : ?status= (défaut EN_ATTENTE, ALL) &origin= ACADEMY | PRESTATIONS | AMBASSADEURS | PARTENAIRES
+- **Réponse** : { count, payouts: PayoutDTO[] }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `POST /api/v1/paiements/admin/reversements/:id/decision`
+
+- **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
+- **Accès** : ADMIN
+- **Requête** : payoutDecisionSchema { decision: PAYE | REJETE, transactionRef (si PAYE, unique), notes (si REJETE, ≥ 5) } + Idempotency-Key
+- **Réponse** : { payout: PayoutDTO, message }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Demande de retrait introuvable. ; 409 Déjà traitée, ou référence déjà utilisée
+
+### `GET /api/v1/documents/documents`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Requête** : ?type= certificate | invoice | quote (facultatif)
+- **Réponse** : { count, documents: MyDocumentDTO[] } — factures émises, PDF archivés, certificats ; plus récents d'abord ; ADMIN : tous
+- **Erreurs** : 400 Type inconnu : `{ error, fieldErrors }` ; 401 Pas de session valide
+
+### `GET /api/v1/documents/factures/:numero`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : connecté
+- **Réponse** : { invoice: InvoiceDocumentDTO } — reprise de la facture enregistrée, sans la régénérer
+- **Erreurs** : 401 Pas de session valide ; 404 Facture introuvable (ou d'un autre compte : pas de distinction)
+- **Notes** : Propriétaire de la facture ou ADMIN.
+
+### `GET /api/v1/documents/factures/:numero/verification`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : public
+- **Réponse** : { verification: InvoiceVerificationDTO } — numéro, date, montant, statut, vendeur, client abrégé (ni téléphone, ni e-mail, ni adresse)
+- **Erreurs** : 404 Numéro inconnu ou mal formé ; 429 Trop de vérifications depuis la même adresse
+- **Notes** : Cible du lien imprimé sur la facture : /factures/<numéro>/verification.
+
+### `POST /api/v1/prestations/admin/missions`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : ADMIN
+- **Requête** : missionPublishSchema { devisId?, category, title 2–150, description 10–3000, clientId?, clientName, clientPhone, region 2–60, address 5–200, rewardFCFA 0–100 000 000, scheduledDate (aujourd'hui ou plus tard), proId? }
+- **Réponse** : 201 { mission: ProMissionDTO } — statut DISPONIBLE (ouverte, ou directe si proId)
+- **Erreurs** : 400 Champ invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Devis introuvable (devisId inconnu ou non accepté) / Ce professionnel est introuvable. ; 422 Mission hors de la spécialité de ce prestataire.
+- **Notes** : Avec devisId, les champs absents sont repris du devis accepté. Mission directe : visible du seul prestataire destinataire ; ouverte : de tous les prestataires de la spécialité. Audit ADMIN_MISSION_PUBLISHED.
+
+### `POST /api/v1/partenaires/admin/projets`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : ADMIN
+- **Requête** : partnerProjectCreateSchema { partnerId, title 2–120, clientName 2–120, amountFCFA 1–5 000 000 000, commissionFCFA? ≤ amountFCFA (absent = barème partenaire) }
+- **Réponse** : 201 { project: PartnerProjectDTO } — statut EN_COURS, référence PPRJ-AAAA-NNNN
+- **Erreurs** : 400 Champ invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Fiche partenaire introuvable. ; 409 Ce partenaire n'est pas validé : impossible de lui rattacher un projet.
+- **Notes** : Journalisé (PARTNER_PROJECT_CREATED). Barème : 10 % ≤ 100 000, 12 % ≤ 500 000, 15 % ≤ 1 000 000, 20 % au-delà.
+
+### `PUT /api/v1/partenaires/admin/projets/:id/statut`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : ADMIN
+- **Requête** : partnerProjectStatusSchema { status: LIVRE | PAYE }
+- **Réponse** : { project: PartnerProjectDTO }
+- **Erreurs** : 400 Le statut n'est pas valide. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Projet introuvable. ; 409 Ce changement de statut n'est pas permis pour ce projet. (EN_COURS → LIVRE → PAYE)
+- **Notes** : PAYE rend la commission acquise (solde disponible du partenaire). Journalisé (PARTNER_PROJECT_STATUS).
+
+### `GET /api/v1/abonnements/formules`
+
+- **Domaine** : Abonnements des profils pro → `subscriptions-service`
+- **Accès** : public
+- **Requête** : ?profileType= VENDEUR | PROFESSIONAL | FORMATEUR | AMBASSADOR (absent = toutes)
+- **Réponse** : { plans: SubscriptionPlanDTO[] } — catalogue hors formules techniques, source unique des prix
+- **Erreurs** : 400 Type de profil invalide.
+
+### `GET /api/v1/abonnements/abonnements`
+
+- **Domaine** : Abonnements des profils pro → `subscriptions-service`
+- **Accès** : connecté
+- **Réponse** : { subscriptions: SubscriptionRowDTO[] } — abonnements de tous les profils du compte (avec profile_type), du plus récent au plus ancien
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Un abonnement ACTIVE dont l'échéance est passée (ou TRIAL dont l'essai est fini) est renvoyé EXPIRED.
+
+### `POST /api/v1/abonnements/abonnements/:id/renouvellement`
+
+- **Domaine** : Abonnements des profils pro → `subscriptions-service`
+- **Accès** : connecté
+- **Requête** : subscriptionRenewSchema { planId? (même type de profil), billingCycle? MONTHLY | YEARLY, paymentMethod? } + en-tête Idempotency-Key
+- **Réponse** : 201 { subscription: SubscriptionRowDTO } — PENDING_PAYMENT, prix du catalogue
+- **Erreurs** : 400 Formule d'abonnement invalide. / En-tête Idempotency-Key absent ; 401 Pas de session valide ; 403 Jeton « Voir comme » (écriture) ; 404 Abonnement introuvable. (inconnu ou d'un autre compte) ; 409 Une demande d'abonnement est déjà en attente de paiement pour ce profil. ; 422 Profil suspendu ou en attente de validation
+- **Notes** : Le paiement de l'abonnement est demandé à part (contexte paiements, objet SUBSCRIPTION).
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.

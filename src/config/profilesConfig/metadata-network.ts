@@ -16,21 +16,6 @@ export const AMBASSADOR_METADATA: ProfileMetadata = {
     "Calcul des commissions (5% à 15%)",
     "Portefeuille de commissions avec versements Wave / OM",
   ],
-  subscriptionPlans: [
-    {
-      id: "ambassador_free",
-      name: "Programme Ambassadeur Gratuit",
-      priceMonthlyFCFA: 0,
-      priceYearlyFCFA: 0,
-      trialDays: 0,
-      description: "Accès sur candidature validée.",
-      features: [
-        "Commissions sur chaque contrat signé",
-        "Badge officiel Ambassadeur SEN AURA",
-        "Kit commercial de prospection",
-      ],
-    },
-  ],
 };
 export const ADMIN_METADATA: ProfileMetadata = {
   id: "ADMIN",
@@ -46,16 +31,5 @@ export const ADMIN_METADATA: ProfileMetadata = {
     "Supervision des utilisateurs, vendeurs, prestataires et formateurs",
     "Gestion des transactions, commandes et commissions",
     "Paramétrage de la plateforme et logs de sécurité",
-  ],
-  subscriptionPlans: [
-    {
-      id: "admin_internal",
-      name: "Accès Direction",
-      priceMonthlyFCFA: 0,
-      priceYearlyFCFA: 0,
-      trialDays: 0,
-      description: "Compte administrateur système interne.",
-      features: ["Accès SuperAdmin intégral"],
-    },
   ],
 };

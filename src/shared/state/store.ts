@@ -1,6 +1,8 @@
 import type { QuoteRequestDTO, TicketDTO, ProductDTO } from "@/services/api/contract/types";
 import { eventBus, EVENTS } from "./event-bus";
 import { quotesApi } from "@/services/api/endpoints/quotes";
+import { accountApi } from "@/services/api/endpoints/account";
+import type { AccountUpdateInput } from "@/services/api/contract/domains/identite-v1";
 import { readAmbassadorReferrer } from "@/services/api/endpoints/ambassadors";
 import { cartTotal, clampQuantity } from "@/domains/commerce";
 import { READ_ONLY_MESSAGE } from "./view-as";
@@ -106,6 +108,22 @@ class Store extends ProfilesStore {
     const res = await quotesApi.remove(id);
     if (!res.ok) return { ok: false, error: res.error || "Suppression refusée." };
     this.quotes = this.quotes.filter((q) => q.id !== id);
+    return { ok: true };
+  }
+
+  /** « Mon compte » (PATCH /api/v1/identite/comptes/moi) : la session affichée reprend le compte enregistré. */
+  async updateMyAccount(
+    input: AccountUpdateInput,
+  ): Promise<{ ok: boolean; error?: string; fieldErrors?: Record<string, string> }> {
+    if (this.blockIfReadOnly()) return { ok: false, error: READ_ONLY_MESSAGE };
+    const res = await accountApi.updateMe(input);
+    if (!res.ok || !res.data?.user) {
+      const fieldErrors = (res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors;
+      return { ok: false, error: res.error || "Modifications non enregistrées.", fieldErrors };
+    }
+    const { fullName, email, region } = res.data.user;
+    this.currentUser = { ...this.currentUser, fullName, email: email ?? "", region };
+    eventBus.publish("SESSION_UPDATED", null);
     return { ok: true };
   }
 

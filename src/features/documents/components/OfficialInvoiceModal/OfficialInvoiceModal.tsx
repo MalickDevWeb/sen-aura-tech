@@ -17,11 +17,13 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
   isOpen,
   onClose,
   initialInvoice,
+  invoiceNumber,
   currency = "FCFA",
 }) => {
-  const { invoice, isLoading, loadError, notice, setNotice, fetchInvoiceFromBackend } = useInvoiceLoader(
+  const { invoice, isLoading, loadError, notice, setNotice, reload } = useInvoiceLoader(
     isOpen,
     initialInvoice,
+    invoiceNumber,
   );
   const handleClose = useStableHandler(onClose);
 
@@ -47,7 +49,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
       title={contextConfig.headerTitle.charAt(0) + contextConfig.headerTitle.slice(1).toLowerCase()}
       description={
         <span className="flex flex-wrap items-center gap-2">
-          Réf. {invoice?.invoiceNumber || "en cours de génération…"}
+          Réf. {invoice?.invoiceNumber || invoiceNumber || "en cours de génération…"}
           {invoice && <StatusBadge status={STATUS_KEY[invoice.paymentStatus] || invoice.paymentStatus} />}
         </span>
       }
@@ -110,7 +112,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
               variant="outline"
               size="sm"
               icon={<RotateCcw className="h-3.5 w-3.5" />}
-              onClick={() => void fetchInvoiceFromBackend()}
+              onClick={() => void reload()}
             >
               Réessayer
             </Button>
@@ -122,7 +124,9 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
             className="mx-auto block h-10 w-10 rounded-full border-4 border-ink-200 border-t-navy-900 motion-safe:animate-spin"
             aria-hidden="true"
           />
-          <p className="mt-4 text-[14px] text-ink-600">Génération du document…</p>
+          <p className="mt-4 text-[14px] text-ink-600">
+            {invoiceNumber ? "Chargement de la facture…" : "Génération du document…"}
+          </p>
         </div>
       ) : (
         <div className="rounded-2xl border border-ink-100 bg-ink-50 p-2 sm:p-4">

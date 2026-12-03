@@ -7,6 +7,8 @@ import { audit, commit, newId, type MockProfileRow } from "../db";
 import { fail, ok, type MockRoute } from "../router";
 import { signMockToken } from "../session";
 import { isObject, REGISTRATIONS_CLOSED, registrationsOpen, str } from "./shared";
+import { findPlan, planPrice } from "../seed/plans";
+import { hasPendingRequest, PENDING_REQUEST_EXISTS } from "./abonnements";
 
 const PROFILE_TYPES: MockProfileRow["profile_type"][] = ["VENDEUR", "PROFESSIONAL", "FORMATEUR", "AMBASSADOR"];
 
@@ -29,8 +31,9 @@ export const profileRoutes: MockRoute[] = [
       if ((["CLIENT", "ADMIN"] as string[]).includes(type))
         return fail(400, "Ce profil ne nécessite pas d'abonnement.");
       if (!PROFILE_TYPES.includes(type)) return fail(400, "Type de profil invalide.");
-      if (!str(subscription.planId, 100) || !str(subscription.planName))
-        return fail(400, "Formule d'abonnement invalide.");
+      // Formule du catalogue pour ce type (formules techniques refusées) : le prix vient du serveur.
+      const plan = str(subscription.planName) ? findPlan(str(subscription.planId, 100), type) : undefined;
+      if (!plan) return fail(400, "Formule d'abonnement invalide.");
       if (!registrationsOpen(ctx.db, type === "FORMATEUR" ? "FORMATEUR" : type === "AMBASSADOR" ? "AMBASSADOR" : "PRO"))
         return fail(403, REGISTRATIONS_CLOSED);
 
@@ -55,6 +58,7 @@ export const profileRoutes: MockRoute[] = [
         };
         ctx.db.profiles.push(row);
       }
+      if (hasPendingRequest(row)) return fail(409, PENDING_REQUEST_EXISTS);
       row.display_name = str(profile.displayName) || row.display_name || ctx.user!.fullName;
       row.company_name = str(profile.companyOrBoutiqueName) || row.company_name;
       row.academy_name = str(profile.academyName) || row.academy_name;
@@ -64,20 +68,22 @@ export const profileRoutes: MockRoute[] = [
       row.address = str(profile.address, 500) || row.address;
 
       // Le paiement n'est jamais simulé « payé » : la demande attend la validation de l'admin.
+      // Prix, nom, fonctionnalités et fin d'essai : catalogue (ce qu'envoie le navigateur est ignoré).
+      const cycle = ["MONTHLY", "YEARLY", "LIFETIME", "FREE"].find((c) => c === subscription.billingCycle) || "MONTHLY";
+      const method = str(subscription.paymentMethod, 50) || undefined;
+      const trial = method === "FREE" && plan.trialDays > 0;
       const sub = {
         id: newId("SUB"),
         user_profile_id: row.id,
-        plan_id: str(subscription.planId, 100),
-        plan_name: str(subscription.planName),
-        billing_cycle: str(subscription.billingCycle, 30) || "MONTHLY",
-        price_fcfa: Math.max(0, Number(subscription.priceFCFA) || 0),
-        payment_method: str(subscription.paymentMethod, 50) || undefined,
+        plan_id: plan.id,
+        plan_name: plan.name,
+        billing_cycle: cycle,
+        price_fcfa: planPrice(plan, cycle),
+        payment_method: method,
         status: "PENDING_PAYMENT" as const,
-        trial_ends_at: str(subscription.trialEndsAt, 40) || null,
-        expires_at: str(subscription.expiresAt, 40) || null,
-        features: Array.isArray(subscription.features)
-          ? subscription.features.map((f: unknown) => str(f)).filter(Boolean)
-          : [],
+        trial_ends_at: trial ? new Date(Date.now() + plan.trialDays * 86_400_000).toISOString() : null,
+        expires_at: null,
+        features: plan.features,
         created_at: now,
       };
       row.subscriptions.unshift(sub);

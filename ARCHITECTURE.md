@@ -75,7 +75,7 @@ sans toucher aux écrans.
 
 | Port | Point d'entrée | Adaptateur actuel | Demain |
 |---|---|---|---|
-| Paiement (`PaymentGateway`) | `@/services/payments` : `startPayment()`, `paymentLabel()`, `CHECKOUT_METHODS` | WhatsApp manuel (message prérempli, confirmation par l'équipe) | Wave / Orange Money via le serveur (`NEXT_PUBLIC_PAYMENT_GATEWAY`) |
+| Paiement (`PaymentGateway`) | `@/services/payments` : `initiateServerPayment()`, `followPaymentStart()`, `PaymentStep` (`@/shared/components/payment`), `paymentLabel()` | Serveur (`/api/v1/paiements`) : mode MANUEL (numéro marchand + WhatsApp, confirmation par l'admin) | Mode AUTOMATIQUE Wave / Orange Money choisi dans Admin → Paiements → Moyens de paiement (clés API dans l'environnement du backend, aucune variable côté navigateur) |
 | Notification (`Notifier`) | `@/services/notifications` : `getNotifier().send()`, messages dans `messages/*` | e-mail par l'API, WhatsApp en lien manuel | envoi serveur (WhatsApp Business, SMS) via `setNotifier()` |
 | Contact externe | `@/services/notifications` : `whatsappLink()`, `supportWhatsAppLink()`, `openExternal()` | numéro pris dans la configuration (`contacts`) | — |
 | Stockage navigateur | `@/shared/storage` : `appStorage.local` / `appStorage.session` (`getJSON`, `setJSON`, `take`) | localStorage / sessionStorage, sans erreur en SSR | stockage natif mobile, mémoire en test (`setStorageAdapter`) |

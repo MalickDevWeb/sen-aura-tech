@@ -10,6 +10,7 @@ import type { MockRoute } from "../router";
 import { devisRoutes } from "./quotes/devis";
 import { ticketsRoutes } from "./quotes/tickets";
 import { partnersRoutes } from "./quotes/partners";
+import { partnerProjectRoutes } from "./quotes/partner-projects";
 import { documentsRoutes } from "./quotes/documents";
 import { aiRoutes } from "./quotes/ai";
 
@@ -18,6 +19,7 @@ export const quotesRoutes: MockRoute[] = [
   ...devisRoutes,
   ...ticketsRoutes,
   ...partnersRoutes,
+  ...partnerProjectRoutes,
   ...documentsRoutes,
   ...aiRoutes,
 ];

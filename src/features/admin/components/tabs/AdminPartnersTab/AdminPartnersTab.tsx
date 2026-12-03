@@ -1,11 +1,12 @@
 /**
  * Partenaires (admin) : liste des fiches (partnersApi.list), validation / refus / remise en attente
  * (partnersApi.setStatus, revalidé avec `partnerStatusSchema`), et consultation de l'espace du partenaire
- * (« Voir comme », lecture seule) quand la fiche est reliée à un compte.
+ * (« Voir comme », lecture seule) quand la fiche est reliée à un compte. Projets apportés : création et
+ * avancement EN_COURS → LIVRE → PAYE (usePartnerProjectTools, routes /api/v1/partenaires/admin/projets).
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { viewAsActions } from "@/shared/shell";
-import { CheckCircle2, Eye, Handshake, PauseCircle, RefreshCw, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, XCircle } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import { partnerStatusSchema, type PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
@@ -13,6 +14,7 @@ import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import type { AdminDashboardProps } from "../../../types";
 import { partnerColumns as columns } from "./columns";
+import { usePartnerProjectTools } from "./usePartnerProjectTools";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -20,6 +22,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const [partners, setPartners] = useState<PartnerDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const projects = usePartnerProjectTools(partners, notify);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -58,15 +61,25 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
         <CardHeader
           title={error || loading ? "Partenaires" : `Partenaires (${partners.length})`}
           action={
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<RefreshCw className="h-4 w-4" />}
-              loading={loading}
-              onClick={reload}
-            >
-              Actualiser
-            </Button>
+            <span className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                icon={<PlusCircle className="h-4 w-4" />}
+                onClick={() => projects.openCreate()}
+              >
+                Nouveau projet
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<RefreshCw className="h-4 w-4" />}
+                loading={loading}
+                onClick={reload}
+              >
+                Actualiser
+              </Button>
+            </span>
           }
         />
         {error && (
@@ -94,6 +107,12 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "REFUSE", label: "Refusés", match: (p) => p.status === "REFUSE" },
           ]}
           actions={[
+            {
+              label: "Projets & commissions",
+              icon: <FolderKanban className="h-4 w-4" />,
+              hidden: (p) => p.status !== "VALIDE" && p.status !== "SUSPENDU",
+              onClick: projects.openProjects,
+            },
             {
               label: "Voir son espace",
               icon: <Eye className="h-4 w-4" />,
@@ -156,6 +175,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
         />
       </Card>
       {confirmDialog}
+      {projects.dialogs}
     </div>
   );
 };

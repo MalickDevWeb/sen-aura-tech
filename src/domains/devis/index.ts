@@ -52,6 +52,11 @@ export function checkClientDecision(
   return null;
 }
 
+/** L'admin met à l'étude une demande encore en attente (EN_ATTENTE → EN_ETUDE). */
+export function checkQuoteReview(status: QuoteStatus): string | null {
+  return quoteLifecycle.can(status, "EN_ETUDE") ? null : "Seule une demande en attente peut être mise à l'étude.";
+}
+
 /** Le client ne peut annuler qu'une demande pas encore étudiée. */
 export function checkClientCancellation(status: QuoteStatus): string | null {
   return status === "EN_ATTENTE"

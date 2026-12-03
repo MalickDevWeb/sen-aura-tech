@@ -100,6 +100,21 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     description: "Conditions générales d'utilisation et de vente de la plateforme SEN AURA TECH.",
   },
   dashboard: { title: "Mon espace", description: "Espace connecté SEN AURA TECH.", noindex: true },
+  paiement_retour: {
+    title: "Suivi du paiement",
+    description: "Confirmation de votre paiement Wave ou Orange Money.",
+    noindex: true,
+  },
+  paiement_simulation: {
+    title: "Paiement (démonstration)",
+    description: "Opérateur de paiement simulé du mode démonstration.",
+    noindex: true,
+  },
+  verification_facture: {
+    title: "Vérifier une facture",
+    description: "Vérifiez l'authenticité d'une facture SEN AURA TECH à partir de son numéro ou de son QR code.",
+    noindex: true,
+  },
 };
 
 /** Balises <meta> d'une page (titre, description, Open Graph, Twitter, URL canonique). */

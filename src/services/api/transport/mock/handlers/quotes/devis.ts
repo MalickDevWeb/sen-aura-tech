@@ -1,9 +1,10 @@
-/** Devis : dépôt (visiteur ou client), proposition, décision, suppression. */
+/** Devis : dépôt (visiteur ou client), mise à l'étude, proposition, décision, suppression. */
 import {
   DUPLICATE_WINDOW_MS,
   checkClientCancellation,
   checkClientDecision,
   checkProposal,
+  checkQuoteReview,
   type QuoteStatus,
 } from "@/domains/devis";
 import {
@@ -114,6 +115,22 @@ export const devisRoutes: MockRoute[] = [
     handler: (ctx) => {
       const quotes = (ctx.db.quotes as QuoteDTO[]).slice().sort(byNewest);
       return ok({ quotes, count: quotes.length });
+    },
+  },
+  {
+    /** Mise à l'étude par l'admin (EN_ATTENTE → EN_ETUDE) : le client ne peut plus annuler sa demande. */
+    method: "POST",
+    path: "/api/v1/devis/admin/devis/:id/etude",
+    auth: ["ADMIN"],
+    handler: (ctx) => {
+      const quote = findQuote(ctx);
+      if (!quote) return fail(404, "Devis introuvable.");
+      const refused = checkQuoteReview(quote.status as QuoteStatus);
+      if (refused) return fail(409, refused);
+      Object.assign(quote, { status: "EN_ETUDE", updatedAt: new Date().toISOString() } satisfies Partial<QuoteDTO>);
+      audit(ctx.user!.id, "QUOTE_IN_REVIEW", quote.id);
+      commit();
+      return ok({ quote });
     },
   },
   {

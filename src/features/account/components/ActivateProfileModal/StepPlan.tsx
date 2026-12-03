@@ -1,12 +1,12 @@
 import React from "react";
-import { PriceDisplay } from "@/shared/ui";
-import { PlanCard } from "@/shared/components/workspace/ProfileSubscriptionCard";
-import { PAYMENT_METHODS } from "./constants";
+import { Notice, PriceDisplay } from "@/shared/ui";
+import { PlanCard, PlanGrid, SUBSCRIPTION_PAYMENT_OPTIONS } from "@/shared/components/workspace/subscription";
 import type { ActivateProfileState } from "./useActivateProfile";
 
 /** Étape 3 : essai gratuit, périodicité, formule et moyen de paiement prévu. */
 export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
-  const { isFreeTrialMode, setIsFreeTrialMode, plan, billingCycle, setBillingCycle, meta } = a;
+  const { isFreeTrialMode, setIsFreeTrialMode, plan, plans, plansLoading, plansError, billingCycle, setBillingCycle } =
+    a;
   const { selectedPlanId, setSelectedPlanId, paymentMethod, setPaymentMethod, priceToPay } = a;
   return (
     <div className="space-y-4">
@@ -18,7 +18,7 @@ export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
           className="mt-0.5 h-4 w-4 accent-navy-900"
         />
         <span className="text-[14px] text-navy-900">
-          <span className="font-semibold">Commencer par {plan.trialDays || 30} jours d'essai gratuit</span>
+          <span className="font-semibold">Commencer par {plan?.trialDays || 30} jours d'essai gratuit</span>
           <span className="block text-[13px] text-ink-600">
             Sans engagement : vous choisirez de payer la formule à la fin de l'essai.
           </span>
@@ -42,8 +42,10 @@ export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {meta.subscriptionPlans.map((p) => (
+      {plansError && <Notice tone="error">{plansError}</Notice>}
+      {plansLoading && <p className="text-[13px] text-ink-600">Chargement des formules…</p>}
+      <PlanGrid>
+        {plans.map((p) => (
           <PlanCard
             key={p.id}
             plan={p}
@@ -52,13 +54,13 @@ export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
             onSelect={() => setSelectedPlanId(p.id)}
           />
         ))}
-      </div>
+      </PlanGrid>
 
       {!isFreeTrialMode && (
         <fieldset>
           <legend className="mb-1 text-[13px] font-semibold text-navy-900">Moyen de paiement prévu</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {PAYMENT_METHODS.map((m) => (
+            {SUBSCRIPTION_PAYMENT_OPTIONS.map((m) => (
               <label
                 key={m.id}
                 className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-[13px] font-semibold ${paymentMethod === m.id ? "border-navy-900 bg-navy-50 text-navy-900" : "border-ink-200 text-ink-700 hover:bg-ink-50"}`}

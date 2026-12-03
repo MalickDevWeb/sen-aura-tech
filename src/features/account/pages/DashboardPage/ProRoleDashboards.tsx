@@ -4,6 +4,8 @@ import { ReceivedReviewsPanel } from "@/features/reviews";
 import { ProDashboard } from "@/features/provider";
 import { FormateurDashboard } from "@/features/trainer";
 import { VendeurDashboard } from "@/features/seller";
+import { ProfileSubscriptionCard } from "@/shared/components/workspace/ProfileSubscriptionCard";
+import { SUBSCRIPTION_TAB } from "../../config/menus";
 import type { DashboardPageState } from "./useDashboardPageState";
 import type { DashboardData, DashboardTabs } from "./types";
 
@@ -38,6 +40,11 @@ export const ProRoleDashboards: React.FC<ProRoleDashboardsProps> = ({
       {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") &&
         isRoleActive(role) &&
         activeTab === "reviews" && <ReceivedReviewsPanel />}
+
+      {/* « Mon abonnement » : formule, statut, échéance, renouvellement (prestataire, vendeur, formateur) */}
+      {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") &&
+        isRoleActive(role) &&
+        activeTab === SUBSCRIPTION_TAB && <ProfileSubscriptionCard profileType={role} showHistory />}
 
       {role === "PROFESSIONAL" && isRoleActive("PROFESSIONAL") && (
         <ProDashboard

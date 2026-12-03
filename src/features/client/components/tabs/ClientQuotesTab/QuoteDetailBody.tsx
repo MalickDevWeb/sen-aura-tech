@@ -70,12 +70,18 @@ export const QuoteDetailBody: React.FC<{ selected: QuoteRequestDTO }> = ({ selec
           )}
         </div>
       ) : (
-        selected.status !== "REFUSE" && (
-          <Notice tone="info">
-            Nos ingénieurs étudient votre demande. Le devis officiel (PDF) sera disponible ici dès la publication de la
-            proposition.
+        selected.status !== "REFUSE" &&
+        (selected.status === "EN_ETUDE" ? (
+          <Notice tone="info" title="Demande en cours d'étude">
+            Nos ingénieurs étudient votre projet et préparent la proposition chiffrée. La demande ne peut plus être
+            annulée en ligne : pour la modifier, écrivez-nous sur WhatsApp.
           </Notice>
-        )
+        ) : (
+          <Notice tone="info">
+            Demande bien reçue : nos ingénieurs vont l'étudier. Le devis officiel (PDF) sera disponible ici dès la
+            publication de la proposition.
+          </Notice>
+        ))
       )}
 
       {whatsapp && (

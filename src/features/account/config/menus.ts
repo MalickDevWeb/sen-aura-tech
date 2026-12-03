@@ -11,16 +11,20 @@ import type { UserRole } from "@/services/api/contracts";
 import type { RoleMenuConfig } from "./menus/types";
 import { CLIENT_MENU, FORMATEUR_MENU, PROFESSIONAL_MENU } from "./menus/members";
 import { ADMIN_MENU, AMBASSADOR_MENU, VENDEUR_MENU } from "./menus/staff";
+import { withAccountItem } from "./menus/account";
+import { withSubscriptionItem } from "./menus/subscription";
 
 export type { MenuAction, RoleMenuConfig } from "./menus/types";
 export { withBadges } from "./menus/withBadges";
 export { PARTNER_MENU, PARTNER_SHORTCUT } from "./menus/partner";
+export { ACCOUNT_TAB } from "./menus/account";
+export { SUBSCRIPTION_TAB } from "./menus/subscription";
 
 export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
-  CLIENT: CLIENT_MENU,
-  PROFESSIONAL: PROFESSIONAL_MENU,
-  FORMATEUR: FORMATEUR_MENU,
-  VENDEUR: VENDEUR_MENU,
-  ADMIN: ADMIN_MENU,
-  AMBASSADOR: AMBASSADOR_MENU,
+  CLIENT: withAccountItem(CLIENT_MENU),
+  PROFESSIONAL: withAccountItem(withSubscriptionItem(PROFESSIONAL_MENU)),
+  FORMATEUR: withAccountItem(withSubscriptionItem(FORMATEUR_MENU)),
+  VENDEUR: withAccountItem(withSubscriptionItem(VENDEUR_MENU)),
+  ADMIN: withAccountItem(ADMIN_MENU),
+  AMBASSADOR: withAccountItem(AMBASSADOR_MENU),
 };
