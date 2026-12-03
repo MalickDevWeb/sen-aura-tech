@@ -3,28 +3,86 @@
  * (gérés dans Paramètres → Partenaires & ambassadeurs) et « Nos ambassadeurs » (ambassadeurs validés, données publiques).
  */
 import React, { useEffect, useState } from "react";
-import { ArrowRight, BadgeCheck, ExternalLink, Handshake, MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, Banknote, ExternalLink, Eye, Handshake, MapPin, QrCode, Sparkles } from "lucide-react";
 import { isModuleOn, useSystemConfig, type EcosystemPartnerItem } from "@/config/system-config";
 import { Button, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { ambassadorPath } from "@/domains/ambassadeurs";
 import type { AmbassadorPublicCardDTO } from "@/services/api/contract/domains/ambassadors";
 import { ambassadorsApi } from "@/services/api/endpoints/ambassadors";
 
-/* ---------------- Navigation interne ---------------- */
+/* ---------------- Navigation interne (section en cours mise en avant) ---------------- */
 
-export const EcosystemNav: React.FC<{ items: { id: string; label: string }[] }> = ({ items }) => (
-  <nav aria-label="Sections de la page" className="no-scrollbar sticky top-[72px] z-20 -mx-4 overflow-x-auto border-b border-ink-100 bg-white/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:shadow-card">
-    <ul className="flex min-w-max gap-1.5">
-      {items.map((it) => (
-        <li key={it.id}>
-          <a href={`#${it.id}`} className="inline-flex h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold text-navy-900 transition-colors hover:bg-gold-50 hover:text-gold-700">
-            {it.label}
-          </a>
-        </li>
-      ))}
+export const EcosystemNav: React.FC<{ items: { id: string; label: string }[] }> = ({ items }) => {
+  const [active, setActive] = useState(items[0]?.id);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: "-140px 0px -55% 0px" }
+    );
+    items.forEach((it) => {
+      const el = document.getElementById(it.id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, [items]);
+  return (
+    <nav aria-label="Sections de la page" className="no-scrollbar sticky top-[72px] z-20 -mx-4 overflow-x-auto border-b border-ink-100 bg-white px-4 py-2.5 shadow-card sm:mx-0 sm:rounded-2xl sm:border">
+      <ul className="mx-auto flex w-max gap-1.5">
+        {items.map((it) => (
+          <li key={it.id}>
+            <a
+              href={`#${it.id}`}
+              aria-current={active === it.id ? "location" : undefined}
+              className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold transition-colors ${
+                active === it.id ? "bg-navy-900 text-on-strong" : "text-navy-900 hover:bg-gold-50 hover:text-gold-700"
+              }`}
+            >
+              {it.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+};
+
+/* ---------------- Chiffres du réseau (données réelles uniquement) ---------------- */
+
+export const EcosystemStats: React.FC = () => {
+  const config = useSystemConfig();
+  const [amb, setAmb] = useState<AmbassadorPublicCardDTO[]>([]);
+  useEffect(() => {
+    if (isModuleOn(config, "ambassadeurs")) void ambassadorsApi.directory().then((r) => r.ok && setAmb(r.data?.ambassadors || []));
+  }, [config]);
+  const partners = (config.ecosystem?.partners || []).filter((p) => p.active !== false && p.name?.trim()).length;
+  const cities = new Set(amb.map((a) => a.city).filter(Boolean)).size;
+  const stats = [
+    { value: partners, label: partners > 1 ? "partenaires officiels" : "partenaire officiel", icon: Handshake },
+    { value: amb.length, label: amb.length > 1 ? "ambassadeurs vérifiés" : "ambassadeur vérifié", icon: BadgeCheck },
+    { value: cities, label: cities > 1 ? "villes couvertes" : "ville couverte", icon: MapPin },
+    { value: 5, label: "façons de nous rejoindre", icon: Sparkles },
+  ].filter((x) => x.value > 0);
+  return (
+    <ul className="grid auto-cols-fr grid-flow-col gap-2 sm:gap-3">
+      {stats.map((x, i) => {
+        const Icon = x.icon;
+        return (
+          <RevealItem key={x.label} index={i} className="flex flex-col items-center gap-2 rounded-2xl bg-navy-900 px-2 py-4 text-center sm:flex-row sm:gap-3 sm:px-5 sm:text-left">
+            <Icon className="h-6 w-6 shrink-0 text-gold-500" aria-hidden="true" />
+            <span>
+              <span className="block font-display text-[24px] font-extrabold leading-none text-on-strong sm:text-[28px]">{x.value}</span>
+              <span className="mt-1 block text-[11.5px] font-medium leading-tight text-navy-100 sm:text-[12.5px]">{x.label}</span>
+            </span>
+          </RevealItem>
+        );
+      })}
     </ul>
-  </nav>
-);
+  );
+};
 
 /* ---------------- Nos partenaires ---------------- */
 
@@ -84,15 +142,35 @@ export const EcosystemPartners: React.FC<{ onBecomePartner: () => void }> = ({ o
           ))}
         </ul>
       ) : (
-        <Reveal className={`${cardClass} mt-8 flex flex-col items-center p-8 text-center`}>
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700">
-            <Handshake className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <p className="mt-3 text-[17px] font-bold text-navy-900">Notre réseau de partenaires se construit</p>
-          <p className="mt-1 max-w-lg text-[14px] text-ink-600">Entreprise, institution ou expert : rejoignez les premiers partenaires officiels de SEN AURA TECH.</p>
-          <Button className="mt-4" variant="secondary" onClick={onBecomePartner}>
-            Devenir partenaire
-          </Button>
+        <Reveal className="mt-8 overflow-hidden rounded-[24px] bg-navy-900 p-6 sm:p-8 lg:p-10">
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-3 py-1 text-[12.5px] font-bold text-navy-950">
+                <Sparkles className="h-4 w-4" aria-hidden="true" /> Places de partenaires fondateurs
+              </span>
+              <p className="mt-4 font-display text-[24px] font-extrabold leading-tight text-on-strong sm:text-[28px]">Devenez l'un de nos premiers partenaires officiels</p>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-navy-100">Entreprise, institution, école ou expert : votre logo apparaît ici dès la validation de votre partenariat.</p>
+              <Button className="mt-5" variant="secondary" icon={<Handshake className="h-4 w-4" />} onClick={onBecomePartner}>
+                Devenir partenaire
+              </Button>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              {[
+                { icon: Eye, title: "Visibilité", text: "Votre logo et votre lien sur cette page, vus par nos clients." },
+                { icon: QrCode, title: "Badge officiel", text: "Un badge avec QR code, vérifiable par vos propres clients." },
+                { icon: Banknote, title: "Commissions", text: "Rémunéré au résultat sur chaque projet apporté." },
+              ].map((b) => {
+                const Icon = b.icon;
+                return (
+                  <li key={b.title} className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+                    <Icon className="h-5 w-5 text-gold-500" aria-hidden="true" />
+                    <p className="mt-2 text-[15px] font-bold text-on-strong">{b.title}</p>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-navy-100">{b.text}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </Reveal>
       )}
     </section>

@@ -11,7 +11,7 @@ import { PartnersImpact } from "../components/PartnersImpact";
 import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
 import { PartnerVerification } from "../components/PartnerVerification";
-import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners } from "../components/EcosystemSections";
+import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners, EcosystemStats } from "../components/EcosystemSections";
 import { isModuleOn, useSystemConfig } from "@/config/system-config";
 
 interface PartnersEcosystemPageProps {
@@ -62,6 +62,8 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
             { id: "eco-impact", label: "Impact social" },
           ]}
         />
+
+        <EcosystemStats />
 
         <EcosystemPartners onBecomePartner={() => setDialog("register")} />
 

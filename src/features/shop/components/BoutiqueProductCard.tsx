@@ -1,8 +1,7 @@
 import React from "react";
-import { Package, PlayCircle, ShoppingCart, Zap } from "lucide-react";
+import { Package, PlayCircle, ShoppingCart } from "lucide-react";
 import type { ProductDTO } from "@/services/api/contract/types";
 import { Badge, Button, PriceDisplay } from "@/shared/ui";
-import { CatalogCard } from "@/shared/components/catalog";
 
 interface BoutiqueProductCardProps {
   prod: ProductDTO;
@@ -27,66 +26,53 @@ export const ProductThumb: React.FC<{ product: ProductDTO; className?: string }>
   );
 };
 
-/** Carte produit : visuel, marque, nom, prix, « Ajouter au panier » + commande express. */
-export const BoutiqueProductCard: React.FC<BoutiqueProductCardProps> = ({ prod, onQuickView, onExpressOrder, onAddToCart }) => {
+/**
+ * Carte produit façon boutique en ligne : image 4:3 sur fond blanc, nom sur deux lignes, prix en gras, bouton « Ajouter au panier ».
+ * Toute la carte ouvre le détail (où se trouve aussi la commande express).
+ */
+export const BoutiqueProductCard: React.FC<BoutiqueProductCardProps> = ({ prod, onQuickView, onAddToCart }) => {
   const outOfStock = Number(prod.stock) <= 0;
   const hasVideo = prod.mediaType === "video" || !!prod.videoUrl;
+  const lowStock = !outOfStock && Number(prod.stock) > 0 && Number(prod.stock) <= 3;
   return (
-    <CatalogCard
-      media={
-        <button
-          type="button"
-          onClick={() => onQuickView(prod)}
-          aria-label={`Voir le détail : ${prod.name}`}
-          className="relative block aspect-[4/3] w-full overflow-hidden bg-ink-50"
-        >
-          <ProductThumb product={prod} className="h-full w-full p-3 transition-transform duration-300 group-hover:scale-105 sm:p-5" />
-          <span className="absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3">
-            {prod.featured && <Badge tone="gold">Top vente</Badge>}
-            {outOfStock && <Badge tone="danger">Rupture</Badge>}
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-ink-100 transition-shadow duration-200 hover:shadow-raised">
+      <button type="button" onClick={() => onQuickView(prod)} aria-label={`Voir le détail : ${prod.name}`} className="relative block aspect-[4/3] w-full overflow-hidden bg-white">
+        <ProductThumb product={prod} className="h-full w-full p-3 transition-transform duration-300 group-hover:scale-105" />
+        <span className="absolute left-2 top-2 flex flex-wrap gap-1">
+          {prod.featured && <Badge tone="gold">Top vente</Badge>}
+          {outOfStock && <Badge tone="danger">Rupture</Badge>}
+        </span>
+        {hasVideo && (
+          <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-navy-900/85 text-on-strong" title="Vidéo disponible">
+            <PlayCircle className="h-4 w-4" aria-label="Vidéo disponible" />
           </span>
-          {hasVideo && (
-            <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-navy-900/85 text-on-strong" title="Vidéo disponible">
-              <PlayCircle className="h-4 w-4" aria-label="Vidéo disponible" />
-            </span>
-          )}
-        </button>
-      }
-      footer={
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="secondary"
-            size="sm"
-            fullWidth
-            className="min-w-0 px-3"
-            disabled={outOfStock}
-            icon={<ShoppingCart className="h-4 w-4 shrink-0" />}
-            onClick={() => onAddToCart(prod)}
-            aria-label={`Ajouter ${prod.name} au panier`}
-          >
-            <span className="sm:hidden">Ajouter</span>
-            <span className="hidden sm:inline">Ajouter au panier</span>
-          </Button>
-          <button
-            type="button"
-            onClick={() => onExpressOrder(prod)}
-            disabled={outOfStock}
-            title="Commande express"
-            aria-label={`Commande express : ${prod.name}`}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-navy-900 transition-colors hover:border-navy-900 hover:bg-ink-50 disabled:opacity-40"
-          >
-            <Zap className="h-4 w-4" />
+        )}
+      </button>
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-2">
+        <h3>
+          <button type="button" onClick={() => onQuickView(prod)} className="line-clamp-2 min-h-[2.6em] text-left text-[13.5px] leading-snug text-navy-900 hover:text-gold-700 sm:text-[14px]">
+            {prod.name}
           </button>
+        </h3>
+        <PriceDisplay amountFcfa={prod.priceFCFA} className="mt-1 block text-[16px] font-extrabold sm:text-[17px]" />
+        <p className={`mt-0.5 text-[12px] ${outOfStock ? "text-danger-500" : lowStock ? "font-semibold text-gold-700" : "text-ink-500"}`}>
+          {outOfStock ? "Indisponible" : lowStock ? `Plus que ${prod.stock} en stock` : prod.brand || "En stock"}
+        </p>
+        <div className="mt-auto pt-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth
+          disabled={outOfStock}
+          icon={<ShoppingCart className="h-4 w-4 shrink-0" />}
+          onClick={() => onAddToCart(prod)}
+          aria-label={`Ajouter ${prod.name} au panier`}
+        >
+          <span className="sm:hidden">Ajouter</span>
+          <span className="hidden sm:inline">Ajouter au panier</span>
+        </Button>
         </div>
-      }
-    >
-      <p className="truncate text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-500">{prod.brand || prod.category}</p>
-      <h3 className="mt-0.5">
-        <button type="button" onClick={() => onQuickView(prod)} className="line-clamp-2 text-left text-[14px] font-bold leading-snug text-navy-900 hover:underline sm:text-[15px]">
-          {prod.name}
-        </button>
-      </h3>
-      <PriceDisplay amountFcfa={prod.priceFCFA} className="mt-1.5 block text-[15px] sm:text-[17px]" />
-    </CatalogCard>
+      </div>
+    </article>
   );
 };

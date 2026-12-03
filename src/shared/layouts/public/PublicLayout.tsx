@@ -44,7 +44,8 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
         {children}
       </main>
 
-      <SiteFooter onNavigate={setActiveTab} onOpenQuoteModal={onOpenQuoteModal} />
+      {/* Boutique : pas de pied de page, comme une boutique en ligne (page claire, centrée sur les produits) */}
+      {activeTab !== "boutique" && <SiteFooter onNavigate={setActiveTab} onOpenQuoteModal={onOpenQuoteModal} />}
 
       <WhatsAppFab />
     </div>
