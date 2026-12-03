@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { LogIn, MapPin, MessageCircle, Package, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
+import { Check, LogIn, MapPin, MessageCircle, Package, ShieldCheck, ShoppingBag, Smartphone, Trash2 } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
@@ -11,6 +11,8 @@ import { useValidatedForm } from "@/shared/validation";
 import { checkoutSchema, guestCheckoutSchema } from "@/services/api/contract/domains/shop.schemas";
 import type { CheckoutPaymentMethod, CheckoutRequestDTO, CheckoutResponseDTO } from "@/services/api/contract/domains/shop.types";
 import { openPaymentOnWhatsApp, PAYMENT_LABELS, placeOrder } from "../services/order.service";
+
+const PAYMENT_METHODS: CheckoutPaymentMethod[] = ["wave", "orange_money"];
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -200,7 +202,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
                         type="button"
                         onClick={() => store.removeFromCart(item.product.id)}
                         aria-label={`Retirer ${item.product.name} du panier`}
-                        className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100 hover:text-danger-500"
+                        className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-danger-500 hover:bg-ink-100 hover:text-danger-500 lg:text-ink-500"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -273,15 +275,45 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
                 error={errors["customer.phone"]}
               />
               <div>
-                <p className="mb-2 text-[13px] font-semibold text-navy-900">Moyen de paiement</p>
-                <Chips<CheckoutPaymentMethod>
-                  items={[
-                    { id: "wave", label: PAYMENT_LABELS.wave },
-                    { id: "orange_money", label: PAYMENT_LABELS.orange_money },
-                  ]}
-                  value={paymentMethod}
-                  onChange={setPaymentMethod}
-                />
+                <p id="cart-payment" className="mb-2 text-[13px] font-semibold text-navy-900">Moyen de paiement</p>
+                {/* Mobile et tablette : grandes lignes à cocher (maquette « Paiement ») ; ordinateur : pastilles */}
+                <div role="radiogroup" aria-labelledby="cart-payment" className="grid gap-2 lg:hidden">
+                  {PAYMENT_METHODS.map((id) => {
+                    const selected = paymentMethod === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setPaymentMethod(id)}
+                        className={`flex h-14 items-center gap-3 rounded-xl border bg-white px-3.5 text-left text-[14.5px] font-semibold text-navy-900 transition-colors active:bg-ink-50 ${
+                          selected ? "border-navy-900 ring-1 ring-navy-900" : "border-ink-200"
+                        }`}
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-800" aria-hidden="true">
+                          <Smartphone className="h-[18px] w-[18px]" />
+                        </span>
+                        {PAYMENT_LABELS[id]}
+                        <span
+                          aria-hidden="true"
+                          className={`ml-auto flex h-6 w-6 items-center justify-center rounded-full border ${
+                            selected ? "border-navy-900 bg-navy-900 text-on-strong" : "border-ink-300 bg-white"
+                          }`}
+                        >
+                          {selected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="hidden lg:block">
+                  <Chips<CheckoutPaymentMethod>
+                    items={PAYMENT_METHODS.map((id) => ({ id, label: PAYMENT_LABELS[id] }))}
+                    value={paymentMethod}
+                    onChange={setPaymentMethod}
+                  />
+                </div>
               </div>
               <p className="flex items-start gap-2 text-[12.5px] text-ink-600">
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
