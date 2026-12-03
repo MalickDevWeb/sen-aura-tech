@@ -12,5 +12,6 @@ export * from "./session";
 export * from "./cart";
 export * from "./modules";
 export * from "./pages";
+export { confirmAction, alertInfo, askText, type ConfirmOptions, type TextOptions } from "./dialogs";
 /** Actions globales du site public (devise, devis, panier, connexion, navigation) */
 export { useSiteNav, type SiteNav } from "@/shared/state/SiteNavContext";

@@ -77,6 +77,21 @@ check(shell.getCart().count === 3, "quantité bornée au stock (règle Commerce)
 shell.cartActions.remove("p-test");
 check(shell.getCart().count === 0 && store.cart.length === 0, "retrait");
 
+/* ---------------- Fenêtres ---------------- */
+console.log("Fenêtres");
+const dlg = await jiti.import("@/shared/shell/dialogs.ts");
+const p1 = shell.confirmAction({ message: "Supprimer ?" });
+dlg.closeDialog(true);
+check((await p1) === true, "confirmation acceptée");
+const p2 = shell.askText({ title: "Motif", message: "…" });
+const p3 = shell.confirmAction({ message: "Autre" }); // remplace la saisie en cours
+check((await p2) === undefined, "fenêtre remplacée : la précédente est annulée");
+dlg.closeDialog(false);
+check((await p3) === false, "confirmation refusée");
+const p4 = shell.askText({ title: "Motif", message: "…" });
+dlg.closeDialog("Hors délai");
+check((await p4) === "Hors délai", "saisie transmise");
+
 /* ---------------- Registre des modules ---------------- */
 console.log("Registre des modules");
 const load = async () => () => null;
