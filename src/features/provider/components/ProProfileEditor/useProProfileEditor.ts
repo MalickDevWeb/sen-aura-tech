@@ -1,7 +1,7 @@
 /** État et actions du profil Pro : chargement, avatar, zones, enregistrement de la fiche Marketplace. */
 import type React from "react";
+import { getSession, sessionData } from "@/shared/shell";
 import { useCallback, useEffect, useState } from "react";
-import { store } from "@/shared/state/store";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
 import { providerApi } from "@/services/api/endpoints/provider";
 import { PRO_CATEGORIES, proProfileSchema, type ProProfileDTO } from "@/services/api/contract/domains/workspace";
@@ -17,7 +17,7 @@ const localPhone = (p?: string) =>
     .trim();
 
 export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) {
-  const user = store.currentUser;
+  const user = getSession().user;
 
   const [profile, setProfile] = useState<ProProfileDTO | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -73,9 +73,9 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
 
   /** Garde la fiche publique de la session (Marketplace) alignée sur la réponse du serveur. */
   const syncLocalProvider = (p: ProProfileDTO) => {
-    const idx = store.providers.findIndex((x: any) => x.id === p.id);
-    if (idx >= 0) store.providers[idx] = { ...store.providers[idx], ...p };
-    else if (p.id) store.providers.push(p);
+    const idx = sessionData.providers.findIndex((x: any) => x.id === p.id);
+    if (idx >= 0) sessionData.providers[idx] = { ...sessionData.providers[idx], ...p };
+    else if (p.id) sessionData.providers.push(p);
   };
 
   const uploadAvatar = async (file?: File) => {

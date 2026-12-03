@@ -1,10 +1,10 @@
 import type React from "react";
+import { getSession } from "@/shared/shell";
 import { useState } from "react";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
 import { communityApi } from "@/services/api/endpoints/community";
 import { cvSubmissionSchema } from "@/services/api/contract/domains/quotes";
 import { useValidatedForm, validate } from "@/shared/validation";
-import { store } from "@/shared/state/store";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
 import { SPECIALITIES, cvFileSchema, safeFileName } from "./constants";
 
@@ -26,7 +26,7 @@ export function useCvSubmission(onClose: () => void) {
   const [isSuccess, setIsSuccess] = useState(false);
   const handleClose = useStableHandler(onClose);
 
-  const loggedIn = Boolean(store.isLoggedIn && store.currentUser && store.currentUser.id !== "guest");
+  const loggedIn = Boolean(getSession().isLoggedIn && getSession().user && getSession().user.id !== "guest");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

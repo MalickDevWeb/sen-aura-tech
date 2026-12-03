@@ -6,8 +6,8 @@
  * Les listes sont aussi remontées au parent (compteurs du tableau de bord).
  */
 import React, { useState } from "react";
+import { getSession, sessionActions } from "@/shared/shell";
 import { Plus } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { Button, ConfirmDialog, Notice } from "@/shared/ui";
 import { FormateurCourseUploadForm } from "../FormateurCourseUploadForm";
@@ -84,8 +84,8 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
 
   return (
     <div className="w-full min-w-0 space-y-5">
-      {store.isProFreeTrialActive() && !store.currentUser.proApproved && (
-        <TrialNotice expiresAt={store.currentUser.trialExpiresAt} spaceLabel="Formateur" onSubscribe={subscribe} />
+      {sessionActions.isProFreeTrialActive() && !getSession().user.proApproved && (
+        <TrialNotice expiresAt={getSession().user.trialExpiresAt} spaceLabel="Formateur" onSubscribe={subscribe} />
       )}
 
       {error && (

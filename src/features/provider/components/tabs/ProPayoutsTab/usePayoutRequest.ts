@@ -1,6 +1,6 @@
 import type React from "react";
+import { getSession } from "@/shared/shell";
 import { useCallback, useState } from "react";
-import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
 import { proPayoutSchema, type ProPayoutDTO, type ProPayoutInput } from "@/services/api/contract/domains/workspace";
 import { useValidatedForm } from "@/shared/validation";
@@ -12,7 +12,7 @@ export function usePayoutRequest(balance: number, onRequestPayout: (input: ProPa
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PayoutMethod>("WAVE");
-  const [phone, setPhone] = useState(localPhone(store.currentUser.phone));
+  const [phone, setPhone] = useState(localPhone(getSession().user.phone));
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [receipt, setReceipt] = useState<ProPayoutDTO | null>(null);

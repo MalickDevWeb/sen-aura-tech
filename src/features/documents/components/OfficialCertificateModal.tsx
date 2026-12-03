@@ -4,9 +4,9 @@
  * Ouvrable depuis n'importe quel écran : `openCertificate(données)` (hôte monté une fois dans App).
  */
 import React, { useEffect, useRef, useState } from "react";
+import { getSession } from "@/shared/shell";
 import { Check, Download, ExternalLink, Link2, Printer } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
-import { store } from "@/shared/state/store";
 import { Button, Dialog, FitToWidth, buttonClass } from "@/shared/ui";
 import { FormNotice } from "@/shared/components/forms/FormBlocks";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
@@ -95,7 +95,7 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
         margin: 0,
       });
       // Archivage réservé aux sessions connectées ; il ne bloque jamais le téléchargement.
-      if (store.isLoggedIn && !preview) archivePdfInBackground(blob, "sen_aura_certificates", "certificate", id);
+      if (getSession().isLoggedIn && !preview) archivePdfInBackground(blob, "sen_aura_certificates", "certificate", id);
     } catch (err) {
       console.error("Erreur lors de la génération du PDF :", err);
       setError("Le PDF n'a pas pu être généré. Réessayez ou utilisez « Imprimer » puis « Enregistrer en PDF ».");

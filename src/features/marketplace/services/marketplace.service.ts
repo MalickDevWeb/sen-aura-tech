@@ -1,9 +1,8 @@
 import { marketplaceApi } from "@/services/api/endpoints/marketplace";
+import { emit, sessionData } from "@/shared/shell";
 import type { ProfessionalDTO } from "@/services/api/contract/types";
 import type { BookingRequestDTO, MarketplaceBookingDTO } from "@/services/api/contract/domains/shop.types";
 import type { FieldErrors } from "@/shared/validation";
-import { store } from "@/shared/state/store";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
 
 /**
  * L'API renvoie parfois `name` / `location` au lieu de `fullName` / `region`
@@ -57,8 +56,8 @@ export const marketplaceService = {
       };
     }
     const booking = res.data.booking;
-    store.bookings.unshift(booking as any);
-    eventBus.publish(EVENTS.PRO_BOOKED, booking);
+    sessionData.bookings.unshift(booking as any);
+    emit("PRO_BOOKED", booking);
     return { ok: true, booking };
   },
 };

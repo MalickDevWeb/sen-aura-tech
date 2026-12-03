@@ -3,7 +3,7 @@
  * via useClientData (aucun filtre local par nom ou téléphone : le serveur ne renvoie que les données du compte).
  */
 import { useMemo } from "react";
-import { store } from "@/shared/state/store";
+import { sessionActions } from "@/shared/shell";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { invoiceNumberForOrder } from "../utils/orderInvoice";
 import { reloadClientData, useClientData } from "./useClientData";
@@ -34,7 +34,7 @@ export const useClientDashboard = () => {
 
   /** Ambassadeur validé : bascule dans son espace. Sinon : page du programme (simulateur + candidature). */
   const handleSwitchToAmbassador = async () => {
-    const switched = await store.switchProfile("AMBASSADOR");
+    const switched = await sessionActions.switchProfile("AMBASSADOR");
     if (!switched) navigate("ambassadeur");
   };
 

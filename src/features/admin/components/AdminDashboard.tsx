@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { store } from "@/shared/state/store";
+import { viewAsActions } from "@/shared/shell";
 import {
   AdminOverviewTab,
   AdminQuotesTab,
@@ -28,7 +28,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
 
   // Retour d'une consultation « Voir comme » : même onglet, même position (y compris après un rechargement).
   useEffect(() => {
-    const back = store.takeAdminReturn();
+    const back = viewAsActions.takeAdminReturn();
     if (!back) return;
     if (back.tab && back.tab !== adminTab) setAdminTab(back.tab);
     const timer = setTimeout(() => window.scrollTo({ top: back.scrollY }), 600);

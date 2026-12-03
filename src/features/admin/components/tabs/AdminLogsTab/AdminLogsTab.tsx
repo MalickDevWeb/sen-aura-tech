@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
+import { sessionData } from "@/shared/shell";
 import { FileText } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
 import { Card, CardHeader, DataTable } from "@/shared/ui";
 import { useApiHealth, useAuditLog } from "../../../hooks/useAdminData";
@@ -49,7 +49,7 @@ export const AdminLogsTab: React.FC<AdminDashboardProps> = ({
         title: `Compte créé : ${u.name || "utilisateur"}`,
         detail: u.role || "",
       })),
-      ...store.bookings.map((b) => ({
+      ...sessionData.bookings.map((b) => ({
         id: `b-${b.id}`,
         at: toTime(b.createdAt),
         type: "booking" as const,

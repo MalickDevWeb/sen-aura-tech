@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
+import { getSession } from "@/shared/shell";
 import { Briefcase, Wrench, Wallet, Headphones, ShieldCheck, ArrowRight, Inbox } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { whatsappLink } from "@/services/notifications";
 import {
@@ -43,7 +43,7 @@ export const ProOverviewTab: React.FC<ProOverviewTabProps> = ({
   walletBalanceFCFA,
   setProTab,
 }) => {
-  const user = store.currentUser;
+  const user = getSession().user;
   const certified = !!user.proApproved;
   const subscription = user.profiles?.PROFESSIONAL?.subscription;
   const supportLink = whatsappLink(

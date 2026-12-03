@@ -1,6 +1,6 @@
 import { ambassadorsApi } from "@/services/api/endpoints/ambassadors";
+import { sessionActions } from "@/shared/shell";
 import { ambassadorPath } from "@/domains/ambassadeurs";
-import { store } from "@/shared/state/store";
 import { setPartnerSpace } from "@/shared/state/partner-space";
 import type { UserRole } from "@/services/api/contracts";
 import type { PartnerSection } from "@/features/partners";
@@ -91,7 +91,7 @@ export const createSelectHandler =
         return;
       case "action:ambassador":
         // Pas encore ambassadeur : présentation du programme (candidature) au lieu d'un clic sans effet
-        void store.switchRole("AMBASSADOR").then((ok) => {
+        void sessionActions.switchRole("AMBASSADOR").then((ok) => {
           if (!ok) onNavigate?.("ambassadeur");
         });
         return;
@@ -106,13 +106,13 @@ export const createSelectHandler =
       case "action:partner":
         setPartnerTab("overview");
         if (role === "CLIENT") setPartnerSpace(true);
-        else void store.switchRole("CLIENT").then((ok) => ok && setPartnerSpace(true));
+        else void sessionActions.switchRole("CLIENT").then((ok) => ok && setPartnerSpace(true));
         return;
       case "action:leave_partner":
         setPartnerSpace(false);
         return;
       case "action:leave_ambassador":
-        store.switchRole("CLIENT");
+        sessionActions.switchRole("CLIENT");
         onNavigate?.("home");
         return;
       default:

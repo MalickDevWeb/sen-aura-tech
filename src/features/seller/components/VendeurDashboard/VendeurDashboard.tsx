@@ -4,7 +4,7 @@
  * Données réelles : useVendorSpace (/api/vendor/products, /api/vendor/orders).
  */
 import React, { useMemo, useState } from "react";
-import { store } from "@/shared/state/store";
+import { getSession, sessionActions } from "@/shared/shell";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { ConfirmDialog, Notice } from "@/shared/ui";
 import { VendorProductUploadForm } from "../VendorProductUploadForm";
@@ -100,8 +100,8 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({
 
   return (
     <div className="w-full min-w-0 space-y-5">
-      {store.isProFreeTrialActive() && !store.currentUser.proApproved && (
-        <TrialNotice expiresAt={store.currentUser.trialExpiresAt} spaceLabel="Boutique" onSubscribe={subscribe} />
+      {sessionActions.isProFreeTrialActive() && !getSession().user.proApproved && (
+        <TrialNotice expiresAt={getSession().user.trialExpiresAt} spaceLabel="Boutique" onSubscribe={subscribe} />
       )}
 
       {(v.loadError || actionError) && (

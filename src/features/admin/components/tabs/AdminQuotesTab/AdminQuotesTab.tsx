@@ -1,6 +1,6 @@
 import React, { useState } from "react";
+import { quoteActions, sessionData } from "@/shared/shell";
 import { Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
-import { store } from "@/shared/state/store";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { quoteSubmitSchema } from "@/services/api/contract/domains/quotes";
@@ -37,9 +37,9 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
       message: `Décision du client ${q.userName} pour le devis ${q.id}.`,
       confirmLabel: decision === "ACCEPTE" ? "Marquer accepté" : "Marquer refusé",
       onConfirm: async () => {
-        const res = await store.recordClientQuoteDecision(q.id, decision);
+        const res = await quoteActions.recordClientDecision(q.id, decision);
         if (!res.ok) return notify("error", `Devis ${q.id} : ${res.error}`);
-        const saved = store.quotes.find((item) => item.id === q.id);
+        const saved = sessionData.quotes.find((item) => item.id === q.id);
         const status = decision === "ACCEPTE" ? "VALIDE" : "REFUSE";
         setAdminQuotes(
           adminQuotes.map((item) =>
@@ -121,7 +121,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
                   message: `La demande ${q.id} (${q.serviceTitle}) sera définitivement supprimée.`,
                   danger: true,
                   onConfirm: async () => {
-                    const res = await store.deleteQuote(q.id);
+                    const res = await quoteActions.remove(q.id);
                     if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
                     setAdminQuotes(adminQuotes.filter((item) => item.id !== q.id));
                     notify("success", `Devis ${q.id} supprimé.`);

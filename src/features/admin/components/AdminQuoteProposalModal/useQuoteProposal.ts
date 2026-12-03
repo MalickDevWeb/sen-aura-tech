@@ -1,8 +1,8 @@
 /** Proposition commerciale (admin) : état du formulaire, lignes, publication et aperçu PDF. */
 import { useEffect, useRef, useState } from "react";
+import { quoteActions } from "@/shared/shell";
 import type { QuoteRequestDTO, QuoteItemDTO } from "@/services/api/contracts";
 import { openQuoteDocument } from "@/features/documents";
-import { store } from "@/shared/state/store";
 import { quoteProposalSchema } from "@/services/api/contract/domains/quotes";
 import { useValidatedForm } from "@/shared/validation";
 import { DEFAULT_EXPERT } from "./constants";
@@ -80,7 +80,7 @@ export function useQuoteProposal({ isOpen, onClose, quote, adminPros, onPublish 
         try {
           // Données nettoyées par le schéma (lignes complètes : la description y est obligatoire).
           const clean = data as typeof proposal;
-          const res = await store.publishQuoteProposal(quote.id, clean);
+          const res = await quoteActions.publishProposal(quote.id, clean);
           if (!res.ok) {
             if (res.fieldErrors) form.setServerErrors(res.fieldErrors);
             setError(res.error || "Proposition non publiée.");

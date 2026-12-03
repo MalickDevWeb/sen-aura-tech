@@ -1,6 +1,6 @@
 import type React from "react";
+import { getSession, quoteDraft } from "@/shared/shell";
 import { useEffect, useState } from "react";
-import { store } from "@/shared/state/store";
 import type { PoleType } from "@/services/api/contract/types";
 import { quoteContactSchema, quoteDetailsSchema, quoteProjectSchema } from "@/services/api/contract/domains/quotes";
 import { validate, type FieldErrors } from "@/shared/validation";
@@ -53,8 +53,8 @@ export function useQuoteForm({
   // Ouverture : reprise du brouillon éventuel, sinon valeurs reçues ; coordonnées du compte.
   useEffect(() => {
     if (!isOpen) return;
-    const user = store.currentUser;
-    const draft = store.getQuoteDraft();
+    const user = getSession().user;
+    const draft = quoteDraft.get();
     const hasDraft = Boolean(draft && draft.serviceTitle);
     setPole((hasDraft && draft?.pole) || defaultPole);
     setServiceTitle((hasDraft && draft?.serviceTitle) || defaultServiceTitle);
@@ -128,7 +128,7 @@ export function useQuoteForm({
 
     // Visiteur : on garde la saisie (validée), la connexion finalisera l'envoi.
     if (!isAuthenticated()) {
-      store.saveQuoteDraft({ ...data, projectType: data.projectType } as Parameters<typeof store.saveQuoteDraft>[0]);
+      quoteDraft.save({ ...data, projectType: data.projectType } as Parameters<typeof quoteDraft.save>[0]);
       handleClose();
       onOpenAuthModal?.();
       return;

@@ -3,8 +3,8 @@
  * Le menu est rendu par le DashboardLayout partagé (config/menus.ts).
  */
 import React, { useEffect, useMemo, useState } from "react";
+import { getSession } from "@/shared/shell";
 import { Sparkles } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { Button, Card, Notice } from "@/shared/ui";
 import { useProDashboard } from "../hooks/useProDashboard";
 import { ProHeaderBanner } from "./tabs/ProHeaderBanner";
@@ -44,7 +44,7 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
   useEffect(() => {
     onAvailableCountChange?.(availableCount);
   }, [availableCount, onAvailableCountChange]);
-  const user = store.currentUser;
+  const user = getSession().user;
   const [portfolioView, setPortfolioView] = useState<{ mode: "list" | "form"; item?: any; notice?: string }>({
     mode: "list",
   });

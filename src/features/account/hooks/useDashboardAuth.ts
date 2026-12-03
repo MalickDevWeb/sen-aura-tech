@@ -1,28 +1,27 @@
 import { useState, useEffect } from "react";
+import { getSession, on } from "@/shared/shell";
 import { UserRole, ProfileType } from "@/services/api/contracts";
-import { store } from "@/shared/state/store";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
 
 export const useDashboardAuth = () => {
-  const [role, setRole] = useState<UserRole>(store.currentUser?.role || "CLIENT");
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(store.isLoggedIn);
+  const [role, setRole] = useState<UserRole>(getSession().user?.role || "CLIENT");
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(getSession().isLoggedIn);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [isActivationModalOpen, setIsActivationModalOpen] = useState(false);
   const [activationInitialProfile, setActivationInitialProfile] = useState<ProfileType | undefined>(undefined);
 
   useEffect(() => {
-    setIsLoggedIn(store.isLoggedIn);
-    setRole(store.currentUser?.role || "CLIENT");
+    setIsLoggedIn(getSession().isLoggedIn);
+    setRole(getSession().user?.role || "CLIENT");
 
-    const unsubRole = eventBus.subscribe(EVENTS.ROLE_CHANGED, (newRole) => {
-      setIsLoggedIn(store.isLoggedIn);
+    const unsubRole = on("ROLE_CHANGED", (newRole) => {
+      setIsLoggedIn(getSession().isLoggedIn);
       setRole(newRole as UserRole);
     });
-    const unsubProfile = eventBus.subscribe("PROFILE_SWITCHED", (newProfile) => {
-      setIsLoggedIn(store.isLoggedIn);
+    const unsubProfile = on("PROFILE_SWITCHED", (newProfile) => {
+      setIsLoggedIn(getSession().isLoggedIn);
       setRole(newProfile as UserRole);
     });
-    const unsubToggle = eventBus.subscribe("TOGGLE_DASHBOARD_SIDEBAR", () => {
+    const unsubToggle = on("TOGGLE_DASHBOARD_SIDEBAR", () => {
       setMobileDrawerOpen((prev) => !prev);
     });
     return () => {

@@ -1,7 +1,6 @@
 import type React from "react";
+import { getSession, on } from "@/shared/shell";
 import { useEffect, useRef, useState } from "react";
-import { store } from "@/shared/state/store";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { useValidatedForm } from "@/shared/validation";
 import { bookingSchema } from "@/services/api/contract/domains/shop.schemas";
 import type { BookingRequestDTO } from "@/services/api/contract/domains/shop.types";
@@ -14,16 +13,16 @@ type BookingState = ReturnType<typeof useMarketplace>["booking"];
 export function useBookingForm(booking: BookingState, openAuth: () => void) {
   const [submitting, setSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
-  const [loggedIn, setLoggedIn] = useState(store.isLoggedIn);
+  const [loggedIn, setLoggedIn] = useState(getSession().isLoggedIn);
   const { errors, submit, clearError, setServerErrors } = useValidatedForm(bookingSchema);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    const sync = () => setLoggedIn(store.isLoggedIn);
+    const sync = () => setLoggedIn(getSession().isLoggedIn);
     // Connexion / restauration de session (USER_LOGGED_IN), changement de profil (ROLE_CHANGED), déconnexion.
-    const u1 = eventBus.subscribe(EVENTS.ROLE_CHANGED, sync);
-    const u2 = eventBus.subscribe(EVENTS.USER_LOGGED_OUT, sync);
-    const u3 = eventBus.subscribe(EVENTS.USER_LOGGED_IN, sync);
+    const u1 = on("ROLE_CHANGED", sync);
+    const u2 = on("USER_LOGGED_OUT", sync);
+    const u3 = on("USER_LOGGED_IN", sync);
     sync();
     return () => {
       u3();
@@ -42,7 +41,7 @@ export function useBookingForm(booking: BookingState, openAuth: () => void) {
     e.preventDefault();
     const pro = booking.activePro;
     if (!pro || submitting) return;
-    if (!store.isLoggedIn) {
+    if (!getSession().isLoggedIn) {
       openAuth();
       return;
     }

@@ -4,10 +4,10 @@
  * ou sur le compte réel choisi. L'admin vérifie ainsi chaque écran avec de vraies données.
  */
 import React, { useState } from "react";
+import { viewAsActions } from "@/shared/shell";
 import { Briefcase, Eye, GraduationCap, Handshake, LayoutGrid, Megaphone, RefreshCw, Store, User } from "lucide-react";
 import type { SpaceEntryDTO, SpaceType } from "@/services/api/contract/domains/admin";
 import { Badge, Button, Card, EmptyState, useNotice } from "@/shared/ui";
-import { store } from "@/shared/state/store";
 import { useAdminSpaces } from "../../hooks/useAdminData";
 import type { AdminDashboardProps } from "../../types";
 
@@ -100,7 +100,7 @@ export const AdminSpacesTab: React.FC<AdminDashboardProps> = () => {
 
   const open = async (userId: string, name: string) => {
     setOpening(userId);
-    const res = await store.startViewAs(userId, { tab: "spaces" });
+    const res = await viewAsActions.start(userId, { tab: "spaces" });
     setOpening(null);
     if (!res.ok) notify("error", `Impossible d'ouvrir l'espace de ${name} : ${res.error}`);
     else window.scrollTo({ top: 0 });

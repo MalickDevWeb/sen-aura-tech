@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { sessionData } from "@/shared/shell";
 import { ArrowRight, Award, Briefcase, GraduationCap, Rocket } from "lucide-react";
 import { Button, Container, CtaBand, PageHero, Tabs } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { store } from "@/shared/state/store";
 import { useAcademyCourses } from "../hooks/useAcademyCourses";
 import { useMyEnrollments } from "../hooks/useMyEnrollments";
 import { AcademyCourse, normalizeCourse } from "../components/courseUtils";
@@ -41,7 +41,7 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
     if (new URLSearchParams(window.location.search).get("certificat")) setTab("certifications");
   }, []);
   const [activeCourse, setActiveCourse] = useState<AcademyCourse | null>(null);
-  const [enrolledIds, setEnrolledIds] = useState<string[]>(() => [...store.enrolledCourseIds]);
+  const [enrolledIds, setEnrolledIds] = useState<string[]>(() => [...sessionData.enrolledCourseIds]);
   // Inscriptions enregistrées côté serveur (session restaurée après rechargement comprise)
   const { enrollments } = useMyEnrollments();
   useEffect(() => {

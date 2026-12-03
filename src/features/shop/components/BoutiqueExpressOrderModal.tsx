@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
+import { getSession } from "@/shared/shell";
 import { MessageCircle } from "lucide-react";
 import type { ProductDTO } from "@/services/api/contract/types";
 import type { CheckoutRequestDTO, CheckoutResponseDTO } from "@/services/api/contract/domains/shop.types";
 import { checkoutSchema, guestCheckoutSchema } from "@/services/api/contract/domains/shop.schemas";
 import { useValidatedForm } from "@/shared/validation";
-import { store } from "@/shared/state/store";
 import { Button, Dialog, Input, Notice, PhoneInput, PriceDisplay, Select } from "@/shared/ui";
 import { DELIVERY_CITIES } from "../constants/categories";
 import { PAYMENT_LABELS, placeOrder } from "../services/order.service";
@@ -30,7 +30,7 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
   onClose,
   onOrdered,
 }) => {
-  const loggedIn = store.isLoggedIn;
+  const loggedIn = getSession().isLoggedIn;
   const { errors, submit, clearError, setServerErrors } = useValidatedForm(
     loggedIn ? checkoutSchema : guestCheckoutSchema,
   );
@@ -47,9 +47,9 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
     if (!product) return;
     setFormError(null);
     setServerErrors(null);
-    if (store.isLoggedIn) {
-      setFullName((v) => v || store.currentUser.fullName || "");
-      setPhone((v) => v || nationalPhone(store.currentUser.phone));
+    if (getSession().isLoggedIn) {
+      setFullName((v) => v || getSession().user.fullName || "");
+      setPhone((v) => v || nationalPhone(getSession().user.phone));
     }
   }, [product, setServerErrors]);
 

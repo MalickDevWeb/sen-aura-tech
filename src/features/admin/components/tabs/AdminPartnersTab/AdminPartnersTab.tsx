@@ -4,11 +4,11 @@
  * (« Voir comme », lecture seule) quand la fiche est reliée à un compte.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { viewAsActions } from "@/shared/shell";
 import { CheckCircle2, Eye, Handshake, PauseCircle, RefreshCw, XCircle } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import { partnerStatusSchema, type PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
-import { store } from "@/shared/state/store";
 import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import type { AdminDashboardProps } from "../../../types";
@@ -47,7 +47,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
 
   const viewSpace = async (p: PartnerDTO) => {
     if (!p.userId) return;
-    const res = await store.startViewAs(p.userId, { tab: "partners" });
+    const res = await viewAsActions.start(p.userId, { tab: "partners" });
     if (!res.ok) notify("error", `Impossible d'ouvrir l'espace de ${p.contactName} : ${res.error}`);
     else window.scrollTo({ top: 0 });
   };

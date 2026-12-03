@@ -1,7 +1,7 @@
 import React from "react";
+import { getSession } from "@/shared/shell";
 import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import { useClientDashboard } from "../hooks/useClientDashboard";
-import { store } from "@/shared/state/store";
 import { UserSecurityTab } from "@/features/auth";
 import { ClientReviewsTab, PendingReviewsCard } from "@/features/reviews";
 import { useMyEnrollments } from "@/features/academy";
@@ -101,7 +101,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
       {clientTab === "reviews" && <ClientReviewsTab />}
 
       {clientTab === "security" && (
-        <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />
+        <UserSecurityTab user={{ fullName: getSession().user.fullName, phone: getSession().user.phone }} />
       )}
     </div>
   );

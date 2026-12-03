@@ -1,7 +1,7 @@
 import type React from "react";
+import { sessionActions } from "@/shared/shell";
 import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { store } from "@/shared/state/store";
 import type { UserRole } from "@/services/api/contracts";
 import { SecurityPinService } from "../../services/securityPinService";
 import { sanitizeSenegalPhoneInput, detectSenegalCarrier } from "@/shared/utils/phoneValidator";
@@ -150,7 +150,7 @@ export function useAuthRegisterForm({
       }
 
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-      store.loginWithPhone(
+      sessionActions.loginWithPhone(
         phone,
         cleanName,
         selectedRole,

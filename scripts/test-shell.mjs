@@ -58,7 +58,7 @@ check(hits === 2, "onAny : plusieurs événements, un seul désabonnement");
 /* ---------------- Session ---------------- */
 console.log("Session");
 const s0 = shell.getSession();
-check(s0.isLoggedIn === false && shell.getSession() === s0, "déconnecté ; lecture stable sans changement");
+check(s0.isLoggedIn === false && shell.getSession().user === s0.user, "déconnecté ; lecture cohérente");
 await shell.sessionActions.loginWithPhone("771000003", "Awa Test", "CLIENT", "Dakar", "");
 const s1 = shell.getSession();
 check(s1 !== s0 && s1.isLoggedIn && !!s1.user.id, "connexion : nouvelle session, même sans composant abonné");

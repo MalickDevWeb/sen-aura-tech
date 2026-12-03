@@ -1,11 +1,11 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import { getSession } from "@/shared/shell";
 import { AlertTriangle, Wallet } from "lucide-react";
 import { Button, Dialog, Input, Select, PriceDisplay } from "@/shared/ui";
 import { ambassadorsApi } from "@/services/api/endpoints/ambassadors";
 import { MIN_PAYOUT_FCFA, payoutRequestSchema } from "@/services/api/contract/domains/ambassadors.schemas";
 import { useValidatedForm } from "@/shared/validation";
 import { PAYOUT_METHODS } from "../../../constants/program";
-import { store } from "@/shared/state/store";
 
 interface AmbassadorWithdrawModalProps {
   open: boolean;
@@ -26,7 +26,7 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
 }) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
-  const initialPhone = store.currentUser.phone && store.currentUser.phone !== "+221" ? store.currentUser.phone : "";
+  const initialPhone = getSession().user.phone && getSession().user.phone !== "+221" ? getSession().user.phone : "";
   const [method, setMethod] = useState("WAVE");
   const [account, setAccount] = useState(initialPhone);
   const [amount, setAmount] = useState(String(availableFCFA || ""));

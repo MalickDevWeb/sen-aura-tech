@@ -1,6 +1,6 @@
 /** Facture officielle : formes des données, vendeur et client par défaut, libellés, style d impression. */
-import { store } from "@/shared/state/store";
 import { type SystemConfig } from "@/config/system-config";
+import { getSession } from "@/shared/shell";
 import { DocumentContextType } from "@/services/documents/invoiceContext";
 
 export interface InvoiceItem {
@@ -97,7 +97,7 @@ export const PRINT_CSS = `@media print {
 }`;
 
 export function userClientInfo(): InvoiceData["clientInfo"] {
-  const u = store.currentUser;
+  const u = getSession().user;
   return {
     name: u?.fullName || "Client",
     phone: u?.phone || "",

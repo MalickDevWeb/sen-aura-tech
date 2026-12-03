@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { store } from "@/shared/state/store";
+import { sessionData } from "@/shared/shell";
 import type { CourseDTO } from "@/services/api/contract/types";
 import { catalogApi } from "@/services/api/endpoints/catalog";
 
@@ -8,7 +8,7 @@ import { catalogApi } from "@/services/api/endpoints/catalog";
  * Chargement direct au montage : une formation publiée par un formateur apparaît dès l'ouverture de la page.
  */
 export const useAcademyCourses = () => {
-  const [courses, setCourses] = useState<CourseDTO[]>(() => store.courses || []);
+  const [courses, setCourses] = useState<CourseDTO[]>(() => sessionData.courses || []);
   const [settled, setSettled] = useState(false);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export const useAcademyCourses = () => {
     catalogApi.listCourses().then((r) => {
       if (!active) return;
       if (r.ok && Array.isArray(r.data?.courses)) setCourses(r.data!.courses);
-      else if (store.courses?.length) setCourses(store.courses); // repli sur le catalogue déjà chargé
+      else if (sessionData.courses?.length) setCourses(sessionData.courses); // repli sur le catalogue déjà chargé
       setSettled(true);
     });
     return () => {

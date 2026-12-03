@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { store } from "@/shared/state/store";
+import { getSession, sessionActions } from "@/shared/shell";
 import { AmbassadorDashboardPage } from "@/features/ambassadors";
 import { ProStatusBanner } from "../../components/ProStatusBanner";
 import { ProfileSwitcher } from "../../components/ProfileSwitcher";
@@ -52,7 +52,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const shell = usePrivateShell();
   const { proBannerState, isRoleActive, setProRoleActivations } = useDashboardProAccess(role);
   const tabs = useDashboardTabs(role);
-  const isPartner = usePartnerAccess(store.currentUser.id, isLoggedIn);
+  const isPartner = usePartnerAccess(getSession().user.id, isLoggedIn);
   // Espace Partenaire : choisi dans le sélecteur d'espace (compte Client relié à une fiche partenaire)
   const partnerSpaceOn = usePartnerSpace();
   const inPartnerSpace = role === "CLIENT" && isPartner && partnerSpaceOn;
@@ -84,7 +84,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const handleLogout = () => {
     setPartnerSpace(false);
-    store.logout();
+    sessionActions.logout();
     goToPublic();
   };
   const handleSelect = createSelectHandler({
@@ -103,8 +103,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   return (
     <DashboardLayout
       user={{
-        name: store.currentUser.fullName || "Utilisateur",
-        avatarUrl: store.currentUser.avatar,
+        name: getSession().user.fullName || "Utilisateur",
+        avatarUrl: getSession().user.avatar,
         roleLabel: menu.roleLabel,
       }}
       spaceLabel={menu.spaceLabel}

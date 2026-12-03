@@ -8,13 +8,12 @@
  * inscription, ticket) signalée par le bus d'événements.
  */
 import { useEffect, useSyncExternalStore } from "react";
+import { getSession, on, onAny } from "@/shared/shell";
 import type { BookingDTO, QuoteRequestDTO } from "@/services/api/contract/types";
 import type { ClientOrderDTO, ClientTicketDTO } from "@/services/api/contract/domains/workspace";
 import { clientApi } from "@/services/api/endpoints/client";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { ticketsApi } from "@/services/api/endpoints/tickets";
-import { store } from "@/shared/state/store";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
 
 export interface ClientDataState {
   /** Utilisateur auquel appartiennent ces données (null = rien de chargé). */
@@ -59,7 +58,7 @@ const getServerSnapshot = () => EMPTY;
 
 /** Recharge toutes les listes du client connecté. */
 export function reloadClientData(): Promise<void> {
-  const userId = store.isLoggedIn ? store.currentUser?.id : null;
+  const userId = getSession().isLoggedIn ? getSession().user?.id : null;
   if (!userId || userId === "guest") {
     if (state.userId) setState(EMPTY);
     return Promise.resolve();
@@ -76,7 +75,7 @@ export function reloadClientData(): Promise<void> {
       ticketsApi.list(), // client : ses tickets uniquement (domaine support)
     ]);
     // L'utilisateur a pu changer pendant le chargement (déconnexion, autre compte).
-    if ((store.isLoggedIn ? store.currentUser?.id : null) !== userId) return;
+    if ((getSession().isLoggedIn ? getSession().user?.id : null) !== userId) return;
     const failed = [quotes, orders, bookings, tickets].filter((r) => !r.ok);
     const next: Partial<ClientDataState> = {
       loaded: true,
@@ -113,27 +112,21 @@ function bindBus() {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => void reloadClientData(), 900);
   };
-  [
-    EVENTS.QUOTE_CREATED,
-    EVENTS.ORDER_COMPLETED,
-    EVENTS.PRO_BOOKED,
-    EVENTS.COURSE_ENROLLED,
-    EVENTS.TICKET_CREATED,
-  ].forEach((e) => eventBus.subscribe(e, later));
-  eventBus.subscribe(EVENTS.USER_LOGGED_OUT, () => setState(EMPTY));
+  onAny(["QUOTE_CREATED", "ORDER_COMPLETED", "PRO_BOOKED", "COURSE_ENROLLED", "TICKET_CREATED"], later);
+  on("USER_LOGGED_OUT", () => setState(EMPTY));
   // Connexion / restauration de session : les données d'un compte précédent ne sont jamais réutilisées.
-  eventBus.subscribe(EVENTS.USER_LOGGED_IN, () => {
+  on("USER_LOGGED_IN", () => {
     setState(EMPTY);
-    if (store.currentUser?.role === "CLIENT") void reloadClientData();
+    if (getSession().user?.role === "CLIENT") void reloadClientData();
   });
 }
 
 /** Données du client connecté (chargées au premier usage et à chaque changement de compte). */
 export function useClientData(): ClientDataState {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const userId = store.isLoggedIn ? store.currentUser?.id : null;
+  const userId = getSession().isLoggedIn ? getSession().user?.id : null;
   // Chargé seulement dans l'espace client (le tableau de bord appelle ce hook quel que soit le rôle).
-  const isClientSpace = store.currentUser?.role === "CLIENT";
+  const isClientSpace = getSession().user?.role === "CLIENT";
 
   useEffect(() => {
     bindBus();

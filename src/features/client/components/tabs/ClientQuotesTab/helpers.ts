@@ -1,5 +1,5 @@
-import { store } from "@/shared/state/store";
 import { openQuoteDocument } from "@/features/documents";
+import { getSession } from "@/shared/shell";
 
 /** Une proposition chiffrée a été publiée par SEN AURA TECH. */
 export const hasProposal = (q: any) => ["PROPOSITION_ENVOYEE", "VALIDE", "Validé"].includes(q.status);
@@ -16,9 +16,9 @@ export const downloadPdf = (q: any) =>
     description: q.description,
     region: q.region || "",
     budgetFCFA: q.proposalAmountFCFA || q.budgetFCFA || 0,
-    userName: q.userName || store.currentUser.fullName,
-    userPhone: q.userPhone || store.currentUser.phone,
-    userEmail: q.userEmail || store.currentUser.email,
+    userName: q.userName || getSession().user.fullName,
+    userPhone: q.userPhone || getSession().user.phone,
+    userEmail: q.userEmail || getSession().user.email,
     status: q.status,
     createdAt: q.publishedAt || q.createdAt,
     validUntil: q.validUntil,

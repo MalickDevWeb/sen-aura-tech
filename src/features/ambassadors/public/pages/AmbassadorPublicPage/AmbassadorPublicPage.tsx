@@ -1,8 +1,8 @@
 import React, { useState } from "react";
+import { getSession, sessionActions } from "@/shared/shell";
 import { ArrowRight, Handshake } from "lucide-react";
 import { Button, Container, CtaBand, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { store } from "@/shared/state/store";
 import { AmbassadorApplicationModal } from "../../../application/AmbassadorApplicationModal";
 import { AmbassadorVerification } from "../../components/AmbassadorVerification";
 import { HIGHLIGHTS, STEPS } from "./content";
@@ -22,7 +22,7 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
   const open = () => setIsModalOpen(true);
 
   const goToSpace = () => {
-    store.switchRole("AMBASSADOR");
+    sessionActions.switchRole("AMBASSADOR");
     onNavigateToDashboard?.();
   };
 
@@ -44,7 +44,7 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
           <Button variant="secondary" size="lg" onClick={open} iconRight={<ArrowRight className="h-4 w-4" />}>
             Devenir ambassadeur
           </Button>
-          {store.isLoggedIn && (
+          {getSession().isLoggedIn && (
             <button type="button" onClick={goToSpace} className={buttonClass("outline", "lg")}>
               Mon espace ambassadeur
             </button>

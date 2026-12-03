@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
+import { sessionActions } from "@/shared/shell";
 import { Lock, Smartphone } from "lucide-react";
 import confetti from "canvas-confetti";
-import { store } from "@/shared/state/store";
 import { SecurityPinService } from "../services/securityPinService";
 import { sanitizeSenegalPhoneInput, formatSenegalPhone, detectSenegalCarrier } from "@/shared/utils/phoneValidator";
 import { authLoginSchema, validateWithZod } from "@/shared/utils/validationSchemas";
@@ -101,7 +101,7 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({
 
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
 
-      store.loginWithPhone(
+      sessionActions.loginWithPhone(
         phone,
         cleanName,
         finalRole,

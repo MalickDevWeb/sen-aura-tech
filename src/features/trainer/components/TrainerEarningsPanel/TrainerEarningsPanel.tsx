@@ -3,12 +3,12 @@
  * formateur) et demande de versement POST /api/trainer/payouts/request (statut EN_ATTENTE jusqu'au traitement admin).
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { getSession } from "@/shared/shell";
 import { Send, Wallet } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import { Button, Card, CardHeader, DataTable, Input, Notice, PhoneInput, Select } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { useValidatedForm } from "@/shared/validation";
-import { store } from "@/shared/state/store";
 import { PAYOUT_METHODS, payoutRequestSchema } from "@/services/api/contract/domains/academy.schemas";
 import { trainerApi, type TrainerEarningsDTO, type TrainerPayoutDTO } from "@/services/api/endpoints/trainer";
 import { METHOD_LABEL, buildPayoutColumns } from "./payoutColumns";
@@ -25,7 +25,7 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
   const [loadError, setLoadError] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<TrainerPayoutDTO["method"]>("WAVE");
-  const [phone, setPhone] = useState(nationalPhone(store.currentUser.phone));
+  const [phone, setPhone] = useState(nationalPhone(getSession().user.phone));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);

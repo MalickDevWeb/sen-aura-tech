@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { store } from "@/shared/state/store";
-import { EVENTS, eventBus } from "@/shared/state/event-bus";
+import { getSession, on, sessionActions, sessionData } from "@/shared/shell";
 import { getAuthToken } from "@/services/api/transport/token";
 import { academyApi, type MyEnrollmentDTO } from "@/services/api/endpoints/academy";
 
-const isLoggedIn = () => store.isLoggedIn || !!getAuthToken();
+const isLoggedIn = () => getSession().isLoggedIn || !!getAuthToken();
 
 /**
  * Inscriptions de l'utilisateur connecté (GET /api/courses/my-enrollments), source de « Mes formations ».
- * Recopie aussi les identifiants dans `store.enrolledCourseIds` pour les écrans qui lisent encore le store.
+ * Recopie aussi les identifiants dans `sessionData.enrolledCourseIds` pour les écrans qui lisent encore le store.
  */
 export function useMyEnrollments() {
   const [enrollments, setEnrollments] = useState<MyEnrollmentDTO[]>([]);
@@ -32,14 +31,14 @@ export function useMyEnrollments() {
     const list = r.data?.enrollments || [];
     setError(null);
     setEnrollments(list);
-    list.forEach((e) => store.enrollCourse(e.courseId));
+    list.forEach((e) => sessionActions.markEnrolled(e.courseId));
   }, []);
 
   useEffect(() => {
     void reload();
     // Connexion, restauration de session ou déconnexion après le montage
-    const offOut = eventBus.subscribe(EVENTS.USER_LOGGED_OUT, () => void reload());
-    const offIn = eventBus.subscribe(EVENTS.USER_LOGGED_IN, () => void reload());
+    const offOut = on("USER_LOGGED_OUT", () => void reload());
+    const offIn = on("USER_LOGGED_IN", () => void reload());
     return () => {
       offIn();
       offOut();

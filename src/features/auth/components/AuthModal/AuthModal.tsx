@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { store } from "@/shared/state/store";
+import { getSession, quoteDraft } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contracts";
 import { Dialog } from "@/shared/overlays/Dialog";
 import { AuthLoginForm } from "../AuthLoginForm";
@@ -38,7 +38,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       setPrefill({}); // le PIN éventuel ne survit pas à la fermeture
       return;
     }
-    const draft = store.getQuoteDraft();
+    const draft = quoteDraft.get();
     setPrefill({
       fullName: draft?.userName || undefined,
       phone: draft?.userPhone ? toLocalPhone(draft.userPhone) : undefined,
@@ -97,7 +97,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
             </div>
           )}
 
-          {store.isLoggedIn && !proRegisteredModal?.isOpen && <AuthSessionBanner onClose={onClose} />}
+          {getSession().isLoggedIn && !proRegisteredModal?.isOpen && <AuthSessionBanner onClose={onClose} />}
 
           <div className="mt-6 flex-1 md:mt-7">
             {proRegisteredModal?.isOpen ? (

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { getSession, sessionActions } from "@/shared/shell";
 import { LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
 import {
   getLastConfigSync,
@@ -7,7 +8,6 @@ import {
   useSystemConfig,
   type SystemConfig,
 } from "@/config/system-config";
-import { store } from "@/shared/state/store";
 import { Badge, Button, Card, Textarea } from "@/shared/ui";
 import { DateTimeInput, Switch } from "./settings/SettingsFields";
 import { SaveBar, type SaveFeedback } from "./settings/SettingsShell";
@@ -69,7 +69,7 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
     );
   };
 
-  const user = store.currentUser;
+  const user = getSession().user;
   const reopen = formatReopenDate(draft.estimatedReopenDate);
 
   return (
@@ -90,7 +90,7 @@ export const MaintenanceControlPanel: React.FC<MaintenanceControlPanelProps> = (
               size="sm"
               icon={<LogOut className="h-4 w-4" />}
               onClick={() => {
-                store.logout();
+                sessionActions.logout();
                 onExitToSite();
               }}
             >

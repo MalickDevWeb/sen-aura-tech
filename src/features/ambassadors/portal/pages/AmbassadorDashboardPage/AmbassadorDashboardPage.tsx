@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { getSession } from "@/shared/shell";
 import type { AmbassadorProspectDTO } from "@/services/api/contracts";
 import { ambassadorsApi } from "@/services/api/endpoints/ambassadors";
 import { useAmbassador } from "../../hooks/useAmbassador";
@@ -12,7 +13,6 @@ import { AmbassadorKitTab } from "../../components/tabs/AmbassadorKitTab";
 import { AmbassadorLeaderboardTab } from "../../components/tabs/AmbassadorLeaderboardTab";
 import { AmbassadorAddProspectModal } from "../../components/modals/AmbassadorAddProspectModal";
 import { AmbassadorWithdrawModal } from "../../components/modals/AmbassadorWithdrawModal";
-import { store } from "@/shared/state/store";
 import { ConfirmDialog, Notice, useNotice } from "@/shared/ui";
 import { AccountStatusCard } from "./AccountStatusCard";
 
@@ -112,7 +112,7 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
           ambassadorCode={ambassadorCode}
           ambassadorName={ambassadorName}
           referralLink={referralLink}
-          currentUser={store.currentUser}
+          currentUser={getSession().user}
           account={ambassadorAccount}
         />
       )}

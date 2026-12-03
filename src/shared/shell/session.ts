@@ -41,8 +41,13 @@ function read(): SessionSnapshot {
   };
 }
 
-/** Lecture ponctuelle (hors React : services, gestionnaires d'événements). */
+/** Lecture ponctuelle, toujours à jour (hors React : services, gestionnaires d'événements, rendu simple). */
 export function getSession(): SessionSnapshot {
+  return read();
+}
+
+/** Version stable pour React : même objet tant qu'aucun événement de session n'est passé. */
+function sessionForReact(): SessionSnapshot {
   if (!snapshot) snapshot = read();
   return snapshot;
 }
@@ -66,7 +71,7 @@ const SERVER_SNAPSHOT: SessionSnapshot = {
 
 /** Session courante, à jour à chaque changement. */
 export function useSession(): SessionSnapshot {
-  return useSyncExternalStore(subscribe, getSession, () => SERVER_SNAPSHOT);
+  return useSyncExternalStore(subscribe, sessionForReact, () => SERVER_SNAPSHOT);
 }
 
 /** Actions de session autorisées aux modules. */
@@ -75,6 +80,10 @@ export const sessionActions = {
   logout: () => store.logout(),
   switchRole: (...args: Parameters<typeof store.switchRole>) => store.switchRole(...args),
   switchProfile: (...args: Parameters<typeof store.switchProfile>) => store.switchProfile(...args),
+  activateProfile: (...args: Parameters<typeof store.activateProfile>) => store.activateProfile(...args),
+  isProfileActive: (...args: Parameters<typeof store.isProfileActive>) => store.isProfileActive(...args),
+  isProFreeTrialActive: () => store.isProFreeTrialActive(),
+  activateProFreeTrial: (...args: Parameters<typeof store.activateProFreeTrial>) => store.activateProFreeTrial(...args),
   /** Formation ajoutée à la liste « inscrit » de la session (après confirmation du serveur) */
   markEnrolled: (courseId: string) => store.enrollCourse(courseId),
   /** Prévenir les écrans qu'un profil a changé (photo, nom, abonnement…) */

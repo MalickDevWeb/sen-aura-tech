@@ -8,6 +8,7 @@
  *  - useSupportTickets: tickets de support (/api/tickets).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sessionData } from "@/shared/shell";
 import { adminApi } from "@/services/api/endpoints/admin";
 import { healthApi } from "@/services/api/endpoints/config";
 import { ticketsApi } from "@/services/api/endpoints/tickets";
@@ -17,7 +18,6 @@ import type {
   AuditEntryDTO,
   SpaceEntryDTO,
 } from "@/services/api/contract/domains/admin";
-import { store } from "@/shared/state/store";
 
 export type ProfileStatus = "ACTIVE" | "PENDING" | "SUSPENDED";
 export type AdminProfile = AdminProfileDTO;
@@ -180,7 +180,7 @@ export function useApiHealth() {
 }
 
 export function useSupportTickets() {
-  const [tickets, setTickets] = useState<any[]>(() => store.tickets ?? []);
+  const [tickets, setTickets] = useState<any[]>(() => sessionData.tickets ?? []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

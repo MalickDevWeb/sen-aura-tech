@@ -1,6 +1,6 @@
 import React from "react";
+import { getSession } from "@/shared/shell";
 import { Briefcase, MapPin, Star, Users } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { BRAND_CONFIG } from "@/config/constants";
 import { Button, CtaBand } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
@@ -174,7 +174,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
         setBookingAddress={booking.setBookingAddress}
         bookingDescription={booking.bookingDescription}
         setBookingDescription={booking.setBookingDescription}
-        loggedIn={loggedIn || store.isLoggedIn}
+        loggedIn={loggedIn || getSession().isLoggedIn}
         errors={errors}
         clearError={clearError}
         formRef={formRef}

@@ -1,10 +1,10 @@
 /** Comptes & rôles : chargement des comptes et profils, écritures via `adminApi` (rôle, statut, suppression, création). */
 import { useState } from "react";
+import { getSession, viewAsActions } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contract/types";
 import { adminApi, fieldErrorsOf } from "@/services/api/endpoints/admin";
 import type { AdminUserCreateInput } from "@/services/api/contract/domains/admin";
 import { useNotice } from "@/shared/ui";
-import { store } from "@/shared/state/store";
 import { toUserRow, useAdminProfiles, useAdminUsers, type AdminUserRow } from "../../../hooks/useAdminData";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
@@ -18,7 +18,7 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
   const [pinTarget, setPinTarget] = useState<{ phone?: string; name?: string } | null>(null);
   const [createdPin, setCreatedPin] = useState<{ name: string; pin: string } | null>(null);
   const [openingSpace, setOpeningSpace] = useState<string | null>(null);
-  const selfId = store.viewAs ? null : store.currentUser.id;
+  const selfId = getSession().viewAs ? null : getSession().user.id;
   const users = usersApi.users;
 
   const replaceUser = (row: AdminUserRow) => {
@@ -62,7 +62,7 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
 
   const viewSpace = async (u: AdminUserRow) => {
     setOpeningSpace(u.id);
-    const res = await store.startViewAs(u.id, { tab: "users" });
+    const res = await viewAsActions.start(u.id, { tab: "users" });
     setOpeningSpace(null);
     if (!res.ok) notify("error", `Impossible d'ouvrir l'espace de ${u.name} : ${res.error}`);
     else window.scrollTo({ top: 0 });

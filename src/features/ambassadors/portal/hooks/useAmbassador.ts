@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { getSession } from "@/shared/shell";
 import type { AmbassadorCommissionDTO, AmbassadorPayoutDTO, AmbassadorProspectDTO } from "@/services/api/contracts";
 import {
   ambassadorLink,
@@ -7,7 +8,6 @@ import {
   type AmbassadorLeaderboardRowDTO,
   type AmbassadorMeDTO,
 } from "@/services/api/endpoints/ambassadors";
-import { store } from "@/shared/state/store";
 import { OPEN_PROSPECT_STATUSES, SIGNED_PROSPECT_STATUSES } from "../../constants/program";
 
 export type AmbassadorTab =
@@ -40,7 +40,7 @@ export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: 
   const [accountMessage, setAccountMessage] = useState("");
   const [applicationStatus, setApplicationStatus] = useState<string | null>(null);
   const ambassadorCode = account?.ambassadorCode || "";
-  const ambassadorName = account?.fullName || store.currentUser.fullName || "Ambassadeur";
+  const ambassadorName = account?.fullName || getSession().user.fullName || "Ambassadeur";
   /** Lien public de vérification + parrainage : c'est lui qu'encode le QR code. */
   const referralLink = ambassadorCode ? ambassadorLink(ambassadorCode) : "";
 

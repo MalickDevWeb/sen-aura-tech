@@ -1,13 +1,13 @@
 import React from "react";
+import { getSession } from "@/shared/shell";
 import { Mail, MessageCircle } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { whatsappLink } from "@/services/notifications";
 import { Card, buttonClass } from "@/shared/ui";
 
 /** Carte « Besoin d'une réponse rapide ? » : liens WhatsApp et e-mail du support. */
 export const SupportContactCard: React.FC = () => {
-  const user = store.currentUser;
+  const user = getSession().user;
   const contacts = getActiveSystemConfig().contacts;
   return (
     <Card className="min-w-0">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { store } from "@/shared/state/store";
+import { sessionData } from "@/shared/shell";
 import type { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 
@@ -18,7 +18,7 @@ export function useDashboardPageState() {
   // Admin specifics
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<string>("TOUS");
-  const [adminQuotes, setAdminQuotes] = useState<QuoteRequestDTO[]>(store.quotes);
+  const [adminQuotes, setAdminQuotes] = useState<QuoteRequestDTO[]>(sessionData.quotes);
   const [adminQuoteFilter, setAdminQuoteFilter] = useState<string>("ALL");
   const [selectedQuoteForProposal, setSelectedQuoteForProposal] = useState<QuoteRequestDTO | null>(null);
   const [productSearch, setProductSearch] = useState("");

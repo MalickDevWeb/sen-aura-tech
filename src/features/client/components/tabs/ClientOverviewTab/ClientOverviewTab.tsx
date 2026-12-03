@@ -1,6 +1,6 @@
 import React from "react";
+import { getSession } from "@/shared/shell";
 import { FileText, ShoppingBag, GraduationCap, MessageSquare, Sparkles, Plus } from "lucide-react";
-import { store } from "@/shared/state/store";
 import type { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import { Button, Card, CardHeader, StatCard, ActivityList, EmptyState } from "@/shared/ui";
 import { SeeAllLink } from "@/shared/components/workspace";
@@ -35,7 +35,7 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
   handleSwitchToAmbassador,
   onOpenActivationModal,
 }) => {
-  const user = store.currentUser;
+  const user = getSession().user;
 
   // Dernières activités réelles : devis, commandes et réservations, du plus récent au plus ancien.
   const activities = useClientActivities(myQuotes, myOrders, myBookings, currency, setClientTab);

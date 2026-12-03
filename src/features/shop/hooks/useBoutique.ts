@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { cartActions } from "@/shared/shell";
 import { useSWRInstant } from "@/shared/hooks/swr-cache";
 import { boutiqueService } from "../services/boutique.service";
 import type { ProductDTO } from "@/services/api/contract/types";
-import { store } from "@/shared/state/store";
 import { countByGroup, groupOf, matchesQuery } from "@/shared/components/catalog";
 import { PRODUCT_CATEGORIES } from "../constants/categories";
 
@@ -70,7 +70,7 @@ export const useBoutique = () => {
   const categoryCounts = useMemo(() => countByGroup(list, (p) => p.category, PRODUCT_CATEGORIES), [list]);
 
   const handleAddToCart = (product: ProductDTO, quantity = 1) => {
-    store.addToCart(product, quantity);
+    cartActions.add(product, quantity);
     setAddedToast({ name: product.name, id: product.id, quantity });
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setAddedToast(null), 4000);

@@ -14,7 +14,13 @@ export interface CartSnapshot {
   totalFCFA: number;
 }
 
-const CART_EVENTS: AppEventName[] = ["PRODUCT_ADDED_TO_CART", "ORDER_COMPLETED", "USER_LOGGED_OUT", "USER_LOGGED_IN"];
+const CART_EVENTS: AppEventName[] = [
+  "PRODUCT_ADDED_TO_CART",
+  "ORDER_COMPLETED",
+  "USER_LOGGED_OUT",
+  "USER_LOGGED_IN",
+  "VIEW_AS_CHANGED",
+];
 const EMPTY: CartSnapshot = { items: [], count: 0, totalFCFA: 0 };
 
 let snapshot: CartSnapshot | null = null;
@@ -28,7 +34,13 @@ function read(): CartSnapshot {
   };
 }
 
+/** Lecture ponctuelle, toujours à jour (hors React, gestionnaires d'événements). */
 export function getCart(): CartSnapshot {
+  return read();
+}
+
+/** Version stable pour React : même objet tant que le panier n'a pas changé. */
+function cartForReact(): CartSnapshot {
   if (!snapshot) snapshot = read();
   return snapshot;
 }
@@ -44,7 +56,7 @@ function subscribe(onChange: () => void): () => void {
 
 /** Panier courant, à jour à chaque ajout / retrait / commande. */
 export function useCart(): CartSnapshot {
-  return useSyncExternalStore(subscribe, getCart, () => EMPTY);
+  return useSyncExternalStore(subscribe, cartForReact, () => EMPTY);
 }
 
 export const cartActions = {

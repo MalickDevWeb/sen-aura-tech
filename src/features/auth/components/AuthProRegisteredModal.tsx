@@ -1,7 +1,7 @@
 import React from "react";
+import { sessionActions } from "@/shared/shell";
 import { ArrowRight, CheckCircle2, Phone, ShieldAlert, Sparkles } from "lucide-react";
 import { UserRole } from "@/services/api/contracts";
-import { store } from "@/shared/state/store";
 import { Button } from "@/shared/ui/Button";
 
 interface AuthProRegisteredModalProps {
@@ -134,7 +134,7 @@ export const AuthProRegisteredModal: React.FC<AuthProRegisteredModalProps> = ({
               icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
               className="whitespace-normal"
               onClick={() => {
-                store.activateProFreeTrial();
+                sessionActions.activateProFreeTrial();
                 setProRegisteredModal((prev: any) => (prev ? { ...prev, isTrial: true } : null));
               }}
             >

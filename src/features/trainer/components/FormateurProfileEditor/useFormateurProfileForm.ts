@@ -4,7 +4,7 @@
  * Validation : `trainerProfileSchema` (erreurs 400 `fieldErrors` affichées sous les champs).
  */
 import React, { useEffect, useState } from "react";
-import { store } from "@/shared/state/store";
+import { getSession } from "@/shared/shell";
 import { useValidatedForm } from "@/shared/validation";
 import { trainerProfileSchema } from "@/services/api/contract/domains/academy.schemas";
 import { trainerApi } from "@/services/api/endpoints/trainer";
@@ -22,7 +22,7 @@ export const ACADEMY_DOMAINS = [
 const nationalPhone = (p?: string) => (p || "").replace(/^\s*\+?221\s*/, "");
 
 export function useFormateurProfileForm(onSaved?: () => void) {
-  const user = store.currentUser;
+  const user = getSession().user;
   const [fullName, setFullName] = useState(user.fullName || "");
   const [academyName, setAcademyName] = useState("");
   const [domain, setDomain] = useState(ACADEMY_DOMAINS[0]);

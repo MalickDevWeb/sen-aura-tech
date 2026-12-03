@@ -3,12 +3,11 @@
  * bouton compact dans la barre du tableau de bord, liste des profils dans une Dialog.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { getSession, on, sessionActions } from "@/shared/shell";
 import { ChevronDown, User, Plus, Handshake } from "lucide-react";
 import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
-import { store } from "@/shared/state/store";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { Button, Dialog, Notice } from "@/shared/ui";
 import { ICONS, SUB_LABEL } from "./constants";
 import { PartnerOption, ProfileRoleOption } from "./ProfileOptions";
@@ -33,28 +32,28 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
 }) => {
   const partnerOn = usePartnerSpace();
   const [open, setOpen] = useState(false);
-  const [currentRole, setCurrentRole] = useState<ProfileType>((store.currentUser.role as ProfileType) || "CLIENT");
+  const [currentRole, setCurrentRole] = useState<ProfileType>((getSession().user.role as ProfileType) || "CLIENT");
   const [switching, setSwitching] = useState<ProfileType | null>(null);
   const [error, setError] = useState("");
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    const a = eventBus.subscribe(EVENTS.ROLE_CHANGED, (r) => setCurrentRole(r as ProfileType));
-    const b = eventBus.subscribe("PROFILE_SWITCHED", (r) => setCurrentRole(r as ProfileType));
+    const a = on("ROLE_CHANGED", (r) => setCurrentRole(r as ProfileType));
+    const b = on("PROFILE_SWITCHED", (r) => setCurrentRole(r as ProfileType));
     return () => {
       a();
       b();
     };
   }, []);
 
-  const profiles = store.currentUser.profiles || {};
+  const profiles = getSession().user.profiles || {};
   const inPartner = partnerAvailable && partnerOn && currentRole === "CLIENT";
   const meta = inPartner ? { title: "Partenaire" } : PROFILES_METADATA[currentRole] || PROFILES_METADATA.CLIENT;
   const CurrentIcon = inPartner ? Handshake : (ICONS[currentRole] ?? User);
 
   const roles: ProfileType[] = ["CLIENT", "VENDEUR", "PROFESSIONAL", "FORMATEUR"];
-  if (store.currentUser.role === "ADMIN" || store.currentUser.id === "admin") roles.push("ADMIN");
-  if (store.currentUser.role === "AMBASSADOR" || profiles.AMBASSADOR) roles.push("AMBASSADOR");
+  if (getSession().user.role === "ADMIN" || getSession().user.id === "admin") roles.push("ADMIN");
+  if (getSession().user.role === "AMBASSADOR" || profiles.AMBASSADOR) roles.push("AMBASSADOR");
 
   const activate = (role?: ProfileType) => {
     setOpen(false);
@@ -69,7 +68,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
     }
     setSwitching(role);
     setError("");
-    const ok = await store.switchProfile(role).catch(() => false);
+    const ok = await sessionActions.switchProfile(role).catch(() => false);
     setSwitching(null);
     if (ok) setOpen(false);
     else
@@ -118,7 +117,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
         open={open}
         onClose={close}
         title="Changer d'espace"
-        description={`Un seul compte pour tous vos profils : ${store.currentUser.fullName || ""}`}
+        description={`Un seul compte pour tous vos profils : ${getSession().user.fullName || ""}`}
         footer={
           onOpenActivationModal && (
             <Button variant="secondary" icon={<Plus className="h-4 w-4" />} onClick={() => activate()}>

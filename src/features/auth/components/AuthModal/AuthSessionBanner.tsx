@@ -1,6 +1,6 @@
 import React from "react";
+import { getSession, sessionActions } from "@/shared/shell";
 import { LogOut, UserCheck } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { Button } from "@/shared/ui/Button";
 
 /** Rappel de la session ouverte, avec bouton de déconnexion. */
@@ -11,9 +11,9 @@ export const AuthSessionBanner: React.FC<{ onClose: () => void }> = ({ onClose }
         <UserCheck className="h-4.5 w-4.5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="truncate text-[13.5px] font-semibold text-navy-900">{store.currentUser.fullName}</p>
+        <p className="truncate text-[13.5px] font-semibold text-navy-900">{getSession().user.fullName}</p>
         <p className="truncate text-[12px] text-ink-600">
-          {store.currentUser.role} • {store.currentUser.phone}
+          {getSession().user.role} • {getSession().user.phone}
         </p>
       </div>
     </div>
@@ -23,7 +23,7 @@ export const AuthSessionBanner: React.FC<{ onClose: () => void }> = ({ onClose }
       icon={<LogOut className="h-4 w-4" aria-hidden="true" />}
       className="shrink-0"
       onClick={() => {
-        store.logout();
+        sessionActions.logout();
         onClose();
       }}
     >

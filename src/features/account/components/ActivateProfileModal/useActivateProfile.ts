@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { store } from "@/shared/state/store";
+import { getSession, sessionActions } from "@/shared/shell";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
 import { PAYMENT_METHODS, PROFESSIONS, SELECTABLE, type Step } from "./constants";
@@ -10,12 +10,12 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
   const [step, setStep] = useState<Step>(preset ? 2 : 1);
   const [selectedType, setSelectedType] = useState<ProfileType>(preset ?? "PROFESSIONAL");
 
-  const [displayName, setDisplayName] = useState(store.currentUser.fullName || "");
+  const [displayName, setDisplayName] = useState(getSession().user.fullName || "");
   const [companyOrBoutiqueName, setCompanyOrBoutiqueName] = useState("");
   const [academyName, setAcademyName] = useState("");
   const [professionOrCategory, setProfessionOrCategory] = useState(PROFESSIONS[0].value);
   const [bioOrDescription, setBioOrDescription] = useState("");
-  const [region, setRegion] = useState(store.currentUser.region || "Dakar");
+  const [region, setRegion] = useState(getSession().user.region || "Dakar");
 
   const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [selectedPlanId, setSelectedPlanId] = useState("");
@@ -51,7 +51,7 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
     setIsProcessing(true);
     setError("");
     try {
-      await store.activateProfile(
+      await sessionActions.activateProfile(
         selectedType,
         {
           displayName,

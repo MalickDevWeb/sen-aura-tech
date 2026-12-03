@@ -3,8 +3,8 @@
  * explication, formules d'abonnement réelles et contact de l'équipe pour l'activation.
  */
 import React from "react";
+import { getSession, sessionActions } from "@/shared/shell";
 import { Clock, ShieldAlert, User, MessageCircle } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { ProfileType, UserRole } from "@/services/api/contracts";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { whatsappLink } from "@/services/notifications";
@@ -23,7 +23,7 @@ export const ProStatusBanner: React.FC<ProStatusBannerProps> = ({ role, proBanne
   if (role === "CLIENT" || role === "ADMIN" || role === "AMBASSADOR" || proBannerState === "active") return null;
 
   const expired = proBannerState === "expired";
-  const u = store.currentUser;
+  const u = getSession().user;
   const whatsapp = getActiveSystemConfig().contacts?.whatsapp || "";
   const message = expired
     ? `Bonjour SEN AURA TECH, je souhaite renouveler mon abonnement ${roleTitle} (${u.fullName || ""} — ${u.phone || ""}).`
@@ -66,7 +66,7 @@ export const ProStatusBanner: React.FC<ProStatusBannerProps> = ({ role, proBanne
                 size="sm"
                 variant="outline"
                 icon={<User className="h-4 w-4" />}
-                onClick={() => store.switchRole("CLIENT")}
+                onClick={() => sessionActions.switchRole("CLIENT")}
               >
                 Aller à mon espace Client
               </Button>

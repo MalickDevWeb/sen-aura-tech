@@ -1,6 +1,6 @@
 import React from "react";
+import { sessionData } from "@/shared/shell";
 import { Ban, CheckCircle2, Clock, Wallet, Wrench } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
 import type { BookingDTO } from "@/services/api/contracts";
 import { Card, CardHeader, StatCard, DataTable, type DataTableColumn } from "@/shared/ui";
@@ -13,7 +13,7 @@ const isCancelled = (b: BookingDTO) => b.status === "ANNULEE";
 const isOngoing = (b: BookingDTO) => !isDone(b) && !isCancelled(b);
 
 export const AdminMissionsTab: React.FC<AdminDashboardProps> = ({ currency }) => {
-  const bookings = store.bookings;
+  const bookings = sessionData.bookings;
   const volume = bookings.filter((b) => !isCancelled(b)).reduce((sum, b) => sum + (Number(b.estimatedFCFA) || 0), 0);
 
   const columns: DataTableColumn<BookingDTO>[] = [

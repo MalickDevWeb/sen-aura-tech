@@ -30,6 +30,8 @@ export interface AppEventMap {
   ORDER_COMPLETED: { orderId?: string } | unknown;
   COURSE_ENROLLED: string;
   TICKET_CREATED: TicketDTO;
+  /** Replier / déplier la barre latérale de l'espace connecté */
+  TOGGLE_DASHBOARD_SIDEBAR: unknown;
   /** Ouvrir l'assistant IA (bouton d'une page, de l'en-tête…) */
   AI_ASSISTANT_OPEN: null;
   /** Produits publiés ou modifiés par un vendeur : boutique et tableaux de bord se rechargent */

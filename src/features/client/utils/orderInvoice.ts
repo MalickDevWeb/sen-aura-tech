@@ -3,7 +3,7 @@
  * (OfficialInvoiceModal exposée par App via `window.__openOfficialInvoice`, qui gère le PDF).
  * Une seule implémentation, utilisée par « Mes commandes » et « Mes factures ».
  */
-import { store } from "@/shared/state/store";
+import { getSession } from "@/shared/shell";
 
 /** TVA Sénégal appliquée sur les prix boutique TTC. */
 const VAT_RATE = 0.18;
@@ -31,9 +31,9 @@ export function openOrderInvoice(order: any) {
     paymentStatus:
       order.paymentStatus === "SUCCES" ? "PAYEE" : order.paymentStatus === "ECHEC" ? "ANNULEE" : "EN_ATTENTE",
     clientInfo: {
-      name: order.userName || store.currentUser.fullName,
-      phone: order.userPhone || store.currentUser.phone || "",
-      email: store.currentUser.email,
+      name: order.userName || getSession().user.fullName,
+      phone: order.userPhone || getSession().user.phone || "",
+      email: getSession().user.email,
       address: order.shippingAddress,
     },
     items: (order.items || []).map((it: any) => ({

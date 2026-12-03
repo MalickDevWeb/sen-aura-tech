@@ -3,7 +3,7 @@
  * Validation : vendorProfileSchema (shop.schemas.ts), revalidé par le serveur (400 + fieldErrors).
  */
 import React, { useEffect, useState } from "react";
-import { store } from "@/shared/state/store";
+import { getSession } from "@/shared/shell";
 import { vendorApi } from "@/services/api/endpoints/vendor";
 import { vendorProfileSchema } from "@/services/api/contract/domains/shop.schemas";
 import type { VendorShopProfileInputDTO } from "@/services/api/contract/domains/shop.types";
@@ -30,7 +30,7 @@ const toList = (v: unknown): string[] =>
       : [];
 
 export function useVendeurProfileForm(onSaved?: () => void) {
-  const user = store.currentUser;
+  const user = getSession().user;
   const [loading, setLoading] = useState(true);
   const [shopName, setShopName] = useState("");
   const [category, setCategory] = useState(VENDEUR_CATEGORIES[0]);

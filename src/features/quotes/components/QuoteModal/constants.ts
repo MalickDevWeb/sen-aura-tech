@@ -1,6 +1,6 @@
 /** Demande de devis : pôles, types de projet, délais, étapes et validation. */
-import { store } from "@/shared/state/store";
 import type { PoleType } from "@/services/api/contract/types";
+import { getSession } from "@/shared/shell";
 import { quoteContactSchema, quoteDetailsSchema, quoteProjectSchema } from "@/services/api/contract/domains/quotes";
 
 export interface QuoteModalProps {
@@ -83,5 +83,6 @@ export const STEP_FIELDS: string[][] = [
 ];
 export const STEP_SCHEMAS = [quoteProjectSchema, quoteDetailsSchema, quoteContactSchema] as const;
 
-export const isAuthenticated = () => Boolean(store.isLoggedIn && store.currentUser && store.currentUser.id !== "guest");
+export const isAuthenticated = () =>
+  Boolean(getSession().isLoggedIn && getSession().user && getSession().user.id !== "guest");
 export const poleLabel = (p: PoleType) => POLES.find((x) => x.value === p)?.label ?? p;

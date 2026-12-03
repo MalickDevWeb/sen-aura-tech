@@ -1,6 +1,6 @@
 import React from "react";
+import { cartActions } from "@/shared/shell";
 import { Package, Trash2 } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { PriceDisplay } from "@/shared/ui";
 import { QuantityStepper } from "@/shared/components/catalog";
 import type { CartState } from "./useCart";
@@ -33,7 +33,7 @@ export const CartItemList: React.FC<Pick<CartState, "cart" | "decrement" | "line
             </p>
             <button
               type="button"
-              onClick={() => store.removeFromCart(item.product.id)}
+              onClick={() => cartActions.remove(item.product.id)}
               aria-label={`Retirer ${item.product.name} du panier`}
               className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-danger-500 hover:bg-ink-100 hover:text-danger-500 lg:text-ink-500"
             >
@@ -46,7 +46,7 @@ export const CartItemList: React.FC<Pick<CartState, "cart" | "decrement" | "line
               min={0}
               value={item.quantity}
               onDecrement={() => decrement(item.product.id)}
-              onIncrement={() => store.addToCart(item.product, 1)}
+              onIncrement={() => cartActions.add(item.product, 1)}
             />
             <PriceDisplay amountFcfa={item.product.priceFCFA * item.quantity} className="text-[14.5px]" />
           </div>

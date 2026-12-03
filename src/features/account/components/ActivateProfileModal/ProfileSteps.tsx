@@ -1,6 +1,6 @@
 import React from "react";
+import { sessionActions } from "@/shared/shell";
 import { CheckCircle2 } from "lucide-react";
-import { store } from "@/shared/state/store";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
 import { Badge, Input, PriceDisplay, Select, Textarea, Notice } from "@/shared/ui";
 import { ICONS, PROFESSIONS, REGIONS, SELECTABLE } from "./constants";
@@ -27,7 +27,7 @@ export const StepChooseProfile: React.FC<{ a: ActivateProfileState }> = ({ a: { 
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-100 text-gold-700">
                 <Icon className="h-5 w-5" />
               </span>
-              {store.isProfileActive(type) && <Badge tone="success">Déjà actif</Badge>}
+              {sessionActions.isProfileActive(type) && <Badge tone="success">Déjà actif</Badge>}
             </span>
             <span className="mt-3 text-[15px] font-bold text-navy-900">{m.title}</span>
             <span className="mt-1 line-clamp-3 text-[13px] text-ink-600">{m.description}</span>

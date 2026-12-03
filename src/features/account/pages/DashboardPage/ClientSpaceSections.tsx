@@ -1,5 +1,5 @@
 import React from "react";
-import { store } from "@/shared/state/store";
+import { getSession } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contracts";
 import { ClientDashboard } from "@/features/client";
 import { UserSecurityTab } from "@/features/auth";
@@ -38,7 +38,7 @@ export const ClientSpaceSections: React.FC<ClientSpaceSectionsProps> = ({
     <>
       {inPartnerSpace &&
         (partnerTab === "security" ? (
-          <UserSecurityTab user={{ fullName: store.currentUser.fullName, phone: store.currentUser.phone }} />
+          <UserSecurityTab user={{ fullName: getSession().user.fullName, phone: getSession().user.phone }} />
         ) : (
           <PartnerSpacePanel section={partnerTab} onNavigate={setPartnerTab} />
         ))}

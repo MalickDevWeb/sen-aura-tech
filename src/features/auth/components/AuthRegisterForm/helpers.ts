@@ -1,5 +1,5 @@
 import confetti from "canvas-confetti";
-import { store } from "@/shared/state/store";
+import { sessionActions } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contracts";
 import { SecurityPinService } from "../../services/securityPinService";
 import { AUTH_CONFETTI_COLORS } from "../authShared";
@@ -14,7 +14,7 @@ export function loginExistingAccount(
   fallback: { fullName: string; role: UserRole; region: string },
 ) {
   confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-  store.loginWithPhone(
+  sessionActions.loginWithPhone(
     phone,
     account.fullName || fallback.fullName,
     account.role || fallback.role,

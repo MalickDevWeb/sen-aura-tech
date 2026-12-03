@@ -7,7 +7,7 @@
  * (L'espace Pro charge lui-même ses réservations et missions.)
  */
 import { useState, useEffect } from "react";
-import { store } from "@/shared/state/store";
+import { sessionData } from "@/shared/shell";
 import { adminApi } from "@/services/api/endpoints/admin";
 import { adminCoursesApi } from "@/services/api/endpoints/academy";
 import { catalogApi } from "@/services/api/endpoints/catalog";
@@ -38,7 +38,7 @@ export function useDashboardData(role: string) {
   const [adminUsers, setAdminUsers] = useState<any[]>([]);
   const [adminPros, setAdminPros] = useState<any[]>([]);
   const [adminProducts, setAdminProducts] = useState<any[]>([]);
-  const [adminOrders, setAdminOrders] = useState<any[]>(store.orders);
+  const [adminOrders, setAdminOrders] = useState<any[]>(sessionData.orders);
 
   const [vendeurProducts, setVendeurProducts] = useState<any[]>([]);
   const [vendeurOrders, setVendeurOrders] = useState<any[]>([]);
@@ -58,11 +58,11 @@ export function useDashboardData(role: string) {
       void adminApi.listUsers().then((res) => {
         if (res.ok && res.data?.users) set(setAdminUsers)(res.data.users.map((u) => ({ ...u, name: u.fullName })));
       });
-      if (store.providers.length) setAdminPros(store.providers);
+      if (sessionData.providers.length) setAdminPros(sessionData.providers);
       void catalogApi.listProviders().then((res) => {
         if (res.ok && res.data?.providers) set(setAdminPros)(res.data.providers);
       });
-      if (store.products.length) setAdminProducts(store.products);
+      if (sessionData.products.length) setAdminProducts(sessionData.products);
       void catalogApi.listProducts().then((res) => {
         if (res.ok && res.data?.products) set(setAdminProducts)(res.data.products);
       });

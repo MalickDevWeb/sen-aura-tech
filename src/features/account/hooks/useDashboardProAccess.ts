@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { getSession } from "@/shared/shell";
 import { UserRole } from "@/services/api/contracts";
-import { store } from "@/shared/state/store";
 
 export const useDashboardProAccess = (role: UserRole) => {
   const [proRoleActivations, setProRoleActivations] = useState<
@@ -14,8 +14,8 @@ export const useDashboardProAccess = (role: UserRole) => {
 
   const isRoleActive = (r: string) => {
     if (r === "CLIENT" || r === "ADMIN" || r === "AMBASSADOR") return true;
-    if (store.currentUser?.role === r) {
-      const u = store.currentUser;
+    if (getSession().user?.role === r) {
+      const u = getSession().user;
       if (u.proStatus === "ESSAI_GRATUIT" && u.trialExpiresAt) {
         const expired = new Date(u.trialExpiresAt) < new Date();
         if (expired) return false;
@@ -28,7 +28,7 @@ export const useDashboardProAccess = (role: UserRole) => {
   };
 
   const getProBannerState = (): "pending" | "expired" | "active" => {
-    const u = store.currentUser;
+    const u = getSession().user;
     if (!u || role === "CLIENT" || role === "ADMIN" || role === "AMBASSADOR") return "active";
     if (u.proStatus === "ACTIF_ABONNE" || u.proApproved) return "active";
     if (u.proStatus === "ESSAI_GRATUIT" && u.trialExpiresAt) {

@@ -1,5 +1,5 @@
 import React from "react";
-import { store } from "@/shared/state/store";
+import { getSession } from "@/shared/shell";
 import { BRAND_CONFIG } from "@/config/constants";
 import type { PoleType } from "@/services/api/contract/types";
 import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
@@ -153,7 +153,7 @@ export const QuoteStepContact: React.FC<{ q: QuoteFormState }> = ({ q }) => {
     <div className="space-y-4">
       <FormNotice tone="info">
         {loggedIn
-          ? `Connecté en tant que ${store.currentUser.fullName || store.currentUser.phone} : la demande sera liée à votre compte.`
+          ? `Connecté en tant que ${getSession().user.fullName || getSession().user.phone} : la demande sera liée à votre compte.`
           : "Vous pourrez vous connecter ou créer votre compte à la dernière étape ; votre saisie est conservée."}
       </FormNotice>
       <Input

@@ -4,10 +4,9 @@
  * Le matricule d'un ambassadeur mémorisé (lien / QR de parrainage) est joint pour l'attribution.
  */
 import { quotesApi } from "@/services/api/endpoints/quotes";
+import { emit, getSession, quoteDraft, sessionData } from "@/shared/shell";
 import { readAmbassadorReferrer } from "@/services/api/endpoints/ambassadors";
 import type { QuoteDTO, QuoteSubmitInput } from "@/services/api/contract/domains/quotes";
-import { store } from "@/shared/state/store";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
 
 /** Résultat d'un envoi : `quote` présent si et seulement si `ok`. */
 export interface QuoteSubmitOutcome {
@@ -21,8 +20,8 @@ export interface QuoteSubmitOutcome {
 
 /** Ajoute / remplace le devis renvoyé par le serveur dans la session et prévient les écrans abonnés. */
 export function upsertSessionQuote(quote: QuoteDTO): void {
-  store.quotes = [quote, ...store.quotes.filter((q) => q.id !== quote.id)];
-  eventBus.publish(EVENTS.QUOTE_CREATED, quote);
+  sessionData.quotes = [quote, ...sessionData.quotes.filter((q) => q.id !== quote.id)];
+  emit("QUOTE_CREATED", quote);
 }
 
 export async function sendQuoteRequest(input: Omit<QuoteSubmitInput, "referrerCode">): Promise<QuoteSubmitOutcome> {
@@ -41,7 +40,7 @@ export async function sendQuoteRequest(input: Omit<QuoteSubmitInput, "referrerCo
     };
   }
   upsertSessionQuote(res.data.quote);
-  store.clearQuoteDraft();
+  quoteDraft.clear();
   return { ok: true, quote: res.data.quote, duplicate: Boolean(res.data.duplicate) };
 }
 
@@ -51,9 +50,9 @@ export async function sendQuoteRequest(input: Omit<QuoteSubmitInput, "referrerCo
  * Renvoie null s'il n'y a pas de brouillon. En cas d'échec, le brouillon est conservé (le formulaire le reprend).
  */
 export async function finalizeQuoteDraft(): Promise<QuoteSubmitOutcome | null> {
-  const draft = store.getQuoteDraft();
+  const draft = quoteDraft.get();
   if (!draft || !draft.serviceTitle) return null;
-  const user = store.currentUser;
+  const user = getSession().user;
   return sendQuoteRequest({
     pole: draft.pole || "SOLUTIONS_NUMERIQUES",
     serviceTitle: draft.serviceTitle,
