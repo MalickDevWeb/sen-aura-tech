@@ -3,6 +3,7 @@ import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { openQuoteDocument } from "@/features/documents";
 import { POLE_LABELS } from "@/shared/utils/format";
 import type { AdminField } from "../../AdminFormDialog";
+import { whatsappLink } from "@/services/notifications";
 
 /** Noms de champs = ceux de `quoteSubmitSchema` (validation identique au serveur). */
 export const NEW_QUOTE_FIELDS: AdminField[] = [
@@ -36,9 +37,10 @@ export const isPending = (q: QuoteRequestDTO) => q.status === "EN_ATTENTE" || q.
 export const isValidated = (q: QuoteRequestDTO) => q.status === "VALIDE" || (q.status as string) === "Validé";
 
 export const waLink = (q: QuoteRequestDTO) =>
-  `https://wa.me/${String(q.userPhone || "").replace(/\D/g, "")}?text=${encodeURIComponent(
+  whatsappLink(
+    String(q.userPhone || ""),
     `Bonjour ${q.userName}, SEN AURA TECH vous contacte à propos de votre devis ${q.id} (${q.serviceTitle}).`,
-  )}`;
+  );
 
 export const downloadPdf = (q: QuoteRequestDTO) =>
   openQuoteDocument({

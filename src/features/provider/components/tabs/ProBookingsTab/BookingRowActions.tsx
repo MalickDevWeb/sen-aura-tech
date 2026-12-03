@@ -1,7 +1,7 @@
 import React from "react";
 import { Check, X, Play, CheckCircle2, MessageCircle } from "lucide-react";
 import type { MyBookingDTO } from "@/services/api/contract/domains/shop.types";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import { Button, buttonClass } from "@/shared/ui";
 import type { BookingStatus } from "./bookingColumns";
 
@@ -68,7 +68,7 @@ export const BookingRowActions: React.FC<BookingRowActionsProps> = ({
       )}
       {phone && b.status !== "ANNULEE" && (
         <a
-          href={getWhatsAppLink(
+          href={whatsappLink(
             phone,
             `Bonjour ${b.clientName || ""}, je suis le technicien réservé sur SEN AURA TECH (réservation ${b.id}).`,
           )}

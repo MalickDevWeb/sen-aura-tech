@@ -1,7 +1,7 @@
 /** Facture officielle : actions (PDF fidèle à l'écran, envoi par e-mail, relance de paiement WhatsApp). */
 import { useState } from "react";
 import { formatCurrency } from "@/config/constants";
-import { generateInvoicePaymentWhatsAppMsg, redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
+import { startPayment } from "@/services/payments";
 import { notificationsApi } from "@/services/api/endpoints/notifications";
 import { emailSendSchema } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
@@ -77,14 +77,13 @@ export function useInvoiceActions(
 
   const handleSendWhatsapp = () => {
     if (!invoice) return;
-    redirectToWhatsAppPayment(
-      generateInvoicePaymentWhatsAppMsg({
-        invoiceNumber: invoice.invoiceNumber,
-        clientName: invoice.clientInfo.name,
-        totalFCFA: invoice.totalFCFA,
-        description: invoice.items?.[0]?.description,
-      }),
-    );
+    void startPayment({
+      purpose: "INVOICE",
+      reference: invoice.invoiceNumber,
+      amountFCFA: invoice.totalFCFA,
+      customer: { name: invoice.clientInfo.name },
+      description: invoice.items?.[0]?.description,
+    });
   };
 
   return { isExportingPDF, isSendingEmail, handleDownloadPDF, handleSendEmail, handleSendWhatsapp };

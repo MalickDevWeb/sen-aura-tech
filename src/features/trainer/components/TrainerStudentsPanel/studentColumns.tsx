@@ -3,7 +3,7 @@ import React from "react";
 import { Award, BarChart3, IdCard, MessageCircle } from "lucide-react";
 import { Badge, type DataTableAction, type DataTableColumn } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import type { TrainerEnrollmentDTO } from "@/services/api/endpoints/trainer";
 
 const PAYMENT: Record<
@@ -104,7 +104,7 @@ export const buildStudentActions = (h: StudentActionHandlers): DataTableAction<T
     hidden: (s) => !s.phone,
     onClick: () => {},
     href: (s) =>
-      getWhatsAppLink(
+      whatsappLink(
         s.phone,
         `Bonjour ${s.studentName}, je suis votre formateur pour « ${s.courseTitle} » sur SEN AURA Academy.`,
       ),

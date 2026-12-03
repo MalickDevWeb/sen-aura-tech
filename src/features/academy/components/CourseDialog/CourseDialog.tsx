@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Award, BarChart3, Clock, ShoppingCart, Users } from "lucide-react";
 import { Badge, Button, Dialog, Notice, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { store } from "@/shared/state/store";
+import { cartActions, getSession, sessionActions } from "@/shared/shell";
 import { getAuthToken } from "@/services/api/transport/token";
 import { academyApi } from "@/services/api/endpoints/academy";
-import { generateCoursePaymentWhatsAppMsg, redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
+import { startPayment } from "@/services/payments";
 import { AcademyCourse } from "../courseUtils";
 import { CourseThumb } from "../CourseCard";
 import { EnrollSuccess } from "./EnrollSuccess";
@@ -20,7 +20,7 @@ interface CourseDialogProps {
   onEnrolled: (courseId: string) => void;
 }
 
-const isLoggedIn = () => store.isLoggedIn || !!getAuthToken();
+const isLoggedIn = () => getSession().isLoggedIn || !!getAuthToken();
 
 /** Fiche formation + inscription, dans la fenêtre partagée. */
 export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, onClose, onEnrolled }) => {
@@ -55,7 +55,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     if (r.status === 401) return requireLogin();
     if (r.ok || r.status === 409) {
       // 409 : déjà inscrit — l'inscription existe bel et bien côté serveur
-      store.enrollCourse(course.id);
+      sessionActions.markEnrolled(course.id);
       setEnrollmentId(r.data?.enrollmentId);
       setPhase("success");
       onEnrolled(course.id);
@@ -70,20 +70,19 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
   };
 
   const handlePay = () => {
-    redirectToWhatsAppPayment(
-      generateCoursePaymentWhatsAppMsg({
-        courseTitle: course.title,
-        priceFCFA: course.priceFCFA,
-        studentName: store.currentUser.fullName || "Apprenant(e)",
-        studentPhone: store.currentUser.phone || "",
-        level: course.level,
-        enrollmentRef: enrollmentId,
-      }),
-    );
+    const { user } = getSession();
+    void startPayment({
+      purpose: "COURSE",
+      reference: enrollmentId || "",
+      amountFCFA: course.priceFCFA,
+      customer: { name: user.fullName || "Apprenant(e)", phone: user.phone || "" },
+      description: course.title,
+      level: course.level,
+    });
   };
 
   const handleAddToCart = () => {
-    store.addToCart(
+    cartActions.add(
       {
         id: course.id,
         name: `Formation : ${course.title}`,

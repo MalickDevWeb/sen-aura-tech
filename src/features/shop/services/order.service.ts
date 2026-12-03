@@ -9,11 +9,13 @@ import type {
   CheckoutPaymentMethod,
 } from "@/services/api/contract/domains/shop.types";
 import type { FieldErrors } from "@/shared/validation";
-import { store } from "@/shared/state/store";
-import { eventBus, EVENTS } from "@/shared/state/event-bus";
-import { generateOrderWhatsAppPaymentMsg, redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
+import { cartActions } from "@/shared/shell";
+import { paymentLabel, startPayment, type PaymentStart } from "@/services/payments";
 
-export const PAYMENT_LABELS: Record<CheckoutPaymentMethod, string> = { wave: "Wave", orange_money: "Orange Money" };
+export const PAYMENT_LABELS: Record<CheckoutPaymentMethod, string> = {
+  wave: paymentLabel("wave"),
+  orange_money: paymentLabel("orange_money"),
+};
 
 export interface PlaceOrderResult {
   ok: boolean;
@@ -30,23 +32,22 @@ export async function placeOrder(body: CheckoutRequestDTO, { clearCart = false }
   }
   const { order } = res.data;
   // Historique local de la session (l'espace client relit ses commandes sur le serveur).
-  store.orders.unshift(order);
-  if (clearCart) store.clearCart();
-  eventBus.publish(EVENTS.ORDER_COMPLETED, order);
+  cartActions.orderConfirmed(order, { clearCart });
   return { ok: true, data: res.data };
 }
 
-/** Ouvre WhatsApp avec le récapitulatif et la référence serveur, pour le règlement Wave / Orange Money. */
-export function openPaymentOnWhatsApp(data: CheckoutResponseDTO): void {
+/**
+ * Lance le règlement de la commande confirmée (référence serveur) avec le moyen de paiement en service :
+ * aujourd'hui WhatsApp (récapitulatif prérempli), demain Wave / Orange Money directement (@/services/payments).
+ */
+export function openPaymentOnWhatsApp(data: CheckoutResponseDTO): Promise<PaymentStart> {
   const { order } = data;
-  redirectToWhatsAppPayment(
-    generateOrderWhatsAppPaymentMsg({
-      orderId: order.id,
-      customerName: order.userName,
-      customerPhone: order.customerPhone || "",
-      address: [order.shippingAddress, order.region].filter(Boolean).join(", "),
-      totalFCFA: order.totalFCFA,
-      items: order.items.map((i) => ({ name: i.product.name, quantity: i.quantity, priceFCFA: i.product.priceFCFA })),
-    }),
-  );
+  return startPayment({
+    purpose: "ORDER",
+    reference: order.id,
+    amountFCFA: order.totalFCFA,
+    customer: { name: order.userName, phone: order.customerPhone || "" },
+    deliveryAddress: [order.shippingAddress, order.region].filter(Boolean).join(", "),
+    items: order.items.map((i) => ({ name: i.product.name, quantity: i.quantity, priceFCFA: i.product.priceFCFA })),
+  });
 }

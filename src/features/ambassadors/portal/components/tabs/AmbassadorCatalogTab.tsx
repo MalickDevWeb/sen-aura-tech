@@ -3,6 +3,7 @@ import { AlertCircle, GraduationCap, MessageCircle, Monitor, Store, Sun, Target,
 import { Badge, Card, PriceDisplay, buttonClass } from "@/shared/ui";
 import { commissionFor } from "../../../constants/program";
 import { CopyLinkButton } from "../CopyLinkButton";
+import { whatsappShareLink } from "@/services/notifications";
 
 const SOLUTIONS = [
   {
@@ -100,7 +101,7 @@ export const AmbassadorCatalogTab: React.FC<{ referralLink: string }> = ({ refer
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <a
-                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`}
+                  href={whatsappShareLink(message)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonClass("secondary", "sm")}

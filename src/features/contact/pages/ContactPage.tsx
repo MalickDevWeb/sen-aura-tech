@@ -4,7 +4,8 @@ import { Button, Container, Input, PageHero, PhoneInput, Select, Textarea, cardC
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { longText, personName, phoneSN, shortText, useValidatedForm, z } from "@/shared/validation";
 import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
-import { CONTACT_INFO, SOCIAL_LINKS, useOpenServiceLinks, whatsappLink } from "@/shared/layouts/public/site-nav";
+import { CONTACT_INFO, SOCIAL_LINKS, useOpenServiceLinks } from "@/shared/layouts/public/site-nav";
+import { openExternal, supportWhatsAppLink } from "@/services/notifications";
 
 /**
  * Formulaire de contact. Pas d'API publique de contact : la demande part sur WhatsApp (ou par e-mail),
@@ -44,7 +45,7 @@ export const ContactPage: React.FC = () => {
     void validateAndRun(
       form,
       (data) => {
-        window.open(whatsappLink(text(data)), "_blank", "noopener,noreferrer");
+        openExternal(supportWhatsAppLink(text(data)));
         setSent(true);
       },
       formRef.current,

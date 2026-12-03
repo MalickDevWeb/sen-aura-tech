@@ -8,7 +8,7 @@ import { store } from "@/shared/state/store";
 import { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA, type SubscriptionPlanDefinition } from "@/config/profilesConfig";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import { Badge, Button, Card, PriceDisplay, buttonClass, type BadgeTone } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 
@@ -130,7 +130,7 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
             ) : (
               whatsapp && (
                 <a
-                  href={getWhatsAppLink(
+                  href={whatsappLink(
                     whatsapp,
                     `Bonjour SEN AURA TECH, je souhaite souscrire à la formule « ${plan.name} » pour mon profil ${meta.title} (${store.currentUser.fullName || ""} — ${store.currentUser.phone || ""}).`,
                   )}

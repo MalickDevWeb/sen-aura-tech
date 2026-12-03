@@ -2,7 +2,7 @@ import React from "react";
 import { Mail, MessageCircle } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import { Card, buttonClass } from "@/shared/ui";
 
 /** Carte « Besoin d'une réponse rapide ? » : liens WhatsApp et e-mail du support. */
@@ -19,7 +19,7 @@ export const SupportContactCard: React.FC = () => {
       <div className="mt-4 space-y-2">
         {contacts?.whatsapp && (
           <a
-            href={getWhatsAppLink(
+            href={whatsappLink(
               contacts.whatsapp,
               `Bonjour SEN AURA TECH, je suis ${user.fullName || "client"} et j'ai besoin d'aide.`,
             )}

@@ -3,9 +3,9 @@
  * et le modifient avec `cartActions`, sans connaître le store.
  */
 import { useSyncExternalStore } from "react";
-import type { CartItemDTO, ProductDTO } from "@/services/api/contract/types";
+import type { CartItemDTO, OrderDTO, ProductDTO } from "@/services/api/contract/types";
 import { store } from "@/shared/state/store";
-import { onAny, type AppEventName } from "./events";
+import { emit, onAny, type AppEventName } from "./events";
 
 export interface CartSnapshot {
   items: CartItemDTO[];
@@ -51,4 +51,10 @@ export const cartActions = {
   add: (product: ProductDTO, quantity = 1) => store.addToCart(product, quantity),
   remove: (productId: string) => store.removeFromCart(productId),
   clear: () => store.clearCart(),
+  /** Commande CONFIRMÉE par le serveur : historique de la session, panier vidé si demandé, événement. */
+  orderConfirmed: (order: OrderDTO, { clearCart = false } = {}) => {
+    store.orders.unshift(order);
+    if (clearCart) store.clearCart();
+    emit("ORDER_COMPLETED", order);
+  },
 };

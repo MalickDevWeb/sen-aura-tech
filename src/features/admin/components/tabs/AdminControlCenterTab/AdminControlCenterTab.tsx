@@ -24,6 +24,7 @@ import { HomeSectionsCard } from "./HomeSectionsCard";
 import { MaintenanceCard } from "./MaintenanceCard";
 import { ModulesCard } from "./ModulesCard";
 import { RegistrationsCard } from "./RegistrationsCard";
+import { appStorage } from "@/shared/storage";
 
 export const AdminControlCenterTab: React.FC<AdminDashboardProps> = ({ setAdminTab }) => {
   const config = useSystemConfig();
@@ -75,11 +76,8 @@ export const AdminControlCenterTab: React.FC<AdminDashboardProps> = ({ setAdminT
   };
 
   const openSettings = (sectionId: string) => {
-    try {
-      window.sessionStorage.setItem(SETTINGS_OPEN_KEY, sectionId);
-    } catch {
-      /* stockage indisponible : Paramètres s'ouvre sur la première section */
-    }
+    // Stockage indisponible : Paramètres s'ouvre simplement sur la première section
+    appStorage.session.set(SETTINGS_OPEN_KEY, sectionId);
     setAdminTab?.("settings");
   };
 

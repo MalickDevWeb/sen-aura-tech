@@ -2,7 +2,7 @@ import React from "react";
 import { SatLogoStacked } from "@/shared/layouts/public/SatLogo";
 import { CalendarClock, MessageCircle } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 
 /** Date de réouverture lisible (« lundi 16 août 2026 à 12:00 »), ou null si absente/invalide. */
 export function formatReopenDate(value?: string): string | null {
@@ -89,10 +89,7 @@ export const MaintenancePage: React.FC<{ message?: string; estimatedDate?: strin
           <p className="mt-7 text-[13.5px] text-ink-600">
             Une urgence ?{" "}
             <a
-              href={getWhatsAppLink(
-                whatsapp,
-                "Bonjour SEN AURA TECH, j'ai une demande urgente pendant la maintenance.",
-              )}
+              href={whatsappLink(whatsapp, "Bonjour SEN AURA TECH, j'ai une demande urgente pendant la maintenance.")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-navy-900 underline-offset-2 hover:underline"

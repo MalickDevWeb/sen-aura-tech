@@ -7,7 +7,7 @@ import { Clock, ShieldAlert, User, MessageCircle } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { ProfileType, UserRole } from "@/services/api/contracts";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import { Badge, Button, Card, buttonClass } from "@/shared/ui";
 import { ProfileSubscriptionCard } from "@/shared/components/workspace/ProfileSubscriptionCard";
 
@@ -53,7 +53,7 @@ export const ProStatusBanner: React.FC<ProStatusBannerProps> = ({ role, proBanne
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               {whatsapp && (
                 <a
-                  href={getWhatsAppLink(whatsapp, message)}
+                  href={whatsappLink(whatsapp, message)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonClass("primary", "sm")}

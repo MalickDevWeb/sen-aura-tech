@@ -1,7 +1,7 @@
 import React from "react";
 import { MessageCircle } from "lucide-react";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import { Badge, PriceDisplay, buttonClass, Notice } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
@@ -79,7 +79,7 @@ export const QuoteDetailBody: React.FC<{ selected: any }> = ({ selected }) => {
 
       {whatsapp && (
         <a
-          href={getWhatsAppLink(
+          href={whatsappLink(
             whatsapp,
             `Bonjour SEN AURA TECH, je vous contacte à propos de mon devis ${selected.id} (${selected.serviceTitle || ""}).`,
           )}

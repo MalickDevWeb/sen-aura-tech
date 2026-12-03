@@ -74,7 +74,7 @@ Je souhaite m'inscrire et régler les frais de la formation suivante :
 
 📚 *Formation :* *${p.courseTitle}*
 ${p.level ? `🎯 *Niveau :* ${p.level}\n` : ""}💰 *Frais d'inscription :* *${fcfa(p.priceFCFA)}*
-🔖 *Réf Inscription :* ${p.enrollmentRef}
+🔖 *Réf Inscription :* ${p.enrollmentRef || "à confirmer par l'équipe"}
 
 👤 *Apprenant(e) :* ${p.studentName}
 📞 *Téléphone :* ${p.studentPhone}

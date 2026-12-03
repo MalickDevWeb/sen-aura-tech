@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { downloadElementAsPDF, downloadElementAsPNG, getElementAsPngFile } from "@/services/documents/pdfGenerator";
 import { brandNavy } from "./card-utils";
 import type { AmbassadorCardData, Side } from "./card-utils";
+import { openExternal, whatsappShareLink } from "@/services/notifications";
 
 /** État et actions de la carte : recto/verso, photo, exports PNG / PDF, partage et copie du lien. */
 export function useOfficialCard(
@@ -103,11 +104,7 @@ export function useOfficialCard(
         a.click();
         URL.revokeObjectURL(url);
       }
-      window.open(
-        `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
+      openExternal(whatsappShareLink(shareMessage));
       setShareNoticeOpen(true);
     } finally {
       setBusy(null);

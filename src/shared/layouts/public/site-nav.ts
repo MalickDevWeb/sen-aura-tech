@@ -2,6 +2,7 @@
 import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import type { LucideIcon } from "lucide-react";
 import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, Users } from "lucide-react";
+import { DEFAULT_BUSINESS_WHATSAPP, whatsappLink } from "@/services/notifications/contact";
 
 export interface NavLink {
   tab: string;
@@ -86,10 +87,8 @@ export const SOCIAL_LINKS = {
   linkedin: "https://www.linkedin.com/in/senauratech",
   tiktok: "https://www.tiktok.com/@senauratech5",
   email: `mailto:${CONTACT_INFO.email}`,
-  whatsapp: "https://wa.me/221705334611",
+  whatsapp: whatsappLink(DEFAULT_BUSINESS_WHATSAPP),
 };
-
-export const whatsappLink = (text: string) => `${SOCIAL_LINKS.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export const isEntryActive = (entry: NavEntry, activeTab: string) =>
   entry.tab === activeTab || !!entry.children?.some((c) => c.tab === activeTab);

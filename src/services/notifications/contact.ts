@@ -32,6 +32,11 @@ export function whatsappLink(phone: string, text = ""): string {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
+/** Lien « partager sur WhatsApp » : l'utilisateur choisit lui-même le destinataire. */
+export function whatsappShareLink(text: string): string {
+  return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+}
+
 /** Lien vers le WhatsApp de SEN AURA TECH (support, paiement manuel, demande). */
 export function supportWhatsAppLink(text = ""): string {
   return whatsappLink(businessWhatsApp(), text);

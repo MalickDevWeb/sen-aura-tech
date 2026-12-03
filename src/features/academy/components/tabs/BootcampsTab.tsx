@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2, Rocket, Users } from "lucide-react";
 import { Badge, Button, Card, Dialog, Input, PhoneInput, Select, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { redirectToWhatsAppPayment } from "@/services/notifications/whatsappHelper";
+import { bootcampApplicationMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
 
 const BOOTCAMPS = [
   {
@@ -46,8 +46,7 @@ export const BootcampsTab: React.FC = () => {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = `🚀 *CANDIDATURE BOOTCAMP SEN AURA ACADEMY*\n\nTrack sélectionné : *${track}*\n👤 Candidat : *${form.name}*\n📧 Email : ${form.email}\n📞 Téléphone/WhatsApp : *+221 ${form.phone}*\n🎯 Niveau actuel : ${form.experience}\n\nJe souhaite valider ma candidature et les modalités de paiement mobile (Wave / Orange Money).`;
-    redirectToWhatsAppPayment(msg);
+    openExternal(supportWhatsAppLink(bootcampApplicationMessage({ track: track || "", ...form })));
     setSent(true);
   };
 

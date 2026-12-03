@@ -3,6 +3,7 @@ import { Eye, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar, buttonClass } from "@/shared/ui";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
+import { whatsappLink } from "@/services/notifications";
 
 interface AdminApplicationsTabProps {
   applications: AmbassadorApplicationDTO[];
@@ -118,7 +119,10 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                   )}
                   {app.status === "VALIDE" && (
                     <a
-                      href={`https://wa.me/${app.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${app.fullName}, votre compte ambassadeur SEN AURA TECH est actif. Bienvenue dans le réseau !`)}`}
+                      href={whatsappLink(
+                        app.phone,
+                        `Bonjour ${app.fullName}, votre compte ambassadeur SEN AURA TECH est actif. Bienvenue dans le réseau !`,
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={buttonClass("soft", "sm")}

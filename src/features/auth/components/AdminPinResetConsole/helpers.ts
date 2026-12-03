@@ -1,4 +1,4 @@
-import { getWhatsAppLink, generateResetPinWhatsAppMsg } from "@/services/notifications/whatsappHelper";
+import { openExternal, resetPinMessage, whatsappLink } from "@/services/notifications";
 import type { UserRole } from "@/services/api/contract/types";
 
 export interface ResetLog {
@@ -21,9 +21,5 @@ export const ROLE_LABELS: Record<string, string> = {
 
 /** Ouvre WhatsApp avec le message contenant le nouveau code PIN. */
 export const sendWhatsApp = (name: string, phoneNumber: string, pin: string, r: UserRole) => {
-  window.open(
-    getWhatsAppLink(phoneNumber, generateResetPinWhatsAppMsg(name, phoneNumber, pin, r)),
-    "_blank",
-    "noopener,noreferrer",
-  );
+  openExternal(whatsappLink(phoneNumber, resetPinMessage(name, phoneNumber, pin, r)));
 };

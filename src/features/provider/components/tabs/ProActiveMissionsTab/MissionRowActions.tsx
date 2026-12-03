@@ -1,6 +1,6 @@
 import React from "react";
 import { Phone, MessageCircle, ArrowRight, CheckCircle2 } from "lucide-react";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import { Button, buttonClass } from "@/shared/ui";
 import type { Mission } from "../../../hooks/useProDashboard";
 import { NEXT_STEP } from "../../MissionStatusBadge";
@@ -48,7 +48,7 @@ export const MissionRowActions: React.FC<MissionRowActionsProps> = ({
             <Phone className="h-4 w-4" />
           </a>
           <a
-            href={getWhatsAppLink(
+            href={whatsappLink(
               phone,
               `Bonjour ${m.clientName || ""}, je suis le technicien SEN AURA TECH en charge de votre intervention « ${m.title} ».`,
             )}

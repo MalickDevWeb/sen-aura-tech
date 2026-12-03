@@ -5,7 +5,7 @@ import { store } from "@/shared/state/store";
 import { SecurityPinService } from "../services/securityPinService";
 import { sanitizeSenegalPhoneInput, formatSenegalPhone, detectSenegalCarrier } from "@/shared/utils/phoneValidator";
 import { authLoginSchema, validateWithZod } from "@/shared/utils/validationSchemas";
-import { getWhatsAppLink, generateForgotPinRequestWhatsAppMsg } from "@/services/notifications/whatsappHelper";
+import { forgotPinRequestMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
 import { Button } from "@/shared/ui/Button";
 import { PhoneInput, PinInput } from "@/shared/ui/Form";
 import { IS_MOCK_API } from "@/services/api/config";
@@ -53,8 +53,8 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({
       return;
     }
     setError("");
-    const msg = generateForgotPinRequestWhatsAppMsg(trimmedPhone, "");
-    window.open(getWhatsAppLink("705334611", msg), "_blank", "noopener,noreferrer");
+    const msg = forgotPinRequestMessage(trimmedPhone, "");
+    openExternal(supportWhatsAppLink(msg));
   };
 
   const handleSubmit = (e: React.FormEvent) => {

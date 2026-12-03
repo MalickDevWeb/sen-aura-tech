@@ -2,11 +2,12 @@ import React from "react";
 import { Linkedin, Mail, MessageCircle } from "lucide-react";
 import type { TeamMemberItem } from "@/config/system-config";
 import { buttonClass } from "@/shared/ui";
+import { whatsappLink } from "@/services/notifications";
 
 /** Présentation complète et liens de contact (LinkedIn, e-mail, WhatsApp). */
 export const CofounderBio: React.FC<{ member: TeamMemberItem }> = ({ member }) => {
   if (!member.bio) return null;
-  const whatsapp = member.phone ? `https://wa.me/${member.phone.replace(/\D/g, "")}` : "";
+  const whatsapp = member.phone ? whatsappLink(member.phone) : "";
   return (
     <section
       id="cofondateur-parcours"

@@ -7,4 +7,5 @@
 export * from "./contact";
 export * from "./messages/account";
 export * from "./messages/payments";
+export * from "./messages/academy";
 export * from "./notifier";

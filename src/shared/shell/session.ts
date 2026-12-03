@@ -75,6 +75,8 @@ export const sessionActions = {
   logout: () => store.logout(),
   switchRole: (...args: Parameters<typeof store.switchRole>) => store.switchRole(...args),
   switchProfile: (...args: Parameters<typeof store.switchProfile>) => store.switchProfile(...args),
+  /** Formation ajoutée à la liste « inscrit » de la session (après confirmation du serveur) */
+  markEnrolled: (courseId: string) => store.enrollCourse(courseId),
   /** Prévenir les écrans qu'un profil a changé (photo, nom, abonnement…) */
   refresh: () => {
     emit("SESSION_UPDATED", null);

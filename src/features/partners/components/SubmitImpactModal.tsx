@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useSystemConfig } from "@/config/system-config";
 import { Button, Dialog, Input, PhoneInput, Textarea } from "@/shared/ui";
 import { WhatsAppIcon } from "@/shared/components/SocialCommunityPills";
+import { openExternal, whatsappLink } from "@/services/notifications";
 
 const EMPTY = { assocName: "", contactName: "", phone: "", region: "", description: "" };
 
@@ -29,7 +30,7 @@ export const SubmitImpactModal: React.FC<{ open: boolean; onClose: () => void }>
     ]
       .filter(Boolean)
       .join("\n");
-    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    openExternal(whatsappLink(waNumber, text));
     setForm(EMPTY);
     onClose();
   };

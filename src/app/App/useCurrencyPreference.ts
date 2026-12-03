@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CURRENCY_SWITCH_ENABLED } from "@/shared/state/SiteNavContext";
+import { appStorage } from "@/shared/storage";
 
 const CURRENCY_STORAGE_KEY = "sat-currency";
 
@@ -8,20 +9,11 @@ export function useCurrencyPreference() {
   const [currency, setCurrencyState] = useState<"FCFA" | "EUR">("FCFA");
   // Devise choisie conservée après rechargement (lue après le montage : pas d'écart avec le rendu serveur)
   useEffect(() => {
-    try {
-      if (CURRENCY_SWITCH_ENABLED && window.localStorage.getItem(CURRENCY_STORAGE_KEY) === "EUR")
-        setCurrencyState("EUR");
-    } catch {
-      /* stockage indisponible */
-    }
+    if (CURRENCY_SWITCH_ENABLED && appStorage.local.get(CURRENCY_STORAGE_KEY) === "EUR") setCurrencyState("EUR");
   }, []);
   const setCurrency = (c: "FCFA" | "EUR") => {
     setCurrencyState(c);
-    try {
-      window.localStorage.setItem(CURRENCY_STORAGE_KEY, c);
-    } catch {
-      /* stockage indisponible */
-    }
+    appStorage.local.set(CURRENCY_STORAGE_KEY, c);
   };
   return { currency, setCurrency };
 }

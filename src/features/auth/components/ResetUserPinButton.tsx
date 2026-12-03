@@ -5,7 +5,7 @@
  */
 import React, { useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { getWhatsAppLink, generateResetPinWhatsAppMsg } from "@/services/notifications/whatsappHelper";
+import { openExternal, resetPinMessage, whatsappLink } from "@/services/notifications";
 import { adminResetPinSchema } from "@/services/api/contract/domains/admin";
 import { adminApi } from "@/services/api/endpoints/admin";
 import { validate } from "@/shared/validation";
@@ -37,13 +37,8 @@ export function ResetUserPinButton({
       }
       const { account, newPin } = res.data;
       onUpdateUserPin?.(user?.id || account.id, newPin);
-      window.open(
-        getWhatsAppLink(
-          account.cleanPhone,
-          generateResetPinWhatsAppMsg(account.fullName, account.cleanPhone, newPin, account.role),
-        ),
-        "_blank",
-        "noopener,noreferrer",
+      openExternal(
+        whatsappLink(account.cleanPhone, resetPinMessage(account.fullName, account.cleanPhone, newPin, account.role)),
       );
     } finally {
       setIsProcessing(false);

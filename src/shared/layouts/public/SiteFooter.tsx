@@ -5,6 +5,7 @@ import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Youtube } fro
 import { useSystemConfig } from "@/config/system-config";
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./site-nav";
 import { email as emailRule, validate, z } from "@/shared/validation";
+import { whatsappLink } from "@/services/notifications/contact";
 
 const newsletterSchema = z.object({ email: emailRule({ required: true }) });
 
@@ -180,8 +181,8 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
 
 /** Bouton WhatsApp flottant (bas droite), présent sur tout le site public. */
 export const WhatsAppFab: React.FC = () => {
-  const digits = (useSystemConfig().contacts?.whatsapp || "").replace(/\D/g, "");
-  const href = digits.length >= 9 ? `https://wa.me/${digits.length === 9 ? `221${digits}` : digits}` : SOCIAL_LINKS.whatsapp;
+  const raw = useSystemConfig().contacts?.whatsapp || "";
+  const href = raw.replace(/\D/g, "").length >= 9 ? whatsappLink(raw) : SOCIAL_LINKS.whatsapp;
   return (
   <a
     href={href}

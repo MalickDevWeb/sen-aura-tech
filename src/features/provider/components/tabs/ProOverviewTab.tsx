@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Briefcase, Wrench, Wallet, Headphones, ShieldCheck, ArrowRight, Inbox } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { getWhatsAppLink } from "@/services/notifications/whatsappHelper";
+import { whatsappLink } from "@/services/notifications";
 import {
   Badge,
   Button,
@@ -46,7 +46,7 @@ export const ProOverviewTab: React.FC<ProOverviewTabProps> = ({
   const user = store.currentUser;
   const certified = !!user.proApproved;
   const subscription = user.profiles?.PROFESSIONAL?.subscription;
-  const supportLink = getWhatsAppLink(
+  const supportLink = whatsappLink(
     getActiveSystemConfig().contacts?.whatsapp || "",
     "Bonjour SEN AURA TECH, j'ai besoin d'aide sur mon espace Prestataire Pro.",
   );

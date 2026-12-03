@@ -13,6 +13,7 @@ import {
   useNotice,
 } from "@/shared/ui";
 import { type AdminDashboardProps } from "../../types";
+import { whatsappLink } from "@/services/notifications";
 
 /**
  * Annuaire des prestataires : certification (badge « Certifié ») via PUT /api/admin/providers/:id/verify.
@@ -115,7 +116,7 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
             label: "WhatsApp",
             icon: <MessageCircle className="h-4 w-4" />,
             hidden: (p) => !p.phone,
-            href: (p) => `https://wa.me/${String(p.phone).replace(/\D/g, "")}`,
+            href: (p) => whatsappLink(String(p.phone)),
             onClick: () => {},
           },
         ]}
