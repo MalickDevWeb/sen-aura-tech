@@ -11,6 +11,7 @@
     "lint": "tsc --noEmit && eslint src app",
     "contract": "node scripts/contract.mjs",
     "check:arch": "node scripts/check-architecture.mjs",
+    "check:arch:strict": "node scripts/check-architecture.mjs --strict",
     "test:domains": "node scripts/test-domains.mjs",
     "test:api": "node scripts/test-mock-api.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",

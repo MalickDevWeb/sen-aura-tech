@@ -68,6 +68,28 @@ src/
 7. **Couleurs : tokens uniquement** (`navy-*`, `gold-*`, `ink-*`, `surface`, `line`, `fg`, `on-strong`, `success-*`…).
    Pas de `slate-*`, `amber-*`, ni `text-white` (utiliser `text-on-strong`). Le mode sombre en dépend.
 
+## Ports et adaptateurs (dépendances externes)
+
+Les écrans décrivent **ce qu'ils veulent** ; un adaptateur décide **comment**. Changer de prestataire = changer un adaptateur,
+sans toucher aux écrans.
+
+| Port | Point d'entrée | Adaptateur actuel | Demain |
+|---|---|---|---|
+| Paiement (`PaymentGateway`) | `@/services/payments` : `startPayment()`, `paymentLabel()`, `CHECKOUT_METHODS` | WhatsApp manuel (message prérempli, confirmation par l'équipe) | Wave / Orange Money via le serveur (`NEXT_PUBLIC_PAYMENT_GATEWAY`) |
+| Notification (`Notifier`) | `@/services/notifications` : `getNotifier().send()`, messages dans `messages/*` | e-mail par l'API, WhatsApp en lien manuel | envoi serveur (WhatsApp Business, SMS) via `setNotifier()` |
+| Contact externe | `@/services/notifications` : `whatsappLink()`, `supportWhatsAppLink()`, `openExternal()` | numéro pris dans la configuration (`contacts`) | — |
+| Stockage navigateur | `@/shared/storage` : `appStorage.local` / `appStorage.session` (`getJSON`, `setJSON`, `take`) | localStorage / sessionStorage, sans erreur en SSR | stockage natif mobile, mémoire en test (`setStorageAdapter`) |
+
+Règles contrôlées par `npm run check:arch` (avertissements pendant la migration, bloquantes avec `npm run check:arch:strict`) :
+
+- **R6** — `wa.me` et `window.open` seulement dans `services/notifications`.
+- **R7** — `localStorage` / `sessionStorage` seulement via `@/shared/storage` (exceptions : `shared/state`, `services/api`,
+  `config/system-config`, qui sont des couches techniques).
+- **R8** — `services/notifications/whatsappHelper.ts` est une cale obsolète : ne plus l'importer.
+
+Un texte envoyé au client (WhatsApp, e-mail) s'écrit dans `services/notifications/messages/`, jamais dans un composant.
+Aucun code PIN ni secret n'est généré dans le navigateur : c'est le serveur qui les crée.
+
 ## Où ajouter quoi
 
 - **Nouvelle page publique** : `features/<metier>/pages/MaPage.tsx`, exportée dans `features/<metier>/index.ts`,

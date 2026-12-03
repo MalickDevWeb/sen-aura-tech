@@ -7,6 +7,11 @@
  *      interface ni feature (seulement @/shared/domain, @/shared/validation, zod et les fichiers du même domaine)
  *  R4  un domaine n'importe pas un autre domaine (futurs microservices indépendants : on passe par un identifiant)
  *
+ * Ports et adaptateurs (AVERTISSEMENTS tant que la migration n'est pas finie ; `--strict` les rend bloquants) :
+ *  R6  liens WhatsApp (wa.me) et window.open uniquement dans services/notifications (contact.ts, messages/*)
+ *  R7  localStorage / sessionStorage uniquement via @/shared/storage (couches techniques exceptées)
+ *  R8  plus d'import de l'ancien « whatsappHelper » : utiliser @/services/notifications et @/services/payments
+ *
  * Sortie : liste des écarts ; code 1 s'il y en a (à brancher dans la CI).
  */
 import fs from "node:fs";
@@ -33,6 +38,13 @@ const files = [];
 
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
 const problems = [];
+const warnings = [];
+const STRICT = process.argv.includes("--strict");
+
+/** Couches techniques autorisées à toucher directement le stockage du navigateur (R7). */
+const STORAGE_OWNERS = /^src\/(shared\/storage|shared\/state|services\/api|config\/system-config)\//;
+const R6_RE = /wa\.me\/|api\.whatsapp\.com|window\.open\(/;
+const R7_RE = /\b(localStorage|sessionStorage)\s*\.\s*(getItem|setItem|removeItem|clear)\b/;
 
 for (const abs of files) {
   const rel = path.relative(ROOT, abs).split(path.sep).join("/");
@@ -43,9 +55,28 @@ for (const abs of files) {
   const domainMatch = /^src\/domains\/([^/]+)\//.exec(rel);
   const isDomain = !!domainMatch || /^src\/shared\/domain\//.test(rel);
 
+  // R6 – R7 (avertissements)
+  if (!rel.startsWith("src/services/notifications/")) {
+    code.split("\n").forEach((line, i) => {
+      if (R6_RE.test(line))
+        warnings.push(`R6 ${rel}:${i + 1} lien WhatsApp / window.open : passer par @/services/notifications`);
+    });
+  }
+  if (!STORAGE_OWNERS.test(rel)) {
+    code.split("\n").forEach((line, i) => {
+      if (R7_RE.test(line))
+        warnings.push(`R7 ${rel}:${i + 1} stockage direct : passer par @/shared/storage (appStorage)`);
+    });
+  }
+
   for (const m of code.matchAll(IMPORT_RE)) {
     const spec = m[1] || m[2];
     if (!spec) continue;
+
+    // R8 (avertissement)
+    if (/whatsappHelper$/.test(spec) && !rel.startsWith("src/services/notifications/")) {
+      warnings.push(`R8 ${rel} importe ${spec} (obsolète) : @/services/notifications ou @/services/payments`);
+    }
 
     // R1
     if (inShared && /^@\/(features|app)(\/|$)/.test(spec)) problems.push(`R1 ${rel} importe ${spec}`);
@@ -70,6 +101,13 @@ for (const abs of files) {
       } else if (!pure) problems.push(`R3 ${rel} (règle métier) importe ${spec} : une règle métier doit rester pure`);
     }
   }
+}
+
+if (warnings.length) {
+  console.log(`Ports et adaptateurs : ${warnings.length} avertissement(s) à migrer${STRICT ? " (mode strict)" : ""}\n`);
+  for (const w of warnings.sort()) console.log("  " + w);
+  console.log("");
+  if (STRICT) problems.push(...warnings);
 }
 
 if (problems.length) {
