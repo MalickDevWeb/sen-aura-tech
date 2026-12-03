@@ -88,6 +88,10 @@ export const ambassadorsApi = {
   },
 
   /* Vérification publique (QR code) */
+  /** Ambassadeurs actifs (page Partenaires & écosystème) — public. */
+  directory() {
+    return request<{ ambassadors: AmbassadorPublicCardDTO[] }>("GET", "/api/ambassadors/directory");
+  },
   verify(code: string) {
     return request<WithMessage<{ ambassador: AmbassadorPublicCardDTO }>>("GET", `/api/ambassadors/verify/${enc(code)}`);
   },

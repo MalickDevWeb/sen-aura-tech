@@ -219,6 +219,31 @@ export interface ShowcaseProgramItem {
   featured?: boolean;
 }
 
+/** Partenaire affiché sur la page « Partenaires & écosystème » (géré dans l'administration). */
+export interface EcosystemPartnerItem {
+  id: string;
+  name: string;
+  /** Logo (Cloudinary) ; sans logo, les initiales sont affichées */
+  logo?: string;
+  /** Type : partenaire technologique, institution, client de référence… */
+  category: string;
+  /** Site web (https) */
+  website?: string;
+  description?: string;
+  active: boolean;
+}
+
+export interface EcosystemConfig {
+  /** Texte « Qui sommes-nous » (vide = texte par défaut) */
+  aboutText: string;
+  partnersTitle: string;
+  partnersSubtitle: string;
+  partners: EcosystemPartnerItem[];
+  /** Section « Nos ambassadeurs » (ambassadeurs validés, données publiques uniquement) */
+  showAmbassadors: boolean;
+  ambassadorsTitle: string;
+}
+
 export interface TestimonialItem {
   id: string;
   name: string;
@@ -409,6 +434,7 @@ export interface SystemConfig {
   homeShowcase: HomeShowcaseConfig;
   modules: ModulesConfig;
   homeSections: HomeSectionsConfig;
+  ecosystem: EcosystemConfig;
 }
 
 // ----------------------------------------------------------------------------
@@ -770,6 +796,14 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   },
   modules: DEFAULT_MODULES,
   homeSections: DEFAULT_HOME_SECTIONS,
+  ecosystem: {
+    aboutText: "",
+    partnersTitle: "Nos partenaires",
+    partnersSubtitle: "Entreprises, institutions et experts qui construisent avec nous l'écosystème numérique sénégalais.",
+    partners: [],
+    showAmbassadors: true,
+    ambassadorsTitle: "Nos ambassadeurs",
+  },
 };
 
 // ----------------------------------------------------------------------------
@@ -861,6 +895,11 @@ function normalizeSystemConfig(parsed: any): SystemConfig {
       security: { ...DEFAULT_SYSTEM_CONFIG.security, ...parsed.security },
       notifications: { ...DEFAULT_SYSTEM_CONFIG.notifications, ...parsed.notifications },
       modules: { ...DEFAULT_MODULES, ...(parsed.modules || {}) },
+      ecosystem: {
+        ...DEFAULT_SYSTEM_CONFIG.ecosystem,
+        ...(parsed.ecosystem || {}),
+        partners: Array.isArray(parsed.ecosystem?.partners) ? parsed.ecosystem.partners : [],
+      },
       homeSections: Object.fromEntries(
         (Object.keys(DEFAULT_HOME_SECTIONS) as HomeSectionKey[]).map((k) => [k, { ...HOME_SECTION_DEFAULT, ...(parsed.homeSections?.[k] || {}) }])
       ) as HomeSectionsConfig,

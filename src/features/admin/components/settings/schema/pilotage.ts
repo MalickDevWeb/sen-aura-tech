@@ -1,5 +1,6 @@
 /** Sections « Pilotage » : services ouverts aux visiteurs et sections de la page d'accueil. */
-import { LayoutList, Power } from "lucide-react";
+import { Eye, Handshake, LayoutList, Power } from "lucide-react";
+import type { EcosystemPartnerItem } from "@/config/system-config";
 import type { GroupDef, SectionDef } from "../types";
 
 export const modulesSection: SectionDef = {
@@ -61,4 +62,63 @@ export const homeSectionsSection: SectionDef = {
   description: "Affichez ou masquez chaque section de la page d'accueil et personnalisez son titre. Le bandeau principal (photo, titre, chiffres) se règle dans « Vitrine d'accueil ».",
   roots: ["homeSections"],
   groups: SECTION_LABELS.map(sectionGroup),
+};
+
+export const ecosystemSection: SectionDef = {
+  id: "ecosystem",
+  label: "Partenaires & ambassadeurs",
+  icon: Handshake,
+  description: "Page « Partenaires & écosystème » : texte « Qui sommes-nous », logos des partenaires et liste des ambassadeurs.",
+  roots: ["ecosystem"],
+  groups: [
+    {
+      title: "Qui sommes-nous",
+      fields: [{ kind: "textarea", path: "ecosystem.aboutText", label: "Présentation courte", rows: 3, wide: true, hint: "Vide : texte par défaut." }],
+    },
+    {
+      title: "Section « Nos partenaires »",
+      fields: [
+        { kind: "text", path: "ecosystem.partnersTitle", label: "Titre" },
+        { kind: "textarea", path: "ecosystem.partnersSubtitle", label: "Sous-titre", rows: 2 },
+      ],
+    },
+    {
+      title: "Partenaires",
+      collection: {
+        path: "ecosystem.partners",
+        itemName: "partenaire",
+        addLabel: "Ajouter un partenaire",
+        empty: { title: "Aucun partenaire affiché", text: "La page invite les entreprises à devenir partenaires tant que la liste est vide." },
+        reorder: true,
+        flags: [{ key: "active", onLabel: "Affiché", offLabel: "Masqué", icon: Eye, defaultOn: true }],
+        newItem: (): EcosystemPartnerItem => ({ id: `pt-${Date.now()}`, name: "", logo: "", category: "Partenaire technologique", website: "", description: "", active: true }),
+        summary: (p: EcosystemPartnerItem) => ({ title: p.name || "Sans nom", subtitle: p.description, image: p.logo || undefined, meta: p.category }),
+        fields: [
+          { kind: "text", path: "name", label: "Nom", required: true },
+          {
+            kind: "select",
+            path: "category",
+            label: "Type de partenaire",
+            options: [
+              { value: "Partenaire technologique", label: "Partenaire technologique" },
+              { value: "Institution", label: "Institution" },
+              { value: "Client de référence", label: "Client de référence" },
+              { value: "Formation & université", label: "Formation & université" },
+              { value: "Revendeur / intégrateur", label: "Revendeur / intégrateur" },
+              { value: "Média & communauté", label: "Média & communauté" },
+            ],
+          },
+          { kind: "image", path: "logo", label: "Logo", folder: "sen_aura_tech_showcase" },
+          { kind: "text", type: "url", path: "website", label: "Site web", placeholder: "https://" },
+          { kind: "textarea", path: "description", label: "Description courte", rows: 2 },
+        ],
+      },
+    },
+    {
+      title: "Section « Nos ambassadeurs »",
+      description: "Liste les ambassadeurs validés (nom, ville, matricule, photo) avec un lien vers leur carte vérifiée. Jamais de téléphone ni d'e-mail.",
+      toggle: { kind: "toggle", path: "ecosystem.showAmbassadors", label: "Afficher" },
+      fields: [{ kind: "text", path: "ecosystem.ambassadorsTitle", label: "Titre" }],
+    },
+  ],
 };

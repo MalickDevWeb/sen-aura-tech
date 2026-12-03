@@ -387,6 +387,28 @@ export const ambassadorsRoutes: MockRoute[] = [
   },
   {
     method: "GET",
+    path: "/api/ambassadors/directory",
+    auth: "public",
+    handler: withSeed((ctx) => {
+      const ambassadors: AmbassadorPublicCardDTO[] = apps(ctx.db)
+        .filter((a) => a.status === "VALIDE" && a.ambassadorCode)
+        .sort((x, y) => String(x.validatedAt || "").localeCompare(String(y.validatedAt || "")))
+        .slice(0, 48)
+        .map((a) => ({
+          matricule: a.ambassadorCode!,
+          fullName: a.fullName,
+          initials: initialsOf(a.fullName),
+          photoUrl: a.avatarUrl || null,
+          city: a.city || "Sénégal",
+          active: true,
+          status: "ACTIF",
+          memberSince: a.validatedAt || null,
+        }));
+      return ok({ ambassadors });
+    }),
+  },
+  {
+    method: "GET",
     path: "/api/ambassadors/verify/:code",
     auth: "public",
     handler: withSeed((ctx) => {

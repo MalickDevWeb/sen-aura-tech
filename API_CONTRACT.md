@@ -40,7 +40,7 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 34 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/quotes`, `/api/db/quotes` | 6 |
-| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 18 |
+| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 19 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 9 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
@@ -954,6 +954,13 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Réponse** : { ambassador: AmbassadorMeDTO }
 - **Erreurs** : 401 Pas de session valide ; 404 Pas (encore) ambassadeur validé : corps { error, applicationStatus: statut de la candidature | null }
 - **Notes** : Lu par l'espace ambassadeur pour obtenir SON matricule (et construire son lien / QR code).
+
+### `GET /api/ambassadors/directory`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : public
+- **Réponse** : { ambassadors: AmbassadorPublicCardDTO[] } — ambassadeurs actifs (48 au plus), les plus anciens d'abord
+- **Notes** : Page « Partenaires & écosystème » (section Nos ambassadeurs). Mêmes champs publics que la carte vérifiée : jamais téléphone ni e-mail.
 
 ### `GET /api/ambassadors/verify/:code`
 

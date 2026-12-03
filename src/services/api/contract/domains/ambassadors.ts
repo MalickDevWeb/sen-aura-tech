@@ -191,6 +191,16 @@ export const AMBASSADORS_ENDPOINTS: EndpointSpec[] = [
     owner: OWNER,
   },
   {
+    id: "ambassadors.directory",
+    method: "GET",
+    path: "/api/ambassadors/directory",
+    auth: "public",
+    response: "{ ambassadors: AmbassadorPublicCardDTO[] } — ambassadeurs actifs (48 au plus), les plus anciens d'abord",
+    notes: "Page « Partenaires & écosystème » (section Nos ambassadeurs). Mêmes champs publics que la carte vérifiée : jamais téléphone ni e-mail.",
+    status: "done",
+    owner: OWNER,
+  },
+  {
     id: "ambassadors.verify",
     method: "GET",
     path: "/api/ambassadors/verify/:code",

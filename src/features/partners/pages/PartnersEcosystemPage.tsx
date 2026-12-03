@@ -12,6 +12,8 @@ import { PartnersImpact } from "../components/PartnersImpact";
 import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
 import { PartnerVerification } from "../components/PartnerVerification";
+import { EcosystemAbout, EcosystemAmbassadors, EcosystemNav, EcosystemPartners } from "../components/EcosystemSections";
+import { isModuleOn, useSystemConfig } from "@/config/system-config";
 
 interface PartnersEcosystemPageProps {
   /** Conservé pour compatibilité avec App.tsx ; la devise vient de useSiteNav(). */
@@ -26,6 +28,8 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
   const { navigate, openQuote: siteOpenQuote } = useSiteNav();
   const openQuote = onOpenQuoteModal ?? siteOpenQuote;
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const config = useSystemConfig();
+  const showAmbassadors = config.ecosystem?.showAmbassadors !== false && isModuleOn(config, "ambassadeurs");
   const close = useCallback(() => setDialog(null), []);
 
   return (
@@ -41,16 +45,36 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
           <Button variant="secondary" size="lg" icon={<UserPlus className="h-5 w-5" />} onClick={() => setDialog("register")}>
             Devenir partenaire
           </Button>
-          <a href="#eco-programme-section" className={buttonClass("outline", "lg")}>
-            Voir le programme
+          <a href="#eco-partenaires" className={buttonClass("outline", "lg")}>
+            Nos partenaires
           </a>
         </div>
       </PageHero>
 
-      <Container className="space-y-16 py-12 lg:space-y-20 lg:py-16">
-        <PartnersCofounders />
+      <Container className="space-y-16 py-8 lg:space-y-20 lg:py-10">
+        {/* Ordre : qui nous sommes → nos partenaires → nos ambassadeurs → l'équipe → devenir partenaire → lab, communauté, impact */}
+        <EcosystemNav
+          items={[
+            { id: "eco-qui", label: "Qui sommes-nous" },
+            { id: "eco-partenaires", label: "Nos partenaires" },
+            ...(showAmbassadors ? [{ id: "eco-ambassadeurs", label: "Nos ambassadeurs" }] : []),
+            { id: "eco-equipe", label: "L'équipe" },
+            { id: "eco-programme-section", label: "Devenir partenaire" },
+            { id: "eco-communaute", label: "Communauté" },
+          ]}
+        />
 
-        <div id="eco-programme-section" className="scroll-mt-24">
+        <EcosystemAbout onLearnMore={() => navigate("a_propos")} />
+
+        <EcosystemPartners onBecomePartner={() => setDialog("register")} />
+
+        <EcosystemAmbassadors onJoin={() => navigate("ambassadeur")} />
+
+        <div id="eco-equipe" className="scroll-mt-32">
+          <PartnersCofounders />
+        </div>
+
+        <div id="eco-programme-section" className="scroll-mt-32">
           <PartnersProgramme
             onRegister={() => setDialog("register")}
             onSubmitProject={() => openQuote("SOLUTIONS_NUMERIQUES", "Projet apporté par un partenaire")}
@@ -61,7 +85,9 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
 
         <PartnersLabInnovation onRequestAccess={(title) => openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)} />
 
-        <PartnersCommunity onJoinWhatsApp={() => setDialog("whatsapp")} onSubmitCv={() => setDialog("cv")} />
+        <div id="eco-communaute" className="scroll-mt-32">
+          <PartnersCommunity onJoinWhatsApp={() => setDialog("whatsapp")} onSubmitCv={() => setDialog("cv")} />
+        </div>
 
         <PartnersImpact onPropose={() => setDialog("impact")} />
 
