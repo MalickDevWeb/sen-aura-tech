@@ -1,9 +1,9 @@
 /**
- * Page « Partenaires & écosystème » : navigation interne, « Qui sommes-nous », « Nos partenaires »
+ * Page « Partenaires & écosystème » : navigation interne, « Nos partenaires »
  * (gérés dans Paramètres → Partenaires & ambassadeurs) et « Nos ambassadeurs » (ambassadeurs validés, données publiques).
  */
 import React, { useEffect, useState } from "react";
-import { ArrowRight, BadgeCheck, ExternalLink, Handshake, MapPin, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, ExternalLink, Handshake, MapPin } from "lucide-react";
 import { isModuleOn, useSystemConfig, type EcosystemPartnerItem } from "@/config/system-config";
 import { Button, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { ambassadorPath } from "@/domains/ambassadeurs";
@@ -25,48 +25,6 @@ export const EcosystemNav: React.FC<{ items: { id: string; label: string }[] }> 
     </ul>
   </nav>
 );
-
-/* ---------------- Qui sommes-nous ---------------- */
-
-const FACTS = [
-  { icon: Handshake, title: "Un écosystème", text: "Solutions numériques, infrastructures, conseil, Academy, marketplace et boutique, réunis sur une plateforme." },
-  { icon: ShieldCheck, title: "Des membres vérifiés", text: "Partenaires et ambassadeurs portent un badge officiel vérifiable par QR code." },
-  { icon: Users, title: "Depuis le Sénégal", text: "Une équipe fondatrice sénégalaise, pour des projets pensés pour les réalités africaines." },
-];
-
-export const EcosystemAbout: React.FC<{ onLearnMore: () => void }> = ({ onLearnMore }) => {
-  const text = useSystemConfig().ecosystem?.aboutText?.trim();
-  return (
-    <section id="eco-qui" aria-labelledby="eco-qui-title" className="scroll-mt-32">
-      <Reveal>
-        <SectionHeading
-          title={<span id="eco-qui-title">Qui sommes-nous</span>}
-          subtitle={
-            text ||
-            "SEN AURA TECH est une entreprise sénégalaise de services numériques. Autour d'elle, un réseau de partenaires, d'ambassadeurs, de formateurs et de professionnels vérifiés accompagne la transformation digitale des entreprises et des particuliers."
-          }
-        />
-      </Reveal>
-      <ul className="mt-8 grid gap-4 md:grid-cols-3">
-        {FACTS.map((f, i) => {
-          const Icon = f.icon;
-          return (
-            <RevealItem key={f.title} index={i} className={`${cardClass} p-5`}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-50 text-gold-700">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <p className="mt-3 text-[16px] font-bold text-navy-900">{f.title}</p>
-              <p className="mt-1 text-[14px] leading-relaxed text-ink-600">{f.text}</p>
-            </RevealItem>
-          );
-        })}
-      </ul>
-      <button type="button" onClick={onLearnMore} className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-navy-900 hover:text-gold-700">
-        Notre histoire, notre mission <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </button>
-    </section>
-  );
-};
 
 /* ---------------- Nos partenaires ---------------- */
 

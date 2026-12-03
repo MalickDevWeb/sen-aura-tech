@@ -4,7 +4,6 @@ import type { PoleType } from "@/services/api/contracts";
 import { Button, Container, CtaBand, PageHero, buttonClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { CvSubmissionModal, WhatsAppGroupModal } from "@/features/community";
-import { PartnersCofounders } from "../components/PartnersCofounders";
 import { PartnersProgramme } from "../components/PartnersProgramme";
 import { PartnersLabInnovation } from "../components/PartnersLabInnovation";
 import { PartnersCommunity } from "../components/PartnersCommunity";
@@ -12,7 +11,7 @@ import { PartnersImpact } from "../components/PartnersImpact";
 import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
 import { PartnerVerification } from "../components/PartnerVerification";
-import { EcosystemAbout, EcosystemAmbassadors, EcosystemNav, EcosystemPartners } from "../components/EcosystemSections";
+import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners } from "../components/EcosystemSections";
 import { isModuleOn, useSystemConfig } from "@/config/system-config";
 
 interface PartnersEcosystemPageProps {
@@ -36,7 +35,7 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
     <>
       <PageHero
         title="Partenaires & Écosystème"
-        subtitle="Une équipe fondatrice, un réseau de partenaires rémunérés au résultat, un laboratoire d'innovation et une communauté tech engagée."
+        subtitle="Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, des ambassadeurs vérifiés, un laboratoire d'innovation et une communauté tech engagée."
         image="/images/pages/banner-network.webp"
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "À propos", tab: "a_propos" }, { label: "Partenaires & Écosystème" }]}
         onNavigate={navigate}
@@ -52,27 +51,21 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
       </PageHero>
 
       <Container className="space-y-16 py-8 lg:space-y-20 lg:py-10">
-        {/* Ordre : qui nous sommes → nos partenaires → nos ambassadeurs → l'équipe → devenir partenaire → lab, communauté, impact */}
+        {/* Page consacrée au RÉSEAU : qui nous sommes, l'équipe et les valeurs sont sur « À propos » (pas de doublon). */}
         <EcosystemNav
           items={[
-            { id: "eco-qui", label: "Qui sommes-nous" },
             { id: "eco-partenaires", label: "Nos partenaires" },
             ...(showAmbassadors ? [{ id: "eco-ambassadeurs", label: "Nos ambassadeurs" }] : []),
-            { id: "eco-equipe", label: "L'équipe" },
             { id: "eco-programme-section", label: "Devenir partenaire" },
+            { id: "eco-lab", label: "SEN AURA LAB" },
             { id: "eco-communaute", label: "Communauté" },
+            { id: "eco-impact", label: "Impact social" },
           ]}
         />
-
-        <EcosystemAbout onLearnMore={() => navigate("a_propos")} />
 
         <EcosystemPartners onBecomePartner={() => setDialog("register")} />
 
         <EcosystemAmbassadors onJoin={() => navigate("ambassadeur")} />
-
-        <div id="eco-equipe" className="scroll-mt-32">
-          <PartnersCofounders />
-        </div>
 
         <div id="eco-programme-section" className="scroll-mt-32">
           <PartnersProgramme
@@ -83,13 +76,17 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
 
         <PartnerVerification />
 
-        <PartnersLabInnovation onRequestAccess={(title) => openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)} />
+        <div id="eco-lab" className="scroll-mt-32">
+          <PartnersLabInnovation onRequestAccess={(title) => openQuote("SOLUTIONS_NUMERIQUES", `SEN AURA LAB — partenariat de test : ${title}`)} />
+        </div>
 
         <div id="eco-communaute" className="scroll-mt-32">
           <PartnersCommunity onJoinWhatsApp={() => setDialog("whatsapp")} onSubmitCv={() => setDialog("cv")} />
         </div>
 
-        <PartnersImpact onPropose={() => setDialog("impact")} />
+        <div id="eco-impact" className="scroll-mt-32">
+          <PartnersImpact onPropose={() => setDialog("impact")} />
+        </div>
 
         <CtaBand
           icon={<Handshake className="h-6 w-6" />}

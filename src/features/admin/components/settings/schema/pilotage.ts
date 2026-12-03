@@ -68,13 +68,9 @@ export const ecosystemSection: SectionDef = {
   id: "ecosystem",
   label: "Partenaires & ambassadeurs",
   icon: Handshake,
-  description: "Page « Partenaires & écosystème » : texte « Qui sommes-nous », logos des partenaires et liste des ambassadeurs.",
+  description: "Page « Partenaires & écosystème » : logos des partenaires et liste des ambassadeurs.",
   roots: ["ecosystem"],
   groups: [
-    {
-      title: "Qui sommes-nous",
-      fields: [{ kind: "textarea", path: "ecosystem.aboutText", label: "Présentation courte", rows: 3, wide: true, hint: "Vide : texte par défaut." }],
-    },
     {
       title: "Section « Nos partenaires »",
       fields: [

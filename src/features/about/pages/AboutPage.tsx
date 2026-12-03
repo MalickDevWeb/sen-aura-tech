@@ -1,31 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import {
-  ArrowRight,
-  Award,
-  Briefcase,
-  ClipboardList,
-  Code,
-  Ear,
-  Eye,
-  FileText,
-  Globe,
-  GraduationCap,
-  HeartHandshake,
-  Lightbulb,
-  LineChart,
-  MapPin,
-  Megaphone,
-  MessageCircle,
-  Monitor,
-  PenTool,
-  Rocket,
-  Search,
-  Target,
-  TrendingUp,
-  Users,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, Award, ClipboardList, Ear, Eye, FileText, GraduationCap, HeartHandshake, Lightbulb, MapPin, PenTool, Rocket, Search, Target, TrendingUp, Users, Wrench } from "lucide-react";
 import { Button, Container, IconTile, PageHero, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
@@ -73,17 +48,6 @@ const VALUES = [
   { title: "Excellence", text: "Des pros vérifiés et un travail soigné.", Icon: Award },
   { title: "Solidarité", text: "Une communauté qui fait grandir chacun.", Icon: HeartHandshake },
   { title: "Impact", text: "Des résultats concrets pour les entreprises.", Icon: TrendingUp },
-];
-
-const SHARED = [
-  { label: "Création de sites web", Icon: Globe },
-  { label: "Développement de logiciels et applications", Icon: Code },
-  { label: "Solutions informatiques", Icon: Monitor },
-  { label: "Digitalisation des entreprises", Icon: LineChart },
-  { label: "Formations et ressources numériques", Icon: GraduationCap },
-  { label: "Conseils professionnels et technologiques", Icon: MessageCircle },
-  { label: "Opportunités de stages et d'emploi", Icon: Briefcase },
-  { label: "Appels à projets et candidatures", Icon: Megaphone },
 ];
 
 const PROGRAMS = [
@@ -245,24 +209,6 @@ export const AboutPage: React.FC = () => {
 
         {/* Équipe */}
         <PartnersCofounders />
-
-        {/* Ce que nous partageons */}
-        <section aria-labelledby="about-shared">
-          <Reveal>
-            <SectionHeading
-              title={<span id="about-shared">Ce que nous partageons</span>}
-              subtitle="Une communauté dédiée au numérique, à l'innovation et aux opportunités professionnelles."
-            />
-          </Reveal>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {SHARED.map(({ label, Icon }, i) => (
-              <RevealItem key={label} index={i} stagger={0.05} distance={20} className="flex items-center gap-3 rounded-2xl bg-ink-100 p-4">
-                <IconTile icon={Icon} size="sm" tone="strong" />
-                <span className="text-[14px] font-semibold text-navy-900">{label}</span>
-              </RevealItem>
-            ))}
-          </ul>
-        </section>
 
         {/* Programmes */}
         <section aria-labelledby="about-programs">
