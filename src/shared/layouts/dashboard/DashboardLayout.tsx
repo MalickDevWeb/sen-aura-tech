@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SatLogo } from "@/shared/layouts/public/SatLogo";
 import Image from "next/image";
-import { Bell, ChevronDown, Eye, Globe, LogOut, Menu, ShieldAlert } from "lucide-react";
+import { Bell, ChevronDown, Ellipsis, Eye, Globe, LogOut, Menu, ShieldAlert } from "lucide-react";
 import { Button, UserAvatar, ActivityList, EmptyState, type ActivityItem } from "@/shared/ui";
 import { eventBus } from "@/shared/state/event-bus";
 import { store, READ_ONLY_MESSAGE, VIEW_AS_EVENTS, type ViewAsState } from "@/shared/state/store";
@@ -33,6 +33,8 @@ export interface DashboardLayoutProps {
   menu: DashboardMenuItem[];
   /** Raccourcis secondaires (activer un profil, quitter l'espace…) affichés sous un filet */
   secondaryMenu?: DashboardMenuItem[];
+  /** Mobile et tablette : onglets de la barre inférieure (id d'une entrée de `menu` + libellé court) ; « Plus » ouvre le menu */
+  mobileTabs?: { id: string; label: string }[];
   activeId: string;
   onSelect: (id: string) => void;
   /** Titre de page ; par défaut le libellé de l'entrée active */
@@ -55,6 +57,64 @@ const isActive = (item: DashboardMenuItem, activeId: string) => item.id === acti
 const BrandMark: React.FC<{ onDark?: boolean }> = ({ onDark }) => (
   <SatLogo tone={onDark ? "light" : "auto"} className="h-7 w-auto" />
 );
+
+/**
+ * Barre inférieure des espaces connectés — MOBILE ET TABLETTE (< lg) : 4 onglets du rôle + « Plus » (menu complet).
+ * Les icônes viennent du menu du rôle (une seule source) ; sur ordinateur, la barre latérale reste seule.
+ */
+const MobileBottomBar: React.FC<{
+  tabs: { id: string; label: string }[];
+  menu: DashboardMenuItem[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  onMore: () => void;
+  moreOpen: boolean;
+}> = ({ tabs, menu, activeId, onSelect, onMore, moreOpen }) => {
+  const items = tabs
+    .map((t) => ({ tab: t, item: menu.find((m) => m.id === t.id) }))
+    .filter((x): x is { tab: { id: string; label: string }; item: DashboardMenuItem } => !!x.item);
+  const anyActive = items.some((x) => isActive(x.item, activeId));
+  const cell = (active: boolean) =>
+    `relative flex flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] transition-colors ${
+      active ? "font-semibold text-navy-900" : "font-medium text-ink-500 hover:text-navy-900"
+    }`;
+  return (
+    <nav
+      aria-label="Navigation rapide de l'espace"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(8_40_80/0.06)] backdrop-blur"
+    >
+      <ul className="mx-auto flex h-16 max-w-[640px] items-stretch justify-around px-1">
+        {items.map(({ tab, item }) => {
+          const Icon = item.icon;
+          const active = isActive(item, activeId);
+          return (
+            <li key={tab.id} className="flex flex-1">
+              <button type="button" onClick={() => onSelect(item.id)} aria-current={active ? "page" : undefined} className={cell(active)}>
+                {active && <span aria-hidden="true" className="absolute top-0 h-[3px] w-8 rounded-full bg-gold-500" />}
+                <span className="relative">
+                  <Icon className="h-[22px] w-[22px]" />
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-navy-950">
+                      {item.badge > 99 ? "99+" : item.badge}
+                    </span>
+                  )}
+                </span>
+                {tab.label}
+              </button>
+            </li>
+          );
+        })}
+        <li className="flex flex-1">
+          <button type="button" onClick={onMore} aria-expanded={moreOpen} aria-label="Plus : menu complet de l'espace" className={cell(!anyActive)}>
+            {!anyActive && <span aria-hidden="true" className="absolute top-0 h-[3px] w-8 rounded-full bg-gold-500" />}
+            <Ellipsis className="h-[22px] w-[22px]" />
+            Plus
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+};
 
 /** Liste d'entrées de menu ; `onDark` = barre latérale marine, sinon panneau clair (Drawer mobile). */
 const MenuList: React.FC<{ items: DashboardMenuItem[]; activeId: string; onSelect: (id: string) => void; onDark: boolean; label: string }> = ({
@@ -181,6 +241,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   spaceLabel,
   menu,
   secondaryMenu,
+  mobileTabs,
   activeId,
   onSelect,
   title,
@@ -379,8 +440,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
         </header>
 
-        <main key={viewAs ? `view-as-${viewAs.targetId}` : "own"} className="mx-auto w-full max-w-[1400px] flex-1 space-y-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main
+          key={viewAs ? `view-as-${viewAs.targetId}` : "own"}
+          className={`mx-auto w-full max-w-[1400px] flex-1 space-y-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-8 ${
+            mobileTabs?.length ? "pb-[calc(84px+env(safe-area-inset-bottom))]" : ""
+          }`}
+        >
+          {children}
+        </main>
       </div>
+
+      {mobileTabs && mobileTabs.length > 0 && (
+        <MobileBottomBar tabs={mobileTabs} menu={menu} activeId={activeId} onSelect={select} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
+      )}
     </div>
   );
 };

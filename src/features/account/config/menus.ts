@@ -63,10 +63,16 @@ export interface RoleMenuConfig {
   roleLabel: string;
   items: DashboardMenuItem[];
   secondary?: DashboardMenuItem[];
+  /**
+   * Mobile et tablette : les 4 onglets de la barre inférieure (identifiants d'`items`, libellé court en option).
+   * Un 5e bouton « Plus » ouvre le menu complet. Sur ordinateur, la barre latérale reste seule.
+   */
+  mobileTabs?: { id: string; label: string }[];
 }
 
 export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
   CLIENT: {
+    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "quotes", label: "Devis" }, { id: "orders", label: "Commandes" }, { id: "courses", label: "Formations" }],
     spaceLabel: "Espace Client",
     roleLabel: "Client",
     items: [
@@ -86,6 +92,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   PROFESSIONAL: {
+    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "missions", label: "Demandes" }, { id: "active", label: "En cours" }, { id: "payouts", label: "Portefeuille" }],
     spaceLabel: "Espace Prestataire Pro",
     roleLabel: "Prestataire Pro",
     items: [
@@ -100,6 +107,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   FORMATEUR: {
+    mobileTabs: [{ id: "courses", label: "Formations" }, { id: "students", label: "Inscrits" }, { id: "assignments", label: "Publier" }, { id: "earnings", label: "Honoraires" }],
     spaceLabel: "Espace Formateur Academy",
     roleLabel: "Formateur",
     items: [
@@ -112,6 +120,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   VENDEUR: {
+    mobileTabs: [{ id: "stock", label: "Produits" }, { id: "orders", label: "Commandes" }, { id: "analytics", label: "Ventes" }, { id: "profile", label: "Boutique" }],
     spaceLabel: "Espace Vendeur",
     roleLabel: "Vendeur",
     items: [
@@ -124,6 +133,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   ADMIN: {
+    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "quotes", label: "Devis" }, { id: "users", label: "Comptes" }, { id: "support", label: "Support" }],
     spaceLabel: "Administration",
     roleLabel: "Administrateur",
     items: [
@@ -145,6 +155,7 @@ export const ROLE_MENUS: Record<UserRole, RoleMenuConfig> = {
     ],
   },
   AMBASSADOR: {
+    mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "prospects", label: "Prospects" }, { id: "commissions", label: "Commissions" }, { id: "profile", label: "QR code" }],
     spaceLabel: "Espace Ambassadeur",
     roleLabel: "Ambassadeur",
     items: [
@@ -174,6 +185,7 @@ export function withBadges(items: DashboardMenuItem[], badges: Record<string, nu
 
 /** Espace Partenaire (compte relié à une fiche partenaire) — ouvert depuis le sélecteur d'espace ou le menu Client. */
 export const PARTNER_MENU: RoleMenuConfig = {
+  mobileTabs: [{ id: "overview", label: "Accueil" }, { id: "projects", label: "Projets" }, { id: "payouts", label: "Commissions" }, { id: "badge", label: "Badge" }],
   spaceLabel: "Espace Partenaire",
   roleLabel: "Partenaire officiel",
   items: [

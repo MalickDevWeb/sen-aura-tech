@@ -42,8 +42,13 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
 
   return (
     // Le menu de l'espace est rendu par le DashboardLayout partagé (config/menus.ts).
-    <div className="w-full min-w-0">
-      {clientTab === "overview" && <PendingReviewsCard onSeeAll={() => setClientTab("reviews")} />}
+    // Mobile : « Votre avis compte » passe sous le tableau de bord (maquettes) ; ordinateur : en tête, inchangé
+    <div className="flex w-full min-w-0 flex-col lg:block">
+      {clientTab === "overview" && (
+        <div className="order-last mt-6 lg:order-none lg:mt-0">
+          <PendingReviewsCard onSeeAll={() => setClientTab("reviews")} />
+        </div>
+      )}
 
       {clientTab === "overview" && (
         <ClientOverviewTab

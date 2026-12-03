@@ -192,6 +192,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       spaceLabel={menu.spaceLabel}
       menu={menuItems}
       secondaryMenu={secondaryItems}
+      mobileTabs={menu.mobileTabs}
       activeId={activeTab}
       onSelect={handleSelect}
       onLogout={handleLogout}
