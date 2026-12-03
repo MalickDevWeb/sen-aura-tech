@@ -20,6 +20,7 @@ import { CurrencyToggle, AiAssistantButton } from "../components/DashboardTopbar
 import { DashboardLayout } from "@/shared/layouts/dashboard/DashboardLayout";
 import { usePrivateShell } from "@/shared/layouts/dashboard/PrivateShellContext";
 import { PARTNER_MENU, PARTNER_SHORTCUT, ROLE_MENUS, withBadges } from "../config/menus";
+import { CURRENCY_SWITCH_ENABLED } from "@/shared/state/SiteNavContext";
 import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import { UserSecurityTab } from "@/features/auth";
 import { ReceivedReviewsPanel } from "@/features/reviews";
@@ -183,7 +184,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     }
   };
 
-  const currencyToggle = shell ? <CurrencyToggle currency={shell.currency} setCurrency={shell.setCurrency} /> : null;
+  const currencyToggle = shell && CURRENCY_SWITCH_ENABLED ? <CurrencyToggle currency={shell.currency} setCurrency={shell.setCurrency} /> : null;
 
   return (
     <DashboardLayout

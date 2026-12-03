@@ -394,6 +394,7 @@ import { WORKSPACE_ENDPOINTS } from "./domains/workspace";
 import { AMBASSADORS_ENDPOINTS } from "./domains/ambassadors";
 import { ADMIN_ENDPOINTS } from "./domains/admin";
 import { REVIEWS_ENDPOINTS } from "./domains/reviews";
+import { CLASSROOM_ENDPOINTS } from "./domains/classroom";
 
 /** Routes spécifiées par les domaines : chacune remplace l'entrée « todo » de même méthode + chemin. */
 const DOMAINS: EndpointSpec[] = [
@@ -404,6 +405,7 @@ const DOMAINS: EndpointSpec[] = [
   ...AMBASSADORS_ENDPOINTS,
   ...ADMIN_ENDPOINTS,
   ...REVIEWS_ENDPOINTS,
+  ...CLASSROOM_ENDPOINTS,
 ];
 const specified = new Set(DOMAINS.map((e) => `${e.method} ${e.path}`));
 

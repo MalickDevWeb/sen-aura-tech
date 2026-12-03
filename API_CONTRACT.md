@@ -38,7 +38,7 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 | Identité & accès (`identite`) | `identity-service` | `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 26 |
 | Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 18 |
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
-| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy` | 22 |
+| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 34 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/quotes`, `/api/db/quotes` | 6 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 18 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 9 |
@@ -1307,6 +1307,98 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Réponse** : { review: ReviewDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Avis introuvable
 - **Notes** : Un avis masqué ne compte plus dans la note publique ni dans l'indice de fiabilité.
+
+### `GET /api/trainer/courses/:id/classroom`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { classroom: TrainerClassroomDTO } — quiz avec bonnes réponses
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `PUT /api/trainer/courses/:id/modules`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : modulesSaveSchema { modules: [{ id?, title, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure
+- **Réponse** : { modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+- **Notes** : Les progressions des apprenants sont recalculées (leçons supprimées retirées).
+
+### `POST /api/trainer/courses/:id/sessions`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : sessionCreateSchema { title, startsAt (futur), durationMin 15–480, link (Meet/Zoom/Jitsi/Teams, https), notes? }
+- **Réponse** : { session: LiveSessionDTO } (201)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `DELETE /api/trainer/sessions/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `POST /api/trainer/courses/:id/assignments`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : assignmentCreateSchema { kind DEVOIR|EXERCICE|QUIZ, title, instructions, moduleId?, dueAt?, maxScore 1–100 (20), questions[] (quiz) }
+- **Réponse** : { assignment: AssignmentDTO } (201)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `DELETE /api/trainer/assignments/:id`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { id }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Des apprenants ont déjà rendu ce travail
+
+### `GET /api/trainer/courses/:id/submissions`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { submissions: SubmissionDTO[] } — rendus des apprenants de la formation
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `PUT /api/trainer/submissions/:id/grade`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Requête** : gradeSchema { score (0–barème), feedback? }
+- **Réponse** : { submission: SubmissionDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `GET /api/trainer/enrollments/:id/file`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : FORMATEUR
+- **Réponse** : { file: StudentFileDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+- **Notes** : Téléphone et e-mail uniquement pour un apprenant de SES formations.
+
+### `GET /api/classroom/:courseId`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Réponse** : { classroom: ClassroomDTO } — sans les bonnes réponses des quiz non passés
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+
+### `POST /api/classroom/:courseId/lessons/:lessonId/complete`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Réponse** : { progressPercent, completedLessonIds, certificateId? }
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
+- **Notes** : La progression ne diminue jamais. À 100 %, certificat délivré automatiquement si le réglage Academy l'autorise.
+
+### `POST /api/classroom/assignments/:id/submit`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : connecté
+- **Requête** : submissionSchema { answerText?, link? (https), quizAnswers? }
+- **Réponse** : { submission: SubmissionDTO } (201) — quiz corrigé immédiatement (seuil de réussite Academy)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Quiz déjà passé, ou travail déjà corrigé
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.

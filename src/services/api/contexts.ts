@@ -53,7 +53,7 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
   academy: {
     label: "Academy (formations, formateurs, certificats)",
     service: "academy-service",
-    prefixes: ["/api/courses", "/api/db/courses", "/api/trainer", "/api/certificates", "/api/admin/academy"],
+    prefixes: ["/api/courses", "/api/db/courses", "/api/trainer", "/api/certificates", "/api/admin/academy", "/api/classroom"],
   },
   devis: {
     label: "Devis & projets",

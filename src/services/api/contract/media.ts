@@ -36,7 +36,22 @@ export const MEDIA_FOLDERS: ReadonlySet<string> = new Set([
   "community_cv",
   "sen_aura_pro_missions",
   "sen_aura_invoices",
+  "sen_aura_academy_lessons",
+  "sen_aura_academy_submissions",
 ]);
+
+/**
+ * Compte de stockage par dossier : le backend envoie les médias des formateurs vers le Cloudinary de l'Academy
+ * et ceux des vendeurs vers le Cloudinary de la boutique, pour alléger le compte principal.
+ * Variables serveur (jamais exposées au navigateur) : CLOUDINARY_URL (principal), CLOUDINARY_URL_ACADEMY,
+ * CLOUDINARY_URL_COMMERCE. Un compte absent = le compte principal est utilisé.
+ */
+export type MediaStorage = "principal" | "academy" | "commerce";
+export function storageForFolder(folder: string): MediaStorage {
+  if (folder.startsWith("sen_aura_academy_") || folder === "sen_aura_formateur_avatars") return "academy";
+  if (folder.startsWith("sen_aura_vendor_") || folder === "sen_aura_boutique_logos") return "commerce";
+  return "principal";
+}
 
 export function mediaKindForMime(mime: string): MediaKind | null {
   const m = mime.toLowerCase();

@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Globe, Menu, Search, UserRound, X } from "lucide-react";
 import { ICON_STROKE, IconTile } from "@/shared/ui/IconTile";
 import { SatLogo } from "./SatLogo";
-import { isEntryActive, routeSearch, useOpenNav } from "./site-nav";
-import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { isEntryActive, routeSearch, useOpenNav, type NavEntry } from "./site-nav";
+import { CURRENCY_SWITCH_ENABLED, useSiteNav } from "@/shared/state/SiteNavContext";
 import { store } from "@/shared/state/store";
 import { ThemeToggle } from "@/shared/components/ThemeToggle";
+import { useCartCount } from "@/shared/hooks/useCartCount";
 
 interface SiteHeaderProps {
   activeTab: string;
@@ -22,6 +23,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const headerRef = useRef<HTMLElement>(null);
+  const cartCount = useCartCount();
+  const shopEntry = nav.find((e) => e.featured);
   const searchInput = useRef<HTMLInputElement>(null);
 
   // Ferme les menus : clic à l'extérieur, Échap, changement de page
@@ -86,6 +89,34 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
         : "font-medium text-navy-900/80 hover:text-navy-900"
     }`;
 
+  /** Lien mis en avant (Boutique) : pastille or, icône et nombre d'articles du panier */
+  const featuredLink = (entry: NavEntry, mobile = false) => {
+    const Icon = entry.icon;
+    const active = activeTab === entry.tab;
+    return (
+      <button
+        key={entry.label}
+        type="button"
+        onClick={() => go(entry.tab!)}
+        aria-current={active ? "page" : undefined}
+        className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded-full border-2 font-semibold text-navy-900 transition-colors ${
+          active ? "border-gold-500 bg-gold-500 text-navy-950" : "border-gold-400 bg-gold-100 hover:bg-gold-500 hover:text-navy-950"
+        } ${mobile ? "mt-1 flex h-12 w-full justify-center text-[16px]" : "h-10 px-4 text-[14.5px]"}`}
+      >
+        {Icon && <Icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />}
+        {entry.label}
+        {cartCount > 0 && (
+          <span
+            className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-navy-900 px-1.5 text-[11px] font-bold text-white"
+            aria-label={`${cartCount} article${cartCount > 1 ? "s" : ""} dans le panier`}
+          >
+            {cartCount > 99 ? "99+" : cartCount}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-ink-100 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[68px] sm:h-[76px] max-w-[1320px] items-center justify-between gap-5 px-5 sm:px-8">
@@ -136,6 +167,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
                   </div>
                 )}
               </div>
+            ) : entry.featured ? (
+              featuredLink(entry)
             ) : (
               <button key={entry.label} type="button" onClick={() => go(entry.tab!)} className={linkClass(activeTab === entry.tab)}>
                 {entry.label}
@@ -156,15 +189,32 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
           >
             <Search className="h-[18px] w-[18px]" />
           </button>
-          <button
-            type="button"
-            onClick={toggleCurrency}
-            aria-label={`Devise : ${currency}. Cliquer pour changer`}
-            className="hidden sm:inline-flex h-10 items-center gap-1 rounded-full px-2 text-[13px] font-medium text-ink-600 hover:bg-ink-100 hover:text-navy-900"
-          >
-            {currency}
-            <ChevronDown className="h-3.5 w-3.5" />
-          </button>
+          {shopEntry && (
+            <button
+              type="button"
+              onClick={() => go(shopEntry.tab!)}
+              aria-label={cartCount > 0 ? `${shopEntry.label} (${cartCount} article${cartCount > 1 ? "s" : ""} au panier)` : shopEntry.label}
+              className="lg:hidden relative flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 text-navy-950 hover:bg-gold-400"
+            >
+              {shopEntry.icon && <shopEntry.icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />}
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-navy-900 px-1 text-[10.5px] font-bold text-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </button>
+          )}
+          {CURRENCY_SWITCH_ENABLED && (
+            <button
+              type="button"
+              onClick={toggleCurrency}
+              aria-label={`Devise : ${currency}. Cliquer pour changer`}
+              className="hidden sm:inline-flex h-10 items-center gap-1 rounded-full px-2 text-[13px] font-medium text-ink-600 hover:bg-ink-100 hover:text-navy-900"
+            >
+              {currency}
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={account}
@@ -237,6 +287,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
                     ))}
                   </div>
                 </details>
+              ) : entry.featured ? (
+                featuredLink(entry, true)
               ) : (
                 <button
                   key={entry.label}
@@ -259,9 +311,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
                 Nous Contacter <ArrowRight className="h-4 w-4" />
               </button>
               <ThemeToggle withLabel className="sm:hidden mx-auto" />
+              {CURRENCY_SWITCH_ENABLED && (
               <button type="button" onClick={toggleCurrency} className="sm:hidden inline-flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold text-ink-600">
                 <Globe className="h-4 w-4" /> Devise : {currency} (changer)
               </button>
+              )}
             </div>
           </nav>
         </div>

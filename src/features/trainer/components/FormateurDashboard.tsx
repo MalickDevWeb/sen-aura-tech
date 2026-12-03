@@ -6,13 +6,14 @@
  * Les listes sont aussi remontées au parent (compteurs du tableau de bord).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpen, Eye, EyeOff, GraduationCap, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { BookOpen, Eye, EyeOff, GraduationCap, LayoutList, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { store } from "@/shared/state/store";
 import { formatCurrency } from "@/config/constants";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { Badge, Button, ConfirmDialog, EmptyState, StatCard, DataTable, Notice, type DataTableColumn } from "@/shared/ui";
 import { FormateurCourseUploadForm } from "./FormateurCourseUploadForm";
 import { TrainerStudentsPanel } from "./TrainerStudentsPanel";
+import { CourseStudio } from "@/features/classroom";
 import { TrainerEarningsPanel } from "./TrainerEarningsPanel";
 import { coursePrice, normalizeCourse } from "../utils/courseHelpers";
 import { trainerApi, type TrainerCourseDTO, type TrainerEnrollmentDTO } from "@/services/api/endpoints/trainer";
@@ -55,6 +56,8 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
   const [loadingStudents, setLoadingStudents] = useState(true);
   const courses = useMemo(() => rawCourses.map(normalizeCourse), [rawCourses]);
   const [editing, setEditing] = useState<any | null>(null);
+  /** Formation ouverte dans le studio (programme, séances, devoirs, corrections) */
+  const [studio, setStudio] = useState<{ id: string; title: string } | null>(null);
   const [toDelete, setToDelete] = useState<any | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -145,6 +148,9 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
 
   const courseActions = (c: any) => (
     <>
+      <Button size="sm" variant="secondary" icon={<LayoutList className="h-4 w-4" />} title="Programme, séances en direct, devoirs et corrections" onClick={() => setStudio(c)}>
+        Gérer
+      </Button>
       <Button size="icon" variant="ghost" aria-label={`Aperçu de ${c.title}`} title="Aperçu" onClick={() => setSelectedCoursePreview(c)}>
         <Eye className="h-4 w-4" />
       </Button>
@@ -198,7 +204,9 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
       )}
 
       {/* ---------------- Mes formations ---------------- */}
+      {tab === "courses" && studio && <CourseStudio courseId={studio.id} courseTitle={studio.title} onBack={() => setStudio(null)} />}
       {tab === "courses" &&
+        !studio &&
         (editing ? (
           <>
             <TabHeader title="Modifier la formation" subtitle={editing.title} />

@@ -110,5 +110,22 @@ check(av.reliability([2, 1, 2]).level === "RISQUE" && av.reliability([5, 1, 1, 2
 check(av.reliability([4, 3, 3, 4]).level === "A_SURVEILLER", "avis mitigés : À surveiller");
 check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
 
+/* ---------------- Salle de classe (Academy) ---------------- */
+const lms = await jiti.import("@/domains/academy/index.ts");
+console.log("Salle de classe");
+check(lms.checkMeetingLink("https://meet.google.com/abc-defg-hij") === null && lms.checkMeetingLink("https://us02web.zoom.us/j/123") === null, "liens Meet et Zoom acceptés");
+check(!!lms.checkMeetingLink("http://meet.google.com/x") && !!lms.checkMeetingLink("https://exemple-pirate.com/meet") && !!lms.checkMeetingLink("javascript:alert(1)"), "http, domaine inconnu et javascript: refusés");
+const t0 = Date.parse("2026-12-10T18:00:00Z");
+check(lms.sessionState("2026-12-10T18:00:00Z", 60, t0 - 20 * 60000) === "A_VENIR" && lms.sessionState("2026-12-10T18:00:00Z", 60, t0 - 10 * 60000) === "OUVERTE", "salle ouverte 15 min avant");
+check(lms.sessionState("2026-12-10T18:00:00Z", 60, t0 + 30 * 60000) === "EN_COURS" && lms.sessionState("2026-12-10T18:00:00Z", 60, t0 + 61 * 60000) === "TERMINEE", "en cours puis terminée");
+const qz = lms.gradeQuiz([1, 0, 0], [1, 0, 1], 80);
+check(qz.correct === 2 && qz.score === 13.5 && qz.percent === 67 && !qz.passed, "quiz : 2/3 → 13,5/20, sous le seuil de 80 %");
+check(lms.gradeQuiz([1, 0, 1], [1, 0, 1], 80).passed && lms.gradeQuiz([1, 0, 1], [1, 0, 1], 80).score === 20, "quiz parfait : 20/20, réussi");
+check(lms.lessonProgress(2, 5) === 40 && lms.lessonProgress(9, 5) === 100 && lms.lessonProgress(1, 0) === 0, "progression par leçons bornée");
+check(!!lms.checkSubmission({ kind: "QUIZ", alreadySubmitted: true, graded: true, hasContent: false, quizComplete: true }), "quiz : une seule tentative");
+check(!!lms.checkSubmission({ kind: "DEVOIR", alreadySubmitted: false, graded: false, hasContent: false }), "devoir vide refusé");
+check(lms.checkSubmission({ kind: "DEVOIR", alreadySubmitted: true, graded: false, hasContent: true }) === null, "devoir non corrigé : modifiable");
+check(!!lms.checkGrade(21, 20) && lms.checkGrade(15.5, 20) === null, "note bornée au barème");
+
 console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
 process.exit(failed ? 1 : 0);

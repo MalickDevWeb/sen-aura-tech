@@ -20,6 +20,8 @@ export interface CloudinaryDropzoneProps {
   label?: string;
   subLabel?: string;
   compact?: boolean;
+  /** Avec `compact` : bouton en ligne (hauteur d'un champ) au lieu d'une vignette carrée */
+  inline?: boolean;
   className?: string;
   showPreview?: boolean;
   /** Conservé pour compatibilité (non utilisé) */
@@ -56,6 +58,7 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
   label,
   subLabel,
   compact = false,
+  inline = false,
   className = "",
   showPreview = true,
 }) => {
@@ -203,7 +206,7 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
             {...dropHandlers}
             onClick={openPicker}
             aria-busy={uploading || undefined}
-            className={`relative flex aspect-square w-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-2 border-dashed p-2 text-center transition-colors ${zoneTone}`}
+            className={`relative flex w-full items-center justify-center gap-1.5 overflow-hidden border-2 border-dashed p-2 text-center transition-colors ${inline ? "h-12 flex-row rounded-xl" : "aspect-square flex-col rounded-2xl"} ${zoneTone}`}
           >
             {uploading ? (
               <>

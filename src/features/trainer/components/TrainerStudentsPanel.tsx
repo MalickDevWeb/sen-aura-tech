@@ -4,7 +4,8 @@
  * d'un apprenant ayant terminé (POST /api/trainer/enrollments/:id/certificate) — vérifiable publiquement ensuite.
  */
 import React, { useMemo, useState } from "react";
-import { Award, BarChart3, MessageCircle, Users } from "lucide-react";
+import { Award, BarChart3, IdCard, MessageCircle, Users } from "lucide-react";
+import { StudentFileDialog } from "@/features/classroom";
 import { Badge, Button, DataTable, Dialog, Input, Notice, type DataTableAction, type DataTableColumn } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { formatDate } from "@/shared/utils/format";
@@ -29,6 +30,8 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
   const [progressFor, setProgressFor] = useState<TrainerEnrollmentDTO | null>(null);
   const [certFor, setCertFor] = useState<TrainerEnrollmentDTO | null>(null);
   const [issued, setIssued] = useState<{ number: string; student: string } | null>(null);
+  /** Fiche de l'apprenant (coordonnées, progression, travaux et notes) */
+  const [fileFor, setFileFor] = useState<string | null>(null);
 
   const columns: DataTableColumn<TrainerEnrollmentDTO>[] = [
     {
@@ -73,6 +76,11 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
   ];
 
   const actions: DataTableAction<TrainerEnrollmentDTO>[] = [
+    {
+      label: "Fiche de l'apprenant",
+      icon: <IdCard className="h-4 w-4" />,
+      onClick: (s) => setFileFor(s.id),
+    },
     {
       label: "Délivrer le certificat",
       icon: <Award className="h-4 w-4" />,
@@ -140,6 +148,7 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
           setIssued({ number: e.certificateId!, student: e.studentName });
         }}
       />
+      <StudentFileDialog enrollmentId={fileFor} onClose={() => setFileFor(null)} />
     </>
   );
 };

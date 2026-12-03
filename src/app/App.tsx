@@ -77,6 +77,7 @@ import { SmoothScrollProvider } from "./providers/SmoothScrollProvider";
 import { MaintenancePage } from "@/shared/components/MaintenancePage";
 import { MaintenanceControlPanel } from "@/features/admin/components/MaintenanceControlPanel";
 import { hydrateSystemConfigFromServer, isModuleOn, isTabOpen, useSystemConfig } from "@/config/system-config";
+import { CURRENCY_SWITCH_ENABLED } from "@/shared/state/SiteNavContext";
 import { ServiceClosedPage } from "@/shared/components/ServiceClosedPage";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { AppErrorBoundary } from "@/shared/components/AppErrorBoundary";
@@ -97,7 +98,7 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
   // Devise choisie conservée après rechargement (lue après le montage : pas d'écart avec le rendu serveur)
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(CURRENCY_STORAGE_KEY) === "EUR") setCurrencyState("EUR");
+      if (CURRENCY_SWITCH_ENABLED && window.localStorage.getItem(CURRENCY_STORAGE_KEY) === "EUR") setCurrencyState("EUR");
     } catch {
       /* stockage indisponible */
     }

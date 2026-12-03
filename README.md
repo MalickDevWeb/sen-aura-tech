@@ -53,3 +53,7 @@ Variables d'environnement :
 - `NEXT_PUBLIC_API_MODE` : `mock` tant que le backend n'est pas en ligne ;
 - `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` : `false` pour masquer les comptes de démonstration à tous les visiteurs ;
 - `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_API_URL_<DOMAINE>` : adresse du backend (ou d'un service par domaine) en mode `http`.
+
+Médias (côté backend, jamais dans le navigateur) : `CLOUDINARY_URL` (compte principal), `CLOUDINARY_URL_ACADEMY`
+(photos, vidéos et PDF des formateurs) et `CLOUDINARY_URL_COMMERCE` (photos des vendeurs). Le frontend envoie seulement
+le dossier ; le choix du compte est décrit dans `src/services/api/contract/media.ts` (`storageForFolder`).

@@ -3,7 +3,7 @@
  * mais le fichier reste dans le navigateur. Petits fichiers → data URL (survit au rechargement) ;
  * gros fichiers → URL d'objet (valable jusqu'au rechargement, pour ne pas saturer le localStorage).
  */
-import { MEDIA_FOLDERS, MEDIA_LIMITS, MEDIA_MIME_TYPES, mediaKindForMime } from "../../../contract/media";
+import { MEDIA_FOLDERS, MEDIA_LIMITS, MEDIA_MIME_TYPES, mediaKindForMime, storageForFolder } from "../../../contract/media";
 import { newId } from "../db";
 import { fail, ok, type MockRoute } from "../router";
 import { str } from "./shared";
@@ -46,6 +46,8 @@ export const mediaRoutes: MockRoute[] = [
       const filename = str(ctx.body?.filename) || "upload";
       return ok({
         secure_url: url,
+        /** Compte Cloudinary que le backend utilisera pour ce dossier (Academy, boutique, principal) */
+        storage: storageForFolder(folder),
         public_id: `${folder}/${newId("MOCK")}`,
         format: mime.split("/")[1] || "bin",
         bytes,

@@ -164,8 +164,9 @@ export const CofounderProfilePage: React.FC = () => {
       <section aria-labelledby="cofondateur-nom" className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[28px] bg-white shadow-card ring-1 ring-ink-100">
           {/* Carte de l'Afrique en filigrane */}
-          <AfricaOutline className="pointer-events-none absolute -right-6 top-6 hidden h-[340px] w-[340px] text-navy-50 lg:block" />
-          <div className="relative grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.45fr)_minmax(0,0.6fr)]">
+          <AfricaOutline className="pointer-events-none absolute -right-6 top-6 hidden h-[340px] w-[340px] text-gold-500 opacity-[0.07] lg:block" />
+          {/* Bureau : le héros occupe tout le premier écran (sous l'en-tête) */}
+          <div className="relative grid lg:min-h-[calc(100svh-9.5rem)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.45fr)_minmax(0,0.6fr)]">
             {/* Photo : portrait rond sur panneau marine, anneau or (comme sur la maquette) */}
             <div className="relative flex min-h-[340px] items-end justify-center overflow-hidden bg-navy-900 pt-10 sm:min-h-[420px] lg:min-h-[480px] lg:items-center lg:pt-0">
               <span className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-navy-800" aria-hidden="true" />
@@ -190,8 +191,8 @@ export const CofounderProfilePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Identité */}
-            <div className="relative px-6 py-8 sm:px-10 lg:py-12">
+            {/* Identité (centrée verticalement sur le premier écran) */}
+            <div className="relative flex flex-col items-start justify-center px-6 py-8 sm:px-10 lg:py-12">
               <span className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-3.5 py-1.5 text-[13px] font-bold text-navy-950">
                 <UserRound className="h-4 w-4" aria-hidden="true" /> {roleTitle.replace(/^Co-?f/i, "Co-f")}
               </span>
@@ -305,7 +306,7 @@ export const CofounderProfilePage: React.FC = () => {
           <p className="mt-5 border-l-4 border-gold-500 pl-4 text-[15px] leading-relaxed text-ink-700">
             {vision || "Contribuer à une Afrique plus innovante et plus connectée."}
           </p>
-          <AfricaOutline className="pointer-events-none absolute -bottom-10 -right-8 h-40 w-40 text-navy-100" />
+          <AfricaOutline className="pointer-events-none absolute -bottom-10 -right-8 h-40 w-40 text-gold-500 opacity-[0.08]" />
         </article>
       </section>
 

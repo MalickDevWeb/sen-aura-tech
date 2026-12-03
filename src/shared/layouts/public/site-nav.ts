@@ -35,6 +35,9 @@ export interface NavEntry {
   tab?: string;
   /** …ou menu déroulant */
   children?: NavLink[];
+  /** Lien mis en avant (pastille or + icône), ex. la Boutique */
+  featured?: boolean;
+  icon?: LucideIcon;
 }
 
 /** Les 6 pôles (menu « Nos Services », page Nos Services, cartes de l'accueil). */
@@ -59,6 +62,7 @@ export const MAIN_NAV: NavEntry[] = [
   { label: "À propos", children: ABOUT_LINKS },
   { label: "Nos Services", children: [{ tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles", icon: SECTION_ICONS.services }, ...SERVICE_LINKS] },
   { label: "Contact", tab: "contact" },
+  { label: "Boutique", tab: "boutique", featured: true, icon: SECTION_ICONS.boutique },
 ];
 
 export const FOOTER_LINKS: NavLink[] = [

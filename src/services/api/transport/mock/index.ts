@@ -20,10 +20,11 @@ import { workspaceRoutes } from "./handlers/workspace";
 import { ambassadorsRoutes } from "./handlers/ambassadors";
 import { adminRoutes } from "./handlers/admin";
 import { reviewsRoutes } from "./handlers/reviews";
+import { classroomRoutes } from "./handlers/classroom";
 
 registerRoutes([...authRoutes, ...profileRoutes, ...configRoutes, ...catalogRoutes, ...mediaRoutes]);
 // Domaines (un fichier par domaine, voir handlers/<domaine>.ts)
-registerRoutes([...quotesRoutes, ...shopRoutes, ...academyRoutes, ...workspaceRoutes, ...ambassadorsRoutes, ...adminRoutes, ...reviewsRoutes]);
+registerRoutes([...quotesRoutes, ...shopRoutes, ...academyRoutes, ...workspaceRoutes, ...ambassadorsRoutes, ...adminRoutes, ...reviewsRoutes, ...classroomRoutes]);
 
 function headersToRecord(headers?: HeadersInit): Record<string, string> {
   const out: Record<string, string> = {};

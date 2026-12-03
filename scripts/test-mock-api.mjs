@@ -125,6 +125,37 @@ await login("771000009", "9999");
 const rel = (await call("GET", "/api/admin/reliability")).data.rows;
 check(rel.length > 0 && rel[0].level === "RISQUE", "admin : le moins fiable est en tête", rel[0]?.level);
 
+/* ---------------- Salle de classe ---------------- */
+console.log("Salle de classe");
+await login("771000006", "6666"); // Cheikh Ba
+check((await call("GET", "/api/trainer/courses/CRS-AS-001/classroom")).status === 403, "formation d'un autre formateur : refusée (403)");
+await login("771000005", "5555"); // Aminata Sy
+const cr = (await call("GET", "/api/trainer/courses/CRS-AS-001/classroom")).data.classroom;
+check(cr.modules.length > 0 && cr.assignments.some((a) => a.kind === "QUIZ" && a.questions[0].correctIndex !== undefined), "formateur : programme et quiz avec réponses");
+check((await call("POST", "/api/trainer/courses/CRS-AS-001/sessions", { title: "Séance test", startsAt: new Date(Date.now() + 86400000).toISOString(), durationMin: 60, link: "https://evil.example.com/x" })).status === 400, "séance avec lien inconnu : refusée (400)");
+check((await call("POST", "/api/trainer/courses/CRS-AS-001/sessions", { title: "Séance test", startsAt: new Date(Date.now() + 86400000).toISOString(), durationMin: 60, link: "https://meet.google.com/abc-defg-hij" })).status === 201, "séance Google Meet programmée (201)");
+const badLesson = await call("PUT", "/api/trainer/courses/CRS-AS-001/modules", { modules: [{ title: "Module", lessons: [{ title: "Leçon", type: "VIDEO", url: "javascript:alert(1)", resources: [] }] }] });
+check(badLesson.status === 400, "leçon avec lien javascript: refusée (400)");
+await login("771000001", "1111"); // Awa, inscrite
+const room = (await call("GET", "/api/classroom/CRS-AS-001")).data.classroom;
+const quiz = room.assignments.find((a) => a.kind === "QUIZ");
+check(!!quiz && quiz.questions.every((q) => q.correctIndex === undefined), "apprenante : bonnes réponses cachées avant le quiz");
+const lessonId = room.modules[0].lessons[0].id;
+check((await call("POST", `/api/classroom/CRS-AS-001/lessons/${lessonId}/complete`)).ok, "leçon marquée terminée");
+check((await call("POST", `/api/classroom/assignments/${quiz.id}/submit`, { quizAnswers: [1] })).status === 400, "quiz incomplet refusé (400)");
+const passed = await call("POST", `/api/classroom/assignments/${quiz.id}/submit`, { quizAnswers: [1, 0, 1] });
+check(passed.status === 201 && passed.data.submission.score === 20, "quiz corrigé automatiquement (20/20)");
+check((await call("POST", `/api/classroom/assignments/${quiz.id}/submit`, { quizAnswers: [0, 0, 0] })).status === 409, "deuxième tentative refusée (409)");
+const devoir = room.assignments.find((a) => a.kind === "DEVOIR");
+check((await call("POST", `/api/classroom/assignments/${devoir.id}/submit`, { answerText: "<script>x</script>" })).status === 400, "rendu avec HTML refusé (400)");
+const rendu = await call("POST", `/api/classroom/assignments/${devoir.id}/submit`, { answerText: "Ma page d'accueil est en ligne.", link: "https://github.com/exemple/boutique" });
+check(rendu.status === 201, "devoir rendu (201)");
+await login("771000008", "8888"); // Mariama, non inscrite à CRS-AS-001
+check((await call("GET", "/api/classroom/CRS-AS-001")).status === 403, "non inscrite : salle de classe refusée (403)");
+await login("771000005", "5555");
+check((await call("PUT", `/api/trainer/submissions/${rendu.data.submission.id}/grade`, { score: 25 })).status === 400, "note au-delà du barème refusée (400)");
+check((await call("PUT", `/api/trainer/submissions/${rendu.data.submission.id}/grade`, { score: 16.5, feedback: "Bon travail." })).ok, "devoir corrigé (16,5/20)");
+
 /* ---------------- Identité ---------------- */
 console.log("Identité");
 await login("771000001", "1111");

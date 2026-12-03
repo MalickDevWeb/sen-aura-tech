@@ -2,6 +2,12 @@ import React, { createContext, useContext } from "react";
 import type { PoleType } from "@/services/api/contracts";
 
 /**
+ * Choix de la devise (FCFA / EUR). Désactivé pour l'instant : le site affiche
+ * uniquement le FCFA (clientèle au Sénégal). Passer à `true` pour remettre le sélecteur.
+ */
+export const CURRENCY_SWITCH_ENABLED = false;
+
+/**
  * Actions globales du site public, accessibles depuis n'importe quelle page
  * sans faire descendre des props depuis App.tsx.
  */

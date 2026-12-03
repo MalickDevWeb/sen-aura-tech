@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Classroom } from "@/features/classroom";
 import { GraduationCap } from "lucide-react";
 import { Button } from "@/shared/ui";
 import { StudentDashTab } from "@/features/academy";
@@ -13,6 +14,10 @@ interface ClientCoursesTabProps {
 
 export const ClientCoursesTab: React.FC<ClientCoursesTabProps> = ({ count, loading, onNavigate }) => {
   const goAcademy = onNavigate ? () => onNavigate("academy") : undefined;
+  // Formation ouverte dans la salle de classe (leçons, séances en direct, devoirs et quiz)
+  const [openCourse, setOpenCourse] = useState<string | null>(null);
+
+  if (openCourse) return <Classroom courseId={openCourse} onBack={() => setOpenCourse(null)} />;
 
   return (
     <div className="space-y-5">
@@ -29,7 +34,7 @@ export const ClientCoursesTab: React.FC<ClientCoursesTabProps> = ({ count, loadi
         }
       />
       {/* Liste, progression et certificats : StudentDashTab (Academy) lit GET /api/courses/my-enrollments. */}
-      <StudentDashTab onBrowseCatalog={goAcademy} onOpenCourse={goAcademy} />
+      <StudentDashTab onBrowseCatalog={goAcademy} onOpenCourse={(id: string) => setOpenCourse(id)} />
     </div>
   );
 };
