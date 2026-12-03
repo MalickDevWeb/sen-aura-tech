@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Flame } from "lucide-react";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { BannerImage, Chips, Container } from "@/shared/ui";
+import { Chips, Container, PageHero } from "@/shared/ui";
 import { useCartCount } from "@/shared/components/catalog";
 import { useBoutique } from "../../hooks/useBoutique";
 import { BoutiqueProductCard } from "../../components/BoutiqueProductCard";
@@ -70,8 +70,12 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
 
   return (
     <div className="min-h-screen bg-ink-50 pb-16">
-      {/* ===== Bannière de la boutique (visuel de marque) ===== */}
-      <BannerImage
+      {/* ===== Bannière de la boutique (visuel de marque), à la taille du bandeau standard ===== */}
+      <PageHero
+        title="Boutique SEN AURA"
+        subtitle="Matériel informatique, caméras, solaire et accessoires, livrés partout au Sénégal. Paiement Wave ou Orange Money."
+        breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Boutique" }]}
+        onNavigate={nav.navigate}
         banner={{
           src: "/images/banners/boutique-large.webp",
           alt: "SEN AURA TECH Boutique : achetez malin, vivez connecté ! Produits de qualité, livraison rapide, paiement sécurisé. Shoppez maintenant.",

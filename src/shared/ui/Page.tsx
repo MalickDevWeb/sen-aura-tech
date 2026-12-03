@@ -35,7 +35,15 @@ interface PageHeroProps {
 export const PageHero: React.FC<PageHeroProps> = (props) =>
   props.banner ? <BannerHero {...props} banner={props.banner} /> : <PhotoHero {...props} />;
 
-/** Variante « bannière illustrée » : l'image seule, puis les actions et le fil d'Ariane. */
+/** Fondu de la bannière sur ses deux côtés, vers le marine du bandeau. */
+const SIDE_FADE = "linear-gradient(to right, transparent 0%, #000 16%, #000 97%, transparent 100%)";
+
+/**
+ * Variante « bannière illustrée », à la taille du bandeau standard.
+ * Ordinateur : titre, sous-titre, actions et fil d'Ariane à gauche ; la bannière entière à droite (ni rognée ni
+ * déformée). Mobile : la bannière en pleine largeur, puis les actions et le fil d'Ariane (le titre reste pour Google
+ * et les lecteurs d'écran, l'image le porte déjà).
+ */
 const BannerHero: React.FC<PageHeroProps & { banner: HeroBanner }> = ({
   title,
   subtitle,
@@ -44,18 +52,38 @@ const BannerHero: React.FC<PageHeroProps & { banner: HeroBanner }> = ({
   onNavigate,
   children,
 }) => (
-  <section className="bg-navy-900">
-    <h1 className="sr-only">{title}</h1>
-    {subtitle && <p className="sr-only">{subtitle}</p>}
-    <BannerImage banner={banner} />
-    {(children || breadcrumb?.length) && (
-      <Container className="py-5 sm:py-7">
-        {children}
-        {breadcrumb && breadcrumb.length > 0 && (
-          <HeroBreadcrumb items={breadcrumb} onNavigate={onNavigate} className={children ? "mt-5" : ""} />
+  <section className="relative overflow-hidden bg-navy-900">
+    <div className="lg:hidden">
+      <BannerImage banner={banner} />
+    </div>
+    <div className="absolute inset-y-0 right-0 hidden w-[60%] items-center justify-end py-6 lg:flex">
+      <Image
+        src={banner.src}
+        alt={banner.alt}
+        width={banner.width ?? 1672}
+        height={banner.height ?? 941}
+        priority
+        sizes="(min-width: 1024px) 60vw, 100vw"
+        className="h-auto max-h-full w-auto max-w-full"
+        style={{ maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE }}
+      />
+    </div>
+    <Container className="relative py-5 sm:py-7 lg:py-20">
+      <div className="lg:max-w-[38%]">
+        <h1 className="sr-only lg:not-sr-only lg:block font-display lg:text-[40px] font-extrabold leading-[1.1] tracking-[-0.01em] text-on-strong">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="sr-only lg:not-sr-only lg:mt-3 lg:block text-[16px] leading-relaxed text-on-strong/85">
+            {subtitle}
+          </p>
         )}
-      </Container>
-    )}
+        {children && <div className="lg:mt-6">{children}</div>}
+        {breadcrumb && breadcrumb.length > 0 && (
+          <HeroBreadcrumb items={breadcrumb} onNavigate={onNavigate} className={children ? "mt-5" : "lg:mt-6"} />
+        )}
+      </div>
+    </Container>
   </section>
 );
 

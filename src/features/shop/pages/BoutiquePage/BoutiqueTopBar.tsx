@@ -2,7 +2,7 @@ import React from "react";
 import { Headphones, Search, ShieldCheck, ShoppingCart, Truck, Wallet } from "lucide-react";
 import { Container } from "@/shared/ui";
 
-/** Barre de la boutique : titre, recherche, panier et promesses. */
+/** Barre de la boutique : nom, recherche, panier et promesses. */
 export const BoutiqueTopBar: React.FC<{
   searchQuery: string;
   setSearchQuery: (q: string) => void;
@@ -11,9 +11,10 @@ export const BoutiqueTopBar: React.FC<{
 }> = ({ searchQuery, setSearchQuery, cartCount, openCart }) => (
   <div className="border-b border-ink-100 bg-white">
     <Container className="flex flex-wrap items-center gap-3 py-4 sm:flex-nowrap sm:gap-5">
-      <h1 className="font-display text-[22px] font-extrabold text-navy-900 sm:text-[24px]">
+      {/* Le titre de page (h1) est dans la bannière au-dessus ; sur ordinateur elle l'affiche déjà */}
+      <p className="font-display text-[22px] font-extrabold text-navy-900 sm:text-[24px] lg:hidden">
         Boutique<span className="hidden text-gold-600 sm:inline"> SEN AURA</span>
-      </h1>
+      </p>
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
