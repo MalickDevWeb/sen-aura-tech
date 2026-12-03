@@ -35,16 +35,18 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 
 | Domaine | Futur service | Préfixes | Routes |
 | --- | --- | --- | --- |
-| Identité & accès (`identite`) | `identity-service` | `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 26 |
-| Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 18 |
-| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
-| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 34 |
-| Devis & projets (`devis`) | `quotes-service` | `/api/quotes`, `/api/db/quotes` | 6 |
-| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/ambassadors` | 19 |
-| Partenaires (`partenaires`) | `partners-service` | `/api/partners` | 9 |
-| Support, notifications & documents (`support`) | `support-service` | `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
-| Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
+| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 26 |
+| Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 18 |
+| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 28 |
+| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 34 |
+| Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 6 |
+| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 19 |
+| Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 9 |
+| Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 11 |
+| Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 5 |
+| Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 0 |
+| Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 0 |
 
 ## Comptes TEST (mode démo uniquement)
 

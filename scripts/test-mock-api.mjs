@@ -329,5 +329,32 @@ check(
   "l'ancien PIN ne fonctionne plus",
 );
 
+/* ---------------- Idempotence (double clic, double paiement) ---------------- */
+console.log("Idempotence");
+const { request } = await jiti.import("@/services/api/transport/index.ts");
+await login("771000001", "4826");
+const panier = {
+  items: [{ productId: "PROD-ST-001", quantity: 1 }],
+  paymentMethod: "wave",
+  customer: { address: "Rue 10, Médina, Dakar" },
+};
+const [c1, c2] = await Promise.all([
+  request("POST", "/api/checkout/process", { body: panier }),
+  request("POST", "/api/checkout/process", { body: { ...panier } }),
+]);
+check(c1.ok && c2.ok, "double clic sur « Commander » : deux réponses", `${c1.error} ${c2.error}`);
+check(
+  c1.data?.order?.id === c2.data?.order?.id,
+  "double clic : une seule commande créée",
+  `${c1.data?.order?.id} ${c2.data?.order?.id}`,
+);
+const cle = "test-cle-unique-0001";
+const k1 = await request("POST", "/api/checkout/process", { body: panier, idempotencyKey: cle });
+const k2 = await request("POST", "/api/checkout/process", {
+  body: { ...panier, items: [{ productId: "PROD-ST-002", quantity: 1 }] },
+  idempotencyKey: cle,
+});
+check(k1.ok && k2.status === 422, "même clé pour une autre commande : refusée (422)", `${k1.status} ${k2.status}`);
+
 console.log(failed ? `\n${failed} cas en échec` : "\nL'API simulée applique toutes les règles");
 process.exit(failed ? 1 : 0);

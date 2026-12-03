@@ -12,6 +12,7 @@ import { API_MODE } from "../config";
 import { httpFetch, httpTransport } from "./http";
 import type { ApiRequestOptions, ApiResult, HttpMethod, Transport } from "./types";
 import { decodeTokenPayload, getAuthToken } from "./token";
+import { forgetIdempotencyKey, idempotencyKeyFor, isIdempotentRoute } from "./idempotence";
 
 let mockTransport: Promise<Transport> | null = null;
 
@@ -32,7 +33,7 @@ export async function request<T = any>(
   let res: ApiResult<T>;
   try {
     const transport = await getTransport();
-    res = await transport.request<T>({ method, path, ...options });
+    res = await transport.request<T>({ method, path, ...options, headers: withIdempotencyKey(method, path, options) });
   } catch {
     // Chargement du faux serveur ou appel impossible : un résultat d'échec, jamais une promesse rejetée
     // (sinon les boutons resteraient bloqués sur « chargement »). Nouvel essai au prochain appel.
@@ -40,7 +41,21 @@ export async function request<T = any>(
     return { ok: false, status: 0, data: null, error: "Le service ne répond pas. Réessayez dans un instant." };
   }
   if (res.status === 403) notifyReadOnlyBlocked(res.error);
+  if (res.status >= 400 && res.status < 500 && !options.idempotencyKey && isIdempotentRoute(method, path)) {
+    forgetIdempotencyKey(method, path, options.body, getAuthToken() || "anonyme");
+  }
   return res;
+}
+
+/** Ajoute `Idempotency-Key` sur les routes qui créent une commande, un paiement, un retrait ou un abonnement. */
+function withIdempotencyKey(method: HttpMethod, path: string, options: ApiRequestOptions): Record<string, string> {
+  const headers = { ...(options.headers || {}) };
+  if (Object.keys(headers).some((k) => k.toLowerCase() === "idempotency-key")) return headers;
+  if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
+  else if (isIdempotentRoute(method, path)) {
+    headers["Idempotency-Key"] = idempotencyKeyFor(method, path, options.body, getAuthToken() || "anonyme");
+  }
+  return headers;
 }
 
 /**

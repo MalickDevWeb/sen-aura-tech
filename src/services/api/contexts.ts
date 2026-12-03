@@ -23,7 +23,9 @@ export type BoundedContext =
   | "partenaires"
   | "support"
   | "contenu"
-  | "avis";
+  | "avis"
+  | "paiements"
+  | "abonnements";
 
 export interface ContextInfo {
   /** Nom lisible */
@@ -39,6 +41,8 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     label: "Identité & accès",
     service: "identity-service",
     prefixes: [
+      "/api/v1/identite",
+      "/api/v1/plateforme",
       "/api/auth",
       "/api/profiles",
       "/api/admin/users",
@@ -56,6 +60,7 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     label: "Commerce (boutique, vendeurs, commandes)",
     service: "commerce-service",
     prefixes: [
+      "/api/v1/commerce",
       "/api/db/products",
       "/api/products",
       "/api/checkout",
@@ -69,6 +74,7 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     label: "Prestations (pros, missions, réservations)",
     service: "services-service",
     prefixes: [
+      "/api/v1/prestations",
       "/api/pro",
       "/api/marketplace",
       "/api/db/bookings",
@@ -82,6 +88,7 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     label: "Academy (formations, formateurs, certificats)",
     service: "academy-service",
     prefixes: [
+      "/api/v1/academy",
       "/api/courses",
       "/api/db/courses",
       "/api/trainer",
@@ -93,22 +100,24 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
   devis: {
     label: "Devis & projets",
     service: "quotes-service",
-    prefixes: ["/api/quotes", "/api/db/quotes"],
+    prefixes: ["/api/v1/devis", "/api/quotes", "/api/db/quotes"],
   },
   ambassadeurs: {
     label: "Programme ambassadeurs",
     service: "ambassadors-service",
-    prefixes: ["/api/ambassadors"],
+    prefixes: ["/api/v1/ambassadeurs", "/api/ambassadors"],
   },
   partenaires: {
     label: "Partenaires",
     service: "partners-service",
-    prefixes: ["/api/partners"],
+    prefixes: ["/api/v1/partenaires", "/api/partners"],
   },
   support: {
     label: "Support, notifications & documents",
     service: "support-service",
     prefixes: [
+      "/api/v1/support",
+      "/api/v1/documents",
       "/api/tickets",
       "/api/email",
       "/api/whatsapp",
@@ -122,12 +131,30 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
   avis: {
     label: "Avis clients & fiabilité",
     service: "reviews-service",
-    prefixes: ["/api/reviews", "/api/admin/reliability", "/api/admin/reviews"],
+    prefixes: ["/api/v1/avis", "/api/reviews", "/api/admin/reliability", "/api/admin/reviews"],
   },
   contenu: {
     label: "Contenu du site & médias",
     service: "content-service",
-    prefixes: ["/api/config", "/api/admin/config", "/api/media", "/api/upload", "/api/health"],
+    prefixes: [
+      "/api/v1/contenu",
+      "/api/v1/techniques",
+      "/api/config",
+      "/api/admin/config",
+      "/api/media",
+      "/api/upload",
+      "/api/health",
+    ],
+  },
+  paiements: {
+    label: "Paiements (Wave, Orange Money, reversements)",
+    service: "payments-service",
+    prefixes: ["/api/v1/paiements"],
+  },
+  abonnements: {
+    label: "Abonnements des profils pro",
+    service: "subscriptions-service",
+    prefixes: ["/api/v1/abonnements"],
   },
 };
 
@@ -161,6 +188,8 @@ const SERVICE_URLS: Record<BoundedContext, string | undefined> = {
   support: process.env.NEXT_PUBLIC_API_URL_SUPPORT,
   contenu: process.env.NEXT_PUBLIC_API_URL_CONTENU,
   avis: process.env.NEXT_PUBLIC_API_URL_AVIS,
+  paiements: process.env.NEXT_PUBLIC_API_URL_PAIEMENTS,
+  abonnements: process.env.NEXT_PUBLIC_API_URL_ABONNEMENTS,
 };
 
 /** Adresse de base du service qui sert cette route (sans « / » final). */

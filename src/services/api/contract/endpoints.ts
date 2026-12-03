@@ -12,6 +12,10 @@
  * - Cloisonnement : chaque utilisateur ne lit / modifie que SES données (vendeur → ses produits et les
  *   commandes qui les contiennent ; formateur → ses formations ; client / pro / ambassadeur / partenaire → les
  *   leurs). L'admin voit tout.
+ * - `Idempotency-Key` : envoyé automatiquement sur les routes qui créent une commande, un paiement, un retrait ou un
+ *   abonnement (liste dans transport/idempotence.ts). Même clé + même corps → le serveur renvoie la première réponse
+ *   sans refaire l'opération ; même clé + autre corps → 422.
+ * - Routes nouvelles du backend Rust : chemins `/api/v1/<contexte>/...` (voir api/contracts/v1/ du dépôt backend).
  *
  * `status` : "done" = contrat figé + simulé ; "todo" = appelé par le frontend, à spécifier/simuler par l'agent
  * du domaine indiqué dans `owner` (puis migrer les appels de ses features vers `endpoints/<domaine>.ts`).

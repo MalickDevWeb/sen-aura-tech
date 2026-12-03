@@ -13,6 +13,8 @@ export interface ApiRequestOptions {
   query?: Record<string, QueryValue>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /** Clé `Idempotency-Key` imposée ; sinon calculée automatiquement sur les routes protégées (voir idempotence.ts). */
+  idempotencyKey?: string;
 }
 
 export interface ApiRequest extends ApiRequestOptions {

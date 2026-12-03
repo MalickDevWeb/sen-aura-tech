@@ -12,6 +12,7 @@ import type { UserRole } from "../../contract/types";
 import type { HttpMethod } from "../types";
 import { db, type MockDbData, type MockUser } from "./db";
 import { readSessionCookie, verifyMockToken, writeSessionCookie, type MockSessionClaims } from "./session";
+import { rememberIdempotent, replayIdempotent } from "./idempotence";
 
 export type RouteAuth = "public" | "user" | UserRole[];
 
@@ -169,8 +170,12 @@ export async function dispatch(req: MockIncomingRequest): Promise<MockResponse> 
     }
   }
 
+  const idem = { key: headers["idempotency-key"], method, path, body: body ?? {}, account: user?.id || "anonyme" };
+  const replay = replayIdempotent(idem);
+  if (replay) return replay;
+
   try {
-    return await route.handler({
+    const response = await route.handler({
       method,
       path,
       params,
@@ -182,6 +187,8 @@ export async function dispatch(req: MockIncomingRequest): Promise<MockResponse> 
       db: data,
       setSessionCookie: writeSessionCookie,
     });
+    rememberIdempotent(idem, response);
+    return response;
   } catch (err) {
     console.error(`[mode démo] Erreur dans ${method} ${route.path} :`, err);
     return fail(500, "Erreur interne du serveur simulé.");
