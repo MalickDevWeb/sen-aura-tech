@@ -8,6 +8,7 @@ import { ApplicationStep2 } from "./components/ApplicationStep2";
 import { ApplicationStep3 } from "./components/ApplicationStep3";
 import { ApplicationStep4 } from "./components/ApplicationStep4";
 import { ApplicationSuccess } from "./components/ApplicationSuccess";
+import { ApplicationPhoto } from "./components/ApplicationPhoto";
 
 interface AmbassadorApplicationModalProps {
   isOpen: boolean;
@@ -148,6 +149,7 @@ export const AmbassadorApplicationModal: React.FC<AmbassadorApplicationModalProp
         </>
       }
     >
+      {step === 1 && <ApplicationPhoto />}
       <StepIndicator step={step} />
 
       {submitError && (

@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { getSession, sessionActions } from "@/shared/shell";
-import { ArrowRight, Handshake } from "lucide-react";
-import { Button, Container, CtaBand, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
+import { ArrowRight } from "lucide-react";
+import { Button, Container, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { AmbassadorApplicationModal } from "../../../application/AmbassadorApplicationModal";
 import { AmbassadorVerification } from "../../components/AmbassadorVerification";
 import { HIGHLIGHTS, STEPS } from "./content";
 import { CommissionSection } from "./CommissionSection";
 import { InfoSections } from "./InfoSections";
+import { AmbassadorCta } from "./AmbassadorCta";
 
 interface AmbassadorPublicPageProps {
   currency?: "FCFA" | "EUR";
@@ -35,8 +36,12 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
           </>
         }
         subtitle="Recommandez les solutions SEN AURA TECH à votre réseau, apportez des projets et touchez jusqu'à 20 % de commission sur chaque contrat signé."
-        image="/images/banners/partenaires-large.webp"
-        imageAlt="L'équipe SEN AURA TECH : partenaires rémunérés au résultat, ambassadeurs vérifiés, communauté tech. Grandissons ensemble, réussissons ensemble !"
+        banner={{
+          src: "/images/banners/ambassadeurs-large.webp",
+          alt: "Programme Ambassadeurs SEN AURA TECH : recommandez, gagnez ensemble ! Jusqu'à 20 % de commission sur chaque contrat signé. QR code personnel, retraits Wave & Orange Money, prospect protégé à votre nom, 6 pôles à recommander. Devenir ambassadeur.",
+          width: 2172,
+          height: 724,
+        }}
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Programme Ambassadeurs" }]}
         onNavigate={navigate}
       >
@@ -98,16 +103,7 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
 
         <InfoSections />
 
-        <CtaBand
-          icon={<Handshake className="h-6 w-6" />}
-          title="Prêt à rejoindre le réseau ?"
-          text="La candidature prend quelques minutes et ne vous engage à rien."
-          action={
-            <Button variant="secondary" onClick={open} iconRight={<ArrowRight className="h-4 w-4" />}>
-              Devenir ambassadeur
-            </Button>
-          }
-        />
+        <AmbassadorCta onApply={open} />
       </Container>
 
       <AmbassadorApplicationModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />

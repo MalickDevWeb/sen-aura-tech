@@ -87,6 +87,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     title: "Programme Ambassadeurs — recommandez, gagnez des commissions",
     description:
       "Devenez ambassadeur SEN AURA TECH, recommandez nos solutions avec votre QR code et vérifiez un ambassadeur officiel.",
+    image: "/images/pages/ambassadeurs-partage.jpg",
   },
   une_semaine_une_solution: {
     title: "1 Semaine = 1 Application",
