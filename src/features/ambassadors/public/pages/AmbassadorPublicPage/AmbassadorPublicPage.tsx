@@ -35,8 +35,8 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
           </>
         }
         subtitle="Recommandez les solutions SEN AURA TECH à votre réseau, apportez des projets et touchez jusqu'à 20 % de commission sur chaque contrat signé."
-        image="/images/pages/marketplace.webp"
-        imageAlt=""
+        image="/images/banners/partenaires-large.webp"
+        imageAlt="L'équipe SEN AURA TECH : partenaires rémunérés au résultat, ambassadeurs vérifiés, communauté tech. Grandissons ensemble, réussissons ensemble !"
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Programme Ambassadeurs" }]}
         onNavigate={navigate}
       >
