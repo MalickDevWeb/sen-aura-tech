@@ -34,7 +34,7 @@ export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
         />
       </Reveal>
 
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      <ul className="mt-8 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         {services.map((s, i) => {
           const detail = SERVICE_DETAILS[s.tab];
           return (

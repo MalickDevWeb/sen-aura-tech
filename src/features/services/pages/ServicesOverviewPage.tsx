@@ -57,13 +57,13 @@ export const ServicesOverviewPage: React.FC = () => {
 
       <Container className="py-8 sm:py-12 lg:py-16">
         <SectionHeading title="Nos 6 pôles d'expertise" subtitle="Choisissez un domaine pour découvrir nos offres." />
-        <ul className="mt-6 grid gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+        <ul className="mt-6 grid gap-3 lg:mt-8 lg:auto-rows-fr lg:grid-cols-3 lg:gap-5">
           {SERVICES.map((s) => (
-            <li key={s.tab}>
+            <li key={s.tab} className="lg:flex">
               <button
                 type="button"
                 onClick={() => navigate(s.tab)}
-                className={`${cardClass} group flex w-full items-center gap-3.5 overflow-hidden p-3 text-left transition-all max-lg:active:bg-ink-50 lg:block lg:p-0 lg:hover:-translate-y-1 lg:hover:shadow-raised`}
+                className={`${cardClass} group flex w-full items-center gap-3.5 overflow-hidden p-3 text-left transition-all max-lg:active:bg-ink-50 lg:flex-col lg:items-stretch lg:gap-0 lg:p-0 lg:hover:-translate-y-1 lg:hover:shadow-raised`}
               >
                 {/* Mobile : vignette carrée à gauche (maquettes) ; bureau : grande image en tête de carte */}
                 <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl lg:aspect-[16/9] lg:h-auto lg:w-full lg:rounded-none">
@@ -76,7 +76,8 @@ export const ServicesOverviewPage: React.FC = () => {
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>
-                <span className="block min-w-0 flex-1 lg:p-5">
+                {/* Cartes de même hauteur sur ordinateur : « En savoir plus » toujours en bas */}
+                <span className="block min-w-0 flex-1 lg:flex lg:flex-col lg:p-5">
                   <span className="flex items-center gap-3">
                     {SECTION_ICONS[s.tab] && (
                       <span className="hidden lg:contents">
@@ -90,7 +91,7 @@ export const ServicesOverviewPage: React.FC = () => {
                   <span className="mt-0.5 block text-[13px] leading-snug text-ink-600 line-clamp-2 lg:mt-1 lg:text-[14px] lg:leading-relaxed lg:line-clamp-none">
                     {s.text}
                   </span>
-                  <span className="mt-3 hidden items-center gap-1.5 text-[13.5px] font-semibold text-navy-900 group-hover:text-gold-700 lg:inline-flex">
+                  <span className="mt-3 hidden items-center gap-1.5 text-[13.5px] font-semibold text-navy-900 group-hover:text-gold-700 lg:mt-auto lg:inline-flex lg:pt-3">
                     En savoir plus <ArrowRight className="h-4 w-4" />
                   </span>
                 </span>

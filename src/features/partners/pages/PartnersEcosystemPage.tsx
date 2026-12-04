@@ -40,7 +40,18 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
           page.subtitle ||
           "Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, des ambassadeurs vérifiés, un laboratoire d'innovation et une communauté tech engagée."
         }
-        image={page.image || "/images/pages/banner-network.webp"}
+        // Photo choisie dans Paramètres → Pages : elle remplace la bannière de marque
+        image={page.image || undefined}
+        banner={
+          page.image
+            ? undefined
+            : {
+                src: "/images/banners/partenaires-large.webp",
+                alt: "SEN AURA TECH, Partenaires & Écosystème : grandissons ensemble, réussissons ensemble ! Partenaires rémunérés au résultat, ambassadeurs vérifiés, SEN AURA LAB et communauté tech. Devenez partenaire.",
+                width: 2172,
+                height: 724,
+              }
+        }
         breadcrumb={[
           { label: "Accueil", tab: "home" },
           { label: "À propos", tab: "a_propos" },
