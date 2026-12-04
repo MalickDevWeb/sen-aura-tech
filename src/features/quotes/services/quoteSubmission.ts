@@ -1,18 +1,22 @@
 /**
  * Envoi d'une demande de devis (formulaire connecté, ou brouillon d'un visiteur finalisé après connexion).
  * Le devis n'est ajouté à la session QUE si le serveur (réel ou simulé) l'a enregistré : jamais de faux succès.
- * Le matricule d'un ambassadeur mémorisé (lien / QR de parrainage) est joint pour l'attribution.
+ * Le matricule d'un ambassadeur mémorisé (lien / QR de parrainage) et le code du partenaire apporteur mémorisé
+ * (lien ?partenaire=) sont joints pour l'attribution.
  */
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { emit, getSession, quoteDraft, sessionData } from "@/shared/shell";
 import { readAmbassadorReferrer } from "@/services/api/endpoints/ambassadors";
 import type { QuoteDTO, QuoteSubmitInput } from "@/services/api/contract/domains/quotes";
+import { forgetPartnerReferrer, readPartnerReferrer } from "./partnerReferral";
 
 /** Résultat d'un envoi : `quote` présent si et seulement si `ok`. */
 export interface QuoteSubmitOutcome {
   ok: boolean;
   quote?: QuoteDTO;
   duplicate?: boolean;
+  /** Code partenaire envoyé et retenu (true), envoyé mais ignoré (false), absent sans code. */
+  partnerAccepted?: boolean;
   error?: string;
   fieldErrors?: Record<string, string>;
   status?: number;
@@ -24,9 +28,12 @@ export function upsertSessionQuote(quote: QuoteDTO): void {
   emit("QUOTE_CREATED", quote);
 }
 
-export async function sendQuoteRequest(input: Omit<QuoteSubmitInput, "referrerCode">): Promise<QuoteSubmitOutcome> {
+export async function sendQuoteRequest(
+  input: Omit<QuoteSubmitInput, "referrerCode" | "partnerCode">,
+): Promise<QuoteSubmitOutcome> {
   const referrerCode = readAmbassadorReferrer()?.code || undefined;
-  const res = await quotesApi.submit({ ...input, referrerCode });
+  const partnerCode = readPartnerReferrer()?.code || undefined;
+  const res = await quotesApi.submit({ ...input, referrerCode, partnerCode });
   if (!res.ok || !res.data?.quote) {
     const fieldErrors = (res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors;
     return {
@@ -41,7 +48,14 @@ export async function sendQuoteRequest(input: Omit<QuoteSubmitInput, "referrerCo
   }
   upsertSessionQuote(res.data.quote);
   quoteDraft.clear();
-  return { ok: true, quote: res.data.quote, duplicate: Boolean(res.data.duplicate) };
+  // Partenaire plus actif : le code mémorisé ne sert plus aux prochaines demandes.
+  if (res.data.partnerAccepted === false) forgetPartnerReferrer();
+  return {
+    ok: true,
+    quote: res.data.quote,
+    duplicate: Boolean(res.data.duplicate),
+    partnerAccepted: res.data.partnerAccepted,
+  };
 }
 
 /**

@@ -1,8 +1,9 @@
 /**
  * Activation d'un profil professionnel (Vendeur, Prestataire, Formateur) sur le compte unique :
  * 1. choix du profil, 2. informations d'activité, 3. formule (catalogue et prix servis par le serveur : GET /api/v1/abonnements/formules),
- * 4. confirmation. La demande est enregistrée via store.activateProfile (POST /api/profiles)
- * au statut « en attente de validation » : aucun paiement n'est encaissé ici.
+ * 4. confirmation. La demande est enregistrée via store.activateProfile (POST /api/profiles) au statut « en attente
+ * de validation » ; une formule payante se règle aussitôt (étape de paiement partagée, objet SUBSCRIPTION), un essai
+ * gratuit démarre quand l'admin valide le profil (422 si indisponible : la case essai est décochée).
  */
 import React from "react";
 import type { ProfileType } from "@/services/api/contracts";

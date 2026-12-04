@@ -1,7 +1,7 @@
 /** Aperçu de la fiche boutique telle que la voient les acheteurs. */
 import React from "react";
 import { MapPin, Store } from "lucide-react";
-import { Badge, Card } from "@/shared/ui";
+import { Badge, Card, Rating } from "@/shared/ui";
 
 interface ShopPreviewProps {
   logo: string;
@@ -12,6 +12,8 @@ interface ShopPreviewProps {
   description: string;
   guarantees: string[];
   isOpen: boolean;
+  /** Note publique et nombre d'avis (null tant que la fiche n'est pas chargée). */
+  rating?: { rating: number; reviewsCount: number } | null;
 }
 
 export const ShopPreview: React.FC<ShopPreviewProps> = ({
@@ -23,6 +25,7 @@ export const ShopPreview: React.FC<ShopPreviewProps> = ({
   description,
   guarantees,
   isOpen,
+  rating,
 }) => (
   <aside className="min-w-0 space-y-3 xl:sticky xl:top-24">
     <p className="text-[13px] font-semibold text-ink-600">Aperçu vu par les acheteurs</p>
@@ -44,6 +47,7 @@ export const ShopPreview: React.FC<ShopPreviewProps> = ({
         <div className="min-w-0">
           <p className="truncate text-[16px] font-bold text-navy-900">{shopName || "Nom de la boutique"}</p>
           <p className="truncate text-[12.5px] font-semibold text-gold-700">{category}</p>
+          {rating && <ShopRating {...rating} />}
           <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-ink-600">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{[address, region].filter(Boolean).join(", ")}</span>
@@ -66,3 +70,11 @@ export const ShopPreview: React.FC<ShopPreviewProps> = ({
     </Card>
   </aside>
 );
+
+/** Note du vendeur : étoiles et nombre d'avis, ou « Pas encore d'avis ». */
+export const ShopRating: React.FC<{ rating: number; reviewsCount: number }> = ({ rating, reviewsCount }) =>
+  reviewsCount > 0 ? (
+    <Rating value={rating} count={reviewsCount} className="mt-0.5" />
+  ) : (
+    <p className="mt-0.5 text-[12.5px] text-ink-500">Pas encore d'avis</p>
+  );

@@ -14,7 +14,7 @@ interface ClientMessagesTabProps {
   /** Tickets du compte (GET /api/client/tickets) */
   tickets: ClientTicketDTO[];
   loading?: boolean;
-  /** Rechargement des données après la création d'un ticket */
+  /** Rechargement des données après la création d'un ticket ou une réponse */
   onTicketCreated?: () => void;
 }
 
@@ -99,7 +99,14 @@ export const ClientMessagesTab: React.FC<ClientMessagesTabProps> = ({ tickets, l
       </div>
 
       <TicketFormDialog state={ticketForm} />
-      <TicketDetailDialog selected={selected} onClose={closeDetail} />
+      <TicketDetailDialog
+        selected={selected}
+        onClose={closeDetail}
+        onUpdated={(ticket) => {
+          setSelected(ticket);
+          onTicketCreated?.();
+        }}
+      />
     </div>
   );
 };

@@ -31,7 +31,7 @@ export const TEST_ACCOUNTS: TestAccount[] = [
     region: "Dakar",
     email: "awa.ndiaye@test.senauratech.sn",
     notes:
-      "2 devis (1 à chiffrer, 1 proposition à accepter), 3 commandes dont 1 multi-vendeurs, 2 réservations, 1 formation en cours, 1 ticket.",
+      "2 devis (1 à chiffrer, 1 proposition à accepter), 4 commandes (1 multi-vendeurs, 1 impayée encore annulable, 1 annulée faute de paiement), 2 réservations, 1 formation en cours, 1 ticket.",
   },
   {
     id: "usr-test-pro",
@@ -56,7 +56,8 @@ export const TEST_ACCOUNTS: TestAccount[] = [
     role: "VENDEUR",
     region: "Dakar",
     email: "fatou.sall@test.senauratech.sn",
-    notes: "« Sall Tech Store » : 4 produits ; 4 commandes les contenant (dont 2 mixtes avec Vendeur B).",
+    notes:
+      "« Sall Tech Store » : 4 produits ; 5 commandes les contenant (dont 2 mixtes avec Vendeur B, 1 d'un client au compte supprimé).",
   },
   {
     id: "usr-test-vendeur-2",

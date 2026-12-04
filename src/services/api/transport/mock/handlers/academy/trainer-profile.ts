@@ -4,7 +4,8 @@ import type { TrainerPayoutDTO } from "../../../../contract/domains/academy";
 import { payoutRequestSchema, trainerProfileSchema } from "../../../../contract/domains/academy.schemas";
 import { audit, commit, newId } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
-import { minWithdrawal } from "../shared";
+import { minWithdrawal, overMaxWithdrawal } from "../shared";
+import { walletBusy } from "../payments/reversement-origins";
 import { type AcademyDb, courses, earningsFor, invalid, parse, profileDTO, trainerProfileRow } from "./shared";
 
 export const trainerProfileRoutes: MockRoute[] = [
@@ -66,8 +67,13 @@ export const trainerProfileRoutes: MockRoute[] = [
     handler: (ctx) => {
       const v = parse(payoutRequestSchema, ctx.body);
       if ("error" in v) return v.error;
+      // Deux opérations simultanées sur le même journal des honoraires : la seconde est refusée.
+      if (walletBusy(ctx.db, "ACADEMY", ctx.user!.id))
+        return fail(409, "Une autre opération est en cours sur votre solde. Réessayez.");
       const { balanceFCFA } = earningsFor(ctx, ctx.user!.id);
-      const refusedPayout = checkTrainerPayout(v.data.amountFCFA, balanceFCFA, minWithdrawal(ctx.db));
+      const refusedPayout =
+        overMaxWithdrawal(ctx.db, "ACADEMY", v.data.amountFCFA) ??
+        checkTrainerPayout(v.data.amountFCFA, balanceFCFA, minWithdrawal(ctx.db, "ACADEMY"));
       if (refusedPayout) {
         return invalid({
           amountFCFA:

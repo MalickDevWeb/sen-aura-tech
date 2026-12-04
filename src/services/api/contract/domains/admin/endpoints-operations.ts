@@ -101,11 +101,19 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/admin/academy/payouts/:id/process",
     auth: ADMIN,
-    request: "trainerPayoutProcessSchema { decision: PAYE|REJETE, note?: texte ≤ 200 sans HTML/SQL }",
+    request:
+      "trainerPayoutProcessSchema { decision: PAYE|REJETE, transactionRef (obligatoire si PAYE : 4–60, unique), note? (≤ 200 ; ≥ 5 si REJETE) }",
     response: "{ payout: AdminTrainerPayoutDTO }",
-    errors: [E400V, E401, E403, E404, { status: 409, when: "Demande déjà traitée" }],
+    errors: [
+      E400V,
+      E401,
+      E403,
+      E404,
+      { status: 409, when: "Demande déjà traitée (par cette route ou par paiements), ou référence déjà utilisée" },
+      { status: 409, when: "Demande pas encore arrivée dans la file des paiements (DemandeNonTransmise)" },
+    ],
     notes:
-      "EN_ATTENTE → PAYE (virement effectué) ou REJETE (le montant redevient disponible au formateur). Journalisé TRAINER_PAYOUT_PAID / _REJECTED.",
+      "Façade de TraiterReversement (paiements) : une seule décision possible par demande, quelle que soit la route. EN_ATTENTE → PAYE (versement effectué) ou REJETE (le montant redevient disponible au formateur). Journalisé PAYOUT_PAID / PAYOUT_REJECTED.",
     status: "done",
     owner: F,
   },

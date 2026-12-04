@@ -11,7 +11,7 @@ import { Badge, Button, Input, PhoneInput, Select, Textarea, Notice } from "@/sh
 import { FormSection, TagListInput, ToggleField } from "@/shared/components/workspace/SpaceKit";
 import { TabHeader } from "@/shared/components/workspace";
 import { VENDEUR_CATEGORIES, useVendeurProfileForm } from "./useVendeurProfileForm";
-import { ShopPreview } from "./ShopPreview";
+import { ShopPreview, ShopRating } from "./ShopPreview";
 
 interface VendeurProfileEditorProps {
   currency: "FCFA" | "EUR";
@@ -22,7 +22,7 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
   const form = useVendeurProfileForm(onSaved);
   const { loading, shopName, setShopName, category, setCategory, region, setRegion, phone, setPhone } = form;
   const { address, setAddress, description, setDescription, guarantees, setGuarantees, isOpen, setIsOpen } = form;
-  const { logo, setLogo, saving, notice, setNotice, errors, clearError, handleSave } = form;
+  const { logo, setLogo, saving, notice, setNotice, errors, clearError, handleSave, publicRating } = form;
 
   const regions = (BRAND_CONFIG.regions as string[]).map((r) => ({ value: r, label: r }));
 
@@ -31,7 +31,12 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
       <TabHeader
         title="Fiche boutique"
         subtitle="Les informations présentées aux acheteurs sur la boutique SEN AURA TECH."
-        actions={<Badge tone={isOpen ? "success" : "neutral"}>{isOpen ? "Boutique ouverte" : "Boutique fermée"}</Badge>}
+        actions={
+          <span className="flex flex-wrap items-center gap-3">
+            {publicRating && <ShopRating {...publicRating} />}
+            <Badge tone={isOpen ? "success" : "neutral"}>{isOpen ? "Boutique ouverte" : "Boutique fermée"}</Badge>
+          </span>
+        }
       />
 
       {notice && (
@@ -161,6 +166,7 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
           description={description}
           guarantees={guarantees}
           isOpen={isOpen}
+          rating={publicRating}
         />
       </div>
 

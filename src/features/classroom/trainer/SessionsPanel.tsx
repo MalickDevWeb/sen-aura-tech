@@ -19,7 +19,10 @@ export const SessionsPanel: React.FC<{
   courseId: string;
   sessions: LiveSessionDTO[];
   onChange: (s: LiveSessionDTO[]) => void;
-}> = ({ courseId, sessions, onChange }) => {
+  /** Formation archivée : plus de nouvelle séance (409 au premier essai refusé). */
+  readOnly?: boolean;
+  onArchived?: () => void;
+}> = ({ courseId, sessions, onChange, readOnly, onArchived }) => {
   const [form, setForm] = useState({ title: "", startsAt: "", durationMin: "60", link: "", notes: "" });
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -41,6 +44,7 @@ export const SessionsPanel: React.FC<{
         if (!res.ok || !res.data) {
           setServerErrors(res.data?.fieldErrors);
           setNotice({ tone: "error", text: res.error || "Séance non créée." });
+          if (res.status === 409) onArchived?.();
           return;
         }
         onChange([...sessions, res.data.session].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
@@ -165,7 +169,13 @@ export const SessionsPanel: React.FC<{
               {notice.text}
             </Notice>
           )}
-          <Button type="submit" variant="secondary" loading={saving} icon={<CalendarPlus className="h-4 w-4" />}>
+          <Button
+            type="submit"
+            variant="secondary"
+            loading={saving}
+            disabled={readOnly}
+            icon={<CalendarPlus className="h-4 w-4" />}
+          >
             Programmer
           </Button>
         </form>

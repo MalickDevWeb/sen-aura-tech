@@ -61,7 +61,10 @@ export const payoutColumns: DataTableColumn<PayoutDTO>[] = [
     header: "Bénéficiaire",
     primary: true,
     render: (p) =>
-      twoLines(p.beneficiaryName || p.beneficiaryRef || p.beneficiaryId || "—", PAYOUT_ORIGIN_LABELS[p.origin]),
+      twoLines(
+        p.beneficiaryName || p.beneficiaryRef || p.beneficiaryId || "—",
+        [PAYOUT_ORIGIN_LABELS[p.origin], p.number].filter(Boolean).join(" · "),
+      ),
   },
   {
     key: "amount",

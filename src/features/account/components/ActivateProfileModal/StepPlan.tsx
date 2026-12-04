@@ -20,7 +20,7 @@ export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
         <span className="text-[14px] text-navy-900">
           <span className="font-semibold">Commencer par {plan?.trialDays || 30} jours d'essai gratuit</span>
           <span className="block text-[13px] text-ink-600">
-            Sans engagement : vous choisirez de payer la formule à la fin de l'essai.
+            Sans engagement ni paiement : l'essai démarre quand l'équipe valide votre profil (un seul essai par profil).
           </span>
         </span>
       </label>
@@ -59,7 +59,7 @@ export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
       {!isFreeTrialMode && (
         <fieldset>
           <legend className="mb-1 text-[13px] font-semibold text-navy-900">Moyen de paiement prévu</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2">
             {SUBSCRIPTION_PAYMENT_OPTIONS.map((m) => (
               <label
                 key={m.id}
@@ -79,8 +79,8 @@ export const StepPlan: React.FC<{ a: ActivateProfileState }> = ({ a }) => {
           </div>
           <p className="mt-2 text-[12.5px] text-ink-600">
             Montant : <PriceDisplay amountFcfa={priceToPay} className="text-[13px]" /> /{" "}
-            {billingCycle === "YEARLY" ? "an" : "mois"}. Aucun prélèvement n'est fait ici : l'équipe vous envoie les
-            instructions de règlement puis active le profil.
+            {billingCycle === "YEARLY" ? "an" : "mois"}. Vous réglez par Wave ou Orange Money juste après l'envoi de la
+            demande ; l'équipe valide ensuite votre profil.
           </p>
         </fieldset>
       )}

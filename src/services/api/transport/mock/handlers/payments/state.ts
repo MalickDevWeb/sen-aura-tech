@@ -9,6 +9,7 @@ import { DEFAULT_PAYMENT_GATEWAYS } from "@/config/system-config/defaults-busine
 import type {
   CollectionMode,
   PaymentDTO,
+  PayoutDTO,
   PaymentMethodAdminDTO,
   PaymentMethodPublicDTO,
   PaymentOperator,
@@ -32,26 +33,25 @@ export interface MethodSetting {
   updatedAt?: string;
 }
 
-export interface PayoutDecisionNote {
-  transactionRef?: string;
-  notes?: string;
-  processedBy: string;
-}
+/** Reversement (seule vérité des retraits) : la vue publique + qui l'a traité. */
+export type StoredReversement = PayoutDTO & { number: string; processedBy?: string };
 
 export interface PaymentsState {
   payments: StoredPayment[];
   paymentMethods: Record<PaymentOperator, MethodSetting>;
   /** Simulation des variables d'environnement du serveur (clés présentes ou non). */
   paymentOperatorKeys: Record<PaymentOperator, boolean>;
-  /** Référence et note des reversements traités depuis Paiements (clé : identifiant du reversement). */
-  payoutDecisions: Record<string, PayoutDecisionNote>;
+  /** Reversements (file unique des retraits, toutes origines). */
+  reversements: StoredReversement[];
+  /** Demandes publiées mais pas encore reçues (« origine:demande ») : simulation d'un événement en transit. */
+  reversementsEnTransit: string[];
 }
 
 export type PaymentsDb = MockDbData & PaymentsState;
 
 export const OPERATOR_LABELS: Record<PaymentOperator, string> = { wave: "Wave", orange_money: "Orange Money" };
 
-/** Numéro marchand par défaut : celui des Paramètres du site (Moyens de paiement), sinon la valeur d'usine. */
+/** Numéro marchand initial : ancienne configuration du site (paymentGateways) si présente, sinon la valeur d'usine. */
 function defaultMerchant(d: MockDbData, op: PaymentOperator): string {
   const key = op === "wave" ? "wave" : "orangeMoney";
   const site = (d.config?.site as { paymentGateways?: Record<string, { accountNumber?: string }> } | null)
@@ -64,7 +64,8 @@ export function paymentsDb(d: MockDbData): PaymentsDb {
   const x = d as MockDbData & Partial<PaymentsState>;
   if (!x.payments) x.payments = [];
   if (!x.paymentOperatorKeys) x.paymentOperatorKeys = { wave: true, orange_money: true };
-  if (!x.payoutDecisions) x.payoutDecisions = {};
+  if (!x.reversements) x.reversements = [];
+  if (!x.reversementsEnTransit) x.reversementsEnTransit = [];
   if (!x.paymentMethods) {
     x.paymentMethods = {
       wave: { enabled: true, mode: "MANUEL", merchantNumber: defaultMerchant(d, "wave") },

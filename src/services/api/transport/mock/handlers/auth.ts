@@ -2,6 +2,7 @@
  * Authentification : PIN, session, inscription.
  * Contrat : voir `contract/endpoints.ts` (domaine « auth »).
  */
+import { registerReferral } from "./identite-referral";
 import { pinUpdateSchema } from "../../../contract/domains/auth.schemas";
 import { validate } from "@/shared/validation";
 import type { UserRole } from "../../../contract/types";
@@ -197,10 +198,11 @@ export const authRoutes: MockRoute[] = [
         ctx.db.users.push(user);
         if (isPro) ctx.db.profiles.push(pendingProfileFor(user, role as MockProfileRow["profile_type"], now));
         audit(user.id, "USER_REGISTERED", user.id, role);
+        const referral = registerReferral(ctx.db, ctx.body?.referrerCode, user);
         const token = tokenForUser(user);
         ctx.setSessionCookie(token);
         commit();
-        return ok({ user: toAccount(user), account: toAccount(user), token }, 201);
+        return ok({ user: toAccount(user), account: toAccount(user), token, ...referral }, 201);
       }
 
       // --- Mise à jour d'un compte existant ---

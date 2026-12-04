@@ -6,11 +6,11 @@
  */
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { Award, BookOpen, GraduationCap, PlayCircle } from "lucide-react";
+import { Award, BookOpen, GraduationCap, PlayCircle, Wallet } from "lucide-react";
 import { Badge, Button, Card, EmptyState, Notice } from "@/shared/ui";
 import { useMyEnrollments } from "../../hooks/useMyEnrollments";
-import { certificatesApi } from "@/services/api/endpoints/certificates";
-import { openCertificate } from "@/features/documents";
+import { CertificateButton } from "./CertificateButton";
+import { PayEnrollmentDialog, type EnrollmentToPay } from "./PayEnrollmentDialog";
 
 interface StudentDashTabProps {
   /** Complément facultatif (formations du store) ; la liste affichée vient du serveur. */
@@ -28,6 +28,8 @@ interface Row {
   progress: number | null;
   certificateId?: string;
   pendingPayment: boolean;
+  /** Inscription à régler (Payer) : référence et montant */
+  toPay?: EnrollmentToPay;
 }
 
 const clampPercent = (p: number) => Math.max(0, Math.min(100, Math.round(p)));
@@ -38,7 +40,8 @@ const progressOf = (c: any): number | null => {
 };
 
 export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], onBrowseCatalog, onOpenCourse }) => {
-  const { enrollments, loading, error } = useMyEnrollments();
+  const { enrollments, loading, error, reload } = useMyEnrollments();
+  const [paying, setPaying] = useState<EnrollmentToPay | null>(null);
 
   const rows = useMemo<Row[]>(() => {
     const fromServer: Row[] = enrollments.map((e) => ({
@@ -50,6 +53,10 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
       progress: clampPercent(e.progressPercent),
       certificateId: e.certificateId,
       pendingPayment: e.paymentStatus === "EN_ATTENTE",
+      toPay:
+        e.paymentStatus === "EN_ATTENTE" && e.course.priceFCFA > 0
+          ? { enrollmentId: e.id, title: e.course.title, amountFCFA: e.course.priceFCFA }
+          : undefined,
     }));
     const known = new Set(fromServer.map((r) => r.id));
     const extra: Row[] = courses
@@ -97,117 +104,94 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2" data-testid="my-courses">
-      {rows.map((c) => (
-        <Card as="li" key={c.id} padding="sm" className="flex gap-4">
-          {c.cover ? (
-            <Image
-              src={c.cover}
-              alt=""
-              width={96}
-              height={96}
-              unoptimized
-              className="h-24 w-24 shrink-0 rounded-xl object-cover"
-            />
-          ) : (
-            <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
-              <GraduationCap className="h-8 w-8" aria-hidden="true" />
-            </span>
-          )}
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex flex-wrap gap-1.5">
-              {c.category && <Badge tone="gold">{c.category}</Badge>}
-              {c.pendingPayment && <Badge tone="warning">Paiement en attente</Badge>}
-            </div>
-            <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-navy-900">{c.title}</h3>
-            {c.instructorName && (
-              <p className="mt-0.5 truncate text-[12.5px] text-ink-600">Formateur : {c.instructorName}</p>
+    <>
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2" data-testid="my-courses">
+        {rows.map((c) => (
+          <Card as="li" key={c.id} padding="sm" className="flex gap-4">
+            {c.cover ? (
+              <Image
+                src={c.cover}
+                alt=""
+                width={96}
+                height={96}
+                unoptimized
+                className="h-24 w-24 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
+                <GraduationCap className="h-8 w-8" aria-hidden="true" />
+              </span>
             )}
-            {c.progress !== null && (
-              <div className="mt-2">
-                <div className="flex justify-between text-[12px] text-ink-600">
-                  <span>Progression</span>
-                  <span className="font-semibold text-navy-900">{c.progress} %</span>
-                </div>
-                <div
-                  className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"
-                  role="progressbar"
-                  aria-valuenow={c.progress}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`Progression ${c.title}`}
-                >
-                  <div
-                    className={`h-full rounded-full ${c.progress >= 100 ? "bg-success-500" : "bg-gold-500"}`}
-                    style={{ width: `${c.progress}%` }}
-                  />
-                </div>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <div className="flex flex-wrap gap-1.5">
+                {c.category && <Badge tone="gold">{c.category}</Badge>}
+                {c.pendingPayment && <Badge tone="warning">Paiement en attente</Badge>}
               </div>
-            )}
-            {c.certificateId && <CertificateButton number={c.certificateId} category={c.category} />}
-            {!c.certificateId && c.progress !== null && c.progress >= 100 && (
-              <p className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-600">
-                <Award className="h-4 w-4" aria-hidden="true" /> Formation terminée · certificat en cours de délivrance
-              </p>
-            )}
-            {onOpenCourse && (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="-ml-4 mt-auto self-start"
-                icon={<PlayCircle className="h-4 w-4" />}
-                onClick={() => onOpenCourse(c.id)}
-              >
-                Continuer
-              </Button>
-            )}
-          </div>
-        </Card>
-      ))}
-    </ul>
-  );
-};
-
-/** Certificat délivré : numéro + ouverture du certificat officiel (données publiques vérifiées par le serveur). */
-const CertificateButton: React.FC<{ number: string; category?: string }> = ({ number, category }) => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const show = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const r = await certificatesApi.verify(number);
-      const cert = r.ok && r.data?.valid ? r.data.certificate : null;
-      if (!cert) {
-        setError("Certificat indisponible pour le moment. Réessayez dans un instant.");
-        return;
-      }
-      openCertificate({
-        id: cert.certificateNumber,
-        studentName: cert.studentName,
-        courseTitle: cert.courseTitle,
-        issueDate: cert.issueDate,
-        scoreOrMention: cert.scoreOrMention,
-        instructorName: cert.instructorName,
-        instructorTitle: cert.instructorTitle,
-        hoursCount: cert.hoursCount,
-        category: cert.category || category || cert.badgeTitle,
-      });
-    } catch {
-      setError("Connexion impossible. Réessayez dans un instant.");
-    } finally {
-      setLoading(false);
-    }
-  };
-  return (
-    <div className="mt-3 flex flex-col items-start gap-2">
-      <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-success-500">
-        <Award className="h-4 w-4 shrink-0" aria-hidden="true" /> Certificat n° {number}
-      </p>
-      <Button size="sm" variant="outline" icon={<Award className="h-4 w-4" />} loading={loading} onClick={show}>
-        Voir mon certificat
-      </Button>
-      {error && <p className="text-[12px] text-danger-500">{error}</p>}
-    </div>
+              <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-navy-900">{c.title}</h3>
+              {c.instructorName && (
+                <p className="mt-0.5 truncate text-[12.5px] text-ink-600">Formateur : {c.instructorName}</p>
+              )}
+              {c.progress !== null && (
+                <div className="mt-2">
+                  <div className="flex justify-between text-[12px] text-ink-600">
+                    <span>Progression</span>
+                    <span className="font-semibold text-navy-900">{c.progress} %</span>
+                  </div>
+                  <div
+                    className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100"
+                    role="progressbar"
+                    aria-valuenow={c.progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Progression ${c.title}`}
+                  >
+                    <div
+                      className={`h-full rounded-full ${c.progress >= 100 ? "bg-success-500" : "bg-gold-500"}`}
+                      style={{ width: `${c.progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+              {c.certificateId && <CertificateButton number={c.certificateId} category={c.category} />}
+              {!c.certificateId && c.progress !== null && c.progress >= 100 && (
+                <p className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-600">
+                  <Award className="h-4 w-4" aria-hidden="true" /> Formation terminée · certificat en cours de
+                  délivrance
+                </p>
+              )}
+              {c.toPay && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="mt-3 self-start"
+                  icon={<Wallet className="h-4 w-4" />}
+                  onClick={() => setPaying(c.toPay!)}
+                >
+                  Payer
+                </Button>
+              )}
+              {onOpenCourse && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="-ml-4 mt-auto self-start"
+                  icon={<PlayCircle className="h-4 w-4" />}
+                  onClick={() => onOpenCourse(c.id)}
+                >
+                  Continuer
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
+      </ul>
+      <PayEnrollmentDialog
+        enrollment={paying}
+        onClose={() => {
+          setPaying(null);
+          void reload();
+        }}
+      />
+    </>
   );
 };

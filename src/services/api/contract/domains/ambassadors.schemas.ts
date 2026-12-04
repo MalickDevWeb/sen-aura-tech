@@ -138,6 +138,9 @@ export const applicationDecisionSchema = z
   });
 export type ApplicationDecisionInput = z.input<typeof applicationDecisionSchema>;
 
+// Complément d'une candidature (POST /api/v1/ambassadeurs/moi/candidature/complement) : fichier voisin.
+export { ambassadorComplementSchema, type AmbassadorComplementInput } from "./ambassadors-complement.schemas";
+
 /* ------------------------------------------------------------------ */
 /* Prospects                                                           */
 /* ------------------------------------------------------------------ */

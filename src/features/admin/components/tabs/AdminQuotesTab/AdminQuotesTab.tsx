@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { quoteActions, sessionData } from "@/shared/shell";
-import { ClipboardCheck, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Ban, ClipboardCheck, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { quoteSubmitSchema } from "@/services/api/contract/domains/quotes";
@@ -12,6 +12,7 @@ import { type AdminDashboardProps } from "../../../types";
 import { quoteColumns } from "./columns";
 import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, waLink } from "./helpers";
 import { QuoteDetailDialog } from "./QuoteDetailDialog";
+import { canCancelQuote, canDeleteQuote, useQuoteCancellation } from "./useQuoteCancellation";
 
 export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
   adminQuotes,
@@ -30,6 +31,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
 
   // Doublons d'identifiant possibles entre store et API : on n'affiche chaque devis qu'une fois.
   const quotes = adminQuotes.filter((q, i, all) => all.findIndex((x) => x.id === q.id) === i);
+  const cancellation = useQuoteCancellation(adminQuotes, setAdminQuotes, notify, confirm);
 
   const recordDecision = (q: QuoteRequestDTO, decision: "ACCEPTE" | "REFUSE") =>
     confirm({
@@ -98,6 +100,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
             },
             { id: "VALIDE", label: "Acceptés", match: isValidated },
             { id: "REFUSE", label: "Refusés", match: (q) => q.status === "REFUSE" },
+            { id: "ANNULE", label: "Annulés", match: (q) => q.status === "ANNULE" },
           ]}
           toolbar={
             <Button variant="secondary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
@@ -109,6 +112,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               label: (q) => (isPending(q) ? "Chiffrer" : "Modifier"),
               icon: <Sparkles className="h-4 w-4" />,
               tone: "primary",
+              hidden: (q) => q.status === "ANNULE",
               onClick: (q) => setSelectedQuoteForProposal(q),
             },
             {
@@ -126,21 +130,18 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               onClick: () => {},
             },
             {
+              label: "Annuler ce devis accepté",
+              icon: <Ban className="h-4 w-4" />,
+              tone: "danger",
+              hidden: (q) => !canCancelQuote(q),
+              onClick: (q) => cancellation.askCancel(q),
+            },
+            {
               label: "Supprimer",
               icon: <Trash2 className="h-4 w-4" />,
               tone: "danger",
-              onClick: (q) =>
-                confirm({
-                  title: "Supprimer ce devis ?",
-                  message: `La demande ${q.id} (${q.serviceTitle}) sera définitivement supprimée.`,
-                  danger: true,
-                  onConfirm: async () => {
-                    const res = await quoteActions.remove(q.id);
-                    if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
-                    setAdminQuotes(adminQuotes.filter((item) => item.id !== q.id));
-                    notify("success", `Devis ${q.id} supprimé.`);
-                  },
-                }),
+              hidden: (q) => !canDeleteQuote(q),
+              onClick: cancellation.remove,
             },
           ]}
           empty={{
@@ -182,6 +183,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
       />
 
       {confirmDialog}
+      {cancellation.cancelDialog}
     </div>
   );
 };

@@ -8,6 +8,13 @@ import { QuoteSuccess } from "./QuoteSuccess";
 import { STEPS, poleLabel, type QuoteModalProps } from "./constants";
 import { QuoteStepContact, QuoteStepDetails, QuoteStepProject } from "./QuoteSteps";
 import { useQuoteForm } from "./useQuoteForm";
+import { sessionData } from "@/shared/shell";
+
+/** Partenaire apporteur retenu par le serveur pour le devis créé (ligne du récapitulatif). */
+const partnerRow = (quoteId: string) => {
+  const name = sessionData.quotes.find((x) => x.id === quoteId)?.partnerName;
+  return name ? [{ label: "Partenaire apporteur", value: name }] : [];
+};
 
 /**
  * Demande de devis en 4 étapes (projet → détails → contact → récapitulatif) dans un Dialog.
@@ -73,9 +80,12 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
       {quoteCreated ? (
         <QuoteSuccess
           reference={quoteCreated}
-          rows={summaryRows.filter((r) =>
-            ["Pôle", "Intitulé", "Échéance", "Budget indicatif"].includes(String(r.label)),
-          )}
+          rows={[
+            ...summaryRows.filter((r) =>
+              ["Pôle", "Intitulé", "Échéance", "Budget indicatif"].includes(String(r.label)),
+            ),
+            ...partnerRow(quoteCreated),
+          ]}
           onSeeQuotes={() => {
             handleClose();
             nav.navigate("dashboard");

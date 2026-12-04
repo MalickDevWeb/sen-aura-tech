@@ -17,6 +17,7 @@ import {
   visibleMissions,
   withSeed,
 } from "./shared";
+import { FICHE_INACTIVE_CODE, FICHE_INACTIVE_MESSAGE, ficheInactive } from "./fiche-active";
 
 export const proMissionRoutes: MockRoute[] = [
   /* ---------- Missions ---------- */
@@ -46,6 +47,8 @@ export const proMissionRoutes: MockRoute[] = [
       const me = ctx.user!;
       const provider = providerOfUser(ctx.db, me.id);
       if (!provider) return fail(403, "Complétez d'abord votre fiche prestataire pour accepter des missions.");
+      if (!isAdmin(ctx) && ficheInactive(ctx.db, me.id))
+        return fail(403, FICHE_INACTIVE_MESSAGE, { code: FICHE_INACTIVE_CODE });
       if (m.status !== "NOUVELLE") {
         return fail(
           409,

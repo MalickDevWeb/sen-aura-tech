@@ -35,6 +35,7 @@ function documentsOf(ctx: MockContext): MyDocumentDTO[] {
         i.items.length > 1 ? `${i.items[0].description} + ${i.items.length - 1} article(s)` : i.items[0]?.description,
       totalFCFA: i.totalFCFA,
       paymentStatus: i.paymentStatus,
+      sourceId: i.sourceId || undefined,
     }));
   for (const e of ctx.db.enrollments.filter((x) => x.certificateId && mine(x.userId))) {
     list.push({

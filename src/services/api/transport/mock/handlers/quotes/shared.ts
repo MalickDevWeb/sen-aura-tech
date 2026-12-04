@@ -156,7 +156,8 @@ export const byNewest = <T extends { createdAt?: string; requestedAt?: string }>
   (Date.parse(b.createdAt || b.requestedAt || "") || 0) - (Date.parse(a.createdAt || a.requestedAt || "") || 0);
 
 export function findQuote(ctx: MockContext): QuoteDTO | undefined {
-  return (ctx.db.quotes as QuoteDTO[]).find((q) => q.id === ctx.params.id);
+  // Devis archivé (« supprimé ») : introuvable pour toutes les routes.
+  return (ctx.db.quotes as (QuoteDTO & { archivedAt?: string })[]).find((q) => q.id === ctx.params.id && !q.archivedAt);
 }
 
 /** Ambassadeur actif correspondant au matricule (anti-fraude : jamais un code inventé ou inactif). */
@@ -187,7 +188,8 @@ export function partnerStats(d: MockDbData & DomainA, partnerId: string): Partne
     inProgressCount: projects.filter((p) => p.status === "EN_COURS").length,
     deliveredCount: projects.filter((p) => p.status === "LIVRE").length,
     paidCount: projects.filter((p) => p.status === "PAYE").length,
-    totalBusinessFCFA: projects.reduce((s, p) => s + p.amountFCFA, 0),
+    // Projet annulé : ni chiffre d'affaires ni commission.
+    totalBusinessFCFA: projects.filter((p) => p.status !== "ANNULE").reduce((s, p) => s + p.amountFCFA, 0),
     earnedCommissionFCFA: earned,
     pendingCommissionFCFA: sum(projects.filter((p) => p.status === "LIVRE")),
     forecastCommissionFCFA: sum(projects.filter((p) => p.status === "EN_COURS")),

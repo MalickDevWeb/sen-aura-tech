@@ -4,7 +4,7 @@ import { BadgeCheck } from "lucide-react";
 import type { SubscriptionRowDTO } from "@/services/api/contract/domains/abonnements";
 import { Badge, CellText, DataTable, PriceDisplay, type DataTableColumn } from "@/shared/ui";
 import { formatDate, paymentLabel } from "@/shared/utils/format";
-import { CYCLE_LABELS, SUBSCRIPTION_STATUS, subscriptionEnd } from "./labels";
+import { CYCLE_LABELS, subscriptionEnd, subscriptionStatus } from "./labels";
 
 const columns: DataTableColumn<SubscriptionRowDTO>[] = [
   {
@@ -32,7 +32,7 @@ const columns: DataTableColumn<SubscriptionRowDTO>[] = [
     key: "status",
     header: "Statut",
     aside: true,
-    render: (s) => <Badge tone={SUBSCRIPTION_STATUS[s.status].tone}>{SUBSCRIPTION_STATUS[s.status].label}</Badge>,
+    render: (s) => <Badge tone={subscriptionStatus(s).tone}>{subscriptionStatus(s).label}</Badge>,
   },
 ];
 

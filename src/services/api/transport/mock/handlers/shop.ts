@@ -15,7 +15,14 @@ import { vendorRoutes } from "./shop/vendor";
 import { orderRoutes } from "./shop/orders";
 import { catalogAdminRoutes } from "./shop/catalog-admin";
 import { bookingRoutes } from "./shop/bookings";
+import { cancellationRoutes } from "./shop/cancellation";
 export { OFFICIAL_VENDOR_ID, OFFICIAL_VENDOR_NAME } from "./shop/shared";
 
 /** Ordre conservé : le routeur prend la première route qui correspond. */
-export const shopRoutes: MockRoute[] = [...vendorRoutes, ...orderRoutes, ...catalogAdminRoutes, ...bookingRoutes];
+export const shopRoutes: MockRoute[] = [
+  ...vendorRoutes,
+  ...orderRoutes,
+  ...cancellationRoutes,
+  ...catalogAdminRoutes,
+  ...bookingRoutes,
+];

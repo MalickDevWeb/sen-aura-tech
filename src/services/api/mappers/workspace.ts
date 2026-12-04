@@ -22,6 +22,7 @@ import {
 import { f, mapper } from "./core";
 import { toCourse } from "./academy";
 import { ORDER_STATUSES, toOrder, toProfessional } from "./shop";
+import { orderCancellationSpec } from "./commerce";
 import { POLES } from "./quotes";
 
 /* ---------------- Valeurs fermées (un statut inconnu devient l'état neutre) ---------------- */
@@ -73,6 +74,7 @@ export const toSupportTicket = mapper<SupportTicketDTO>({
   category: f.optStr(),
   userPhone: f.optStr(),
   updatedAt: f.optDate(),
+  anonymizedAt: f.optDate(),
 });
 
 /** Ticket de l'espace client (GET /api/client/tickets). */
@@ -81,6 +83,7 @@ export const toClientTicket = mapper<ClientTicketDTO>({
   category: f.optStr(),
   description: f.optStr(),
   userPhone: f.optStr(),
+  anonymizedAt: f.optDate(),
 });
 
 /* ---------------- Espace client ---------------- */
@@ -88,6 +91,7 @@ export const toClientTicket = mapper<ClientTicketDTO>({
 export const toClientOrder = mapper<ClientOrderDTO>({
   ...toOrder.spec,
   status: f.optOneOf(ORDER_STATUSES),
+  ...orderCancellationSpec,
 });
 
 export const toClientCourse = mapper<ClientCourseDTO>({

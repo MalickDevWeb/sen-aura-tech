@@ -1,16 +1,13 @@
 /**
- * Administration : projets apportés par les partenaires (création, avancement EN_COURS → LIVRE → PAYE).
+ * Administration : projets apportés par les partenaires (création, avancement EN_COURS → LIVRE → PAYE, ou ANNULE).
  * Règles et messages : api/contracts/v1/partenaires.yaml (`nouveau.partenaires.projets.*`).
  * PAYE rend la commission acquise : elle compte dans le solde disponible (partnerStats).
  */
-import {
-  PARTNER_PROJECT_TRANSITION_REFUSED,
-  partnerCommissionFor,
-  partnerProjectLifecycle,
-} from "@/domains/partenaires";
+import { PARTNER_PROJECT_TRANSITION_REFUSED, partnerProjectLifecycle } from "@/domains/partenaires";
 import { partnerProjectCreateSchema, partnerProjectStatusSchema } from "../../../../contract/domains/partenaires-v1";
 import { audit, commit, type MockPartnerProject } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
+import { currentPartnerCommission } from "../baremes/state";
 import { nextNumber, parse } from "./shared";
 
 export const partnerProjectRoutes: MockRoute[] = [
@@ -35,7 +32,8 @@ export const partnerProjectRoutes: MockRoute[] = [
         title: v.title,
         clientName: v.clientName,
         amountFCFA: v.amountFCFA,
-        commissionFCFA: v.commissionFCFA ?? partnerCommissionFor(v.amountFCFA).amount,
+        // Absente : montant × taux du barème partenaire en vigueur, figé dans le projet.
+        commissionFCFA: v.commissionFCFA ?? currentPartnerCommission(ctx.db, v.amountFCFA).amount,
         status: "EN_COURS",
         createdAt: new Date().toISOString(),
       };
@@ -57,6 +55,7 @@ export const partnerProjectRoutes: MockRoute[] = [
       if (!partnerProjectLifecycle.can(project.status, parsed.data.status))
         return fail(409, PARTNER_PROJECT_TRANSITION_REFUSED);
       project.status = parsed.data.status;
+      if (project.status === "ANNULE") project.cancelledAt = new Date().toISOString();
       audit(ctx.user!.id, "PARTNER_PROJECT_STATUS", project.id, project.status);
       commit();
       return ok({ project });

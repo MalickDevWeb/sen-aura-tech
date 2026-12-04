@@ -57,6 +57,7 @@ export const toAdminUser = mapper<AdminUserDTO>({
   lockedUntil: f.orNull(f.optDate()),
   profiles: f.list(toUserProfileSummary),
   partnerCompany: f.nullableStr(),
+  anonymizedAt: f.optDate(),
 });
 
 /* ---------------- Profils métier ---------------- */

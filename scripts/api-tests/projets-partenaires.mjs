@@ -61,7 +61,7 @@ export default async function ({ call, login, check }) {
     "EN_COURS → PAYE sans livraison : 409",
     `${skip.status} ${skip.error}`,
   );
-  const unknown = await call("PUT", url, { status: "ANNULE" });
+  const unknown = await call("PUT", url, { status: "ABANDONNE" });
   check(unknown.status === 400 && unknown.error === "Le statut n'est pas valide.", "statut inconnu : 400");
   const missing = await call("PUT", `${PATH}/PPRJ-INCONNU/statut`, { status: "LIVRE" });
   check(missing.status === 404 && missing.error === "Projet introuvable.", "projet inconnu : 404");
@@ -83,5 +83,45 @@ export default async function ({ call, login, check }) {
     !!before && !!after && after.availableFCFA === before.availableFCFA + 120000,
     "commission payée ajoutée au solde disponible",
     `${before?.availableFCFA} → ${after?.availableFCFA}`,
+  );
+
+  // Projet LIVRE annulé par l'admin (client qui ne paie jamais) ; projet PAYE : annulation refusée
+  await login("771000009", "9999");
+  check((await call("PUT", url, { status: "ANNULE" })).status === 409, "projet payé : annulation refusée (409)");
+  const second = (
+    await call("POST", PATH, {
+      partnerId: "PART-001",
+      title: "Site vitrine",
+      clientName: "Boutique Ndar",
+      amountFCFA: 90000,
+    })
+  ).data?.project;
+  const url2 = `${PATH}/${second?.id}/statut`;
+  await call("PUT", url2, { status: "LIVRE" });
+  const dropped = await call("PUT", url2, { status: "ANNULE" });
+  check(dropped.ok && dropped.data?.project?.status === "ANNULE", "projet livré annulé par l'admin", dropped.error);
+
+  // Cycle de la fiche partenaire : seules les transitions permises (409 TransitionPartenaireInterdite sinon)
+  const STATUS = (id) => `/api/partners/${id}/status`;
+  const NOT_ALLOWED =
+    "Ce changement de statut n'est pas permis pour cette fiche (une fiche refusée est définitive ; seule une fiche validée peut être suspendue).";
+  const suspendPending = await call("PUT", STATUS("PART-002"), { status: "SUSPENDU" });
+  check(suspendPending.status === 409 && suspendPending.error === NOT_ALLOWED, "EN_ATTENTE → SUSPENDU : 409");
+  const refuseValid = await call("PUT", STATUS("PART-001"), { status: "REFUSE" });
+  check(refuseValid.status === 409 && refuseValid.error === NOT_ALLOWED, "VALIDE → REFUSE : 409");
+  const same = await call("PUT", STATUS("PART-001"), { status: "VALIDE" });
+  check(same.ok && same.data?.partner?.status === "VALIDE", "même statut : sans effet");
+  const suspended = await call("PUT", STATUS("PART-001"), { status: "SUSPENDU" });
+  const restored = await call("PUT", STATUS("PART-001"), { status: "VALIDE" });
+  check(
+    suspended.data?.partner?.status === "SUSPENDU" && restored.data?.partner?.status === "VALIDE",
+    "VALIDE → SUSPENDU → VALIDE",
+  );
+  const anonymized = await call("PUT", STATUS("PART-003"), { status: "VALIDE" });
+  check(
+    anonymized.status === 409 &&
+      anonymized.error === "Cette fiche a été anonymisée (compte supprimé) et ne peut plus changer.",
+    "fiche anonymisée : 409",
+    `${anonymized.status} ${anonymized.error}`,
   );
 }

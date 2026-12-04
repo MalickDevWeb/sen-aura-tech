@@ -3,6 +3,7 @@
  * Les écritures (vendeur, formateur, admin) appartiennent aux agents de domaine (voir endpoints.ts).
  */
 import { ok, type MockRoute } from "../router";
+import { inCatalog } from "./academy/course-state";
 
 export const catalogRoutes: MockRoute[] = [
   {
@@ -20,7 +21,7 @@ export const catalogRoutes: MockRoute[] = [
     path: "/api/courses",
     auth: "public",
     handler: (ctx) => {
-      const courses = ctx.db.courses.filter((c) => c.status === "PUBLIE");
+      const courses = ctx.db.courses.filter((c) => inCatalog(ctx.db, c));
       return ok({ count: courses.length, courses });
     },
   },
@@ -29,7 +30,7 @@ export const catalogRoutes: MockRoute[] = [
     path: "/api/db/courses",
     auth: "public",
     handler: (ctx) => {
-      const courses = ctx.db.courses.filter((c) => c.status === "PUBLIE");
+      const courses = ctx.db.courses.filter((c) => inCatalog(ctx.db, c));
       return ok({ count: courses.length, courses });
     },
   },

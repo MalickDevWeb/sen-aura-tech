@@ -3,6 +3,7 @@ import type { ClientOrderDTO } from "@/services/api/contract/domains/workspace";
 import { PriceDisplay, CellText, type DataTableColumn } from "@/shared/ui";
 import { formatDate, paymentLabel } from "@/shared/utils/format";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+import { CANCEL_REASON_LABELS } from "@/domains/commerce";
 
 const itemsSummary = (o: ClientOrderDTO) =>
   o.items
@@ -34,6 +35,13 @@ export const orderColumns: DataTableColumn<any>[] = [
     key: "status",
     header: "Statut",
     aside: true,
-    render: (o) => <BusinessStatus status={o.status || o.paymentStatus} />,
+    render: (o: ClientOrderDTO) => (
+      <span className="inline-flex flex-col items-end gap-0.5">
+        <BusinessStatus status={o.status || o.paymentStatus} />
+        {o.status === "ANNULEE" && o.cancelReason && (
+          <span className="text-[11.5px] text-ink-500">{CANCEL_REASON_LABELS[o.cancelReason]}</span>
+        )}
+      </span>
+    ),
   },
 ];

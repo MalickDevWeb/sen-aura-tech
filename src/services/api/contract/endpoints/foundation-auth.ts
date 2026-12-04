@@ -74,9 +74,9 @@ export const FOUNDATION_AUTH: EndpointSpec[] = [
     path: "/api/db/users/sync",
     auth: "public",
     request:
-      "{ user: { fullName, phone, email?, role, region }, pin } — visiteur ; { user: { id, …champs } } — connecté",
+      "{ user: { fullName, phone, email?, role, region }, pin, referrerCode? } — visiteur ; { user: { id, …champs } } — connecté",
     response:
-      "Visiteur : 201 { user: AccountDTO, account: AccountDTO, token } + cookie. Connecté : { user: AccountDTO }",
+      "Visiteur : 201 { user: AccountDTO, account: AccountDTO, token, referrerAccepted? } + cookie. Connecté : { user: AccountDTO }",
     errors: [
       { status: 400, when: "Données manquantes / nom absent" },
       { status: 401, when: "Visiteur sans numéro valide ou PIN" },
@@ -89,7 +89,10 @@ export const FOUNDATION_AUTH: EndpointSpec[] = [
       "un rôle pro démarre EN_ATTENTE (proApproved=false) avec un profil PENDING. Un utilisateur ne modifie que nom / email / région ; " +
       "l'admin peut tout modifier (rôle, statut pro, PIN). Email jamais inventé : vide si non fourni. " +
       "Écart avec l'ancien backend Express : 409 (au lieu de 401) pour un numéro déjà inscrit ; rôle pro conservé (au lieu de forcé CLIENT). " +
-      "Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair.",
+      "Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair. " +
+      "Parrainage (M12) : referrerCode = matricule mémorisé depuis un lien ?amb= (rogné, majuscules, 5–30 A-Z 0-9 -, mal formé = ignoré " +
+      "sans erreur), jamais enregistré sur le compte ; ambassadeur actif → prospect « Parrainage inscription » (aucune commission). " +
+      "Écart signalé : `referrerAccepted` n'est pas dans la sortie du contrat v1 (le faux serveur le renvoie si un code est envoyé).",
     status: "done",
     owner: "socle",
   },
@@ -111,9 +114,17 @@ export const FOUNDATION_AUTH: EndpointSpec[] = [
     request:
       "ProfileActivationRequestDTO { profile: { profileType: VENDEUR|PROFESSIONAL|FORMATEUR|AMBASSADOR, … }, subscription: { planId, planName, … } }",
     response: "201 { profile: ProfileRowDTO, subscription: ProfileSubscriptionRowDTO }",
-    errors: [{ status: 400, when: "CLIENT/ADMIN, type inconnu, formule invalide" }, E401],
+    errors: [
+      { status: 400, when: "CLIENT/ADMIN, type inconnu, formule invalide" },
+      E401,
+      { status: 409, when: "Une demande d'abonnement est déjà en attente de paiement pour ce profil." },
+      {
+        status: 422,
+        when: "Essai demandé sans jours d'essai ou déjà utilisé pour ce type de profil (L'essai gratuit n'est pas disponible pour cette formule.)",
+      },
+    ],
     notes:
-      "Le profil reste PENDING et l'abonnement PENDING_PAYMENT jusqu'à validation par l'admin (jamais de faux « payé »).",
+      "Le profil reste PENDING et l'abonnement PENDING_PAYMENT jusqu'au paiement confirmé (objet SUBSCRIPTION) ou à la validation par l'admin (jamais de faux « payé »). Essai (paymentMethod FREE) : prix 0, aucun paiement ; l'essai démarre (TRIAL) quand l'admin valide le profil.",
     status: "done",
     owner: "socle",
   },

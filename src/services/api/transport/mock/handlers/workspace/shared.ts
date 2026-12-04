@@ -7,7 +7,6 @@ import {
   proProfileUpdateSchema,
   type PortfolioItemDTO,
   type ProEarningsDTO,
-  type ProMissionDTO,
   type ProMissionStatus,
   type ProPayoutDTO,
   type ProProfileDTO,
@@ -25,6 +24,8 @@ import {
   type MockUser,
 } from "../../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../../router";
+import { missionAdminFields } from "./mission-extras";
+import type { MissionDTO } from "../../../../contract/domains/prestations-v1";
 
 /* ------------------------------------------------------------------ */
 /* Formes stockées étendues (champs facultatifs propres au domaine)    */
@@ -219,7 +220,7 @@ export function missionStatus(m: WsMission): ProMissionStatus {
   }
 }
 
-export function toMissionDTO(db: MockDbData, m: WsMission, viewerId: string | null, admin: boolean): ProMissionDTO {
+export function toMissionDTO(db: MockDbData, m: WsMission, viewerId: string | null, admin: boolean): MissionDTO {
   const assignedToViewer = !!viewerId && m.proUserId === viewerId;
   const accepted = m.status !== "NOUVELLE";
   const assignedProvider = m.proId ? providersOf(db).find((p) => p.id === m.proId) : undefined;
@@ -244,6 +245,7 @@ export function toMissionDTO(db: MockDbData, m: WsMission, viewerId: string | nu
     completedAt: m.completedAt,
     technicianReport: assignedToViewer || admin ? m.technicianReport : undefined,
     completionPhoto: assignedToViewer || admin ? m.completionPhoto : undefined,
+    ...missionAdminFields(db, m, admin),
     createdAt: m.createdAt,
   };
 }

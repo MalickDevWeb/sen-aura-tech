@@ -1,10 +1,24 @@
 /** Candidatures au programme ambassadeur (dépôt public, validation par l'admin). */
-import { ambassadorApplySchema, applicationDecisionSchema } from "../../../../contract/domains/ambassadors.schemas";
+import {
+  ambassadorApplySchema,
+  ambassadorComplementSchema,
+  applicationDecisionSchema,
+} from "../../../../contract/domains/ambassadors.schemas";
 import { validate } from "@/shared/validation";
 import { audit, commit, newId } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { REGISTRATIONS_CLOSED, registrationsOpen } from "../shared";
-import { type Application, apps, byDateDesc, invalid, nextMatricule, normPhone, withSeed } from "./shared";
+import { currentCommissionScale } from "../baremes/state";
+import {
+  type Application,
+  apps,
+  byDateDesc,
+  callerApplication,
+  invalid,
+  nextMatricule,
+  normPhone,
+  withSeed,
+} from "./shared";
 
 export const applicationRoutes: MockRoute[] = [
   /* ---------- Candidatures ---------- */
@@ -64,6 +78,33 @@ export const applicationRoutes: MockRoute[] = [
     }),
   },
   {
+    // CompleterCandidature : le candidat répond au complément demandé → la candidature retourne dans la file de l'admin.
+    method: "POST",
+    path: "/api/v1/ambassadeurs/moi/candidature/complement",
+    auth: "user",
+    handler: withSeed((ctx) => {
+      const res = validate(ambassadorComplementSchema, ctx.body);
+      if (!res.ok) return invalid(res.errors);
+      const app = callerApplication(ctx);
+      if (!app) return fail(404, "Aucune candidature d'ambassadeur n'est associée à votre compte.");
+      if (app.status !== "COMPLEMENT_DEMANDE")
+        return fail(409, "Aucun complément n'est demandé sur votre candidature.");
+      const { complementMessage, ...replaced } = res.data;
+      for (const [key, value] of Object.entries(replaced)) {
+        if (value !== undefined) Object.assign(app, { [key]: value });
+      }
+      app.status = "EN_ATTENTE";
+      app.updatedAt = new Date().toISOString();
+      // La réponse n'a pas de champ dans CandidatureAmbassadeurDto : elle est gardée au journal (lu par l'admin).
+      audit(ctx.user!.id, "ambassador.application.complement", app.id, `${app.fullName} : ${complementMessage}`);
+      commit();
+      return ok({
+        application: app,
+        message: "Complément envoyé : votre candidature est de nouveau en cours d'étude.",
+      });
+    }),
+  },
+  {
     method: "GET",
     path: "/api/ambassadors/applications",
     auth: ["ADMIN"],
@@ -82,6 +123,10 @@ export const applicationRoutes: MockRoute[] = [
       const now = new Date().toISOString();
 
       if (body.status === "VALIDE") {
+        // Archivé (compte supprimé) : reste SUSPENDU pour toujours, plus de réactivation.
+        const owner = app.userId ? ctx.db.users.find((u) => u.id === app.userId) : undefined;
+        if ((app as Application & { archivedAt?: string }).archivedAt || owner?.anonymizedAt)
+          return fail(409, "Cet ambassadeur a supprimé son compte : il ne peut plus être réactivé.");
         const code = body.ambassadorCode || app.ambassadorCode || nextMatricule(ctx.db);
         if (app.ambassadorCode && app.ambassadorCode !== code && app.validatedAt) {
           return fail(
@@ -104,7 +149,10 @@ export const applicationRoutes: MockRoute[] = [
         }
         app.ambassadorCode = code;
         app.tier = body.tier || app.tier || "SILVER";
-        app.commissionRatePercent = body.commissionRatePercent ?? app.commissionRatePercent ?? 12;
+        app.commissionRatePercent =
+          body.commissionRatePercent ??
+          app.commissionRatePercent ??
+          currentCommissionScale(ctx.db).defaultAmbassadorRate;
         if (!app.validatedAt) app.validatedAt = now;
         delete app.suspendedAt;
       } else if (body.status === "SUSPENDU") {

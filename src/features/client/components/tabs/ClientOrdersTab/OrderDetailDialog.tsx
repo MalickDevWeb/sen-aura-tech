@@ -1,19 +1,31 @@
 import React from "react";
-import { FileDown, MapPin } from "lucide-react";
+import { MapPin, XCircle } from "lucide-react";
 import type { ClientOrderDTO } from "@/services/api/contract/domains/workspace";
-import { Button, Dialog, PriceDisplay } from "@/shared/ui";
-import { openOrderInvoice } from "../../../utils/orderInvoice";
+import { Button, Dialog, Notice, PriceDisplay } from "@/shared/ui";
 import { formatDate, paymentLabel } from "@/shared/utils/format";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+import { cancellationText } from "@/domains/commerce";
+import { displayParty } from "@/shared/domain";
 
 interface OrderDetailDialogProps {
   selected: ClientOrderDTO | null;
   onClose: () => void;
-  invoiceAvailable: boolean;
+  /** Bouton « Facture » (facture officielle, désactivé tant qu'aucune facture n'est émise). */
+  invoiceAction?: React.ReactNode;
+  /** Pourquoi la facture n'est pas encore disponible. */
+  invoiceHint?: string;
+  /** Présent seulement si le client peut encore annuler (`canCancel`). */
+  onCancel?: () => void;
 }
 
-/** Détail d'une commande : lignes, total, livraison et accès à la facture. */
-export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({ selected, onClose, invoiceAvailable }) => (
+/** Détail d'une commande : lignes et vendeurs, total, livraison, annulation et accès à la facture. */
+export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({
+  selected,
+  onClose,
+  invoiceAction,
+  invoiceHint,
+  onCancel,
+}) => (
   <Dialog
     open={!!selected}
     onClose={onClose}
@@ -21,11 +33,15 @@ export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({ selected, 
     title={selected ? `Commande #${selected.id}` : ""}
     description={selected ? `Passée le ${formatDate(selected.createdAt, { withTime: true })}` : undefined}
     footer={
-      selected &&
-      invoiceAvailable && (
-        <Button variant="secondary" icon={<FileDown className="h-4 w-4" />} onClick={() => openOrderInvoice(selected)}>
-          Voir la facture (PDF)
-        </Button>
+      selected && (
+        <>
+          {onCancel && (
+            <Button variant="ghost" icon={<XCircle className="h-4 w-4" />} onClick={onCancel}>
+              Annuler la commande
+            </Button>
+          )}
+          {invoiceAction}
+        </>
       )
     }
   >
@@ -37,10 +53,18 @@ export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({ selected, 
             <span className="text-[13px] text-ink-500">Paiement : {paymentLabel(selected.paymentMethod)}</span>
           )}
         </div>
+        {selected.status === "ANNULEE" && (
+          <Notice tone={selected.cancelReason === "EXPIREE" ? "warning" : "info"}>
+            {cancellationText(selected.cancelReason, selected.cancelComment)}
+            {selected.cancelledAt && ` — le ${formatDate(selected.cancelledAt, { withTime: true })}`}
+            {selected.cancelReason === "EXPIREE" && ". Le paiement n'a pas été reçu dans le délai : rien n'est dû."}
+          </Notice>
+        )}
         <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-100">
           {selected.items.map((it, i) => {
             const qty = it.quantity;
             const unit = it.product.priceFCFA;
+            const vendor = it.product.vendorName ? displayParty({ name: it.product.vendorName }).name : "";
             return (
               <li key={`${it.product.id || "ligne"}-${i}`} className="flex items-start justify-between gap-3 px-4 py-3">
                 <span className="min-w-0">
@@ -53,6 +77,7 @@ export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({ selected, 
                         <PriceDisplay amountFcfa={unit} className="!font-medium !text-ink-500" />
                       </>
                     )}
+                    {vendor && ` · Vendu par ${vendor}`}
                   </span>
                 </span>
                 <PriceDisplay amountFcfa={unit * qty} className="shrink-0 whitespace-nowrap" />
@@ -76,6 +101,7 @@ export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({ selected, 
             </span>
           </p>
         )}
+        {invoiceHint && <p className="text-[12.5px] text-ink-500">Facture : {invoiceHint}</p>}
       </div>
     )}
   </Dialog>

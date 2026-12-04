@@ -3,7 +3,7 @@
  * Référence : api/contracts/v1/partenaires.yaml (ids `nouveau.partenaires.projets.creer` et `.statut`).
  *
  * L'administration enregistre les projets apportés par un partenaire VALIDE puis les fait avancer
- * EN_COURS → LIVRE → PAYE (règle du domaine : @/domains/partenaires). Un projet PAYE rend la commission acquise :
+ * EN_COURS → LIVRE → PAYE, ou EN_COURS → ANNULE (règle du domaine : @/domains/partenaires). Un projet PAYE rend la commission acquise :
  * elle entre dans le solde disponible du partenaire (GET /api/partners/stats). Le partenaire voit ses projets dans
  * son espace (GET /api/partners/projects).
  *
@@ -40,7 +40,9 @@ export const partnerProjectCreateSchema = z
 export type PartnerProjectCreateInput = z.input<typeof partnerProjectCreateSchema>;
 
 /** PUT /api/v1/partenaires/admin/projets/:id/statut */
-export const partnerProjectStatusSchema = z.object({ status: oneOf(["LIVRE", "PAYE"] as const, "Le statut") });
+export const partnerProjectStatusSchema = z.object({
+  status: oneOf(["LIVRE", "PAYE", "ANNULE"] as const, "Le statut"),
+});
 export type PartnerProjectStatusInput = z.input<typeof partnerProjectStatusSchema>;
 
 const spec = (e: Omit<EndpointSpec, "status" | "owner">): EndpointSpec => ({ ...e, status: "done", owner: OWNER });
@@ -69,15 +71,21 @@ export const PARTENAIRES_V1_ENDPOINTS: EndpointSpec[] = [
     method: "PUT",
     path: "/api/v1/partenaires/admin/projets/:id/statut",
     auth: ["ADMIN"],
-    request: "partnerProjectStatusSchema { status: LIVRE | PAYE }",
+    request: "partnerProjectStatusSchema { status: LIVRE | PAYE | ANNULE }",
     response: "{ project: PartnerProjectDTO }",
     errors: [
       { status: 400, when: "Le statut n'est pas valide." },
       E401,
       E403,
       { status: 404, when: "Projet introuvable." },
-      { status: 409, when: "Ce changement de statut n'est pas permis pour ce projet. (EN_COURS → LIVRE → PAYE)" },
+      {
+        status: 409,
+        when: "Ce changement de statut n'est pas permis pour ce projet. (EN_COURS → LIVRE → PAYE ; EN_COURS → ANNULE)",
+      },
     ],
-    notes: "PAYE rend la commission acquise (solde disponible du partenaire). Journalisé (PARTNER_PROJECT_STATUS).",
+    notes:
+      "PAYE rend la commission acquise (solde disponible du partenaire) ; ANNULE abandonne la commission prévisionnelle. " +
+      "Projets d'origine devis : créés à l'acceptation du devis (code partenaire retenu), annulés avec le devis. " +
+      "Journalisé (PARTNER_PROJECT_STATUS).",
   }),
 ];

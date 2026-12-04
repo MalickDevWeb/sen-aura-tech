@@ -11,17 +11,24 @@ export const SHOP_ORDERS_ENDPOINTS: EndpointSpec[] = [
     auth: "public",
     request:
       "CheckoutRequestDTO { items: [{ productId (A-Z a-z 0-9 _ -, ≤ 80), quantity 1–99 }] (1–50 lignes), paymentMethod: wave | orange_money, " +
-      "customer: { fullName? (lettres, 2–80), phone? (sénégalais), address 3–200, region? ≤ 60 }, channel?: PANIER | EXPRESS }. " +
+      "customer: { fullName? (lettres, 2–80), phone? (sénégalais), address 3–200, region? ≤ 60 }, channel?: PANIER | EXPRESS, " +
+      "referrerCode? (matricule du parrain mémorisé depuis un lien ?amb= ; rogné, majuscules, 5–30 A-Z 0-9 - ; mal formé = ignoré sans erreur) }. " +
       "Sans session : fullName et phone obligatoires (commande invité).",
     response:
-      '201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference } }',
+      '201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference }, referrerAccepted? }',
     errors: [
       E400_FIELDS,
       { status: 403, when: "Jeton « Voir comme » (lecture seule)" },
       { status: 404, when: 'Produit introuvable ou non publié (fieldErrors["items.N.productId"])' },
       { status: 409, when: "Stock insuffisant, ou boutique du vendeur fermée" },
+      {
+        status: 422,
+        when: "Moyen de paiement désactivé par l'admin (« Ce moyen de paiement n'est pas disponible pour le moment. Choisissez-en un autre. ») : rien n'est enregistré, le panier est conservé",
+      },
     ],
     notes:
+      "Parrainage : referrerCode retenu seulement s'il désigne un ambassadeur actif qui n'est pas le client (referrerAccepted: true) ; " +
+      "sinon ignoré sans erreur (referrerAccepted: false) — un code invalide ne bloque jamais l'achat. " +
       "Prix relus côté serveur ; chaque ligne porte product.vendorId / vendorName (instantané) ; stock décrémenté. Commande EN_ATTENTE, paiement EN_ATTENTE " +
       "(jamais « payé » : le client règle par Wave / Orange Money en rappelant la référence, l'admin confirme via PUT /api/db/orders/:id). " +
       "Avec session : userId = sub → visible dans GET /api/orders et GET /api/client/orders (domaine d). Sans session : guest = true.",
@@ -36,7 +43,9 @@ export const SHOP_ORDERS_ENDPOINTS: EndpointSpec[] = [
     response: "{ count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)",
     errors: [E401],
     notes:
-      "Commandes dont userId = sub (toutes lignes, tous vendeurs). ADMIN : toutes. Même forme que GET /api/client/orders.",
+      "Commandes dont userId = sub (toutes lignes, tous vendeurs). ADMIN : toutes. Même forme que GET /api/client/orders. " +
+      "Chaque commande porte cancelledAt / cancelReason (CLIENT | VENDEUR | ADMIN | EXPIREE) / cancelComment et canCancel. " +
+      "Une commande EN_ATTENTE non payée 72 h après sa création passe ANNULEE (cancelReason EXPIREE, stock restitué).",
     status: "done",
     owner: B,
   },

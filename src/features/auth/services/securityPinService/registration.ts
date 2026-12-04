@@ -2,6 +2,7 @@
 import type { ProAccountStatus, UserRole } from "@/services/api/contract/types";
 import { authApi } from "@/services/api/endpoints/auth";
 import { notificationsApi } from "@/services/api/endpoints/notifications";
+import { readAmbassadorReferrer } from "@/services/api/endpoints/referral";
 import { fromServerAccount, hashPin, sanitizePhone } from "./helpers";
 import type { UserAccountSecurity } from "./types";
 
@@ -139,6 +140,7 @@ export async function registerAccount(params: {
   };
 
   // Création du compte côté serveur : ouvre aussi la session (jeton en mémoire + cookie).
+  // Parrain mémorisé depuis un lien ?amb= : un code non retenu est ignoré sans erreur par le serveur.
   const created = await authApi.register({
     fullName: account.fullName,
     phone: cleanPhone,
@@ -146,6 +148,7 @@ export async function registerAccount(params: {
     pin: params.pin,
     role: account.role,
     region: account.region,
+    referrerCode: readAmbassadorReferrer()?.code,
   });
   if (!created.ok || !created.data?.account) {
     return { success: false, error: created.error || "Impossible de créer le compte pour le moment." };

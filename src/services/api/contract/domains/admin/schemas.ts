@@ -2,6 +2,7 @@
 import type { UserRole } from "../../types";
 import { email, intRange, longText, oneOf, personName, phoneSN, pin, shortText, z } from "@/shared/validation";
 import { ADMIN_ROLES } from "./dtos";
+import { emptyToUndefined, operatorRef, PAYOUT_REF_REQUIRED, PAYOUT_REJECT_REASON } from "../payments.schemas";
 
 export const PRO_ROLES: UserRole[] = ["PROFESSIONAL", "FORMATEUR", "VENDEUR"];
 
@@ -51,6 +52,8 @@ export type AdminResetPinInput = z.output<typeof adminResetPinSchema>;
 export const adminProfileStatusSchema = z.object({
   status: oneOf(["ACTIVE", "PENDING", "SUSPENDED"] as const, "Le statut"),
 });
+/** 409 ProfilArchive : un profil supprimé (archivé) ne se réactive plus ; seul le titulaire le redemande. */
+export const PROFILE_ARCHIVED = "Ce profil a été supprimé : le titulaire doit en refaire la demande.";
 
 /** POST /api/admin/security/settings. */
 export const securitySettingsSchema = z.object({
@@ -78,11 +81,22 @@ export const enrollmentDecisionSchema = z.object({
   decision: oneOf(["VALIDER", "REFUSER"] as const, "La décision"),
 });
 
-/** POST /api/admin/academy/payouts/:id/process — PAYE = virement effectué, REJETE = demande refusée (motif conseillé). */
-export const trainerPayoutProcessSchema = z.object({
-  decision: oneOf(["PAYE", "REJETE"] as const, "La décision"),
-  note: shortText("Le motif", { min: 0, max: 200, required: false }).optional(),
-});
+/**
+ * POST /api/admin/academy/payouts/:id/process (façade de TraiterReversement, paiements) :
+ * PAYE = versement effectué, avec sa référence (obligatoire, unique) ; REJETE = demande refusée, motif ≥ 5 caractères.
+ */
+export const trainerPayoutProcessSchema = z
+  .object({
+    decision: oneOf(["PAYE", "REJETE"] as const, "La décision"),
+    note: shortText("Le motif", { min: 0, max: 200, required: false }).optional(),
+    transactionRef: z.preprocess(emptyToUndefined, operatorRef().optional()),
+  })
+  .superRefine((v, ctx) => {
+    if (v.decision === "PAYE" && !v.transactionRef)
+      ctx.addIssue({ code: "custom", path: ["transactionRef"], message: PAYOUT_REF_REQUIRED });
+    if (v.decision === "REJETE" && (v.note ?? "").trim().length < 5)
+      ctx.addIssue({ code: "custom", path: ["note"], message: PAYOUT_REJECT_REASON });
+  });
 
 /** Filtre ?status= des listes Academy admin. */
 export const academyListQuerySchema = z.object({

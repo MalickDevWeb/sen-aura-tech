@@ -77,8 +77,11 @@ export function useCourseUploadForm(course: any, onCourseCreated: (course: any) 
         if (!r.ok || !r.data?.course) {
           if (r.data?.fieldErrors) setServerErrors(r.data.fieldErrors);
           const message = r.error || "La formation n'a pas pu être enregistrée.";
-          if (editing) setFormError(message);
-          else setPublish({ open: true, status: "error", error: message });
+          // 403 profil formateur non actif : rien n'est créé ni publié, le brouillon saisi reste dans le formulaire.
+          if (editing || r.status === 403) {
+            setPublish({ open: false, status: "publishing" });
+            setFormError(message);
+          } else setPublish({ open: true, status: "error", error: message });
           return;
         }
         onCourseCreated(normalizeCourse(r.data.course));

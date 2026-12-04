@@ -23,6 +23,7 @@ import {
   resolvePartner,
   toPartnerDTO,
 } from "./shared";
+import { checkPartnerTransition } from "@/domains/partenaires";
 
 export const partnersRoutes: MockRoute[] = [
   /* ================= Communauté ================= */
@@ -240,8 +241,13 @@ export const partnersRoutes: MockRoute[] = [
     handler: (ctx) => {
       const partner = ctx.db.partners.find((p) => p.id === ctx.params.id);
       if (!partner) return fail(404, "Fiche partenaire introuvable.");
+      // Compte supprimé : fiche anonymisée, gardée pour ses projets et son argent, plus aucun changement.
       const parsed = parse(partnerStatusSchema, ctx.body);
       if (parsed.error) return parsed.error;
+      // Cycle de la fiche (REFUSE final, SUSPENDU seulement depuis VALIDE) ; fiche anonymisée figée.
+      const refused = checkPartnerTransition(partner, parsed.data.status);
+      if (refused) return fail(409, refused);
+      if (partner.status === parsed.data.status) return ok({ partner: toPartnerDTO(partner) });
       partner.status = parsed.data.status;
       if (partner.status === "VALIDE" && !partner.validatedAt) partner.validatedAt = new Date().toISOString();
       audit(ctx.user!.id, "PARTNER_STATUS", partner.id, partner.status);

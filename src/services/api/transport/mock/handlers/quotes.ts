@@ -8,6 +8,7 @@
  */
 import type { MockRoute } from "../router";
 import { devisRoutes } from "./quotes/devis";
+import { devisAnnulationRoutes } from "./quotes/devis-annulation";
 import { ticketsRoutes } from "./quotes/tickets";
 import { partnersRoutes } from "./quotes/partners";
 import { partnerProjectRoutes } from "./quotes/partner-projects";
@@ -17,6 +18,7 @@ import { aiRoutes } from "./quotes/ai";
 /** Ordre conservé : le routeur prend la première route qui correspond. */
 export const quotesRoutes: MockRoute[] = [
   ...devisRoutes,
+  ...devisAnnulationRoutes,
   ...ticketsRoutes,
   ...partnersRoutes,
   ...partnerProjectRoutes,

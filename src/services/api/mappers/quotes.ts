@@ -15,6 +15,14 @@ export const QUOTE_STATUSES: readonly QuoteRequestDTO["status"][] = [
   "PROPOSITION_ENVOYEE",
   "VALIDE",
   "REFUSE",
+  "ANNULE",
+];
+/** Règlement illisible → absent (jamais un faux « payé »). */
+export const QUOTE_PAYMENT_STATUSES: readonly NonNullable<QuoteRequestDTO["paymentStatus"]>[] = [
+  "EN_ATTENTE",
+  "PAYE",
+  "PARTIELLEMENT_REMBOURSE",
+  "REMBOURSE",
 ];
 /** Décision du client : une valeur illisible n'est jamais lue comme une acceptation. */
 export const QUOTE_DECISIONS: readonly NonNullable<QuoteRequestDTO["clientDecision"]>[] = [
@@ -59,6 +67,12 @@ export const toQuoteRequest = mapper<QuoteRequestDTO>({
   clientDecision: f.optOneOf(QUOTE_DECISIONS),
   clientNotes: f.optStr(),
   status: f.oneOf(QUOTE_STATUSES, "EN_ATTENTE"),
+  paymentStatus: f.optOneOf(QUOTE_PAYMENT_STATUSES),
+  paidAt: f.optDate(),
+  cancelledAt: f.optDate(),
+  cancelReason: f.optStr(),
+  partnerCode: f.optStr(),
+  partnerName: f.optStr(),
   createdAt: f.date(),
 });
 

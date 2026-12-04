@@ -1,12 +1,16 @@
 /**
  * « Mon abonnement » d'un profil pro (Prestataire, Vendeur, Formateur) — données du serveur (routes v1 abonnements) :
- * formule en cours, statut, échéance, bouton Renouveler (nouvel abonnement EN ATTENTE DE PAIEMENT), formules du
- * catalogue avec leurs prix serveur et, au besoin, l'historique.
+ * formule en cours, statut, échéance, bouton Renouveler (nouvel abonnement EN ATTENTE DE PAIEMENT, réglé aussitôt par
+ * l'étape de paiement partagée), bouton Payer d'une demande en attente, formules du catalogue et, au besoin, l'historique.
  */
 import React, { useState } from "react";
 import { getSession } from "@/shared/shell";
 import type { ProfileType } from "@/services/api/contracts";
-import { PLAN_PROFILE_TYPES, type PlanProfileType } from "@/services/api/contract/domains/abonnements";
+import {
+  PLAN_PROFILE_TYPES,
+  type PlanProfileType,
+  type SubscriptionRowDTO,
+} from "@/services/api/contract/domains/abonnements";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
 import { getActiveSystemConfig } from "@/config/system-config";
 import { whatsappLink } from "@/services/notifications";
@@ -15,7 +19,8 @@ import { PlanCard, PlanGrid } from "./subscription/PlanCard";
 import { CurrentSubscription } from "./subscription/CurrentSubscription";
 import { RenewSubscriptionDialog } from "./subscription/RenewSubscriptionDialog";
 import { SubscriptionHistory } from "./subscription/SubscriptionHistory";
-import { isRenewable } from "./subscription/labels";
+import { PaySubscriptionDialog } from "./subscription/PaySubscriptionDialog";
+import { isPayable, isRenewable } from "./subscription/labels";
 import { useProfileSubscriptions, useSubscriptionPlans } from "./subscription/useSubscriptions";
 
 interface ProfileSubscriptionCardProps {
@@ -34,6 +39,7 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
   const subs = useProfileSubscriptions(paidProfile ? planType : undefined);
   const [renewPlanId, setRenewPlanId] = useState<string | null>(null);
   const [renewed, setRenewed] = useState(false);
+  const [payTarget, setPayTarget] = useState<SubscriptionRowDTO | null>(null);
   const whatsapp = getActiveSystemConfig().contacts?.whatsapp || "";
 
   const { current, pending } = subs;
@@ -81,11 +87,12 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
               : "Aucune formule souscrite pour ce profil."
         }
         onRenew={canRenew ? () => openRenew() : undefined}
+        onPay={isPayable(pending) ? () => setPayTarget(pending!) : undefined}
       />
       {renewed && pending && (
         <Notice tone="success">
-          Demande de renouvellement enregistrée. Elle reste en attente de paiement : réglez-la par Wave ou Orange Money
-          pour prolonger votre abonnement.
+          Demande de renouvellement enregistrée. Elle reste en attente de paiement jusqu'à la confirmation de votre
+          règlement Wave ou Orange Money.
         </Notice>
       )}
       {(subs.error || plansError) && <Notice tone="error">{subs.error || plansError}</Notice>}
@@ -105,7 +112,7 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
       {paidProfile && showHistory && <SubscriptionHistory rows={subs.rows} />}
       {paidProfile && (
         <p className="text-[12.5px] text-ink-500">
-          Prix fixés par SEN AURA TECH. Règlement par Wave, Orange Money ou carte ; l'abonnement est prolongé dès que le
+          Prix fixés par SEN AURA TECH. Règlement par Wave ou Orange Money ; l'abonnement est prolongé dès que le
           paiement est confirmé.
         </p>
       )}
@@ -117,12 +124,21 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
           subscription={current}
           plans={plans}
           initialPlanId={renewPlanId || undefined}
-          onRenewed={() => {
+          onRenewed={(sub) => {
             setRenewed(true);
+            setPayTarget(sub);
             void subs.reload();
           }}
         />
       )}
+      <PaySubscriptionDialog
+        subscription={payTarget}
+        title={renewed ? "Renouvellement enregistré : réglez-le" : undefined}
+        onClose={() => {
+          setPayTarget(null);
+          void subs.reload();
+        }}
+      />
     </Card>
   );
 };

@@ -1,3 +1,4 @@
+import { PARTNER_PROJECT_STATUS_LABELS } from "@/domains/partenaires";
 import { PAYOUT_METHODS, type PartnerProjectDTO } from "@/services/api/contract/domains/quotes";
 
 export const METHOD_LABEL: Record<(typeof PAYOUT_METHODS)[number], string> = {
@@ -5,11 +6,8 @@ export const METHOD_LABEL: Record<(typeof PAYOUT_METHODS)[number], string> = {
   ORANGE_MONEY: "Orange Money",
   VIREMENT: "Virement bancaire",
 };
-export const PROJECT_STATUS: Record<PartnerProjectDTO["status"], string> = {
-  EN_COURS: "En cours",
-  LIVRE: "Livré",
-  PAYE: "Payé",
-};
+/** Libellés du domaine Partenaires (En cours, Livré, Payé, Annulé). */
+export const PROJECT_STATUS: Record<PartnerProjectDTO["status"], string> = PARTNER_PROJECT_STATUS_LABELS;
 export const fmtDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 

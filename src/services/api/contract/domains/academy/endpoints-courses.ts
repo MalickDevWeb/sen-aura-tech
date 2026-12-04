@@ -1,6 +1,16 @@
 /** Contrat API, domaine c : routes de l'apprenant et des formations du formateur. */
 import type { EndpointSpec } from "../../endpoints";
-import { C, COURSE_WRITE_RULES, E400_COURSE, E401, E403_OWNER, E403_ROLE, E404_COURSE } from "./endpoint-common";
+import {
+  E403_TRAINER_INACTIVE,
+  E409_ARCHIVED,
+  C,
+  COURSE_WRITE_RULES,
+  E400_COURSE,
+  E401,
+  E403_OWNER,
+  E403_ROLE,
+  E404_COURSE,
+} from "./endpoint-common";
 
 export const ACADEMY_LEARNER_COURSES_ENDPOINTS: EndpointSpec[] = [
   /* ---------------- Apprenant ---------------- */
@@ -72,7 +82,13 @@ export const ACADEMY_LEARNER_COURSES_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     request: "CourseWriteDTO (title, duration, priceFCFA et un média principal obligatoires)",
     response: "{ course: TrainerCourseDTO } (201)",
-    errors: [E400_COURSE, { status: 400, when: "Aucun média principal (bannière ou vidéo)" }, E401, E403_ROLE],
+    errors: [
+      E400_COURSE,
+      { status: 400, when: "Aucun média principal (bannière ou vidéo)" },
+      E401,
+      E403_ROLE,
+      E403_TRAINER_INACTIVE,
+    ],
     notes: `ownerId = compte connecté (jamais lu du corps, sauf admin). Statut par défaut PUBLIE : la formation apparaît aussitôt dans GET /api/courses. ${COURSE_WRITE_RULES}`,
     status: "done",
     owner: C,
@@ -84,7 +100,15 @@ export const ACADEMY_LEARNER_COURSES_ENDPOINTS: EndpointSpec[] = [
     auth: ["FORMATEUR"],
     request: "CourseWriteDTO partiel (seuls les champs présents sont modifiés ; status pour publier / dépublier)",
     response: "{ course: TrainerCourseDTO }",
-    errors: [E400_COURSE, E401, E403_ROLE, E403_OWNER, E404_COURSE],
+    errors: [
+      E400_COURSE,
+      E401,
+      E403_ROLE,
+      E403_OWNER,
+      { ...E403_TRAINER_INACTIVE, when: `Passage en PUBLIE : ${E403_TRAINER_INACTIVE.when}` },
+      E404_COURSE,
+      E409_ARCHIVED,
+    ],
     status: "done",
     owner: C,
   },
@@ -93,14 +117,11 @@ export const ACADEMY_LEARNER_COURSES_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/trainer/courses/:id",
     auth: ["FORMATEUR"],
-    response: "{ id }",
-    errors: [
-      E401,
-      E403_ROLE,
-      E403_OWNER,
-      E404_COURSE,
-      { status: 409, when: "Des apprenants sont inscrits : passer la formation en brouillon plutôt que la supprimer" },
-    ],
+    response:
+      "{ id, archived? } — archived: true si la formation avait des inscrits (archivée au lieu d'être supprimée)",
+    errors: [E401, E403_ROLE, E403_OWNER, E404_COURSE],
+    notes:
+      "Sans inscription : suppression définitive. Avec au moins une inscription : archivage (hors catalogue et listes, les inscrits gardent la salle de classe et leurs certificats) ; plus de 409.",
     status: "done",
     owner: C,
   },

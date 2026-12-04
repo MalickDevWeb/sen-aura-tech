@@ -1,5 +1,6 @@
 /**
- * Faux serveur — PAIEMENTS : lien avec les contextes d'origine (commandes, inscriptions Academy).
+ * Faux serveur — PAIEMENTS : lien avec les contextes d'origine (commandes, inscriptions Academy, abonnements : voir
+ * origin-subscriptions.ts).
  *
  * Le backend crée le « paiement attendu » à la réception de CommandePassee / InscriptionDemandee et sert l'objet à la
  * réception de PaiementConfirme. Ici, la même chose est faite à la lecture : chaque commande et chaque inscription
@@ -9,6 +10,8 @@
 import { paymentLifecycle } from "@/domains/commerce";
 import { commit, type MockEnrollment, type MockOrder } from "../../db";
 import { nextPaymentReference, type PaymentsDb, type StoredPayment } from "./state";
+import { serveSubscription, syncSubscriptionPayments } from "./origin-subscriptions";
+import { syncPrestationPayments } from "./origin-prestations";
 
 type OrderExtra = MockOrder & { customerPhone?: string; updatedAt?: string };
 
@@ -111,6 +114,14 @@ export function syncWithOrigins(d: PaymentsDb): void {
   // Inscription refusée par l'admin Academy (supprimée) → paiement annulé.
   for (const p of d.payments)
     if (p.purpose === "COURSE" && !enrollmentIds.has(p.objectReference)) changed = cancelFromOrigin(p) || changed;
+  changed = syncSubscriptionPayments(d, (base) => newPayment(d, base), cancelFromOrigin) || changed;
+  changed =
+    syncPrestationPayments(
+      d,
+      (base) => newPayment(d, base),
+      cancelFromOrigin,
+      (p, at) => confirmFromOrigin(p, "CONTEXTE_ORIGINE", at),
+    ) || changed;
   if (changed || d.payments.length !== before) commit();
 }
 
@@ -127,6 +138,7 @@ export function serveOrigin(d: PaymentsDb, p: StoredPayment): void {
     const e = d.enrollments.find((x) => x.id === p.objectReference);
     if (e && e.paymentStatus !== "PAYE") e.paymentStatus = "PAYE";
   }
+  if (p.purpose === "SUBSCRIPTION") serveSubscription(d, p);
 }
 
 /** PaiementEchoue → la commande passe « paiement en échec » (nouvel essai possible). */

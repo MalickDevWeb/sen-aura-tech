@@ -1,5 +1,5 @@
 /** Prestataire pro : chiffres, gains, retraits, réservations. */
-import { minWithdrawal } from "../shared";
+import { minWithdrawal, overMaxWithdrawal } from "../shared";
 import { checkBookingChange, checkProPayout, type BookingStatus } from "@/domains/prestations";
 import type { BookingDTO } from "../../../../contract/types";
 import { proBookingStatusSchema, proPayoutSchema, type ProStatsDTO } from "../../../../contract/domains/workspace";
@@ -78,7 +78,9 @@ export const proEarningRoutes: MockRoute[] = [
       const me = ctx.user!.id;
       const { amountFCFA, paymentMethod, phone } = parsed.data;
       const balance = earningsOf(ctx.db, me).availableBalanceFCFA;
-      const refused = checkProPayout(amountFCFA, balance, minWithdrawal(ctx.db));
+      const refused =
+        overMaxWithdrawal(ctx.db, "PRESTATIONS", amountFCFA) ??
+        checkProPayout(amountFCFA, balance, minWithdrawal(ctx.db, "PRESTATIONS"));
       if (refused) {
         const msg =
           amountFCFA > balance

@@ -9,6 +9,7 @@ const E403 = {
 };
 const E400 = { status: 400, when: "Requête invalide : `{ error, fieldErrors }` (un message par champ)" };
 const E404 = { status: 404, when: "Formation, séance, devoir ou rendu introuvable" };
+const E409_ARCHIVED = { status: 409, when: "Formation archivée : plus modifiable (FormationArchiveeFigee)" };
 
 const spec = (e: Omit<EndpointSpec, "status" | "owner">): EndpointSpec => ({ ...e, status: "done", owner: OWNER });
 const TRAINER = ["FORMATEUR"] as EndpointSpec["auth"];
@@ -30,7 +31,7 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     request:
       "modulesSaveSchema { modules: [{ id?, title, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure",
     response: "{ modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)",
-    errors: [E400, E401, E403, E404],
+    errors: [E400, E401, E403, E404, E409_ARCHIVED],
     notes: "Les progressions des apprenants sont recalculées (leçons supprimées retirées).",
   }),
   spec({
@@ -41,7 +42,7 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     request:
       "sessionCreateSchema { title, startsAt (futur), durationMin 15–480, link (Meet/Zoom/Jitsi/Teams, https), notes? }",
     response: "{ session: LiveSessionDTO } (201)",
-    errors: [E400, E401, E403, E404],
+    errors: [E400, E401, E403, E404, E409_ARCHIVED],
   }),
   spec({
     id: "classroom.trainer.sessionDelete",

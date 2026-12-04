@@ -1,5 +1,6 @@
 /** Multi-profils et abonnements : changement d'espace, demande d'activation, statut pro. */
 import type { UserRole, ProfileType, ProfileSubscriptionDTO, UserProfileDataDTO } from "@/services/api/contract/types";
+import type { ProfileSubscriptionRowDTO } from "@/services/api/contracts";
 import { eventBus, EVENTS } from "../event-bus";
 import { PROFILES_METADATA, buildDefaultUserProfiles } from "@/config/profilesConfig";
 import { profilesApi } from "@/services/api/endpoints/profiles";
@@ -68,7 +69,7 @@ export abstract class ProfilesStore extends ViewAsStore {
       paymentMethod?: "WAVE" | "ORANGE_MONEY" | "FREE_MONEY" | "CARD" | "FREE";
       isTrial?: boolean;
     },
-  ): Promise<boolean> {
+  ): Promise<ProfileSubscriptionRowDTO | null> {
     if (this.readOnlySession) {
       this.blockIfReadOnly();
       throw new Error(READ_ONLY_MESSAGE);
@@ -132,13 +133,13 @@ export abstract class ProfilesStore extends ViewAsStore {
       subscription: {
         ...newProfileData.subscription,
         status: "PENDING_PAYMENT",
-        trialEndsAt: newProfileData.subscription.trialEndsAt,
-        expiresAt: newProfileData.subscription.expiresAt,
-        features: newProfileData.subscription.features,
       },
     });
     if (!response.ok) {
-      throw new Error(response.error || "Impossible d'enregistrer la demande d'abonnement.");
+      // Le statut (ex. 422 essai indisponible) reste lisible par l'écran.
+      throw Object.assign(new Error(response.error || "Impossible d'enregistrer la demande d'abonnement."), {
+        status: response.status,
+      });
     }
 
     const updatedProfiles = {
@@ -156,7 +157,8 @@ export abstract class ProfilesStore extends ViewAsStore {
     };
 
     eventBus.publish("PROFILE_REQUESTED", { profileType, profile: updatedProfiles[profileType] });
-    return true;
+    // Abonnement créé par le serveur (son identifiant sert de référence au paiement SUBSCRIPTION).
+    return response.data?.subscription ?? null;
   }
 
   isProfileActive(profileType: ProfileType): boolean {

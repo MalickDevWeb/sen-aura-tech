@@ -13,6 +13,7 @@ import type { FieldErrors } from "@/shared/validation";
 import {
   ACTIVE_STATUSES,
   EMPTY_EARNINGS,
+  acceptFailureFeedback,
   proErrorMessage,
   type Feedback,
   type Mission,
@@ -90,7 +91,7 @@ export const useProDashboard = () => {
     const res = await providerApi.acceptMission(missionId);
     setActionLoading(null);
     if (!res.ok) {
-      setFeedback({ tone: "error", text: proErrorMessage(res, "La mission n'a pas pu être acceptée.") });
+      setFeedback(acceptFailureFeedback(res));
       // 409 : la mission a pu être prise par un autre prestataire → liste à jour.
       if (res.status === 409) void fetchData();
       return;

@@ -6,7 +6,7 @@
  * Conséquence : ajouter, retirer ou SORTIR un module (application séparée servie sous son chemin, Next.js
  * Multi-Zones) ne demande plus de toucher au cœur de l'application.
  */
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { UserRole } from "@/services/api/contract/types";
 import type { ModuleKey } from "@/config/system-config/modules";
 import type { BoundedContext } from "@/services/api/contexts";
@@ -49,6 +49,17 @@ export interface ModuleSpace {
   load: Loader<SpaceProps>;
 }
 
+/**
+ * Panneaux qu'un module prête aux espaces des autres modules : identifiant → propriétés reçues.
+ * Le module qui l'affiche ne connaît que ce contrat (<ModulePanel id="…" />), jamais le module qui le fournit.
+ */
+export interface PanelContracts {
+  /** Documents du compte (factures, certificats, devis) — fourni par « documents », affiché dans l'espace client. */
+  "documents.mes-documents": { emptyAction?: ReactNode };
+}
+export type PanelId = keyof PanelContracts;
+export type ModulePanels = { [K in PanelId]?: Loader<PanelContracts[K]> };
+
 export interface AppModule {
   /** Identifiant stable (« shop », « academy »…) */
   id: string;
@@ -59,6 +70,8 @@ export interface AppModule {
   apiContext?: BoundedContext;
   pages?: ModulePage[];
   spaces?: ModuleSpace[];
+  /** Panneaux prêtés aux autres modules (chargés à la demande) */
+  panels?: ModulePanels;
 }
 
 /** Déclaration d'un module (aide au typage). */
@@ -72,6 +85,8 @@ export interface ModuleRegistry {
   pageForTab(tab: string): (ModulePage & { module: AppModule }) | undefined;
   pageForPath(pathname: string): (ModulePage & { module: AppModule }) | undefined;
   spaceFor(role: UserRole): (ModuleSpace & { module: AppModule }) | undefined;
+  /** Chargement d'un panneau prêté par un module (undefined si aucun module branché ne le fournit) */
+  panelFor<K extends PanelId>(id: K): Loader<PanelContracts[K]> | undefined;
   /** Page ouverte aux visiteurs selon le Pilotage (`isOn` = lecture de l'interrupteur) */
   isOpen(tab: string, isOn: (key: ModuleKey) => boolean): boolean;
 }
@@ -93,6 +108,7 @@ export function checkModules(modules: readonly AppModule[]): string[] {
       if (!/^\/[a-z0-9-]*(\/[a-z0-9-]+)*$/.test(p.path)) errors.push(`chemin invalide « ${p.path} » (${m.id})`);
     }
     for (const s of m.spaces ?? []) claim(`espace ${s.role}`, m.id);
+    for (const id of Object.keys(m.panels ?? {})) claim(`panneau ${id}`, m.id);
   }
   return errors;
 }
@@ -112,6 +128,7 @@ export function createModuleRegistry(modules: readonly AppModule[]): ModuleRegis
     pageForTab: (tab) => byTab.get(tab),
     pageForPath: (pathname) => byPath.get(pathname.replace(/\/+$/, "") || "/"),
     spaceFor: (role) => spaces.find((s) => s.role === role),
+    panelFor: (id) => modules.find((m) => m.panels?.[id])?.panels?.[id],
     isOpen(tab, isOn) {
       const toggle = byTab.get(tab)?.module.toggle;
       return !toggle || isOn(toggle);

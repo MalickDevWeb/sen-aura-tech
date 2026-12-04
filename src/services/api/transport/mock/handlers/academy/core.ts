@@ -1,14 +1,10 @@
 /** Academy (faux serveur) : types, accès et réglages communs. */
-import {
-  TRAINER_SHARE_PERCENT,
-  checkCourseDeletion,
-  nextCertificateNumber as nextCertificateNumberOf,
-} from "@/domains/academy";
+import { courseDeletionMode, nextCertificateNumber as nextCertificateNumberOf } from "@/domains/academy";
 import { validate } from "@/shared/validation";
 import type { z } from "zod";
 import { audit, commit, type MockCourse, type MockDbData, type MockEnrollment, type MockUser } from "../../db";
 import { fail, ok, type MockContext, type MockResponse } from "../../router";
-import { siteCommission } from "../shared";
+import { currentTrainerPercent } from "../baremes/state";
 
 /* ------------------------------------------------------------------ */
 /* Formes stockées propres au domaine (champs ajoutés aux collections)  */
@@ -20,9 +16,10 @@ export type AcademyEnrollment = MockEnrollment;
 export type AcademyDb = MockDbData;
 
 export const DAY = 24 * 60 * 60 * 1000;
-/** Part des frais d'inscription reversée au formateur (%). */
-/** Part formateur : réglage de l'admin (Paramètres → Commissions → Academy), sinon 70 %. */
-export const trainerShare = (data: MockDbData) => siteCommission(data, "academyTrainerPercent", TRAINER_SHARE_PERCENT);
+/** Part formateur en vigueur (%) : barème Academy daté (Paramètres → Barèmes). */
+export const trainerShare = (data: MockDbData) => currentTrainerPercent(data);
+/** Part figée dans l'inscription à sa création (sinon, inscription ancienne : part en vigueur). */
+export const enrollmentShare = (data: MockDbData, e: MockEnrollment) => e.trainerPercent ?? trainerShare(data);
 /* ------------------------------------------------------------------ */
 /* Outils                                                              */
 /* ------------------------------------------------------------------ */
@@ -98,13 +95,16 @@ export function ownEnrollment(
   return { enrollment };
 }
 
+/** Sans inscription : suppression définitive ; avec au moins une inscription : archivage (`archived: true`). */
 export function deleteCourse(ctx: MockContext, course: AcademyCourse): MockResponse {
-  const refused = checkCourseDeletion(ctx.db.enrollments.filter((e) => e.courseId === course.id).length);
-  if (refused) return fail(409, refused);
-  ctx.db.courses = ctx.db.courses.filter((c) => c.id !== course.id);
-  audit(ctx.user!.id, "COURSE_DELETED", course.id, course.title);
+  const mode = courseDeletionMode(ctx.db.enrollments.filter((e) => e.courseId === course.id).length);
+  if (mode === "archiver") {
+    course.archivedAt ??= new Date().toISOString();
+    course.status = "BROUILLON";
+  } else ctx.db.courses = ctx.db.courses.filter((c) => c.id !== course.id);
+  audit(ctx.user!.id, "COURSE_DELETED", course.id, `${course.title}${mode === "archiver" ? " (archivée)" : ""}`);
   commit();
-  return ok({ id: course.id });
+  return ok(mode === "archiver" ? { id: course.id, archived: true } : { id: course.id });
 }
 
 /** Numéro de certificat unique : SAT-CERT-<année>-<NNNN>. */

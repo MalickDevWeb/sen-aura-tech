@@ -6,7 +6,9 @@ import { whatsappLink } from "@/services/notifications";
 import { Badge, PriceDisplay, buttonClass, Notice } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+import { QUOTE_STATUS_LABELS } from "@/domains/devis";
 import { hasProposal } from "./helpers";
+import { QuotePaymentBadge, QuotePaymentPanel } from "./QuotePayment";
 
 /** Contenu du détail d'un devis : demande, proposition chiffrée et contact WhatsApp. */
 export const QuoteDetailBody: React.FC<{ selected: QuoteRequestDTO }> = ({ selected }) => {
@@ -14,11 +16,14 @@ export const QuoteDetailBody: React.FC<{ selected: QuoteRequestDTO }> = ({ selec
   return (
     <div className="space-y-5 text-[14px] text-ink-700">
       <div className="flex flex-wrap items-center gap-2">
-        <BusinessStatus status={selected.status} />
+        <BusinessStatus status={selected.status} labels={QUOTE_STATUS_LABELS} />
+        <QuotePaymentBadge quote={selected} />
         <span className="text-[13px] text-ink-500">
           Demande du {formatDate(selected.createdAt, { withTime: true })}
         </span>
       </div>
+
+      <QuotePaymentPanel quote={selected} />
 
       {selected.description && <p className="whitespace-pre-line leading-relaxed">{selected.description}</p>}
 
@@ -71,6 +76,7 @@ export const QuoteDetailBody: React.FC<{ selected: QuoteRequestDTO }> = ({ selec
         </div>
       ) : (
         selected.status !== "REFUSE" &&
+        selected.status !== "ANNULE" &&
         (selected.status === "EN_ETUDE" ? (
           <Notice tone="info" title="Demande en cours d'étude">
             Nos ingénieurs étudient votre projet et préparent la proposition chiffrée. La demande ne peut plus être

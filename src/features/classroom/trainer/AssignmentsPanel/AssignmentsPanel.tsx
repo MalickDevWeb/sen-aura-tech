@@ -34,11 +34,14 @@ export const AssignmentsPanel: React.FC<{
   assignments: AssignmentDTO[];
   submissions: SubmissionDTO[];
   onChange: (a: AssignmentDTO[]) => void;
-}> = ({ courseId, modules, assignments, submissions, onChange }) => {
+  /** Relit les rendus (un travail rendu entre-temps ne se supprime plus). */
+  onReload: () => void;
+}> = ({ courseId, modules, assignments, submissions, onChange, onReload }) => {
   const [form, setForm] = useState(EMPTY);
   const [questions, setQuestions] = useState<DraftQuestion[]>([newQuestion()]);
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const [removeError, setRemoveError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const create = async (e: React.FormEvent) => {
@@ -77,14 +80,28 @@ export const AssignmentsPanel: React.FC<{
   };
 
   const remove = async (a: AssignmentDTO) => {
+    setRemoveError("");
     const res = await classroomApi.deleteAssignment(a.id);
-    if (res.ok) onChange(assignments.filter((x) => x.id !== a.id));
-    else setErrors([res.error || "Suppression impossible."]);
+    if (res.ok) return onChange(assignments.filter((x) => x.id !== a.id));
+    setRemoveError(res.error || "Suppression impossible.");
+    // 409 : des apprenants ont rendu ce travail entre-temps → les rendus affichés sont relus.
+    if (res.status === 409) onReload();
   };
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_1.15fr]">
-      <PublishedAssignmentsCard assignments={assignments} submissions={submissions} onRemove={(a) => void remove(a)} />
+      <div className="space-y-3">
+        {removeError && (
+          <Notice tone="error" onClose={() => setRemoveError("")}>
+            {removeError}
+          </Notice>
+        )}
+        <PublishedAssignmentsCard
+          assignments={assignments}
+          submissions={submissions}
+          onRemove={(a) => void remove(a)}
+        />
+      </div>
 
       <Card>
         <CardHeader title="Nouveau travail" />

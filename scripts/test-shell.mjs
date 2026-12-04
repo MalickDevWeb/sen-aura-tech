@@ -112,6 +112,12 @@ check(
   shell.checkModules([{ id: "z", label: "Z", pages: [{ tab: "z", path: "Mauvais", load }] }]).length === 1,
   "chemin invalide",
 );
+const lender = { id: "docs", label: "Docs", panels: { "documents.mes-documents": load } };
+check(shell.createModuleRegistry([home, lender]).panelFor("documents.mes-documents") === load, "panneau prêté trouvé");
+check(
+  shell.checkModules([lender, { ...lender, id: "docs2" }]).some((e) => e.includes("panneau")),
+  "panneau déclaré deux fois détecté",
+);
 
 /* ---------------- Registre réel de l'application ---------------- */
 console.log("Registre de l'application");
@@ -127,6 +133,10 @@ const toggles = Object.entries(TAB_MODULES).filter(
   ([tab, key]) => moduleRegistry.pageForTab(tab)?.module.toggle !== key,
 );
 check(toggles.length === 0, `mêmes interrupteurs du Pilotage${toggles.length ? ` (écart : ${toggles})` : ""}`);
+check(
+  typeof moduleRegistry.panelFor("documents.mes-documents") === "function",
+  "« Mes documents » prêté par le module documents",
+);
 // (le chargement réel des pages — composants TSX — est vérifié dans le navigateur)
 check(
   moduleRegistry.pages.every((p) => typeof p.load === "function"),

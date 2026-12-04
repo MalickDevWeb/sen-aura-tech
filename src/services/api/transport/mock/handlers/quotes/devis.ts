@@ -1,7 +1,6 @@
-/** Devis : dépôt (visiteur ou client), mise à l'étude, proposition, décision, suppression. */
+/** Devis : dépôt (visiteur ou client), mise à l'étude, proposition, décision (suppression et annulation : ./devis-annulation). */
 import {
   DUPLICATE_WINDOW_MS,
-  checkClientCancellation,
   checkClientDecision,
   checkProposal,
   checkQuoteReview,
@@ -16,6 +15,7 @@ import {
 import { audit, cleanPhone, commit } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { activeAmbassador, byNewest, findQuote, isAdmin, nextNumber, parse, stripEmpty } from "./shared";
+import { activePartner, liveQuotes, onQuoteAccepted, refreshQuotePayments } from "./devis-effects";
 
 export const devisRoutes: MockRoute[] = [
   /* ================= Devis ================= */
@@ -34,7 +34,7 @@ export const devisRoutes: MockRoute[] = [
       const parsed = parse(quoteSubmitSchema, input);
       if (parsed.error) return parsed.error;
       const v = parsed.data;
-      const quotes = ctx.db.quotes as QuoteDTO[];
+      const quotes = liveQuotes(ctx.db);
 
       // Propriétaire : la session (jamais l'userId envoyé) ; admin → client correspondant au téléphone.
       let owner: { id: string; region?: string } = { id: user.id, region: user.region };
@@ -54,6 +54,9 @@ export const devisRoutes: MockRoute[] = [
       );
       if (dup) return ok({ quoteId: dup.id, quote: dup, duplicate: true, referrerAccepted: Boolean(dup.referrerCode) });
 
+      // Partenaire apporteur : retenu seulement si sa fiche est VALIDE (sinon ignoré sans erreur).
+      const partner = v.partnerCode ? activePartner(ctx.db, v.partnerCode) : undefined;
+
       let referrerCode: string | undefined;
       let referrerName: string | undefined;
       if (v.referrerCode) {
@@ -68,7 +71,7 @@ export const devisRoutes: MockRoute[] = [
       const quote: QuoteDTO = {
         id: nextNumber(
           "DEV",
-          quotes.map((q) => q.id),
+          (ctx.db.quotes as QuoteDTO[]).map((q) => q.id),
         ),
         userId: owner.id,
         userName: v.userName,
@@ -85,13 +88,23 @@ export const devisRoutes: MockRoute[] = [
         timeframe: v.timeframe,
         status: "EN_ATTENTE",
         ...(referrerCode ? { referrerCode, referrerName } : {}),
+        ...(partner ? { partnerCode: partner.id, partnerName: partner.companyName } : {}),
         createdAt: now,
         updatedAt: now,
       };
-      quotes.unshift(quote);
-      audit(user.id, "QUOTE_SUBMITTED", quote.id, referrerCode ? `parrain ${referrerCode}` : undefined);
+      (ctx.db.quotes as QuoteDTO[]).unshift(quote);
+      const origin = [referrerCode && `parrain ${referrerCode}`, partner && `partenaire ${partner.id}`].filter(Boolean);
+      audit(user.id, "QUOTE_SUBMITTED", quote.id, origin.join(" · ") || undefined);
       commit();
-      return ok({ quoteId: quote.id, quote, referrerAccepted: Boolean(referrerCode) }, 201);
+      return ok(
+        {
+          quoteId: quote.id,
+          quote,
+          referrerAccepted: Boolean(referrerCode),
+          ...(v.partnerCode ? { partnerAccepted: Boolean(partner) } : {}),
+        },
+        201,
+      );
     },
   },
   {
@@ -100,7 +113,8 @@ export const devisRoutes: MockRoute[] = [
     auth: "user",
     handler: (ctx) => {
       const status = ctx.query.get("status");
-      const quotes = (ctx.db.quotes as QuoteDTO[])
+      refreshQuotePayments(ctx.db);
+      const quotes = liveQuotes(ctx.db)
         .filter((q) => isAdmin(ctx) || q.userId === ctx.user!.id)
         .filter((q) => !status || q.status === status)
         .slice()
@@ -113,7 +127,8 @@ export const devisRoutes: MockRoute[] = [
     path: "/api/db/quotes",
     auth: ["ADMIN"],
     handler: (ctx) => {
-      const quotes = (ctx.db.quotes as QuoteDTO[]).slice().sort(byNewest);
+      refreshQuotePayments(ctx.db);
+      const quotes = liveQuotes(ctx.db).sort(byNewest);
       return ok({ quotes, count: quotes.length });
     },
   },
@@ -198,26 +213,9 @@ export const devisRoutes: MockRoute[] = [
         quote.id,
         isAdmin(ctx) && quote.userId !== ctx.user!.id ? "saisi par l'admin" : undefined,
       );
+      if (accepted) onQuoteAccepted(ctx.db, quote);
       commit();
       return ok({ quote });
-    },
-  },
-  {
-    method: "DELETE",
-    path: "/api/quotes/:id",
-    auth: "user",
-    handler: (ctx) => {
-      const quote = findQuote(ctx);
-      if (!quote) return fail(404, "Devis introuvable.");
-      if (!isAdmin(ctx)) {
-        if (quote.userId !== ctx.user!.id) return fail(403, "Ce devis ne vous appartient pas.");
-        const refusedCancel = checkClientCancellation(quote.status as QuoteStatus);
-        if (refusedCancel) return fail(409, refusedCancel);
-      }
-      ctx.db.quotes = ctx.db.quotes.filter((q) => q.id !== quote.id);
-      audit(ctx.user!.id, "QUOTE_DELETED", quote.id);
-      commit();
-      return ok({ deleted: quote.id });
     },
   },
 ];

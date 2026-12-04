@@ -2,8 +2,9 @@ import type { QuoteRequestDTO } from "@/services/api/contract/types";
 import { openQuoteDocument } from "@/features/documents";
 import { getSession } from "@/shared/shell";
 
-/** Une proposition chiffrée a été publiée par SEN AURA TECH. */
-export const hasProposal = (q: QuoteRequestDTO) => q.status === "PROPOSITION_ENVOYEE" || q.status === "VALIDE";
+/** Une proposition chiffrée a été publiée par SEN AURA TECH (elle reste lisible après une annulation). */
+export const hasProposal = (q: QuoteRequestDTO) =>
+  q.status === "PROPOSITION_ENVOYEE" || q.status === "VALIDE" || q.status === "ANNULE";
 /** Le client peut encore accepter ou refuser. */
 export const awaitingDecision = (q: QuoteRequestDTO) => q.status === "PROPOSITION_ENVOYEE";
 

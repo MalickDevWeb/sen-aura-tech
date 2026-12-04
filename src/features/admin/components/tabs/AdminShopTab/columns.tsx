@@ -4,8 +4,15 @@ import { Package } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import { Badge, type DataTableColumn } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
-import { ORDER_STATUS_LABELS, checkOrderStatusChange, type OrderStatus } from "@/domains/commerce";
+import {
+  ORDER_STATUS_LABELS,
+  cancellationText,
+  checkOrderStatusChange,
+  type CancelReason,
+  type OrderStatus,
+} from "@/domains/commerce";
 import { formatDate } from "@/shared/utils/format";
+import { displayParty } from "@/shared/domain";
 import type { AdminField } from "../../AdminFormDialog";
 
 export const PRODUCT_FIELDS: AdminField[] = [
@@ -82,7 +89,7 @@ export const orderColumns = (currency: "FCFA" | "EUR"): DataTableColumn<any>[] =
     render: (o) => (
       <span className="block">
         <span className="block font-semibold text-navy-900">#{o.id}</span>
-        <span className="block text-[12.5px] text-ink-600">{o.userName || "Client"}</span>
+        <span className="block text-[12.5px] text-ink-600">{displayParty({ name: o.userName }, "Client").name}</span>
       </span>
     ),
   },
@@ -111,6 +118,11 @@ export const orderColumns = (currency: "FCFA" | "EUR"): DataTableColumn<any>[] =
           <Badge tone={o.status === "ANNULEE" ? "danger" : o.status === "LIVREE" ? "success" : "neutral"}>
             {ORDER_STATUS_LABELS[o.status as OrderStatus] ?? o.status}
           </Badge>
+        )}
+        {o.status === "ANNULEE" && o.cancelReason && (
+          <span className="w-full text-[11.5px] text-ink-500">
+            {cancellationText(o.cancelReason as CancelReason, o.cancelComment)}
+          </span>
         )}
       </span>
     ),

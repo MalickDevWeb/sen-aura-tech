@@ -1,12 +1,11 @@
 import React from "react";
-import { getSession } from "@/shared/shell";
+import { getSession, ModulePanel } from "@/shared/shell";
 import { Button } from "@/shared/ui";
 import { ConfirmConfig } from "@/shared/components/ActionConfirmModal";
 import { useClientDashboard } from "../hooks/useClientDashboard";
 import { UserSecurityTab } from "@/features/auth";
 import { ClientReviewsTab, PendingReviewsCard } from "@/features/reviews";
 import { useMyEnrollments } from "@/features/academy";
-import { MyDocumentsPanel } from "@/features/documents";
 
 import { ClientOverviewTab } from "./tabs/ClientOverviewTab";
 import { ClientQuotesTab } from "./tabs/ClientQuotesTab";
@@ -97,7 +96,9 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
       )}
 
       {clientTab === "invoices" && (
-        <MyDocumentsPanel
+        // Panneau prêté par le module « documents » (registre des modules, sans import direct)
+        <ModulePanel
+          id="documents.mes-documents"
           emptyAction={
             onNavigate && (
               <Button size="sm" variant="outline" onClick={() => onNavigate("boutique")}>

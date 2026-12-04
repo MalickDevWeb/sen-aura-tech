@@ -60,6 +60,8 @@ export const TrainerEarningsPanel: React.FC<{ currency: "FCFA" | "EUR"; onBalanc
         setSaving(false);
         if (!r.ok || !r.data?.payout) {
           if (r.data?.fieldErrors) setServerErrors(r.data.fieldErrors);
+          // 409 : le solde a changé pendant la demande (autre opération en cours) → solde relu, à vérifier avant de réessayer.
+          if (r.status === 409) void load();
           setFormError(r.error || "Demande non enregistrée.");
           return;
         }

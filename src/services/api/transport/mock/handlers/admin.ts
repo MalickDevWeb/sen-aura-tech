@@ -9,6 +9,7 @@
 // Point d'entrée : les routes sont rangées par sujet dans ./admin/
 import type { MockRoute } from "../router";
 import { accountRoutes } from "./admin/accounts";
+import { profileAdminRoutes } from "./admin/profiles";
 import { securityRoutes } from "./admin/security";
 import { providerRoutes } from "./admin/providers";
 import { academyPayoutRoutes } from "./admin/academy-payouts";
@@ -18,6 +19,7 @@ export { ensureAdminSeed } from "./admin/shared";
 /** Ordre conservé : le routeur prend la première route qui correspond. */
 export const adminRoutes: MockRoute[] = [
   ...accountRoutes,
+  ...profileAdminRoutes,
   ...securityRoutes,
   ...providerRoutes,
   ...academyPayoutRoutes,

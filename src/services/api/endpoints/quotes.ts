@@ -3,6 +3,7 @@
  * Client : ses devis ; admin : tous, mise à l'étude, proposition commerciale ; propriétaire : acceptation / refus.
  */
 import type { QuoteDecisionInput, QuoteDTO, QuoteProposalInput, QuoteSubmitInput } from "../contract/domains/quotes";
+import type { CancelReasonInput } from "../contract/domains/cancel-reason";
 import { request } from "../transport";
 import { f, mapped, shape } from "../mappers/core";
 import { toQuote } from "../mappers/quotes";
@@ -17,7 +18,14 @@ export const quotesApi = {
   submit(input: QuoteSubmitInput) {
     return mapped(
       request("POST", "/api/quotes/submit", { body: input }),
-      shape({ quoteId: f.str(), quote: f.obj(toQuote), duplicate: f.optBool(), referrerAccepted: f.optBool() }),
+      shape({
+        quoteId: f.str(),
+        quote: f.obj(toQuote),
+        duplicate: f.optBool(),
+        referrerAccepted: f.optBool(),
+        /** Absent si aucun code partenaire n'a été envoyé. */
+        partnerAccepted: f.optBool(),
+      }),
     );
   },
   /** GET /api/quotes — client : ses devis ; admin : tous. */
@@ -40,7 +48,11 @@ export const quotesApi = {
   decide(id: string, decision: QuoteDecisionInput["decision"], notes?: string) {
     return mapped(request("PUT", `/api/quotes/${enc(id)}/decision`, { body: { decision, notes } }), oneQuote);
   },
-  /** DELETE /api/quotes/:id — admin, ou propriétaire tant que la demande est EN_ATTENTE. */
+  /** POST /api/v1/devis/admin/devis/:id/annulation — admin : devis accepté → ANNULE (motif 5–1000 obligatoire). */
+  cancel(id: string, input: CancelReasonInput) {
+    return mapped(request("POST", `/api/v1/devis/admin/devis/${enc(id)}/annulation`, { body: input }), oneQuote);
+  },
+  /** DELETE /api/quotes/:id — archivage : admin (devis non accepté), ou propriétaire tant que la demande est EN_ATTENTE. */
   remove(id: string) {
     return mapped(request("DELETE", `/api/quotes/${enc(id)}`), shape({ deleted: f.str() }));
   },

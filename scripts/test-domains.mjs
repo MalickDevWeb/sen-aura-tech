@@ -181,7 +181,10 @@ check(
     "SAT-CERT-2026-0102",
   "numéro de certificat suivant",
 );
-check(!!ac.checkCourseDeletion(3) && ac.checkCourseDeletion(0) === null, "formation avec inscrits non supprimable");
+check(
+  ac.courseDeletionMode(3) === "archiver" && ac.courseDeletionMode(0) === "definitive",
+  "formation avec inscrits archivée, sans inscrit supprimée",
+);
 const t = ac.trainerEarnings(
   [
     { coursePriceFCFA: 50000, paymentStatus: "PAYE" },

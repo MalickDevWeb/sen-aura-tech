@@ -63,6 +63,11 @@ check(
   m.toPayout({ origin: "academy", method: "orange_money", status: "x" }).status === "EN_ATTENTE",
   "reversement : statut inconnu → EN_ATTENTE",
 );
+check(
+  m.toPayout({ id: "r", number: "RET-2026-0001", origin: "ACADEMY" }).number === "RET-2026-0001" &&
+    m.toPayout({ id: "r", origin: "ACADEMY" }).number === undefined,
+  "reversement : numéro RET-… lu (facultatif)",
+);
 
 // Faux serveur : aucune valeur perdue au mappage
 await login("771000009", "9999");

@@ -25,6 +25,7 @@ import { classroomRoutes } from "./handlers/classroom";
 import { paymentsRoutes } from "./handlers/payments";
 import { documentsV1Routes } from "./handlers/documents";
 import { abonnementsRoutes } from "./handlers/abonnements";
+import { baremesRoutes } from "./handlers/baremes";
 
 registerRoutes([...authRoutes, ...profileRoutes, ...configRoutes, ...catalogRoutes, ...mediaRoutes]);
 registerRoutes(identiteV1Routes);
@@ -41,6 +42,7 @@ registerRoutes([
   ...paymentsRoutes,
   ...documentsV1Routes,
   ...abonnementsRoutes,
+  ...baremesRoutes,
 ]);
 
 function headersToRecord(headers?: HeadersInit): Record<string, string> {

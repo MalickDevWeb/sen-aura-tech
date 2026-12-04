@@ -22,7 +22,7 @@ export const MISSION_STATUS_LABELS: Record<MissionStatus, string> = {
 
 /** Le prestataire avance d'une étape à la fois, dans cet ordre (jamais de retour, jamais de saut). */
 export const missionLifecycle = defineLifecycle<MissionStatus>({
-  DISPONIBLE: ["ACCEPTEE"],
+  DISPONIBLE: ["ACCEPTEE", "ANNULEE"],
   ACCEPTEE: ["EN_ROUTE", "ANNULEE"],
   EN_ROUTE: ["SUR_SITE"],
   SUR_SITE: ["TRAVAUX_EN_COURS"],
@@ -47,6 +47,30 @@ export function checkMissionStep(current: MissionStatus, next: MissionStatus): s
   }
   return null;
 }
+
+/** L'admin annule une mission pas encore commencée (DISPONIBLE ou ACCEPTEE) ; déjà ANNULEE : sans nouvel effet. */
+export function checkMissionCancel(current: MissionStatus): string | null {
+  return current === "DISPONIBLE" || current === "ACCEPTEE" || current === "ANNULEE"
+    ? null
+    : "Cette mission a déjà commencé ou est close : elle ne peut plus être annulée.";
+}
+
+/**
+ * L'admin interrompt une mission déjà partie (EN_ROUTE, SUR_SITE, TRAVAUX_EN_COURS) qui ne sera pas terminée :
+ * ANNULEE + interrompue, rien crédité ni encaissé. Pas encore partie → l'annuler ; TERMINEE → close.
+ */
+export function checkMissionInterrupt(current: MissionStatus): string | null {
+  return current === "EN_ROUTE" || current === "SUR_SITE" || current === "TRAVAUX_EN_COURS" || current === "ANNULEE"
+    ? null
+    : "Seule une mission en route, sur site ou en travaux peut être interrompue (une mission pas encore partie s'annule, une mission terminée est close).";
+}
+
+/** Règlement d'une mission (vu par l'admin). */
+export const MISSION_PAYMENT_LABELS: Record<"SANS_OBJET" | "A_ENCAISSER" | "PAYE", string> = {
+  SANS_OBJET: "Rien à encaisser",
+  A_ENCAISSER: "À encaisser",
+  PAYE: "Payé",
+};
 
 /** Le téléphone du client n'est montré qu'au prestataire qui a accepté la mission (et à l'admin). */
 export function clientPhoneVisible(opts: { admin: boolean; assignedToViewer: boolean; accepted: boolean }): boolean {
@@ -76,6 +100,16 @@ export const bookingLifecycle = defineLifecycle<BookingStatus>({
   TERMINEE: [],
   ANNULEE: [],
 });
+
+/** Le client annule sa réservation tant qu'elle n'a pas démarré (EN_ATTENTE ou CONFIRMEE). */
+export const clientCanCancelBooking = (status: BookingStatus | string) =>
+  status === "EN_ATTENTE" || status === "CONFIRMEE";
+
+export function checkClientBookingCancel(status: BookingStatus | string): string | null {
+  return clientCanCancelBooking(status)
+    ? null
+    : "Cette réservation a déjà démarré ou est close : elle ne peut plus être annulée. Contactez le prestataire ou SEN AURA TECH.";
+}
 
 export function checkBookingChange(current: BookingStatus, next: BookingStatus): string | null {
   if (bookingLifecycle.can(current, next)) return null;

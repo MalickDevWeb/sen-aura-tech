@@ -1,4 +1,4 @@
-/** Paiements (admin) : liste filtrée des encaissements et décisions (confirmer, échec, remboursement). */
+/** Paiements (admin) : liste filtrée des encaissements et décisions (confirmer, échec, annulation, remboursement). */
 import { useCallback, useEffect, useState } from "react";
 import { paymentsApi, type AdminPaymentsFilter } from "@/services/api/endpoints/payments";
 import { fieldErrorsOf } from "@/services/api/endpoints/admin";
@@ -7,7 +7,7 @@ import type { useNotice } from "@/shared/ui";
 import type { AdminSubmitResult } from "../../AdminFormDialog";
 
 type Notify = ReturnType<typeof useNotice>["notify"];
-export type PaymentDialog = { kind: "confirm" | "fail" | "refund"; payment: PaymentDTO } | null;
+export type PaymentDialog = { kind: "confirm" | "fail" | "cancel" | "refund"; payment: PaymentDTO } | null;
 
 export function usePaymentsAdmin(notify: Notify) {
   const [filter, setFilter] = useState<AdminPaymentsFilter>({ status: "EN_ATTENTE" });
@@ -61,5 +61,21 @@ export function usePaymentsAdmin(notify: Notify) {
     );
   };
 
-  return { filter, setFilter, rows, loading, error, reload, dialog, setDialog, submit };
+  /** « Annuler le paiement » (motif obligatoire) : renvoie le message d'erreur affiché dans la fenêtre, sinon rien. */
+  const cancel = async (reason: string): Promise<string | void> => {
+    if (dialog?.kind !== "cancel") return;
+    const { payment } = dialog;
+    const res = await paymentsApi.cancel(payment.id, { reason });
+    if (!res.ok || !res.data) {
+      if (res.status === 409) void reload();
+      return res.error || "L'annulation n'a pas pu être enregistrée.";
+    }
+    replace(res.data.payment);
+    notify(
+      "success",
+      `Paiement ${payment.reference} (${payment.payerName}) annulé. L'objet d'origine n'est pas modifié.`,
+    );
+  };
+
+  return { filter, setFilter, rows, loading, error, reload, dialog, setDialog, submit, cancel };
 }

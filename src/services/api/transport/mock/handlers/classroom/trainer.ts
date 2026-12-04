@@ -14,6 +14,7 @@ import {
 import { audit, commit, newId } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { TRAINER, lessonIds, store, trainerCourse } from "./shared";
+import { COURSE_ARCHIVED, isArchived } from "../academy/course-state";
 
 export const trainerRoutes: MockRoute[] = [
   /* ===== Formateur ===== */
@@ -43,6 +44,7 @@ export const trainerRoutes: MockRoute[] = [
     handler: (ctx) => {
       const own = trainerCourse(ctx, ctx.params.id);
       if ("error" in own) return own.error;
+      if (isArchived(own.course)) return fail(409, COURSE_ARCHIVED);
       const v = validate(modulesSaveSchema, ctx.body);
       if (!v.ok) return fail(400, Object.values(v.errors)[0] || "Structure invalide.", { fieldErrors: v.errors });
       const modules: CourseModuleDTO[] = v.data.modules.map((m) => ({
@@ -83,6 +85,7 @@ export const trainerRoutes: MockRoute[] = [
     handler: (ctx) => {
       const own = trainerCourse(ctx, ctx.params.id);
       if ("error" in own) return own.error;
+      if (isArchived(own.course)) return fail(409, COURSE_ARCHIVED);
       const v = validate(sessionCreateSchema, ctx.body);
       if (!v.ok) return fail(400, Object.values(v.errors)[0] || "Séance invalide.", { fieldErrors: v.errors });
       const session: LiveSessionDTO = {

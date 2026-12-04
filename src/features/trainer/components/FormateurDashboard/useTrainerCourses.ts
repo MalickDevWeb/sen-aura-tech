@@ -65,7 +65,12 @@ export function useTrainerCourses(
     setDeleting(false);
     if (r.ok) {
       commitCourses(rawCourses.filter((x) => x.id !== toDelete.id));
-      setInfo(`« ${toDelete.title} » a été supprimée.`);
+      // Avec des inscrits, la formation est archivée (ses apprenants gardent leur salle de classe).
+      setInfo(
+        r.data?.archived
+          ? `« ${toDelete.title} » : formation archivée (elle a des inscrits).`
+          : `« ${toDelete.title} » a été supprimée.`,
+      );
     } else setError(`Suppression impossible : ${r.error}`);
     setToDelete(null);
   };
@@ -80,7 +85,11 @@ export function useTrainerCourses(
           ? `« ${c.title} » est publiée sur l'Academy.`
           : `« ${c.title} » est repassée en brouillon (masquée du catalogue).`,
       );
-    } else setError(`Statut non modifié : ${r.error}`);
+    } else {
+      setError(r.status === 403 && status === "PUBLIE" ? r.error : `Statut non modifié : ${r.error}`);
+      // 409 : formation archivée entre-temps (lecture seule, hors liste) → la liste est relue.
+      if (r.status === 409) void loadCourses();
+    }
   };
 
   const learners = useMemo(() => new Set(enrollments.map((e) => e.userId || e.studentName)).size, [enrollments]);

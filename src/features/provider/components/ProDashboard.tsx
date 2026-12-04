@@ -91,7 +91,20 @@ export const ProDashboard: React.FC<ProDashboardProps> = ({
       )}
 
       {pro.loadError && <Notice tone="error">{pro.loadError}</Notice>}
-      {pro.feedback && proTab !== "overview" && <Notice tone={pro.feedback.tone}>{pro.feedback.text}</Notice>}
+      {pro.feedback && proTab !== "overview" && (
+        <Notice
+          tone={pro.feedback.tone}
+          action={
+            pro.feedback.subscription ? (
+              <Button size="sm" variant="secondary" onClick={() => setProTab("subscription")}>
+                Mon abonnement
+              </Button>
+            ) : undefined
+          }
+        >
+          {pro.feedback.text}
+        </Notice>
+      )}
 
       {proTab === "overview" && (
         <ProOverviewTab

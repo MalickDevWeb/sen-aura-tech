@@ -1,6 +1,15 @@
 /** Contrat API, domaine c : inscrits, certificats, profil et honoraires du formateur, catalogue admin. */
 import type { EndpointSpec } from "../../endpoints";
-import { C, COURSE_WRITE_RULES, E400_COURSE, E401, E403_OWNER, E403_ROLE, E404_COURSE } from "./endpoint-common";
+import {
+  C,
+  COURSE_WRITE_RULES,
+  E400_COURSE,
+  E401,
+  E403_OWNER,
+  E403_ROLE,
+  E404_COURSE,
+  E409_ARCHIVED,
+} from "./endpoint-common";
 
 export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
   /* ---------------- Formateur : inscrits & certificats ---------------- */
@@ -107,7 +116,10 @@ export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
       { status: 400, when: "Montant < 5 000, supérieur au solde disponible, moyen ou téléphone invalide" },
       E401,
       E403_ROLE,
+      { status: 409, when: "Deux demandes simultanées sur le même solde (« Une autre opération est en cours… »)" },
     ],
+    notes:
+      "Façade : RETRAIT_DEMANDE au journal des honoraires, puis ReversementDemande → paiements crée le Reversement (seule vérité des retraits).",
     status: "done",
     owner: C,
   },
@@ -133,7 +145,7 @@ export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
     auth: ["ADMIN"],
     request: 'CourseWriteDTO partiel (ex. { status: "PUBLIE" } pour publier)',
     response: "{ course: TrainerCourseDTO }",
-    errors: [E400_COURSE, E401, E403_ROLE, E404_COURSE],
+    errors: [E400_COURSE, E401, E403_ROLE, E404_COURSE, E409_ARCHIVED],
     status: "done",
     owner: C,
   },
@@ -142,8 +154,8 @@ export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/courses/:id",
     auth: ["ADMIN"],
-    response: "{ id }",
-    errors: [E401, E403_ROLE, E404_COURSE, { status: 409, when: "Des apprenants sont inscrits (passer en brouillon)" }],
+    response: "{ id, archived? } — archived: true si la formation avait des inscrits (archivée, plus de 409)",
+    errors: [E401, E403_ROLE, E404_COURSE],
     status: "done",
     owner: C,
   },

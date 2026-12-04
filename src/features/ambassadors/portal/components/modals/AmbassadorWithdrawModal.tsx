@@ -12,6 +12,8 @@ interface AmbassadorWithdrawModalProps {
   availableFCFA: number;
   onClose: () => void;
   onSuccess: (msg: string) => void;
+  /** Relit le solde (refus 409 : il a changé pendant la demande). */
+  onBalanceChanged?: () => void;
 }
 
 /**
@@ -23,6 +25,7 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
   availableFCFA,
   onClose,
   onSuccess,
+  onBalanceChanged,
 }) => {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -38,10 +41,13 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
 
   useEffect(() => {
     if (!open) return;
-    setAmount(String(availableFCFA || ""));
     setError(null);
     setServerErrors(null);
-  }, [open, availableFCFA, setServerErrors]);
+  }, [open, setServerErrors]);
+  // Solde relu (ouverture, ou 409 « votre solde vient de changer ») : le montant proposé suit le nouveau solde.
+  useEffect(() => {
+    if (open) setAmount(String(availableFCFA || ""));
+  }, [open, availableFCFA]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +67,8 @@ export const AmbassadorWithdrawModal: React.FC<AmbassadorWithdrawModalProps> = (
         setLoading(false);
         if (res.ok) return onSuccess(res.data?.message || "Demande de retrait enregistrée.");
         if (res.data?.fieldErrors) setServerErrors(res.data.fieldErrors);
+        // 409 : portefeuille modifié en même temps → le solde est relu avant un nouvel essai.
+        if (res.status === 409) onBalanceChanged?.();
         setError(
           res.status === 0
             ? "Connexion au serveur impossible. Réessayez dans un instant."

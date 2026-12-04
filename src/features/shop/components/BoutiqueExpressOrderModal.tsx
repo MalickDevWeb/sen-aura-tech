@@ -161,7 +161,10 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
               label="Paiement"
               name="paymentMethod"
               value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as keyof typeof PAYMENT_LABELS)}
+              onChange={(e) => {
+                setPaymentMethod(e.target.value as keyof typeof PAYMENT_LABELS);
+                clearError("paymentMethod");
+              }}
               options={paymentOptions}
               error={errors.paymentMethod}
             />

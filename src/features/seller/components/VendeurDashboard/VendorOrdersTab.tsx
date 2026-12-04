@@ -6,6 +6,7 @@ import { Badge, Chips, DataTable, EmptyState, inputClass, type DataTableColumn }
 import { TabHeader } from "@/shared/components/workspace";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { formatDate } from "@/shared/utils/format";
+import { displayParty } from "@/shared/domain";
 import { ORDER_STATUS_LABELS, vendorNextStatuses, type OrderStatus } from "@/domains/commerce";
 import {
   ORDER_STATUSES,
@@ -60,7 +61,7 @@ export const VendorOrdersTab: React.FC<VendorOrdersTabProps> = ({ v, currency, o
     {
       key: "client",
       header: "Client",
-      render: (o) => <span className="block truncate">{o.userName || o.client || "—"}</span>,
+      render: (o) => <span className="block truncate">{displayParty({ name: o.userName || o.client }).name}</span>,
     },
     {
       key: "total",

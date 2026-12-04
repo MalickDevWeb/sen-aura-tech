@@ -16,7 +16,13 @@ export interface QuoteDTO extends QuoteRequestDTO {
   updatedAt?: string;
 }
 
-export type SupportTicketDTO = TicketDTO & { category?: string; userPhone?: string; updatedAt?: string };
+export type SupportTicketDTO = TicketDTO & {
+  category?: string;
+  userPhone?: string;
+  updatedAt?: string;
+  /** Demandeur supprimé (compte anonymisé) : ticket clos, plus aucune réponse ni changement de statut. */
+  anonymizedAt?: string;
+};
 
 export interface PartnerDTO {
   id: string;
@@ -32,6 +38,8 @@ export interface PartnerDTO {
   motivation?: string;
   /** Date de validation (début du partenariat officiel) */
   validatedAt?: string;
+  /** Compte supprimé : contact effacé, fiche gardée (projets et argent), plus aucun changement de statut. */
+  anonymizedAt?: string;
   createdAt: string;
 }
 
@@ -55,7 +63,7 @@ export interface PartnerProjectDTO {
   clientName: string;
   amountFCFA: number;
   commissionFCFA: number;
-  status: "EN_COURS" | "LIVRE" | "PAYE";
+  status: "EN_COURS" | "LIVRE" | "PAYE" | "ANNULE";
   createdAt: string;
 }
 

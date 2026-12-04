@@ -65,7 +65,12 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
         const res = await adminCoursesApi.remove(String(c.id));
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
         commit(courses.filter((item) => item.id !== c.id));
-        notify("success", `« ${c.title} » supprimée.`);
+        notify(
+          "success",
+          res.data?.archived
+            ? `« ${c.title} » : formation archivée (elle a des inscrits).`
+            : `« ${c.title} » supprimée.`,
+        );
       },
     });
 

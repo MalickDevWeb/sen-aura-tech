@@ -1,10 +1,9 @@
 /**
  * Programme Ambassadeurs — fonctions typées (contrat : contract/domains/ambassadors.ts).
  * Les features n'appellent que ces fonctions (jamais `fetch` / `authFetch`). Réponses passées par ../mappers/ambassadors.ts.
- * Inclut le parrainage (sessionStorage « sat_referrer ») lisible par le domaine « devis ».
+ * Inclut le parrainage (stockage « sat_referrer », 30 jours, via @/shared/storage) joint aux inscriptions, commandes et devis.
  */
 import {
-  AMBASSADOR_REFERRER_STORAGE_KEY,
   buildAmbassadorLink,
   type AmbassadorCommissionSummaryDTO,
   type AmbassadorLeaderboardRowDTO,
@@ -16,6 +15,7 @@ import {
 import type {
   AdminProspectCreateInput,
   AmbassadorApplyInput,
+  AmbassadorComplementInput,
   ApplicationDecisionInput,
   PayoutProcessInput,
   PayoutRequestInput,
@@ -73,6 +73,13 @@ export const ambassadorsApi = {
   /* Candidature (public) */
   apply(body: AmbassadorApplyInput) {
     return withMessage(request("POST", "/api/ambassadors/apply", { body }), {
+      application: f.obj(toAmbassadorApplication),
+    });
+  },
+
+  /** Le candidat répond au complément demandé (COMPLEMENT_DEMANDE → EN_ATTENTE). */
+  sendComplement(body: AmbassadorComplementInput) {
+    return withMessage(request("POST", "/api/v1/ambassadeurs/moi/candidature/complement", { body }), {
       application: f.obj(toAmbassadorApplication),
     });
   },
@@ -187,34 +194,10 @@ export function ambassadorLink(matricule: string): string {
   return buildAmbassadorLink(origin, matricule);
 }
 
-/** Mémorise le parrain (matricule VÉRIFIÉ et actif) pour les demandes de devis de la session. */
-export function rememberAmbassadorReferrer(code: string): void {
-  try {
-    const value: AmbassadorReferrer = { code, at: new Date().toISOString() };
-    window.sessionStorage.setItem(AMBASSADOR_REFERRER_STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    // stockage indisponible (navigation privée) : pas d'attribution
-  }
-}
-
-/** Parrain mémorisé (ou null). À joindre par le domaine « devis » : `referrerCode: readAmbassadorReferrer()?.code`. */
-export function readAmbassadorReferrer(): AmbassadorReferrer | null {
-  try {
-    const raw = window.sessionStorage.getItem(AMBASSADOR_REFERRER_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<AmbassadorReferrer>;
-    return typeof parsed?.code === "string" && /^[A-Z0-9-]{4,24}$/.test(parsed.code)
-      ? { code: parsed.code, at: String(parsed.at || "") }
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearAmbassadorReferrer(): void {
-  try {
-    window.sessionStorage.removeItem(AMBASSADOR_REFERRER_STORAGE_KEY);
-  } catch {
-    // ignoré
-  }
-}
+// Parrainage mémorisé (lien ?amb=) : ./referral.ts
+export {
+  captureReferrerFromUrl,
+  clearAmbassadorReferrer,
+  readAmbassadorReferrer,
+  rememberAmbassadorReferrer,
+} from "./referral";

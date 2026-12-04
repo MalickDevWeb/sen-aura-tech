@@ -40,6 +40,7 @@ import { DOCUMENTS_ENDPOINTS } from "./domains/documents";
 import { PRESTATIONS_V1_ENDPOINTS } from "./domains/prestations-v1";
 import { PARTENAIRES_V1_ENDPOINTS } from "./domains/partenaires-v1";
 import { ABONNEMENTS_ENDPOINTS } from "./domains/abonnements";
+import { BAREMES_ENDPOINTS } from "./domains/baremes";
 
 export type EndpointAuth = "public" | "user" | UserRole[];
 
@@ -98,6 +99,7 @@ const DOMAINS: EndpointSpec[] = [
   ...PRESTATIONS_V1_ENDPOINTS,
   ...PARTENAIRES_V1_ENDPOINTS,
   ...ABONNEMENTS_ENDPOINTS,
+  ...BAREMES_ENDPOINTS,
 ];
 const specified = new Set(DOMAINS.map((e) => `${e.method} ${e.path}`));
 

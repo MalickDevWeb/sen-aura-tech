@@ -54,10 +54,38 @@ export const AMBASSADORS_NETWORK_ENDPOINTS: EndpointSpec[] = [
         status: 409,
         when: "Matricule déjà attribué à un autre ambassadeur, ou transition interdite (ex. refuser un ambassadeur validé : utiliser SUSPENDU)",
       },
+      {
+        status: 409,
+        when: "AmbassadeurArchive — VALIDE sur un ambassadeur archivé (compte supprimé) : « Cet ambassadeur a supprimé son compte : il ne peut plus être réactivé. »",
+      },
     ],
     notes:
       "VALIDE : attribue le matricule (fourni, sinon le suivant SAT-AMB-NNNN), le palier et le taux ; rattache le compte par téléphone puis email ; une réactivation (SUSPENDU → VALIDE) conserve le matricule. " +
       "SUSPENDU (depuis VALIDE) : la carte et le QR code s'affichent « inactif » à la vérification et l'espace est fermé. Journalisé (auditLog).",
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "nouveau.ambassadeurs.completerCandidature",
+    method: "POST",
+    path: "/api/v1/ambassadeurs/moi/candidature/complement",
+    auth: "user",
+    request:
+      "ambassadorComplementSchema : { complementMessage (5–2000), experience? (10–3000), motivation? (20–3000), skills?: ≤15 × 1–40 car., cvUrl? / linkedinUrl? / portfolioUrl? / githubUrl? / avatarUrl? (https://, ≤500) } — les champs facultatifs remplacent ceux du dépôt",
+    response:
+      "{ application: AmbassadorApplicationDTO (status EN_ATTENTE), message: « Complément envoyé : votre candidature est de nouveau en cours d'étude. » }",
+    errors: [
+      { status: 400, when: "Champ invalide : corps { error, fieldErrors: { champ: message } }" },
+      E401,
+      { status: 403, when: "Jeton « Voir comme » (écriture)" },
+      { status: 404, when: "Aucune candidature d'ambassadeur n'est associée à votre compte." },
+      {
+        status: 409,
+        when: "Aucun complément n'est demandé sur votre candidature. (candidature qui n'est pas COMPLEMENT_DEMANDE)",
+      },
+    ],
+    notes:
+      "CompleterCandidature : COMPLEMENT_DEMANDE → EN_ATTENTE, la candidature retourne dans la file de l'admin. Candidature du compte (userId, sinon même téléphone). Journalisé (ambassador.application.complement).",
     status: "done",
     owner: OWNER,
   },
@@ -100,7 +128,7 @@ export const AMBASSADORS_NETWORK_ENDPOINTS: EndpointSpec[] = [
     errors: [{ status: 404, when: "Aucun ambassadeur pour ce matricule (« Ambassadeur introuvable »)" }],
     notes:
       "Anti-fraude : ouvert par le QR code / lien `/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté). Matricule insensible à la casse. " +
-      "Un ambassadeur suspendu renvoie 200 avec active=false (carte « inactif »). Le frontend ne mémorise le parrain (sessionStorage « sat_referrer ») que si active=true.",
+      "Un ambassadeur suspendu renvoie 200 avec active=false (carte « inactif »). Le frontend appelle aussi cette route quand un visiteur arrive sur n'importe quelle page avec `?amb=` : il ne mémorise le parrain (stockage « sat_referrer », 30 jours) que si active=true.",
     status: "done",
     owner: OWNER,
   },

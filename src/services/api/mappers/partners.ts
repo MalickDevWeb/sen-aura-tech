@@ -16,7 +16,7 @@ import { f, mapper } from "./core";
 /* ---------------- Valeurs fermées (un statut inconnu devient l'état neutre) ---------------- */
 
 /** Projet illisible → EN_COURS : sa commission reste prévisionnelle (jamais un faux « payé »). */
-export const PARTNER_PROJECT_STATUSES: readonly PartnerProjectDTO["status"][] = ["EN_COURS", "LIVRE", "PAYE"];
+export const PARTNER_PROJECT_STATUSES: readonly PartnerProjectDTO["status"][] = ["EN_COURS", "LIVRE", "PAYE", "ANNULE"];
 /** Retrait illisible → EN_ATTENTE (jamais un faux « versé »). */
 export const PARTNER_PAYOUT_STATUSES: readonly PartnerPayoutDTO["status"][] = ["EN_ATTENTE", "PAYE", "REJETE"];
 
@@ -36,6 +36,7 @@ export const toPartner = mapper<PartnerDTO>({
   status: f.oneOf(PARTNER_STATUSES, "EN_ATTENTE"),
   motivation: f.optStr(),
   validatedAt: f.optDate(),
+  anonymizedAt: f.optDate(),
   createdAt: f.date(),
 });
 

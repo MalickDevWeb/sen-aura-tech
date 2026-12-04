@@ -1,4 +1,4 @@
-/** Academy : encaissements des inscriptions et retraits des formateurs. */
+/** Academy : encaissements des inscriptions et retraits des formateurs (retraits : façades de paiements). */
 import {
   academyListQuerySchema,
   enrollmentDecisionSchema,
@@ -6,16 +6,28 @@ import {
 } from "../../../../contract/domains/admin";
 import { audit, commit } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
-import {
-  ADMIN,
-  type AcademyEnrollment,
-  parse,
-  pathId,
-  toAdminEnrollment,
-  toAdminPayout,
-  trainerPayouts,
-  withSeed,
-} from "./shared";
+import type { AdminTrainerPayoutDTO } from "../../../../contract/domains/admin";
+import { ADMIN, type AcademyEnrollment, parse, pathId, toAdminEnrollment, withSeed } from "./shared";
+import type { StoredReversement } from "../payments/state";
+import { decideReversement, findByRequest, originRequestExists, syncReversements } from "../payments/reversements";
+
+/** 409 DemandeNonTransmise (message d'academy) : la demande n'est pas encore dans la file des paiements. */
+const DEMANDE_NON_TRANSMISE =
+  "Cette demande n'est pas encore arrivée dans la file des paiements : réessayez dans un instant.";
+
+/** Reversement (paiements) mis en forme AdminTrainerPayoutDTO (forme JSON inchangée ; id = demande d'origine). */
+const toAdminTrainerPayout = (r: StoredReversement): AdminTrainerPayoutDTO => ({
+  id: r.requestId,
+  trainerId: r.beneficiaryId ?? "",
+  trainerName: r.beneficiaryName ?? null,
+  amountFCFA: r.amountFCFA,
+  method: r.method === "ORANGE_MONEY" || r.method === "VIREMENT" ? r.method : "WAVE",
+  phone: r.phone ?? r.bankAccount ?? "",
+  status: r.status,
+  requestedAt: r.requestedAt,
+  ...(r.processedAt ? { processedAt: r.processedAt } : {}),
+  ...(r.notes ? { note: r.notes } : {}),
+});
 
 export const academyPayoutRoutes: MockRoute[] = [
   /* ---------------- Academy : encaissements et retraits formateurs ---------------- */
@@ -78,11 +90,11 @@ export const academyPayoutRoutes: MockRoute[] = [
       const parsed = parse(academyListQuerySchema, { status: ctx.query.get("status") ?? undefined });
       if ("error" in parsed) return parsed.error;
       const status = parsed.data.status ?? "EN_ATTENTE";
-      const payouts = trainerPayouts(ctx.db)
-        .filter((p) => status === "ALL" || p.status === status)
-        .slice()
+      // Façade de lecture : reversements d'origine ACADEMY lus dans paiements (seule vérité des retraits).
+      const payouts = syncReversements(ctx.db)
+        .reversements.filter((r) => r.origin === "ACADEMY" && (status === "ALL" || r.status === status))
         .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
-        .map((p) => toAdminPayout(ctx.db, p));
+        .map(toAdminTrainerPayout);
       return ok({ payouts });
     }),
   },
@@ -91,23 +103,30 @@ export const academyPayoutRoutes: MockRoute[] = [
     path: "/api/admin/academy/payouts/:id/process",
     auth: ADMIN,
     handler: withSeed((ctx) => {
+      // Façade de TraiterReversement (paiements) : academy ne décide rien, une seule décision par demande.
       const id = pathId(ctx, "id");
-      const payout = id ? trainerPayouts(ctx.db).find((p) => p.id === id) : undefined;
-      if (!payout) return fail(404, "Demande de retrait introuvable.");
+      if (!id || !originRequestExists(ctx.db, "ACADEMY", id)) return fail(404, "Demande de retrait introuvable.");
       const parsed = parse(trainerPayoutProcessSchema, ctx.body);
       if ("error" in parsed) return parsed.error;
-      if (payout.status !== "EN_ATTENTE") return fail(409, "Cette demande a déjà été traitée.");
-      payout.status = parsed.data.decision;
-      payout.processedAt = new Date().toISOString();
-      if (parsed.data.note) payout.note = parsed.data.note;
+      const rev = findByRequest(syncReversements(ctx.db), "ACADEMY", id);
+      if (!rev) return fail(409, DEMANDE_NON_TRANSMISE);
+      const { decision, transactionRef, note } = parsed.data;
+      const refused = decideReversement(
+        ctx.db,
+        rev,
+        { decision, transactionRef, notes: note },
+        ctx.user!.id,
+        "Cette demande a déjà été traitée.",
+      );
+      if (refused) return refused;
       audit(
         ctx.user!.id,
-        parsed.data.decision === "PAYE" ? "TRAINER_PAYOUT_PAID" : "TRAINER_PAYOUT_REJECTED",
-        payout.trainerId,
-        [`${payout.amountFCFA} FCFA`, parsed.data.note].filter(Boolean).join(" — "),
+        decision === "PAYE" ? "TRAINER_PAYOUT_PAID" : "TRAINER_PAYOUT_REJECTED",
+        rev.beneficiaryId,
+        [`${rev.amountFCFA} FCFA`, transactionRef, note].filter(Boolean).join(" — "),
       );
       commit();
-      return ok({ payout: toAdminPayout(ctx.db, payout) });
+      return ok({ payout: toAdminTrainerPayout(rev) });
     }),
   },
 ];

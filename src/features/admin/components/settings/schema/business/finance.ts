@@ -1,7 +1,7 @@
-/** Sections « Finance » et « Paiements » (passerelles de paiement). */
-import { Coins, CreditCard } from "lucide-react";
-import type { GroupDef, SectionDef } from "../../types";
-import { NOT_WIRED } from "./notes";
+/** Section « Finance » (les moyens de paiement se règlent dans le menu Paiements). */
+import { Coins } from "lucide-react";
+import type { SectionDef } from "../../types";
+import { MOVED_TO_PAYMENTS, MOVED_TO_SCALES, NOT_WIRED } from "./notes";
 
 export const financeSection: SectionDef = {
   id: "finance",
@@ -34,10 +34,9 @@ export const financeSection: SectionDef = {
       ],
     },
     {
-      title: "Taxes et commandes",
+      title: "Commandes",
       note: NOT_WIRED,
       fields: [
-        { kind: "number", path: "finance.vatTaxPercent", label: "TVA", suffix: "%", min: 0, max: 100 },
         {
           kind: "number",
           path: "finance.minOrderAmountFCFA",
@@ -48,6 +47,11 @@ export const financeSection: SectionDef = {
       ],
     },
     {
+      title: "TVA des factures",
+      description: "TVA et taux de change figés dans chaque facture émise.",
+      note: MOVED_TO_SCALES,
+    },
+    {
       title: "Immatriculations",
       description: "Affichées dans le pied de page du site.",
       fields: [
@@ -55,34 +59,6 @@ export const financeSection: SectionDef = {
         { kind: "text", path: "finance.companyRccm", label: "RCCM" },
       ],
     },
-  ],
-};
-
-const gateway = (
-  key: "wave" | "orangeMoney" | "bankTransfer",
-  title: string,
-  account: string,
-  merchant?: string,
-): GroupDef => ({
-  title,
-  note: { badge: NOT_WIRED.badge },
-  toggle: { kind: "toggle", path: `paymentGateways.${key}.enabled`, label: "Activé" },
-  fields: [
-    { kind: "text", path: `paymentGateways.${key}.accountNumber`, label: account, wide: !merchant },
-    ...(merchant ? [{ kind: "text" as const, path: `paymentGateways.${key}.merchantName`, label: merchant }] : []),
-  ],
-});
-
-export const paymentsSection: SectionDef = {
-  id: "payments",
-  label: "Moyens de paiement",
-  icon: CreditCard,
-  description:
-    "Coordonnées des moyens de paiement. Les règlements mobiles sont aujourd'hui validés par le canal WhatsApp officiel.",
-  roots: ["paymentGateways"],
-  groups: [
-    gateway("wave", "Wave", "Numéro Wave", "Nom du marchand"),
-    gateway("orangeMoney", "Orange Money", "Numéro marchand", "Nom du compte"),
-    gateway("bankTransfer", "Virement bancaire", "IBAN / RIB"),
+    { title: "Moyens de paiement", note: MOVED_TO_PAYMENTS },
   ],
 };

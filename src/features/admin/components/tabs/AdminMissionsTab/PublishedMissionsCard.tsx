@@ -1,62 +1,40 @@
 /**
  * Missions des prestataires (admin) : liste des missions et formulaire « Publier une mission »
  * (POST /api/v1/prestations/admin/missions). Une mission ouverte apparaît dans « Demandes disponibles » de tous les
- * prestataires de la spécialité ; une mission adressée, chez le seul destinataire.
+ * prestataires de la spécialité ; une mission adressée, chez le seul destinataire. Arrêt avec motif : « Annuler la
+ * mission » (pas encore partie) ou « Interrompre la mission » (déjà partie, ne sera pas terminée).
  */
 import React, { useState } from "react";
-import { Briefcase, PlusCircle, RefreshCw } from "lucide-react";
-import { MISSION_STATUS_LABELS } from "@/domains/prestations";
-import { missionPublishSchema, type MissionPublishData } from "@/services/api/contract/domains/prestations-v1";
-import type { ProMissionDTO } from "@/services/api/contract/domains/workspace";
+import { Ban, Briefcase, OctagonX, PlusCircle, RefreshCw } from "lucide-react";
 import {
-  Button,
-  Card,
-  CardHeader,
-  DataTable,
-  Notice,
-  PriceDisplay,
-  Select,
-  useNotice,
-  type DataTableColumn,
-} from "@/shared/ui";
-import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
-import { formatDate } from "@/shared/utils/format";
+  missionPublishSchema,
+  type MissionDTO,
+  type MissionPublishData,
+} from "@/services/api/contract/domains/prestations-v1";
+import { cancelReasonSchema } from "@/services/api/contract/domains/cancel-reason";
+import { Button, Card, CardHeader, DataTable, Notice, ReasonDialog, Select, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../../AdminFormDialog";
+import { canCancelMission, canInterruptMission, missionColumns as columns } from "./missionColumns";
 import { missionFields, missionInitial, quoteOptionLabel } from "./missionForm";
-import { usePublishedMissions } from "./usePublishedMissions";
+import { usePublishedMissions, type MissionStopKind } from "./usePublishedMissions";
 
-const columns: DataTableColumn<ProMissionDTO>[] = [
-  {
-    key: "mission",
-    header: "Mission",
-    primary: true,
-    render: (m) => (
-      <span className="block">
-        <span className="block font-semibold text-navy-900">{m.title}</span>
-        <span className="block text-[12.5px] text-ink-600">
-          {m.id} · {m.clientName}
-        </span>
-      </span>
-    ),
+const STOP = {
+  cancel: {
+    title: "Annuler la mission ?",
+    effect: "le prestataire et le client sont prévenus ; rien n'est crédité au prestataire.",
+    done: "annulée",
   },
-  { key: "pole", header: "Spécialité", render: (m) => m.pole },
-  {
-    key: "pro",
-    header: "Prestataire",
-    render: (m) => m.assignedPro || (m.isDirect ? "Adressée (en attente)" : "Ouverte"),
+  interrupt: {
+    title: "Interrompre la mission ?",
+    effect:
+      "la mission déjà partie ne sera pas terminée. Rien n'est crédité au prestataire ni encaissé auprès du client (un dédommagement passe par une correction de son portefeuille).",
+    done: "interrompue",
   },
-  { key: "date", header: "Date", className: "whitespace-nowrap", render: (m) => formatDate(m.scheduledDate) || "—" },
-  { key: "reward", header: "Rémunération", render: (m) => <PriceDisplay amountFcfa={m.rewardFCFA} /> },
-  {
-    key: "status",
-    header: "Statut",
-    aside: true,
-    render: (m) => <BusinessStatus status={m.status} labels={MISSION_STATUS_LABELS} />,
-  },
-];
+} as const;
 
 export const PublishedMissionsCard: React.FC = () => {
-  const { missions, quotes, providers, loading, error, reload, publish } = usePublishedMissions();
+  const { missions, quotes, providers, loading, error, reload, publish, stop } = usePublishedMissions();
+  const [stopping, setStopping] = useState<{ mission: MissionDTO; kind: MissionStopKind } | null>(null);
   const { notify, noticeEl } = useNotice();
   const [open, setOpen] = useState(false);
   const [devisId, setDevisId] = useState("");
@@ -108,6 +86,22 @@ export const PublishedMissionsCard: React.FC = () => {
         columns={columns}
         searchText={(m) => `${m.id} ${m.title} ${m.clientName} ${m.pole} ${m.assignedPro || ""} ${m.region}`}
         searchPlaceholder="Mission, client, spécialité…"
+        actions={[
+          {
+            label: "Annuler la mission",
+            icon: <Ban className="h-4 w-4" />,
+            tone: "danger",
+            hidden: (m) => !canCancelMission(m),
+            onClick: (m) => setStopping({ mission: m, kind: "cancel" }),
+          },
+          {
+            label: "Interrompre la mission",
+            icon: <OctagonX className="h-4 w-4" />,
+            tone: "danger",
+            hidden: (m) => !canInterruptMission(m),
+            onClick: (m) => setStopping({ mission: m, kind: "interrupt" }),
+          },
+        ]}
         filters={[
           { id: "ALL", label: "Toutes" },
           { id: "OPEN", label: "Disponibles", match: (m) => m.status === "DISPONIBLE" },
@@ -117,6 +111,7 @@ export const PublishedMissionsCard: React.FC = () => {
             match: (m) => !["DISPONIBLE", "TERMINEE", "ANNULEE"].includes(m.status),
           },
           { id: "DONE", label: "Terminées", match: (m) => m.status === "TERMINEE" },
+          { id: "CANCELLED", label: "Annulées", match: (m) => m.status === "ANNULEE" },
         ]}
         empty={{
           icon: <Briefcase className="h-5 w-5" />,
@@ -130,14 +125,34 @@ export const PublishedMissionsCard: React.FC = () => {
         title="Publier une mission"
         description={
           quote
-            ? `À partir du devis ${quote.id} : vérifiez les informations reprises puis complétez spécialité, rémunération et date.`
+            ? `À partir du devis ${quote.id} : vérifiez les informations reprises puis complétez spécialité, rémunération et date. Le devis est déjà payé par le client : aucun prix client n'est demandé.`
             : "Sans destinataire, la mission est proposée à tous les prestataires de la spécialité."
         }
-        fields={missionFields(providers)}
+        fields={missionFields(providers, !!quote)}
         initial={missionInitial(quote)}
         schema={missionPublishSchema}
         submitLabel="Publier la mission"
         onSubmit={submit}
+      />
+      <ReasonDialog
+        open={!!stopping}
+        onClose={() => setStopping(null)}
+        title={STOP[stopping?.kind ?? "cancel"].title}
+        message={
+          stopping
+            ? `« ${stopping.mission.title} » (${stopping.mission.id}) : ${STOP[stopping.kind].effect}`
+            : undefined
+        }
+        schema={cancelReasonSchema}
+        label={stopping?.kind === "interrupt" ? "Motif de l'interruption" : "Motif de l'annulation"}
+        hint="5 caractères minimum."
+        confirmLabel={stopping?.kind === "interrupt" ? "Interrompre la mission" : "Annuler la mission"}
+        onConfirm={async (reason) => {
+          if (!stopping) return;
+          const failed = await stop(stopping.mission.id, reason, stopping.kind);
+          if (!failed) notify("success", `Mission ${stopping.mission.id} ${STOP[stopping.kind].done}.`);
+          return failed;
+        }}
       />
     </Card>
   );

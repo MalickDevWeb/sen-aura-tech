@@ -19,6 +19,7 @@ import {
   shortText,
   z,
 } from "@/shared/validation";
+import { referrerCodeField } from "./ambassadors/referral";
 
 export const PRODUCT_STATUSES = ["PUBLIE", "BROUILLON", "SUSPENDU"] as const;
 export const VENDOR_PRODUCT_STATUSES = ["PUBLIE", "BROUILLON"] as const;
@@ -137,6 +138,8 @@ const checkoutBase = {
     .max(PRODUCT_LIMITS.linesMax, `${PRODUCT_LIMITS.linesMax} articles différents maximum par commande.`),
   paymentMethod: oneOf(CHECKOUT_PAYMENT_METHODS, "Le moyen de paiement"),
   channel: oneOf(["PANIER", "EXPRESS"] as const, "Le canal").optional(),
+  /** Matricule du parrain (lien ?amb=) : mis en forme, ignoré sans erreur s'il est mal formé. */
+  referrerCode: referrerCodeField,
 };
 
 /** Commande d'un utilisateur connecté : nom et téléphone facultatifs (ceux du compte par défaut). */

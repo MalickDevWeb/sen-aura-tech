@@ -5,6 +5,7 @@
 import { invoiceVerificationUrl } from "@/shared/routes";
 import { commit, type MockDbData, type MockOrder } from "../../db";
 import { domainA, nextNumber, type DomainA, type StoredInvoice } from "../quotes/shared";
+import { currentFiscal } from "../baremes/state";
 
 /** Informations du vendeur : réglages de l'admin (jamais de NINEA / RCCM d'exemple). */
 export function sellerInfoFrom(db: MockDbData): StoredInvoice["sellerInfo"] {
@@ -25,11 +26,9 @@ export function sellerInfoFrom(db: MockDbData): StoredInvoice["sellerInfo"] {
   };
 }
 
-export const eurOf = (fcfa: number) => Math.round((fcfa / 655.957) * 100) / 100;
-export const usdOf = (fcfa: number) => Math.round((fcfa / 600) * 100) / 100;
-
-/** TVA 18 % incluse dans les prix boutique (TTC). */
-const VAT_RATE = 18;
+/** Conversions au taux du barème fiscal en vigueur (figées dans la facture émise). */
+export const eurOf = (db: MockDbData, fcfa: number) => Math.round((fcfa / currentFiscal(db).eurRateFCFA) * 100) / 100;
+export const usdOf = (db: MockDbData, fcfa: number) => Math.round((fcfa / currentFiscal(db).usdRateFCFA) * 100) / 100;
 const PAYMENT_LABELS: Record<string, string> = { wave: "WAVE", orange_money: "ORANGE_MONEY", free_money: "FREE_MONEY" };
 
 const statusOf = (order: MockOrder): StoredInvoice["paymentStatus"] =>
@@ -38,7 +37,9 @@ const statusOf = (order: MockOrder): StoredInvoice["paymentStatus"] =>
 function invoiceForOrder(db: MockDbData, order: MockOrder, invoiceNumber: string): StoredInvoice {
   const owner = db.users.find((u) => u.id === order.userId);
   const total = order.totalFCFA;
-  const subtotal = Math.round(total / (1 + VAT_RATE / 100));
+  // TVA du barème fiscal en vigueur, incluse dans les prix boutique (TTC), figée dans la facture.
+  const vatRate = currentFiscal(db).vatRate;
+  const subtotal = Math.round(total / (1 + vatRate / 100));
   return {
     invoiceNumber,
     transactionRef: `TXN-${order.id}`,
@@ -59,11 +60,11 @@ function invoiceForOrder(db: MockDbData, order: MockOrder, invoiceNumber: string
       totalFCFA: it.product.priceFCFA * it.quantity,
     })),
     subtotalFCFA: subtotal,
-    vatRate: VAT_RATE,
+    vatRate,
     vatFCFA: total - subtotal,
     totalFCFA: total,
-    totalEUR: eurOf(total),
-    totalUSD: usdOf(total),
+    totalEUR: eurOf(db, total),
+    totalUSD: usdOf(db, total),
     paymentMethod: PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod.toUpperCase(),
     notes: `Commande ${order.id} — document de démonstration, non valable comme facture fiscale.`,
     verificationUrl: invoiceVerificationUrl(invoiceNumber),
@@ -74,8 +75,8 @@ function invoiceForOrder(db: MockDbData, order: MockOrder, invoiceNumber: string
 }
 
 /**
- * Stock des factures. Simule l'émission automatique des factures de commande (événement « commande passée » côté
- * backend) : chaque commande reçoit sa facture une fois, et le statut de paiement suit celui de la commande.
+ * Stock des factures. Simule l'émission automatique des factures de commande (événement « commande payée » côté
+ * backend) : chaque commande payée reçoit sa facture une fois, et le statut de paiement suit celui de la commande.
  */
 export function invoiceStore(db: MockDbData): MockDbData & DomainA {
   const d = domainA(db);
@@ -85,13 +86,15 @@ export function invoiceStore(db: MockDbData): MockDbData & DomainA {
   for (const order of orders) {
     const existing = bySource.get(order.id);
     if (existing) {
-      if (existing.paymentStatus !== statusOf(order)) {
+      // ANNULEE est final (machine à états de la facture) : une facture annulée ne redevient jamais due ni payée.
+      if (existing.paymentStatus !== "ANNULEE" && existing.paymentStatus !== statusOf(order)) {
         existing.paymentStatus = statusOf(order);
         changed = true;
       }
       continue;
     }
-    if (!order.userId) continue;
+    // Facture émise à CommandePayee seulement (une par commande) : rien tant que le paiement n'est pas confirmé.
+    if (!order.userId || order.paymentStatus !== "SUCCES") continue;
     const number = nextNumber(
       "FAC",
       d.invoices.map((i) => i.invoiceNumber),

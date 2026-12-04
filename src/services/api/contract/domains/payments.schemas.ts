@@ -108,6 +108,8 @@ export interface PaymentMethodAdminDTO extends PaymentMethodPublicDTO {
 
 export interface PayoutDTO {
   id: string;
+  /** Numéro RET-AAAA-NNNN attribué par paiements (facultatif pour le site). */
+  number?: string;
   origin: (typeof PAYOUT_ORIGINS)[number];
   requestId: string;
   beneficiaryId?: string;
@@ -130,11 +132,15 @@ export const operator = (label = "Le moyen de paiement") =>
   z.preprocess(normalizeOperator, z.enum(PAYMENT_OPERATORS, { message: `${label} n'est pas valide.` }));
 
 /** Référence chez l'opérateur ou de versement : 4 à 60 caractères. */
-const operatorRef = (label = "La référence de transaction") =>
+export const operatorRef = (label = "La référence de transaction") =>
   z
     .string({ message: `${label} est obligatoire.` })
     .trim()
     .regex(/^[A-Za-z0-9._/-]{4,60}$/, `${label} : 4 à 60 caractères (lettres, chiffres, . _ / -).`);
+
+/** Messages de TraiterReversement (communs à paiements et aux routes historiques academy / ambassadeurs). */
+export const PAYOUT_REF_REQUIRED = "Saisissez la référence de la transaction effectuée.";
+export const PAYOUT_REJECT_REASON = "Indiquez le motif du rejet (5 caractères minimum).";
 
 const optionalNote = (label: string) => longText(label, { required: false, max: 1000 }).optional();
 export const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
@@ -174,10 +180,10 @@ export const payoutDecisionSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["transactionRef"],
-        message: "Saisissez la référence de la transaction effectuée.",
+        message: PAYOUT_REF_REQUIRED,
       });
     if (v.decision === "REJETE" && (v.notes ?? "").length < 5)
-      ctx.addIssue({ code: "custom", path: ["notes"], message: "Indiquez le motif du rejet (5 caractères minimum)." });
+      ctx.addIssue({ code: "custom", path: ["notes"], message: PAYOUT_REJECT_REASON });
   });
 
 export const MERCHANT_NUMBER_REQUIRED = "Saisissez le numéro marchand (mode manuel).";

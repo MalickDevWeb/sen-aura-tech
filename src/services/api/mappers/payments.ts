@@ -96,6 +96,7 @@ export const knownOperators = <T extends { operator: string }>(list: T[]): T[] =
 
 export const toPayout = mapper<PayoutDTO>({
   id: f.str(),
+  number: f.optStr(),
   origin: f.oneOf(PAYOUT_ORIGINS, "ACADEMY"),
   requestId: f.str(),
   beneficiaryId: f.optStr(),

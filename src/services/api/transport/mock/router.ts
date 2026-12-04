@@ -146,7 +146,8 @@ export async function dispatch(req: MockIncomingRequest): Promise<MockResponse> 
   const bearer = (headers["authorization"] || "").replace(/^Bearer\s+/i, "").trim();
   const session = verifyMockToken(bearer || readSessionCookie());
   const data = db();
-  const user = session ? data.users.find((u) => u.id === session.sub) || null : null;
+  // Compte supprimé (anonymisé) : son jeton ne vaut plus rien.
+  const user = (session && data.users.find((u) => u.id === session.sub && !u.anonymizedAt)) || null;
 
   if (route.auth !== "public") {
     if (!session || !user) return fail(401, "Session expirée ou absente. Veuillez vous reconnecter.");

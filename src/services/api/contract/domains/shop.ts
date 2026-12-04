@@ -22,9 +22,11 @@ import type { EndpointSpec } from "../endpoints";
 import { SHOP_VENDOR_ENDPOINTS } from "./shop/endpoints-vendor";
 import { SHOP_ORDERS_ENDPOINTS } from "./shop/endpoints-orders";
 import { SHOP_CATALOG_BOOKINGS_ENDPOINTS } from "./shop/endpoints-catalog-bookings";
+import { SHOP_V1_ENDPOINTS } from "./shop/commerce-v1";
 
 export const SHOP_ENDPOINTS: EndpointSpec[] = [
   ...SHOP_VENDOR_ENDPOINTS,
   ...SHOP_ORDERS_ENDPOINTS,
   ...SHOP_CATALOG_BOOKINGS_ENDPOINTS,
+  ...SHOP_V1_ENDPOINTS,
 ];

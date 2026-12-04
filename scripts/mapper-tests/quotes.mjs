@@ -61,6 +61,29 @@ check(
   "champs du devis complet (nature, parrain)",
 );
 
+const cancelled = q.toQuote({
+  ...rustQuote,
+  status: "annule",
+  payment_status: "paye",
+  paid_at: "2026-11-30T12:00:00Z",
+  cancelled_at: "2026-12-02T09:00:00Z",
+  cancel_reason: "Chantier abandonné",
+  partner_code: "PART-001",
+  partner_name: "Teranga Digital SARL",
+});
+check(
+  cancelled.status === "ANNULE" && cancelled.paymentStatus === "PAYE" && cancelled.paidAt.startsWith("2026-11-30"),
+  "devis annulé après paiement : statut et règlement lus",
+);
+check(
+  cancelled.cancelReason === "Chantier abandonné" && cancelled.partnerCode === "PART-001",
+  "motif d'annulation et partenaire apporteur",
+);
+check(
+  q.toQuote({ ...rustQuote, payment_status: "gratuit" }).paymentStatus === undefined,
+  "règlement illisible → absent",
+);
+
 const odd = q.toQuoteRequest({ id: "DEV-X", status: "PAID", pole: "ESPACE", client_decision: "maybe" });
 check(odd.status === "EN_ATTENTE", "statut inconnu → EN_ATTENTE (jamais un faux « validé »)");
 check(

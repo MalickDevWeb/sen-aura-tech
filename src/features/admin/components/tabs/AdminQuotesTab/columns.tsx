@@ -5,6 +5,7 @@ import { formatCurrency } from "@/config/constants";
 import type { DataTableColumn } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { POLE_LABELS, formatDate } from "@/shared/utils/format";
+import { QUOTE_PAYMENT_LABELS, QUOTE_STATUS_LABELS } from "@/domains/devis";
 
 export const quoteColumns = (currency: "FCFA" | "EUR"): DataTableColumn<QuoteRequestDTO>[] => [
   {
@@ -57,7 +58,12 @@ export const quoteColumns = (currency: "FCFA" | "EUR"): DataTableColumn<QuoteReq
     aside: true,
     render: (q) => (
       <span className="flex flex-col items-start gap-1">
-        <BusinessStatus status={q.status} />
+        <BusinessStatus status={q.status} labels={QUOTE_STATUS_LABELS} />
+        {q.paymentStatus && q.paymentStatus !== "EN_ATTENTE" && (
+          <span className="whitespace-nowrap text-[12px] font-semibold text-navy-800">
+            {QUOTE_PAYMENT_LABELS[q.paymentStatus]}
+          </span>
+        )}
         {q.createdAt && (
           <span className="whitespace-nowrap text-[12px] text-ink-600">Reçu le {formatDate(q.createdAt)}</span>
         )}

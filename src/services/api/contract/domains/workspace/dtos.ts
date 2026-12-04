@@ -1,15 +1,17 @@
 /** Contrat API, espaces client et prestataire : formes des réponses (DTO) et limites. */
 import type { CourseDTO, OrderDTO, ProfessionalDTO, TicketDTO } from "../../types";
 import { amountFCFA, z } from "@/shared/validation";
+import type { OrderCancellationFields } from "../shop/commerce-v1";
 
 /* ================================================================== */
 /* Types du domaine                                                    */
 /* ================================================================== */
 
-/** Commande telle que vue par le client (statut logistique en plus du paiement). */
-export type ClientOrderDTO = OrderDTO & {
-  status?: "EN_ATTENTE" | "EN_PREPARATION" | "EXPEDIEE" | "LIVREE" | "ANNULEE";
-};
+/** Commande telle que vue par le client (statut logistique, annulation et droit d'annuler en plus du paiement). */
+export type ClientOrderDTO = OrderDTO &
+  OrderCancellationFields & {
+    status?: "EN_ATTENTE" | "EN_PREPARATION" | "EXPEDIEE" | "LIVREE" | "ANNULEE";
+  };
 
 /** Formation suivie par le client : fiche formation + son inscription. */
 export type ClientCourseDTO = CourseDTO & {
@@ -21,7 +23,13 @@ export type ClientCourseDTO = CourseDTO & {
 };
 
 /** Ticket de support du client (champs optionnels renvoyés par l'API devis/support). */
-export type ClientTicketDTO = TicketDTO & { category?: string; description?: string; userPhone?: string };
+export type ClientTicketDTO = TicketDTO & {
+  category?: string;
+  description?: string;
+  userPhone?: string;
+  /** Demandeur supprimé (compte anonymisé) : ticket clos. */
+  anonymizedAt?: string;
+};
 
 export interface ClientStatsDTO {
   quotes: number;

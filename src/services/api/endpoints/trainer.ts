@@ -47,7 +47,8 @@ export const trainerApi = {
     return mapped(request("PUT", `/api/trainer/courses/${enc(id)}`, { body: patch }), oneCourse);
   },
   deleteCourse(id: string) {
-    return mapped(request("DELETE", `/api/trainer/courses/${enc(id)}`), shape({ id: f.str() }));
+    // archived : la formation avait des inscrits, elle est archivée au lieu d'être supprimée.
+    return mapped(request("DELETE", `/api/trainer/courses/${enc(id)}`), shape({ id: f.str(), archived: f.optBool() }));
   },
 
   listStudents(courseId?: string) {

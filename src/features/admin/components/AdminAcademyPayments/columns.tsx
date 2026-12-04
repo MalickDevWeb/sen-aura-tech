@@ -11,13 +11,27 @@ export const METHOD_LABELS: Record<string, string> = {
   ORANGE_MONEY: "Orange Money",
   VIREMENT: "Virement",
 };
+/** « Marquer payé » : le versement est fait chez l'opérateur, sa référence est obligatoire (unique). */
+export const PAY_FIELDS: AdminField[] = [
+  { name: "decision", label: "Décision", type: "select", options: [{ value: "PAYE", label: "Versement effectué" }] },
+  {
+    name: "transactionRef",
+    label: "Référence de la transaction",
+    required: true,
+    placeholder: "Ex. WAVE-VRS-0193",
+    hint: "Obligatoire : référence du versement Wave / Orange Money ou du virement (unique)",
+  },
+  { name: "note", label: "Note (facultatif)", hint: "200 caractères maximum" },
+];
+
 export const REJECT_FIELDS: AdminField[] = [
   { name: "decision", label: "Décision", type: "select", options: [{ value: "REJETE", label: "Refuser le retrait" }] },
   {
     name: "note",
     label: "Motif (communiqué au formateur)",
+    required: true,
     placeholder: "Ex. numéro Wave incorrect",
-    hint: "Facultatif, 200 caractères maximum",
+    hint: "Obligatoire, 5 à 200 caractères",
   },
 ];
 

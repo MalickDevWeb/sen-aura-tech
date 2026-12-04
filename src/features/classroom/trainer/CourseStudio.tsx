@@ -23,6 +23,8 @@ export const CourseStudio: React.FC<{ courseId: string; courseTitle: string; onB
   const [data, setData] = useState<TrainerClassroomDTO | null>(null);
   const [submissions, setSubmissions] = useState<SubmissionDTO[]>([]);
   const [error, setError] = useState("");
+  /** Formation archivée (supprimée alors qu'elle avait des inscrits) : consultable, plus modifiable. */
+  const [archived, setArchived] = useState(false);
 
   const load = useCallback(async () => {
     const [c, s] = await Promise.all([classroomApi.trainerClassroom(courseId), classroomApi.submissions(courseId)]);
@@ -56,6 +58,12 @@ export const CourseStudio: React.FC<{ courseId: string; courseTitle: string; onB
       </div>
 
       {error && <Notice tone="error">{error}</Notice>}
+      {archived && (
+        <Notice tone="warning" title="Formation archivée : lecture seule">
+          Elle a des inscrits : ils gardent leur salle de classe et leurs certificats, mais le programme et les séances
+          ne peuvent plus être modifiés ni publiés.
+        </Notice>
+      )}
 
       <Tabs
         items={[
@@ -101,6 +109,8 @@ export const CourseStudio: React.FC<{ courseId: string; courseTitle: string; onB
           courseId={courseId}
           modules={data.modules}
           onSaved={(modules) => setData({ ...data, modules })}
+          readOnly={archived}
+          onArchived={() => setArchived(true)}
         />
       )}
       {data && tab === "sessions" && (
@@ -108,6 +118,8 @@ export const CourseStudio: React.FC<{ courseId: string; courseTitle: string; onB
           courseId={courseId}
           sessions={data.sessions}
           onChange={(sessions) => setData({ ...data, sessions })}
+          readOnly={archived}
+          onArchived={() => setArchived(true)}
         />
       )}
       {data && tab === "assignments" && (
@@ -117,6 +129,7 @@ export const CourseStudio: React.FC<{ courseId: string; courseTitle: string; onB
           assignments={data.assignments}
           submissions={submissions}
           onChange={(assignments) => setData({ ...data, assignments })}
+          onReload={() => void load()}
         />
       )}
       {data && tab === "grading" && (

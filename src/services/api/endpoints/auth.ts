@@ -17,6 +17,8 @@ export interface RegisterInput {
   pin: string;
   role: UserRole;
   region: string;
+  /** Matricule du parrain mémorisé (lien ?amb=) ; ignoré sans erreur par le serveur s'il n'est pas valable. */
+  referrerCode?: string;
 }
 
 export interface UniquenessResult {
@@ -36,7 +38,12 @@ const uniqueness = shape({ available: f.bool(), isPhoneTaken: f.bool(), isEmailT
  * Inscription : `account` et `user` restent absents si le serveur ne les renvoie pas (la même route met aussi
  * à jour un compte existant et ne renvoie alors que `user`) — l'écran affiche alors l'échec, sans compte vide.
  */
-const registered = shape({ user: f.optObj(toAccount), account: f.optObj(toAccount), token: f.optStr() });
+const registered = shape({
+  user: f.optObj(toAccount),
+  account: f.optObj(toAccount),
+  token: f.optStr(),
+  referrerAccepted: f.optBool(),
+});
 
 export const authApi = {
   /** Connexion téléphone + PIN. 404 = numéro sans compte, 401 = PIN faux, 403 = bloqué. */
@@ -85,6 +92,7 @@ export const authApi = {
               region: input.region,
             },
             pin: input.pin,
+            referrerCode: input.referrerCode,
           },
         }),
         registered,

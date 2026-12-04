@@ -4,7 +4,7 @@
  * Réponses passées par ../mappers/platform.ts.
  */
 import type { DocumentArchiveInput, InvoiceGenerateInput } from "../contract/domains/quotes";
-import type { MyDocumentType } from "../contract/domains/documents";
+import type { InvoiceCancelInput, MyDocumentType } from "../contract/domains/documents";
 import { request } from "../transport";
 import { f, mapped, shape } from "../mappers/core";
 import { toInvoiceDocument } from "../mappers/platform";
@@ -32,6 +32,10 @@ export const documentsApi = {
   /** GET /api/v1/documents/factures/:numero — facture enregistrée (propriétaire ou admin). */
   invoice(invoiceNumber: string) {
     return mapped(request("GET", `/api/v1/documents/factures/${enc(invoiceNumber)}`), oneInvoice);
+  },
+  /** POST /api/v1/documents/factures/:numero/annulation — ADMIN : facture jamais payée émise par erreur (motif). */
+  cancelInvoice(invoiceNumber: string, body: InvoiceCancelInput) {
+    return mapped(request("POST", `/api/v1/documents/factures/${enc(invoiceNumber)}/annulation`, { body }), oneInvoice);
   },
   /** GET /api/v1/documents/factures/:numero/verification — public (QR code imprimé sur la facture). */
   verifyInvoice(invoiceNumber: string) {

@@ -187,6 +187,15 @@ keeps(board, board.map(amb.toAmbassadorLeaderboardRow), `classement (${board.len
 await login("771000009", "9999");
 const apps = (await call("GET", "/api/ambassadors/applications")).data.applications;
 keeps(apps, apps.map(amb.toAmbassadorApplication), `candidatures admin (${apps.length})`);
+const sentBack = amb.toAmbassadorApplication({
+  id: "a",
+  status: "en_attente",
+  linkedinUrl: "https://linkedin.com/in/x",
+});
+check(
+  sentBack.status === "EN_ATTENTE" && sentBack.linkedinUrl === "https://linkedin.com/in/x",
+  "réponse au complément : candidature EN_ATTENTE lue",
+);
 const prospects = (await call("GET", "/api/ambassadors/prospects")).data.prospects;
 keeps(prospects, prospects.map(amb.toAmbassadorProspect), `prospects admin (${prospects.length})`);
 const commissions = (await call("GET", "/api/ambassadors/commissions")).data.commissions;

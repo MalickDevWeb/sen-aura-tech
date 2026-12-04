@@ -15,9 +15,9 @@ import type {
   ShopOrderDTO,
   VendorOrderDTO,
   VendorProductDTO,
-  VendorShopProfileDTO,
 } from "../contract/domains/shop.types";
 import { f, mapper } from "./core";
+import { orderCancellationSpec } from "./commerce";
 
 /* ---------------- Valeurs fermées (un statut inconnu devient l'état neutre) ---------------- */
 
@@ -110,6 +110,7 @@ export const toShopOrder = mapper<ShopOrderDTO>({
   channel: f.optOneOf(CHANNELS),
   guest: f.optBool(),
   updatedAt: f.optDate(),
+  ...orderCancellationSpec,
 });
 
 export const toVendorOrder = mapper<VendorOrderDTO>({
@@ -140,23 +141,10 @@ export const toCheckoutResponse = mapper<CheckoutResponseDTO>({
       reference: f.str(),
     }),
   ),
+  referrerAccepted: f.optBool(),
 });
 
-/* ---------------- Fiche boutique du vendeur ---------------- */
-
-export const toVendorShopProfile = mapper<VendorShopProfileDTO>({
-  vendorId: f.str(),
-  shopName: f.str(),
-  category: f.str(),
-  region: f.str(),
-  address: f.str(),
-  phone: f.str(),
-  description: f.str(),
-  guarantees: f.str(),
-  logo: f.str(),
-  isOpen: f.bool(true),
-  updatedAt: f.date(),
-});
+/* Fiche boutique du vendeur (note publique comprise) : ./commerce.ts */
 
 /* ---------------- Marketplace des pros ---------------- */
 

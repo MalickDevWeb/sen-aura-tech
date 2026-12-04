@@ -17,7 +17,7 @@ export function useAcademyPayments(currency: "FCFA" | "EUR", notify: Notify) {
   const [payouts, setPayouts] = useState<AdminTrainerPayoutDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [rejecting, setRejecting] = useState<AdminTrainerPayoutDTO | null>(null);
+  const [deciding, setDeciding] = useState<{ payout: AdminTrainerPayoutDTO; decision: "PAYE" | "REJETE" } | null>(null);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -49,22 +49,27 @@ export function useAcademyPayments(currency: "FCFA" | "EUR", notify: Notify) {
     );
   };
 
-  const payPayout = async (p: AdminTrainerPayoutDTO) => {
-    const res = await adminApi.processTrainerPayout(p.id, { decision: "PAYE" });
-    if (!res.ok) return notify("error", `${p.trainerName ?? "Formateur"} : ${res.error}`);
+  /** Décision transmise à paiements (TraiterReversement) : PAYE avec référence, ou REJETE avec motif. */
+  const processPayout = async (
+    _v: Record<string, string>,
+    data: { decision: "PAYE" | "REJETE"; transactionRef?: string; note?: string },
+  ) => {
+    const p = deciding?.payout;
+    if (!p) return;
+    const res = await adminApi.processTrainerPayout(p.id, data);
+    if (!res.ok) {
+      // 409 « déjà traitée » (par une autre route ou un autre admin) : la liste est relue.
+      if (res.status === 409 && !fieldErrorsOf(res)) void reload();
+      return { error: res.error || "Décision non enregistrée.", fieldErrors: fieldErrorsOf(res) };
+    }
     setPayouts((list) => list.filter((x) => x.id !== p.id));
+    const who = p.trainerName ?? "le formateur";
     notify(
       "success",
-      `Retrait de ${formatCurrency(p.amountFCFA, currency)} marqué payé pour ${p.trainerName ?? "le formateur"}.`,
+      data.decision === "PAYE"
+        ? `Retrait de ${formatCurrency(p.amountFCFA, currency)} versé à ${who} (réf. ${data.transactionRef}).`
+        : `Demande de retrait de ${who} refusée : le montant redevient disponible.`,
     );
-  };
-
-  const rejectPayout = async (_v: Record<string, string>, data: { decision: "PAYE" | "REJETE"; note?: string }) => {
-    if (!rejecting) return;
-    const res = await adminApi.processTrainerPayout(rejecting.id, data);
-    if (!res.ok) return { error: res.error || "Refus non enregistré.", fieldErrors: fieldErrorsOf(res) };
-    setPayouts((list) => list.filter((x) => x.id !== rejecting.id));
-    notify("success", `Demande de retrait de ${rejecting.trainerName ?? "ce formateur"} refusée.`);
   };
 
   return {
@@ -72,11 +77,10 @@ export function useAcademyPayments(currency: "FCFA" | "EUR", notify: Notify) {
     payouts,
     loading,
     error,
-    rejecting,
-    setRejecting,
+    deciding,
+    setDeciding,
     reload,
     decideEnrollment,
-    payPayout,
-    rejectPayout,
+    processPayout,
   };
 }

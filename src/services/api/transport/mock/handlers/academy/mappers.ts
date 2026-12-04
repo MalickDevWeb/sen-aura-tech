@@ -21,6 +21,7 @@ import {
   instructorTitleOf,
   trainerProfileRow,
   trainerShare,
+  enrollmentShare,
 } from "./core";
 
 export function toCourseDTO(c: AcademyCourse, data: MockDbData, withCounts: boolean): TrainerCourseDTO {
@@ -186,14 +187,16 @@ export function earningsFor(ctx: MockContext, trainerId: string): TrainerEarning
       courseId: c.id,
       title: c.title,
       paidEnrollments: paid.length,
-      earnedFCFA: paid.length * shareOf(c.priceFCFA, trainerShare(ctx.db)),
+      // Part figée dans chaque inscription (barème Academy en vigueur à sa création).
+      earnedFCFA: paid.reduce((sum, e) => sum + shareOf(c.priceFCFA, enrollmentShare(ctx.db, e)), 0),
     };
   });
   const pendingFCFA = mine.reduce(
     (sum, c) =>
       sum +
-      enrollments(ctx).filter((e) => e.courseId === c.id && e.paymentStatus === "EN_ATTENTE").length *
-        shareOf(c.priceFCFA, trainerShare(ctx.db)),
+      enrollments(ctx)
+        .filter((e) => e.courseId === c.id && e.paymentStatus === "EN_ATTENTE")
+        .reduce((s, e) => s + shareOf(c.priceFCFA, enrollmentShare(ctx.db, e)), 0),
     0,
   );
   const payouts = (d.trainerPayouts || [])

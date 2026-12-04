@@ -1,4 +1,7 @@
-/** Module « Documents officiels » : page publique de vérification des factures (QR code imprimé). */
+/**
+ * Module « Documents officiels » : page publique de vérification des factures (QR code imprimé) et panneau
+ * « Mes documents » prêté aux espaces connectés (<ModulePanel id="documents.mes-documents" />).
+ */
 import { defineModule } from "@/shared/shell";
 
 export const documentsModule = defineModule({
@@ -12,4 +15,7 @@ export const documentsModule = defineModule({
       load: () => import(".").then((m) => m.InvoiceVerificationPage),
     },
   ],
+  panels: {
+    "documents.mes-documents": () => import(".").then((m) => m.MyDocumentsPanel),
+  },
 });

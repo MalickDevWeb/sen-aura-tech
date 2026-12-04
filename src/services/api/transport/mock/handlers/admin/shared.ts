@@ -2,7 +2,6 @@
 import type { UserRole } from "../../../../contract/types";
 import {
   type AdminEnrollmentDTO,
-  type AdminTrainerPayoutDTO,
   pathIdSchema,
   PRO_ROLES,
   type AdminProfileDTO,
@@ -16,6 +15,9 @@ import { pin as pinRule, validate, type z } from "@/shared/validation";
 import { commit, db, newId, type MockDbData, type MockProfileRow, type MockProvider, type MockUser } from "../../db";
 import { fail, type MockContext, type MockResponse, type MockRoute } from "../../router";
 import { toAccount } from "../shared";
+import { isTrialRequest } from "../../../../contract/domains/abonnements";
+import { findPlan } from "../../seed/plans";
+import { trialAlreadyUsed } from "../abonnements";
 
 /* ------------------------------------------------------------------ */
 /* Données propres au domaine (stockées dans la même base simulée)     */
@@ -133,6 +135,7 @@ export function toAdminUser(user: MockUser, data: MockDbData): AdminUserDTO {
       .filter((p) => p.user_id === user.id)
       .map((p) => ({ type: p.profile_type, status: p.status })),
     partnerCompany: partner?.companyName ?? null,
+    ...(user.anonymizedAt ? { anonymizedAt: user.anonymizedAt } : {}),
   };
 }
 
@@ -146,7 +149,8 @@ export function toAdminProfile(row: MockProfileRow, data: MockDbData): AdminProf
   };
 }
 
-export const activeAdmins = (data: MockDbData) => data.users.filter((u) => u.role === "ADMIN" && u.status === "ACTIVE");
+export const activeAdmins = (data: MockDbData) =>
+  data.users.filter((u) => u.role === "ADMIN" && u.status === "ACTIVE" && !u.anonymizedAt);
 
 export function randomPin(): string {
   for (;;) {
@@ -156,6 +160,10 @@ export function randomPin(): string {
 }
 
 export const inDays = (n: number) => new Date(Date.now() + n * DAY).toISOString();
+
+/** Demande d'essai en attente, formule avec jours d'essai, et aucun essai déjà eu pour ce profil. */
+const startsTrial = (row: MockProfileRow, s: MockProfileRow["subscriptions"][number]) =>
+  isTrialRequest(s) && (findPlan(s.plan_id, row.profile_type)?.trialDays ?? 0) > 0 && !trialAlreadyUsed(row, s);
 
 /** Active (ou crée) le profil métier d'un rôle et son abonnement. */
 export function activateProfileRow(
@@ -200,6 +208,11 @@ export function activateProfileRow(
       features: [],
       created_at: now,
     });
+  } else if (startsTrial(row, latest)) {
+    // Essai demandé : il démarre à la validation du profil (ProfilValide), pour les jours d'essai de la formule.
+    latest.status = "TRIAL";
+    latest.trial_ends_at = inDays(findPlan(latest.plan_id, type)!.trialDays);
+    latest.expires_at = null;
   } else if (latest.status !== "ACTIVE" && latest.status !== "TRIAL") {
     latest.status = "ACTIVE";
     latest.expires_at = inDays(30);
@@ -252,13 +265,6 @@ export function approvePro(data: MockDbData, user: MockUser, grantedByAdmin: boo
 /* ------------------------------------------------------------------ */
 
 export type AcademyEnrollment = MockDbData["enrollments"][number];
-export type StoredTrainerPayout = NonNullable<MockDbData["trainerPayouts"]>[number] & { note?: string };
-
-/** Collection `trainerPayouts` (alimentée par handlers/academy.ts) ; vide si absente. */
-export function trainerPayouts(data: MockDbData): StoredTrainerPayout[] {
-  if (!data.trainerPayouts) data.trainerPayouts = [];
-  return data.trainerPayouts;
-}
 
 export function toAdminEnrollment(data: MockDbData, e: AcademyEnrollment): AdminEnrollmentDTO {
   const course = data.courses.find((c) => c.id === e.courseId);
@@ -279,10 +285,6 @@ export function toAdminEnrollment(data: MockDbData, e: AcademyEnrollment): Admin
     certificateId: e.certificateId,
     createdAt: e.createdAt,
   };
-}
-
-export function toAdminPayout(data: MockDbData, p: StoredTrainerPayout): AdminTrainerPayoutDTO {
-  return { ...p, trainerName: data.users.find((u) => u.id === p.trainerId)?.fullName ?? null };
 }
 
 /* ------------------------------------------------------------------ */

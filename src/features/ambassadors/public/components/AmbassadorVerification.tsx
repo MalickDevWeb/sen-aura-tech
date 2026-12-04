@@ -61,7 +61,7 @@ const VerifiedCard: React.FC<{ card: AmbassadorPublicCardDTO; onOpenQuoteModal?:
 
 /**
  * Vérification anti-fraude d'un ambassadeur : ouverte par son QR code (`/ambassadeurs?amb=<MATRICULE>`) ou par saisie
- * du matricule. Un ambassadeur ACTIF vérifié est mémorisé comme parrain (sessionStorage « sat_referrer »).
+ * du matricule. Un ambassadeur ACTIF vérifié est mémorisé comme parrain (« sat_referrer », 30 jours).
  */
 export const AmbassadorVerification: React.FC<AmbassadorVerificationProps> = ({ onOpenQuoteModal }) => {
   const [result, setResult] = useState<Result>({ state: "idle" });
@@ -75,7 +75,7 @@ export const AmbassadorVerification: React.FC<AmbassadorVerificationProps> = ({ 
     const res = await ambassadorsApi.verify(code);
     if (res.ok && res.data?.ambassador) {
       const card = res.data.ambassador;
-      if (card.active) rememberAmbassadorReferrer(card.matricule);
+      if (card.active) rememberAmbassadorReferrer(card.matricule, card.fullName);
       setResult({ state: "found", card });
     } else if (res.status === 404) {
       setResult({ state: "not-found", code, message: res.error || "Ambassadeur introuvable." });

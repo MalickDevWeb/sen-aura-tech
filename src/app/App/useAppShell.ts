@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { finalizeQuoteDraft } from "@/features/quotes";
+import { capturePartnerFromUrl, finalizeQuoteDraft } from "@/features/quotes";
 import type { InvoiceData } from "@/features/documents";
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { legacyTabFromUrl, tabFromUrl } from "../router/tabs";
@@ -8,6 +8,7 @@ import { store } from "@/shared/state/store";
 import type { PoleType } from "@/services/api/contracts";
 import { hydrateSystemConfigFromServer, isModuleOn, type useSystemConfig } from "@/config/system-config";
 import { useAppEvent } from "@/shared/shell";
+import { captureReferrerFromUrl } from "@/services/api/endpoints/referral";
 
 /** Navigation (onglet ↔ URL), session, fenêtres globales et accès maintenance de l'application. */
 export function useAppShell(initialTab: string, config: ReturnType<typeof useSystemConfig>) {
@@ -87,6 +88,10 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
     // Check URL parameters for direct deep-linking
     const urlParams = new URLSearchParams(window.location.search);
     const tabParam = urlParams.get("tab");
+    // Lien d'ambassadeur (?amb=<MATRICULE>) sur n'importe quelle page : parrain vérifié puis mémorisé 30 jours
+    void captureReferrerFromUrl(window.location.search);
+    // Lien de partenaire apporteur (?partenaire=<CODE>) : partenaire vérifié puis joint aux demandes de devis (30 jours)
+    void capturePartnerFromUrl(window.location.search);
 
     // Admin Backdoor (Strict: /maintenance_sat)
     if (window.location.pathname === "/maintenance_sat" || window.location.search.includes("maintenance_sat")) {

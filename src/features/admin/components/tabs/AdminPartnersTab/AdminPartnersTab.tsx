@@ -1,6 +1,7 @@
 /**
- * Partenaires (admin) : liste des fiches (partnersApi.list), validation / refus / remise en attente
- * (partnersApi.setStatus, revalidé avec `partnerStatusSchema`), et consultation de l'espace du partenaire
+ * Partenaires (admin) : liste des fiches (partnersApi.list), validation / refus / suspension / remise en attente
+ * (partnersApi.setStatus, revalidé avec `partnerStatusSchema`) selon le cycle de la fiche (`partnerLifecycle` : seuls
+ * les changements permis sont proposés ; 409 sinon), et consultation de l'espace du partenaire
  * (« Voir comme », lecture seule) quand la fiche est reliée à un compte. Projets apportés : création et
  * avancement EN_COURS → LIVRE → PAYE (usePartnerProjectTools, routes /api/v1/partenaires/admin/projets).
  */
@@ -15,6 +16,11 @@ import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import type { AdminDashboardProps } from "../../../types";
 import { partnerColumns as columns } from "./columns";
 import { usePartnerProjectTools } from "./usePartnerProjectTools";
+import { isAnonymizedPartner, partnerLifecycle } from "@/domains/partenaires";
+
+/** Action de statut proposée seulement si le cycle la permet (fiche non anonymisée). */
+const canMove = (p: PartnerDTO, to: PartnerDTO["status"]) =>
+  !isAnonymizedPartner(p) && partnerLifecycle.can(p.status, to);
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -42,7 +48,11 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
     const checked = validate(partnerStatusSchema, { status });
     if (!checked.ok) return notify("error", checked.errors.status || "Statut invalide.");
     const res = await partnersApi.setStatus(p.id, checked.data.status);
-    if (!res.ok || !res.data?.partner) return notify("error", `${p.companyName} : ${res.error}`);
+    if (!res.ok || !res.data?.partner) {
+      // 409 : fiche anonymisée entre-temps ou statut changé ailleurs (transition hors cycle) → liste rechargée.
+      if (res.status === 409) void reload();
+      return notify("error", `${p.companyName} : ${res.error}`);
+    }
     const updated = res.data.partner;
     setPartners((list) => list.map((x) => (x.id === p.id ? updated : x)));
     notify("success", done);
@@ -105,6 +115,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "VALIDE", label: "Validés", match: (p) => p.status === "VALIDE" },
             { id: "SUSPENDU", label: "Suspendus", match: (p) => p.status === "SUSPENDU" },
             { id: "REFUSE", label: "Refusés", match: (p) => p.status === "REFUSE" },
+            { id: "ANONYME", label: "Comptes supprimés", match: isAnonymizedPartner },
           ]}
           actions={[
             {
@@ -122,7 +133,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             {
               label: (p0) => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"),
               icon: <CheckCircle2 className="h-4 w-4" />,
-              hidden: (p) => p.status === "VALIDE",
+              hidden: (p) => !canMove(p, "VALIDE"),
               onClick: (p) =>
                 setStatus(
                   p,
@@ -136,7 +147,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
               label: "Suspendre le badge",
               icon: <PauseCircle className="h-4 w-4" />,
               tone: "danger",
-              hidden: (p) => p.status !== "VALIDE",
+              hidden: (p) => !canMove(p, "SUSPENDU"),
               onClick: (p) =>
                 confirm({
                   title: "Suspendre ce partenaire ?",
@@ -149,14 +160,14 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             {
               label: "Remettre en attente",
               icon: <PauseCircle className="h-4 w-4" />,
-              hidden: (p) => p.status === "EN_ATTENTE",
+              hidden: (p) => !canMove(p, "EN_ATTENTE"),
               onClick: (p) => setStatus(p, "EN_ATTENTE", `${p.companyName} remis en attente.`),
             },
             {
               label: "Refuser",
               icon: <XCircle className="h-4 w-4" />,
               tone: "danger",
-              hidden: (p) => p.status === "REFUSE",
+              hidden: (p) => !canMove(p, "REFUSE"),
               onClick: (p) =>
                 confirm({
                   title: "Refuser ce partenaire ?",

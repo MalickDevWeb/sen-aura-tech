@@ -14,7 +14,8 @@ export function tomorrow(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function missionFields(providers: ProfessionalDTO[]): AdminField[] {
+/** `fromQuote` : mission issue d'un devis déjà payé par le client → pas de prix client (forcé à 0 par le serveur). */
+export function missionFields(providers: ProfessionalDTO[], fromQuote = false): AdminField[] {
   return [
     {
       name: "category",
@@ -39,6 +40,17 @@ export function missionFields(providers: ProfessionalDTO[]): AdminField[] {
     { name: "region", label: "Région", required: true, placeholder: "Ex. Dakar" },
     { name: "address", label: "Adresse d'intervention", required: true, placeholder: "Quartier, rue, repère" },
     { name: "rewardFCFA", label: "Rémunération du prestataire (FCFA)", type: "number", required: true, min: 0 },
+    ...(fromQuote
+      ? []
+      : [
+          {
+            name: "clientPriceFCFA",
+            label: "Prix client (FCFA)",
+            type: "number",
+            min: 0,
+            hint: "Montant à encaisser auprès du client à la fin de la mission. 0 ou vide : rien à encaisser.",
+          } satisfies AdminField,
+        ]),
     { name: "scheduledDate", label: "Date d'intervention", type: "date", required: true },
     { name: "description", label: "Description du besoin", type: "textarea", required: true },
   ];

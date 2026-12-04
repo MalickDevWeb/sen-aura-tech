@@ -5,7 +5,8 @@
 import type { OrderStatus, ProductInputDTO, VendorShopProfileInputDTO } from "../contract/domains/shop.types";
 import { request } from "../transport";
 import { f, mapped, shape } from "../mappers/core";
-import { toVendorOrder, toVendorProduct, toVendorShopProfile } from "../mappers/shop";
+import { toVendorOrder, toVendorProduct } from "../mappers/shop";
+import { toVendorShopProfile } from "../mappers/commerce";
 
 const id = (v: string) => encodeURIComponent(v);
 

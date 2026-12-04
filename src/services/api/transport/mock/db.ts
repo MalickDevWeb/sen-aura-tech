@@ -54,6 +54,8 @@ export interface MockUser {
   isTestAccount?: boolean;
   createdAt: string;
   lastLoginAt?: string;
+  /** Compte supprimé = anonymisé (identite.yaml) : la ligne reste, plus aucune connexion. */
+  anonymizedAt?: string;
 }
 
 /** Profil métier et abonnements : stockés sous leur forme « fil » (GET /api/profiles). */
@@ -73,6 +75,8 @@ export type MockCourse = CourseDTO & {
   studentsCount: number;
   description: string;
   status: "PUBLIE" | "BROUILLON";
+  /** Formation « supprimée » alors qu'elle avait des inscrits : archivée (hors catalogue et listes). */
+  archivedAt?: string;
   coverImage?: string;
   videoUrl?: string;
   mainMediaUrl?: string;
@@ -119,6 +123,12 @@ export interface MockMission {
   completionPhoto?: string;
   /** Devis accepté d'où vient la mission (publiée par l'admin). */
   devisId?: string;
+  /** Montant à encaisser auprès du client à la fin (0 = rien ; toujours 0 pour une mission issue d'un devis). */
+  clientPriceFCFA?: number;
+  cancelledAt?: string;
+  cancelReason?: string;
+  /** ANNULEE après le départ du prestataire (interruption par l'admin). */
+  interrupted?: boolean;
 }
 
 export interface MockEnrollment {
@@ -135,6 +145,8 @@ export interface MockEnrollment {
   certificateIssuedAt?: string;
   certificateMention?: string;
   certificateIssuedBy?: string;
+  /** Part formateur (%) figée à l'inscription (version du barème Academy alors en vigueur). */
+  trainerPercent?: number;
 }
 
 export interface MockPartner {
@@ -149,6 +161,8 @@ export interface MockPartner {
   partnershipType: string;
   status: "EN_ATTENTE" | "VALIDE" | "REFUSE" | "SUSPENDU";
   validatedAt?: string;
+  /** Compte supprimé : contact effacé, fiche gardée (projets et argent). */
+  anonymizedAt?: string;
   createdAt: string;
 }
 
@@ -190,7 +204,10 @@ export interface MockPartnerProject {
   clientName: string;
   amountFCFA: number;
   commissionFCFA: number;
-  status: "EN_COURS" | "LIVRE" | "PAYE";
+  status: "EN_COURS" | "LIVRE" | "PAYE" | "ANNULE";
+  /** Devis d'origine (projet créé à l'acceptation d'un devis apporté par le partenaire). */
+  devisId?: string;
+  cancelledAt?: string;
   createdAt: string;
 }
 

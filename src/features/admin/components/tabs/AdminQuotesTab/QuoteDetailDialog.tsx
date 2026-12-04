@@ -6,6 +6,7 @@ import { formatCurrency } from "@/config/constants";
 import { Badge, Button, Dialog } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { POLE_LABELS, formatDate } from "@/shared/utils/format";
+import { QUOTE_PAYMENT_LABELS, QUOTE_STATUS_LABELS } from "@/domains/devis";
 import { canStartReview, downloadPdf, isPending } from "./helpers";
 
 interface QuoteDetailDialogProps {
@@ -82,16 +83,18 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
               </Button>
             </>
           )}
-          <Button
-            variant="secondary"
-            icon={<Sparkles className="h-4 w-4" />}
-            onClick={() => {
-              setSelectedQuoteForProposal(detail);
-              onClose();
-            }}
-          >
-            {isPending(detail) ? "Établir la proposition" : "Modifier la proposition"}
-          </Button>
+          {detail.status !== "VALIDE" && detail.status !== "ANNULE" && (
+            <Button
+              variant="secondary"
+              icon={<Sparkles className="h-4 w-4" />}
+              onClick={() => {
+                setSelectedQuoteForProposal(detail);
+                onClose();
+              }}
+            >
+              {isPending(detail) ? "Établir la proposition" : "Modifier la proposition"}
+            </Button>
+          )}
         </>
       )
     }
@@ -99,9 +102,25 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
     {detail && (
       <div className="space-y-4 text-[14px]">
         <div className="flex flex-wrap items-center gap-2">
-          <BusinessStatus status={detail.status} />
+          <BusinessStatus status={detail.status} labels={QUOTE_STATUS_LABELS} />
+          {detail.paymentStatus && (
+            <Badge tone={detail.paymentStatus === "PAYE" ? "success" : "info"}>
+              {QUOTE_PAYMENT_LABELS[detail.paymentStatus]}
+              {detail.paidAt ? ` le ${formatDate(detail.paidAt)}` : ""}
+            </Badge>
+          )}
+          {detail.partnerName && <Badge tone="gold">Apporté par {detail.partnerName}</Badge>}
           {detail.timeframe && <Badge>Délai : {detail.timeframe}</Badge>}
         </div>
+        {detail.status === "ANNULE" && (
+          <p className="rounded-2xl border border-ink-100 p-3 text-ink-700">
+            <span className="font-semibold text-navy-900">
+              Annulé{detail.cancelledAt ? ` le ${formatDate(detail.cancelledAt)}` : ""} :{" "}
+            </span>
+            {detail.cancelReason || "motif non renseigné"}
+            {detail.paymentStatus === "PAYE" && " — paiement à rembourser depuis Paiements."}
+          </p>
+        )}
         <dl className="grid grid-cols-1 gap-3 rounded-2xl bg-ink-50 p-4 sm:grid-cols-2">
           <div>
             <dt className="text-[12px] text-ink-600">Client</dt>

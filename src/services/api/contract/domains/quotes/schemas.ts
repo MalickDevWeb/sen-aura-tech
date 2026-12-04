@@ -1,5 +1,6 @@
 /** Contrat API, domaine a (devis, tickets, communauté, partenaires, documents, IA) : schémas zod = règles de validation communes aux formulaires et au serveur. */
 import type { PoleType } from "../../types";
+import { quoteSubmitCodes } from "./partner-code";
 import {
   amountFCFA,
   code,
@@ -75,11 +76,11 @@ export const quoteContactSchema = z.object({
   userEmail: email(),
 });
 
-/** POST /api/quotes/submit — corps complet. `referrerCode` = matricule ambassadeur mémorisé (facultatif). */
+/** POST /api/quotes/submit — corps complet. `referrerCode` (ambassadeur) et `partnerCode` (partenaire) facultatifs. */
 export const quoteSubmitSchema = quoteProjectSchema
   .merge(quoteDetailsSchema)
   .merge(quoteContactSchema)
-  .extend({ referrerCode: optional(code("Le matricule du parrain", { min: 5, max: 30 })) });
+  .extend(quoteSubmitCodes);
 export type QuoteSubmitInput = z.input<typeof quoteSubmitSchema>;
 
 const quoteItemSchema = z.object({

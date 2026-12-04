@@ -46,8 +46,11 @@ export const PayoutsSection: React.FC = () => {
   const decide = async (data: { decision: "PAYE" | "REJETE"; transactionRef?: string; notes?: string }) => {
     if (!deciding) return;
     const res = await paymentsApi.decidePayout(deciding.id, data);
-    if (!res.ok || !res.data)
+    if (!res.ok || !res.data) {
+      // 409 « déjà traitée » (autre admin, ou route historique academy / ambassadeurs) : la file est relue.
+      if (res.status === 409 && !fieldErrorsOf(res)) void reload();
       return { error: res.error || "Décision non enregistrée.", fieldErrors: fieldErrorsOf(res) };
+    }
     const updated = res.data.payout;
     setRows((list) => list.flatMap((x) => (x.id !== updated.id ? [x] : status === "ALL" ? [updated] : [])));
     notify("success", res.data.message || "Décision enregistrée.");
@@ -81,9 +84,9 @@ export const PayoutsSection: React.FC = () => {
         rowKey={(x) => x.id}
         columns={payoutColumns}
         searchText={(x) =>
-          `${x.beneficiaryName ?? ""} ${x.beneficiaryRef ?? ""} ${x.phone ?? ""} ${x.transactionRef ?? ""}`
+          `${x.number ?? ""} ${x.beneficiaryName ?? ""} ${x.beneficiaryRef ?? ""} ${x.phone ?? ""} ${x.transactionRef ?? ""}`
         }
-        searchPlaceholder="Bénéficiaire, téléphone, référence…"
+        searchPlaceholder="N° RET-…, bénéficiaire, téléphone, référence…"
         actions={[
           {
             label: "Traiter",
@@ -102,7 +105,7 @@ export const PayoutsSection: React.FC = () => {
       <AdminFormDialog
         open={!!deciding}
         onClose={() => setDeciding(null)}
-        title="Traiter la demande de retrait"
+        title={deciding?.number ? `Traiter la demande ${deciding.number}` : "Traiter la demande de retrait"}
         description={
           deciding
             ? `${deciding.beneficiaryName ?? "Bénéficiaire"} — ${formatCurrency(deciding.amountFCFA)} par ${PAYOUT_METHOD_LABELS[deciding.method]} (${deciding.phone || deciding.bankAccount || "—"}). Effectuez le versement avant de le déclarer.`

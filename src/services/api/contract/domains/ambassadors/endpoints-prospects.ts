@@ -99,6 +99,10 @@ export const AMBASSADORS_PROSPECTS_ENDPOINTS: EndpointSpec[] = [
         when: "Prospect d'un autre ambassadeur ; PROJET_SIGNE / PAYE demandé par un non-admin ; prospect déjà signé/payé modifié par un non-admin",
       },
       { status: 404, when: "Prospect introuvable" },
+      {
+        status: 409,
+        when: "CommissionAcquise — montant signé ou taux envoyé alors que la commission du prospect est déjà acquise (COMMISSION_VALIDEE) : « Cette commission est déjà acquise : son montant ne peut plus être modifié (passez par une correction du journal des gains). »",
+      },
     ],
     notes:
       "Ambassadeur : ses prospects, étapes commerciales uniquement. Admin : PROJET_SIGNE crée (ou met à jour) la commission du prospect en EN_ATTENTE_PAIEMENT_CLIENT " +

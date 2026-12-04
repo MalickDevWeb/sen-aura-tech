@@ -24,6 +24,7 @@ export const toMyDocument = mapper<MyDocumentDTO>({
   label: f.optStr().from("title"),
   totalFCFA: f.optNum(),
   paymentStatus: f.optOneOf(INVOICE_PAYMENT_STATUSES),
+  sourceId: f.optStr().from("source", "sourceRef"),
 });
 
 /** Vérification publique : `valid` absent ou illisible → false (jamais une fausse facture « authentique »). */

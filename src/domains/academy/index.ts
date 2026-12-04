@@ -59,11 +59,12 @@ export function nextCertificateNumber(
   return `SAT-CERT-${year}-${String(max + 1).padStart(4, "0")}`;
 }
 
-/** Une formation avec des inscrits ne se supprime pas : on la repasse en brouillon. */
-export function checkCourseDeletion(enrolledCount: number): string | null {
-  return enrolledCount > 0
-    ? `${enrolledCount} apprenant${enrolledCount > 1 ? "s sont inscrits" : " est inscrit"} à cette formation : passez-la en brouillon plutôt que de la supprimer.`
-    : null;
+/**
+ * Suppression d'une formation : définitive sans aucune inscription ; avec au moins une inscription (même annulée),
+ * elle est archivée (hors catalogue et listes, les inscrits gardent la salle de classe et leurs certificats).
+ */
+export function courseDeletionMode(enrolledCount: number): "definitive" | "archiver" {
+  return enrolledCount > 0 ? "archiver" : "definitive";
 }
 
 /* ---------------- Honoraires du formateur ---------------- */

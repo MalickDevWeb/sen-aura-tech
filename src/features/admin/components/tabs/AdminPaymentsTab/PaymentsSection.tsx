@@ -1,6 +1,9 @@
-/** Paiements (admin) → Encaissements : filtres (statut, opérateur, objet), confirmer, déclarer un échec, rembourser. */
+/**
+ * Paiements (admin) → Encaissements : filtres (statut, opérateur, objet), confirmer, déclarer un échec, annuler un
+ * paiement resté sans suite (motif obligatoire), rembourser.
+ */
 import React from "react";
-import { Banknote, CheckCircle2, RefreshCw, RotateCcw, XCircle } from "lucide-react";
+import { Ban, Banknote, CheckCircle2, RefreshCw, RotateCcw, XCircle } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import {
   paymentConfirmSchema,
@@ -8,7 +11,8 @@ import {
   paymentRefundSchema,
   PAYMENT_STATUSES,
 } from "@/services/api/contract/domains/payments.schemas";
-import { Button, Card, CardHeader, DataTable, Notice, Select, useNotice } from "@/shared/ui";
+import { cancelReasonSchema } from "@/services/api/contract/domains/cancel-reason";
+import { Button, Card, CardHeader, DataTable, Notice, ReasonDialog, Select, useNotice } from "@/shared/ui";
 import { PAYMENT_PURPOSE_LABELS, PAYMENT_STATUS } from "@/shared/components/payment";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { paymentColumns } from "./columns";
@@ -31,10 +35,11 @@ const PURPOSE_OPTIONS = [
 
 export const PaymentsSection: React.FC = () => {
   const { notify, noticeEl } = useNotice();
-  const { filter, setFilter, rows, loading, error, reload, dialog, setDialog, submit } = usePaymentsAdmin(notify);
+  const { filter, setFilter, rows, loading, error, reload, dialog, setDialog, submit, cancel } =
+    usePaymentsAdmin(notify);
   const p = dialog?.payment;
   const remaining = p ? p.amountFCFA - p.refundedFCFA : 0;
-  const open = (kind: "confirm" | "fail" | "refund") => (payment: (typeof rows)[number]) =>
+  const open = (kind: "confirm" | "fail" | "cancel" | "refund") => (payment: (typeof rows)[number]) =>
     setDialog({ kind, payment });
 
   return (
@@ -108,6 +113,13 @@ export const PaymentsSection: React.FC = () => {
             onClick: open("fail"),
           },
           {
+            label: "Annuler le paiement",
+            icon: <Ban className="h-4 w-4" />,
+            tone: "danger",
+            hidden: (x) => x.status !== "EN_ATTENTE" && x.status !== "ECHOUE",
+            onClick: open("cancel"),
+          },
+          {
             label: "Rembourser",
             icon: <RotateCcw className="h-4 w-4" />,
             hidden: (x) => x.status !== "CONFIRME" && x.status !== "PARTIELLEMENT_REMBOURSE",
@@ -145,6 +157,21 @@ export const PaymentsSection: React.FC = () => {
         schema={paymentFailSchema}
         submitLabel="Déclarer l'échec"
         onSubmit={(_v, data) => submit(data)}
+      />
+      <ReasonDialog
+        open={dialog?.kind === "cancel"}
+        onClose={() => setDialog(null)}
+        title="Annuler ce paiement ?"
+        message={
+          p
+            ? `${p.reference} — ${p.payerName}, ${formatCurrency(p.amountFCFA)} pour ${p.objectReference}. Le paiement passe « Annulé » ; l'objet d'origine n'est pas modifié. Un paiement confirmé ne s'annule pas : il se rembourse.`
+            : undefined
+        }
+        schema={cancelReasonSchema}
+        label="Motif de l'annulation"
+        hint="5 à 1 000 caractères, journalisé."
+        confirmLabel="Annuler le paiement"
+        onConfirm={cancel}
       />
       <AdminFormDialog
         open={dialog?.kind === "refund"}

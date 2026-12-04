@@ -14,6 +14,7 @@ import { proMissionRoutes } from "./workspace/pro-missions";
 import { proEarningRoutes } from "./workspace/pro-earnings";
 import { proPortfolioRoutes } from "./workspace/pro-portfolio";
 import { adminMissionRoutes } from "./workspace/admin-missions";
+import { clientBookingRoutes } from "./workspace/client-bookings";
 export { ensureWorkspaceSeed } from "./workspace/shared";
 
 /** Ordre conservé : le routeur prend la première route qui correspond. */
@@ -24,4 +25,5 @@ export const workspaceRoutes: MockRoute[] = [
   ...proEarningRoutes,
   ...proPortfolioRoutes,
   ...adminMissionRoutes,
+  ...clientBookingRoutes,
 ];

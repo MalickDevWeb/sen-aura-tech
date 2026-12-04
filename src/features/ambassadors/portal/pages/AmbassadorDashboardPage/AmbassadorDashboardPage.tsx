@@ -167,6 +167,7 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
         open={withdrawOpen}
         availableFCFA={kpis.availableFCFA}
         onClose={() => setWithdrawOpen(false)}
+        onBalanceChanged={() => void fetchAmbassadorData()}
         onSuccess={(msg) => {
           setWithdrawOpen(false);
           notify("success", msg);

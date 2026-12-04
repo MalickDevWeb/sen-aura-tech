@@ -6,3 +6,4 @@ export {
   upsertSessionQuote,
   type QuoteSubmitOutcome,
 } from "./services/quoteSubmission";
+export { capturePartnerFromUrl, readPartnerReferrer } from "./services/partnerReferral";

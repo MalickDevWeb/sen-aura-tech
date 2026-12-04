@@ -6,9 +6,11 @@ import {
   ticketStatusSchema,
   type SupportTicketDTO,
 } from "../../../../contract/domains/quotes";
+import { TICKET_LOCK_MESSAGES, TICKET_LOCK_STATUS, ticketReplyLock } from "@/domains/support";
 import { audit, commit } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { POLE_SET, byNewest, isAdmin, nextNumber, parse } from "./shared";
+import { ensureDeletedAccountDemo } from "../admin/account-deletion";
 
 export const ticketsRoutes: MockRoute[] = [
   /* ================= Tickets ================= */
@@ -17,6 +19,7 @@ export const ticketsRoutes: MockRoute[] = [
     path: "/api/tickets",
     auth: "user",
     handler: (ctx) => {
+      ensureDeletedAccountDemo(ctx.db);
       const tickets = (ctx.db.tickets as SupportTicketDTO[])
         .filter((t) => isAdmin(ctx) || t.userId === ctx.user!.id)
         .slice()
@@ -65,7 +68,9 @@ export const ticketsRoutes: MockRoute[] = [
       const ticket = ctx.db.tickets.find((t) => t.id === ctx.params.id) as SupportTicketDTO | undefined;
       if (!ticket) return fail(404, "Ticket introuvable.");
       if (!isAdmin(ctx) && ticket.userId !== ctx.user!.id) return fail(403, "Ce ticket ne vous appartient pas.");
-      if (ticket.status === "RESOLU") return fail(409, "Ce ticket est résolu. Ouvrez une nouvelle demande si besoin.");
+      // Anonymisé (409), résolu (409) ou plein : 100 messages au plus (422).
+      const lock = ticketReplyLock(ticket);
+      if (lock) return fail(TICKET_LOCK_STATUS[lock], TICKET_LOCK_MESSAGES[lock]);
       const parsed = parse(ticketMessageSchema, ctx.body);
       if (parsed.error) return parsed.error;
       const now = new Date().toISOString();
@@ -84,6 +89,7 @@ export const ticketsRoutes: MockRoute[] = [
     handler: (ctx) => {
       const ticket = ctx.db.tickets.find((t) => t.id === ctx.params.id) as SupportTicketDTO | undefined;
       if (!ticket) return fail(404, "Ticket introuvable.");
+      if (ticket.anonymizedAt) return fail(409, TICKET_LOCK_MESSAGES.ANONYMISE);
       const parsed = parse(ticketStatusSchema, ctx.body);
       if (parsed.error) return parsed.error;
       ticket.status = parsed.data.status as TicketDTO["status"];

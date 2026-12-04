@@ -3,6 +3,7 @@ import { getSession, sessionActions } from "@/shared/shell";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
 import { useSubscriptionPlans, type SubscriptionPaymentOption } from "@/shared/components/workspace/subscription";
+import type { SubscriptionRowDTO } from "@/services/api/contract/domains/abonnements";
 import { PROFESSIONS, SELECTABLE, type Step } from "./constants";
 
 /** État du parcours d'activation : étapes, informations d'activité, formule et envoi de la demande. */
@@ -24,6 +25,8 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
   const [paymentMethod, setPaymentMethod] = useState<SubscriptionPaymentOption>("WAVE");
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
+  /** Abonnement créé par le serveur (référence du paiement SUBSCRIPTION à l'étape 4). */
+  const [created, setCreated] = useState<SubscriptionRowDTO | null>(null);
 
   // onClose stable pour la Dialog (évite de réinitialiser le focus à chaque rendu du parent).
   const onCloseRef = useRef(onClose);
@@ -58,7 +61,7 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
     setIsProcessing(true);
     setError("");
     try {
-      await sessionActions.activateProfile(
+      const subscription = await sessionActions.activateProfile(
         selectedType,
         {
           displayName,
@@ -78,9 +81,13 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
           isTrial: isFreeTrialMode,
         },
       );
+      setCreated(subscription);
       setStep(4);
-    } catch (e: any) {
-      setError(e?.message || "La demande d'activation n'a pas pu être enregistrée.");
+    } catch (e) {
+      const { message, status } = (e ?? {}) as { message?: string; status?: number };
+      setError(message || "La demande d'activation n'a pas pu être enregistrée.");
+      // 422 : essai indisponible pour cette formule ou déjà utilisé → choisir une formule payante.
+      if (status === 422) setIsFreeTrialMode(false);
     } finally {
       setIsProcessing(false);
     }
@@ -122,6 +129,7 @@ export function useActivateProfile(initialProfile: ProfileType | undefined, onCl
     plansLoading,
     plansError,
     priceToPay,
+    created,
     handleActivate,
   };
 }

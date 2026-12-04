@@ -1,18 +1,20 @@
 /**
  * Academy — encaissements et retraits (admin) :
  *  - inscriptions payantes EN_ATTENTE : « Paiement reçu » (→ PAYE) ou « Refuser » (inscription annulée) ;
- *  - demandes de retrait des formateurs EN_ATTENTE : « Marquer payé » ou « Refuser » (motif).
+ *  - demandes de retrait des formateurs EN_ATTENTE : « Marquer payé » (référence de la transaction obligatoire) ou
+ *    « Refuser » (motif). La décision est celle de paiements (seul maître des retraits) : une seule par demande.
  * Écritures via `adminApi`, revalidées par le serveur avec enrollmentDecisionSchema / trainerPayoutProcessSchema.
  */
 import React from "react";
 import { Banknote, CheckCircle2, RefreshCw, Wallet, XCircle } from "lucide-react";
-import { trainerPayoutProcessSchema, type AdminTrainerPayoutDTO } from "@/services/api/contract/domains/admin";
+import { trainerPayoutProcessSchema } from "@/services/api/contract/domains/admin";
 import { formatCurrency } from "@/config/constants";
 import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../AdminFormDialog";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 import {
   METHOD_LABELS,
+  PAY_FIELDS,
   REJECT_FIELDS,
   enrollmentColumns as buildEnrollmentColumns,
   payoutColumns as buildPayoutColumns,
@@ -22,18 +24,8 @@ import { useAcademyPayments } from "./useAcademyPayments";
 export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ currency }) => {
   const { notify, noticeEl } = useNotice();
   const { confirm, confirmDialog } = useAdminConfirm();
-  const {
-    enrollments,
-    payouts,
-    loading,
-    error,
-    rejecting,
-    setRejecting,
-    reload,
-    decideEnrollment,
-    payPayout,
-    rejectPayout,
-  } = useAcademyPayments(currency, notify);
+  const { enrollments, payouts, loading, error, deciding, setDeciding, reload, decideEnrollment, processPayout } =
+    useAcademyPayments(currency, notify);
   const enrollmentColumns = buildEnrollmentColumns(currency);
   const payoutColumns = buildPayoutColumns(currency);
 
@@ -129,19 +121,13 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
               label: "Marquer payé",
               icon: <CheckCircle2 className="h-4 w-4" />,
               tone: "primary",
-              onClick: (p) =>
-                confirm({
-                  title: "Retrait effectué ?",
-                  message: `Confirmez le versement de ${formatCurrency(p.amountFCFA, currency)} à ${p.trainerName ?? "ce formateur"} (${METHOD_LABELS[p.method] ?? p.method} ${p.phone}).`,
-                  confirmLabel: "Versement effectué",
-                  onConfirm: () => payPayout(p),
-                }),
+              onClick: (p) => setDeciding({ payout: p, decision: "PAYE" }),
             },
             {
               label: "Refuser",
               icon: <XCircle className="h-4 w-4" />,
               tone: "danger",
-              onClick: (p: AdminTrainerPayoutDTO) => setRejecting(p),
+              onClick: (p) => setDeciding({ payout: p, decision: "REJETE" }),
             },
           ]}
           empty={{
@@ -153,18 +139,20 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
       </Card>
 
       <AdminFormDialog
-        open={!!rejecting}
-        onClose={() => setRejecting(null)}
-        title="Refuser le retrait"
+        open={!!deciding}
+        onClose={() => setDeciding(null)}
+        title={deciding?.decision === "REJETE" ? "Refuser le retrait" : "Retrait versé"}
         description={
-          rejecting
-            ? `${rejecting.trainerName ?? "Formateur"} — ${formatCurrency(rejecting.amountFCFA, currency)}. Le montant redevient disponible dans son portefeuille.`
+          deciding
+            ? deciding.decision === "REJETE"
+              ? `${deciding.payout.trainerName ?? "Formateur"} — ${formatCurrency(deciding.payout.amountFCFA, currency)}. Le montant redevient disponible dans son portefeuille.`
+              : `Versez ${formatCurrency(deciding.payout.amountFCFA, currency)} à ${deciding.payout.trainerName ?? "ce formateur"} (${METHOD_LABELS[deciding.payout.method] ?? deciding.payout.method} ${deciding.payout.phone}), puis saisissez la référence de la transaction.`
             : undefined
         }
-        fields={REJECT_FIELDS}
+        fields={deciding?.decision === "REJETE" ? REJECT_FIELDS : PAY_FIELDS}
         schema={trainerPayoutProcessSchema}
-        submitLabel="Refuser le retrait"
-        onSubmit={rejectPayout}
+        submitLabel={deciding?.decision === "REJETE" ? "Refuser le retrait" : "Enregistrer le versement"}
+        onSubmit={processPayout}
       />
       {confirmDialog}
     </div>

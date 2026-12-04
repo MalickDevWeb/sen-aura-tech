@@ -43,7 +43,16 @@ export interface QuoteRequestDTO {
   publishedAt?: string;
   clientDecision?: "ACCEPTED" | "REJECTED" | "PENDING";
   clientNotes?: string;
-  status: "EN_ATTENTE" | "EN_ETUDE" | "PROPOSITION_ENVOYEE" | "VALIDE" | "REFUSE";
+  /** ANNULE : devis accepté puis annulé par l'admin (motif dans cancelReason). */
+  status: "EN_ATTENTE" | "EN_ETUDE" | "PROPOSITION_ENVOYEE" | "VALIDE" | "REFUSE" | "ANNULE";
+  /** Règlement du devis (présent pour un devis VALIDE ou ANNULE). */
+  paymentStatus?: "EN_ATTENTE" | "PAYE" | "PARTIELLEMENT_REMBOURSE" | "REMBOURSE";
+  paidAt?: string;
+  cancelledAt?: string;
+  cancelReason?: string;
+  /** Partenaire apporteur retenu (code PART-… et entreprise). */
+  partnerCode?: string;
+  partnerName?: string;
   createdAt: string;
 }
 

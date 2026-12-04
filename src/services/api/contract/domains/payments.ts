@@ -127,6 +127,16 @@ export const PAYMENTS_ENDPOINTS: EndpointSpec[] = [
     errors: [E400, E401, E403, E404, { status: 409, when: "Déjà confirmé, annulé ou déjà en échec" }],
   }),
   spec({
+    id: "nouveau.paiements.annuler",
+    method: "POST",
+    path: `${P}/paiements/:id/annulation`,
+    auth: ["ADMIN"],
+    request: "cancelReasonSchema { reason 5–1000 } + Idempotency-Key",
+    response: "{ payment: PaymentDTO } — EN_ATTENTE / ECHOUE → ANNULE ; déjà ANNULE : même réponse",
+    errors: [E400, E400_IDEM, E401, E403, E404, { status: 409, when: "Paiement confirmé ou remboursé" }],
+    notes: "Paiement resté sans suite ; l'objet d'origine n'est pas modifié. Journalisé PAYMENT_CANCELLED.",
+  }),
+  spec({
     id: "nouveau.paiements.rembourser",
     method: "POST",
     path: `${P}/paiements/:id/remboursements`,

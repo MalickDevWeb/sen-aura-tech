@@ -18,7 +18,10 @@ export const ContentEditor: React.FC<{
   courseId: string;
   modules: CourseModuleDTO[];
   onSaved: (modules: CourseModuleDTO[]) => void;
-}> = ({ courseId, modules, onSaved }) => {
+  /** Formation archivée : lecture seule (409 au premier enregistrement refusé). */
+  readOnly?: boolean;
+  onArchived?: () => void;
+}> = ({ courseId, modules, onSaved, readOnly, onArchived }) => {
   const [draft, setDraft] = useState<DraftModule[]>(() => toDraft(modules));
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -86,6 +89,7 @@ export const ContentEditor: React.FC<{
     setSaving(false);
     if (!res.ok || !res.data) {
       setErrors(describeErrors(res.data?.fieldErrors || { _form: res.error || "Enregistrement impossible." }));
+      if (res.status === 409) onArchived?.();
       return;
     }
     onSaved(res.data.modules);
@@ -177,7 +181,7 @@ export const ContentEditor: React.FC<{
           variant="secondary"
           icon={<Save className="h-4 w-4" />}
           loading={saving}
-          disabled={!dirty}
+          disabled={!dirty || readOnly}
           onClick={() => void save()}
         >
           Enregistrer le programme

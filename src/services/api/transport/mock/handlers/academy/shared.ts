@@ -3,6 +3,7 @@ export type { AcademyCourse, AcademyEnrollment, AcademyDb } from "././core";
 export {
   DAY,
   trainerShare,
+  enrollmentShare,
   invalid,
   parse,
   isAdmin,

@@ -13,6 +13,7 @@ import { validate, type z } from "@/shared/validation";
 import { audit, commit, newId, type MockProfileRow, type MockSubscriptionRow } from "../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../router";
 import { findPlan, planPrice, SUBSCRIPTION_PLANS } from "../seed/plans";
+import { pricedPlan } from "./baremes/state";
 
 const A = "/api/v1/abonnements";
 export const PENDING_REQUEST_EXISTS = "Une demande d'abonnement est déjà en attente de paiement pour ce profil.";
@@ -25,6 +26,10 @@ function check<S extends z.ZodTypeAny>(schema: S, values: unknown): { data: z.ou
 
 /** Le profil a-t-il déjà une demande en attente de paiement ? */
 export const hasPendingRequest = (row: MockProfileRow) => row.subscriptions.some((s) => s.status === "PENDING_PAYMENT");
+
+/** Le compte a-t-il déjà eu un essai pour ce profil (essai démarré : TRIAL ou fin d'essai fixée) ? */
+export const trialAlreadyUsed = (row: MockProfileRow | undefined, except?: MockSubscriptionRow) =>
+  !!row?.subscriptions.some((s) => s !== except && (s.status === "TRIAL" || !!s.trial_ends_at));
 
 /** Échéance (ACTIVE) ou fin d'essai (TRIAL) dépassée → EXPIRED. Renvoie vrai si une ligne a changé. */
 function expireOverdue(row: MockProfileRow, now = Date.now()): boolean {
@@ -60,7 +65,9 @@ export const abonnementsRoutes: MockRoute[] = [
       const q = check(subscriptionPlansQuerySchema, { profileType: ctx.query.get("profileType") || undefined });
       if ("error" in q) return q.error;
       const type = q.data.profileType;
-      return ok({ plans: SUBSCRIPTION_PLANS.filter((p) => !type || p.profileType === type) });
+      return ok({
+        plans: SUBSCRIPTION_PLANS.filter((p) => !type || p.profileType === type).map((p) => pricedPlan(ctx.db, p)),
+      });
     },
   },
   {
@@ -94,7 +101,7 @@ export const abonnementsRoutes: MockRoute[] = [
         return fail(422, "Cet abonnement ne peut pas être renouvelé (profil suspendu ou en attente de validation).");
       if (hasPendingRequest(row)) return fail(409, PENDING_REQUEST_EXISTS);
       // Absent = même formule (une formule technique ou gratuite ne se renouvelle pas) et même cycle.
-      const plan = findPlan(v.data.planId ?? base.plan_id, row.profile_type);
+      const plan = pricedPlan(ctx.db, findPlan(v.data.planId ?? base.plan_id, row.profile_type));
       if (!plan || plan.priceMonthlyFCFA <= 0) return fail(400, INVALID_PLAN);
       const cycle = v.data.billingCycle ?? (base.billing_cycle === "YEARLY" ? "YEARLY" : ("MONTHLY" as const));
       const previousMethod = base.payment_method && base.payment_method !== "FREE" ? base.payment_method : undefined;

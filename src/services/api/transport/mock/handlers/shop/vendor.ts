@@ -1,4 +1,7 @@
 /** Espace vendeur : produits, commandes reçues, fiche boutique. */
+import { markCancelled } from "./order-view";
+import { expireUnpaidOrders } from "./cancellation";
+import { withPublicRating } from "./shop-rating";
 import { SHARED_ORDER_MESSAGE, checkOrderStatusChange, restocksOnChange } from "@/domains/commerce";
 import type { OrderStatus, VendorOrderDTO } from "../../../../contract/domains/shop.types";
 import {
@@ -105,12 +108,13 @@ export const vendorRoutes: MockRoute[] = [
     path: "/api/vendor/orders",
     auth: ["VENDEUR"],
     handler: (ctx) => {
+      expireUnpaidOrders(ctx.db);
       if (isAdmin(ctx)) {
-        const all = ctx.db.orders.map(toShopOrder).sort(byNewest);
+        const all = ctx.db.orders.map((o) => toShopOrder(o, ctx.db)).sort(byNewest);
         return ok({ count: all.length, orders: all });
       }
       const orders = ctx.db.orders
-        .map((o) => toVendorOrder(o, ctx.user!.id))
+        .map((o) => toVendorOrder(o, ctx.user!.id, ctx.db))
         .filter((o): o is VendorOrderDTO => !!o)
         .sort(byNewest);
       return ok({ count: orders.length, orders });
@@ -125,21 +129,22 @@ export const vendorRoutes: MockRoute[] = [
       if ("error" in v) return v.error;
       const order = ctx.db.orders.find((o) => o.id === ctx.params.id);
       const vendorId = ctx.user!.id;
-      const view = order && !isAdmin(ctx) ? toVendorOrder(order, vendorId) : null;
+      const view = order && !isAdmin(ctx) ? toVendorOrder(order, vendorId, ctx.db) : null;
       if (!order || (!isAdmin(ctx) && !view)) return fail(404, "Commande introuvable.");
       if (view?.isShared) return fail(403, SHARED_ORDER_MESSAGE);
       const current = (order.status || "EN_ATTENTE") as OrderStatus;
       const next = v.data.status as OrderStatus;
-      if (current === next) return ok({ order: view || toShopOrder(order) });
+      if (current === next) return ok({ order: view || toShopOrder(order, ctx.db) });
       // Cycle de vie du domaine Commerce (même règle que l'écran vendeur et l'admin).
       const refused = checkOrderStatusChange(current, next);
       if (refused) return fail(409, refused);
       if (restocksOnChange(current, next)) restock(ctx.db, order);
-      order.status = next;
+      if (next === "ANNULEE") markCancelled(order, isAdmin(ctx) ? "ADMIN" : "VENDEUR", nowIso());
+      else order.status = next;
       (order as any).updatedAt = nowIso();
       audit(vendorId, "ORDER_STATUS", order.id, `${current} → ${next}`);
       commit();
-      return ok({ order: isAdmin(ctx) ? toShopOrder(order) : toVendorOrder(order, vendorId) });
+      return ok({ order: isAdmin(ctx) ? toShopOrder(order, ctx.db) : toVendorOrder(order, vendorId, ctx.db) });
     },
   },
 
@@ -148,7 +153,10 @@ export const vendorRoutes: MockRoute[] = [
     method: "GET",
     path: "/api/vendor/profile",
     auth: ["VENDEUR"],
-    handler: (ctx) => ok({ profile: vendorShops(ctx.db).find((s) => s.vendorId === ctx.user!.id) || null }),
+    handler: (ctx) => {
+      const shop = vendorShops(ctx.db).find((s) => s.vendorId === ctx.user!.id);
+      return ok({ profile: shop ? withPublicRating(ctx.db, shop) : null });
+    },
   },
   {
     method: "POST",
@@ -188,7 +196,7 @@ export const vendorRoutes: MockRoute[] = [
       if (row) row.company_name = shop.shopName;
       audit(user.id, "VENDOR_PROFILE_SAVED", user.id, shop.shopName);
       commit();
-      return ok({ profile: shop });
+      return ok({ profile: withPublicRating(ctx.db, shop) });
     },
   },
 ];

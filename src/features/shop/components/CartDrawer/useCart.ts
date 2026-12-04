@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import { cartActions, emit, getCart, getSession, on } from "@/shared/shell";
 import { sanitizeSenegalPhoneInput, detectSenegalCarrier } from "@/shared/utils/phoneValidator";
 import { useValidatedForm } from "@/shared/validation";
@@ -29,6 +29,14 @@ export function useCart(isOpen: boolean) {
     loggedIn ? checkoutSchema : guestCheckoutSchema,
   );
   const formRef = useRef<HTMLDivElement>(null);
+  // Autre moyen choisi (ex. après « moyen indisponible ») : l'alerte liée au moyen disparaît, le panier reste intact.
+  const choosePaymentMethod = useCallback(
+    (m: CheckoutPaymentMethod) => {
+      setPaymentMethod(m);
+      clearError("paymentMethod");
+    },
+    [clearError],
+  );
 
   useEffect(() => {
     const unsub1 = on("PRODUCT_ADDED_TO_CART", () => setTick((t) => t + 1));
@@ -118,7 +126,7 @@ export function useCart(isOpen: boolean) {
     address,
     setAddress,
     paymentMethod,
-    setPaymentMethod,
+    setPaymentMethod: choosePaymentMethod,
     isProcessing,
     error,
     setError,

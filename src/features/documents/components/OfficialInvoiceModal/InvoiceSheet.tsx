@@ -49,7 +49,7 @@ export const InvoiceSheet: React.FC<{
         subtitle={contextConfig.headerSubtitle}
         extra={
           <span
-            className={`text-[12px] font-semibold ${invoice.paymentStatus === "PAYEE" ? "text-success-500" : "text-gold-700"}`}
+            className={`text-[12px] font-semibold ${invoice.paymentStatus === "PAYEE" ? "text-success-500" : invoice.paymentStatus === "ANNULEE" ? "text-danger-500" : "text-gold-700"}`}
           >
             {PAYMENT_LABELS[invoice.paymentStatus] || invoice.paymentStatus}
           </span>
@@ -126,7 +126,13 @@ export const InvoiceSheet: React.FC<{
         ]}
       />
       <DocTotal
-        label={invoice.paymentStatus === "PAYEE" ? contextConfig.recapTotalLabel : "Total net à payer"}
+        label={
+          invoice.paymentStatus === "PAYEE"
+            ? contextConfig.recapTotalLabel
+            : invoice.paymentStatus === "ANNULEE"
+              ? "Facture annulée : rien à payer"
+              : "Total net à payer"
+        }
         value={docFcfa(invoice.totalFCFA)}
       />
 

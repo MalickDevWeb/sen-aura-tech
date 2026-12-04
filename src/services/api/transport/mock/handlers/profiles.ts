@@ -8,7 +8,10 @@ import { fail, ok, type MockRoute } from "../router";
 import { signMockToken } from "../session";
 import { isObject, REGISTRATIONS_CLOSED, registrationsOpen, str } from "./shared";
 import { findPlan, planPrice } from "../seed/plans";
-import { hasPendingRequest, PENDING_REQUEST_EXISTS } from "./abonnements";
+import { pricedPlan } from "./baremes/state";
+import { hasPendingRequest, PENDING_REQUEST_EXISTS, trialAlreadyUsed } from "./abonnements";
+import { TRIAL_UNAVAILABLE } from "../../../contract/domains/abonnements";
+import { restoreArchivedProfile } from "./admin/profile-archive";
 
 const PROFILE_TYPES: MockProfileRow["profile_type"][] = ["VENDEUR", "PROFESSIONAL", "FORMATEUR", "AMBASSADOR"];
 
@@ -32,7 +35,9 @@ export const profileRoutes: MockRoute[] = [
         return fail(400, "Ce profil ne nécessite pas d'abonnement.");
       if (!PROFILE_TYPES.includes(type)) return fail(400, "Type de profil invalide.");
       // Formule du catalogue pour ce type (formules techniques refusées) : le prix vient du serveur.
-      const plan = str(subscription.planName) ? findPlan(str(subscription.planId, 100), type) : undefined;
+      const plan = str(subscription.planName)
+        ? pricedPlan(ctx.db, findPlan(str(subscription.planId, 100), type))
+        : undefined;
       if (!plan) return fail(400, "Formule d'abonnement invalide.");
       if (!registrationsOpen(ctx.db, type === "FORMATEUR" ? "FORMATEUR" : type === "AMBASSADOR" ? "AMBASSADOR" : "PRO"))
         return fail(403, REGISTRATIONS_CLOSED);
@@ -40,6 +45,14 @@ export const profileRoutes: MockRoute[] = [
       const userId = ctx.user!.id;
       const now = new Date().toISOString();
       let row = ctx.db.profiles.find((p) => p.user_id === userId && p.profile_type === type);
+      if (row && hasPendingRequest(row)) return fail(409, PENDING_REQUEST_EXISTS);
+      // Essai demandé (FREE) : seulement si la formule a des jours d'essai et jamais d'essai pour ce profil.
+      const cycle = ["MONTHLY", "YEARLY", "LIFETIME", "FREE"].find((c) => c === subscription.billingCycle) || "MONTHLY";
+      const method = str(subscription.paymentMethod, 50) || undefined;
+      const trial = method === "FREE" || cycle === "FREE";
+      if (trial && (plan.trialDays <= 0 || trialAlreadyUsed(row))) return fail(422, TRIAL_UNAVAILABLE);
+      // Profil supprimé (archivé) par l'admin : le redemander le réactive (ARCHIVE → PENDING, même ligne).
+      if (!row) row = restoreArchivedProfile(ctx.db, userId, type);
       if (!row) {
         row = {
           id: `profile-${userId}-${type}`,
@@ -58,7 +71,6 @@ export const profileRoutes: MockRoute[] = [
         };
         ctx.db.profiles.push(row);
       }
-      if (hasPendingRequest(row)) return fail(409, PENDING_REQUEST_EXISTS);
       row.display_name = str(profile.displayName) || row.display_name || ctx.user!.fullName;
       row.company_name = str(profile.companyOrBoutiqueName) || row.company_name;
       row.academy_name = str(profile.academyName) || row.academy_name;
@@ -67,21 +79,19 @@ export const profileRoutes: MockRoute[] = [
       row.region = str(profile.region, 100) || row.region;
       row.address = str(profile.address, 500) || row.address;
 
-      // Le paiement n'est jamais simulé « payé » : la demande attend la validation de l'admin.
-      // Prix, nom, fonctionnalités et fin d'essai : catalogue (ce qu'envoie le navigateur est ignoré).
-      const cycle = ["MONTHLY", "YEARLY", "LIFETIME", "FREE"].find((c) => c === subscription.billingCycle) || "MONTHLY";
-      const method = str(subscription.paymentMethod, 50) || undefined;
-      const trial = method === "FREE" && plan.trialDays > 0;
+      // Jamais de faux « payé » : la demande attend le paiement (objet SUBSCRIPTION) ou la validation de l'admin.
+      // Prix, nom et fonctionnalités : catalogue (ce qu'envoie le navigateur est ignoré). Essai : prix 0, aucun
+      // paiement, fin d'essai fixée seulement quand l'admin valide le profil (l'essai ne démarre pas ici).
       const sub = {
         id: newId("SUB"),
         user_profile_id: row.id,
         plan_id: plan.id,
         plan_name: plan.name,
         billing_cycle: cycle,
-        price_fcfa: planPrice(plan, cycle),
-        payment_method: method,
+        price_fcfa: trial ? 0 : planPrice(plan, cycle),
+        payment_method: trial ? "FREE" : method,
         status: "PENDING_PAYMENT" as const,
-        trial_ends_at: trial ? new Date(Date.now() + plan.trialDays * 86_400_000).toISOString() : null,
+        trial_ends_at: null,
         expires_at: null,
         features: plan.features,
         created_at: now,

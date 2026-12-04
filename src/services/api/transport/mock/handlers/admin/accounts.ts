@@ -1,6 +1,5 @@
-/** Comptes et profils métier : création, rôles, suspension, PIN, activation des profils. */
+/** Comptes : création, rôles, suspension, PIN, suppression (profils métier : ./profiles.ts). */
 import {
-  adminProfileStatusSchema,
   adminResetPinSchema,
   adminUserCreateSchema,
   adminUserStatusSchema,
@@ -10,6 +9,7 @@ import {
 import { audit, cleanPhone, commit, db, hashPin, newId, type MockUser } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { toAccount } from "../shared";
+import { accountDeletionRoutes, ensureDeletedAccountDemo } from "./account-deletion";
 import {
   ADMIN,
   activateProfileRow,
@@ -18,7 +18,6 @@ import {
   parse,
   pathId,
   randomPin,
-  toAdminProfile,
   toAdminUser,
   withSeed,
 } from "./shared";
@@ -30,6 +29,7 @@ export const accountRoutes: MockRoute[] = [
     path: "/api/db/users",
     auth: ADMIN,
     handler: withSeed((ctx) => {
+      ensureDeletedAccountDemo(ctx.db);
       const role = ctx.query.get("role");
       const q = (ctx.query.get("q") || "").trim().toLowerCase().slice(0, 60);
       const digits = q.replace(/\D/g, "");
@@ -96,7 +96,8 @@ export const accountRoutes: MockRoute[] = [
     auth: ADMIN,
     handler: withSeed((ctx) => {
       const id = pathId(ctx, "id");
-      const target = id ? ctx.db.users.find((u) => u.id === id) : undefined;
+      // Compte anonymisé : plus modifiable.
+      const target = id ? ctx.db.users.find((u) => u.id === id && !u.anonymizedAt) : undefined;
       if (!target) return fail(404, "Compte introuvable.");
       const parsed = parse(adminUserUpdateSchema, ctx.body);
       if ("error" in parsed) return parsed.error;
@@ -137,25 +138,8 @@ export const accountRoutes: MockRoute[] = [
       return ok({ user: toAdminUser(target, ctx.db) });
     }),
   },
-  {
-    method: "DELETE",
-    path: "/api/admin/users/:id",
-    auth: ADMIN,
-    handler: withSeed((ctx) => {
-      const id = pathId(ctx, "id");
-      const index = id ? ctx.db.users.findIndex((u) => u.id === id) : -1;
-      if (index < 0) return fail(404, "Compte introuvable.");
-      const target = ctx.db.users[index];
-      if (target.id === ctx.user!.id) return fail(403, "Vous ne pouvez pas supprimer votre propre compte.");
-      if (target.role === "ADMIN" && activeAdmins(ctx.db).length <= 1)
-        return fail(403, "Impossible de supprimer le dernier administrateur.");
-      ctx.db.users.splice(index, 1);
-      ctx.db.profiles = ctx.db.profiles.filter((p) => p.user_id !== target.id);
-      audit(ctx.user!.id, "USER_DELETED", target.id, `${target.fullName} (${target.role})`);
-      commit();
-      return ok();
-    }),
-  },
+  // Suppression = anonymisation (./account-deletion.ts)
+  ...accountDeletionRoutes,
   {
     method: "PUT",
     path: "/api/admin/users/:phone/status",
@@ -207,77 +191,6 @@ export const accountRoutes: MockRoute[] = [
       audit(ctx.user!.id, "PIN_RESET_BY_ADMIN", target.id);
       commit();
       return ok({ account: toAccount(target), newPin });
-    }),
-  },
-
-  /* ---------------- Profils métier ---------------- */
-  {
-    method: "GET",
-    path: "/api/admin/profiles",
-    auth: ADMIN,
-    handler: withSeed((ctx) => {
-      const rank = (s: string) => (s === "PENDING" ? 0 : s === "SUSPENDED" ? 1 : 2);
-      const profiles = ctx.db.profiles
-        .slice()
-        .sort((a, b) => rank(a.status) - rank(b.status) || b.created_at.localeCompare(a.created_at))
-        .map((p) => toAdminProfile(p, ctx.db));
-      return ok({ profiles });
-    }),
-  },
-  {
-    method: "PUT",
-    path: "/api/admin/profiles/:id/status",
-    auth: ADMIN,
-    handler: withSeed((ctx) => {
-      const id = pathId(ctx, "id");
-      const row = id ? ctx.db.profiles.find((p) => p.id === id) : undefined;
-      if (!row) return fail(404, "Profil introuvable.");
-      const parsed = parse(adminProfileStatusSchema, ctx.body);
-      if ("error" in parsed) return parsed.error;
-      const { status } = parsed.data;
-      const user = ctx.db.users.find((u) => u.id === row.user_id);
-      if (!user) return fail(404, "Titulaire du profil introuvable.");
-      const isMainRole = (user.role as string) === row.profile_type;
-      const latest = row.subscriptions[0];
-
-      if (status === "ACTIVE") {
-        activateProfileRow(ctx.db, user, row.profile_type, false);
-        if (isMainRole && PRO_ROLES.includes(user.role)) approvePro(ctx.db, user, false);
-      } else if (status === "SUSPENDED") {
-        row.status = "SUSPENDED";
-        if (latest) latest.status = "SUSPENDED";
-        if (isMainRole && PRO_ROLES.includes(user.role)) {
-          user.proApproved = false;
-          user.proStatus = "SUSPENDU";
-        }
-      } else {
-        row.status = "PENDING";
-        if (latest) {
-          latest.status = "PENDING_PAYMENT";
-          latest.expires_at = null;
-        }
-        if (isMainRole && PRO_ROLES.includes(user.role)) {
-          user.proApproved = false;
-          user.proStatus = "EN_ATTENTE";
-        }
-      }
-      audit(ctx.user!.id, "PROFILE_STATUS_CHANGED", user.id, `${row.profile_type} → ${status}`);
-      commit();
-      return ok({ profile: toAdminProfile(row, ctx.db), user: toAdminUser(user, ctx.db) });
-    }),
-  },
-  {
-    method: "DELETE",
-    path: "/api/admin/profiles/:id",
-    auth: ADMIN,
-    handler: withSeed((ctx) => {
-      const id = pathId(ctx, "id");
-      const row = id ? ctx.db.profiles.find((p) => p.id === id) : undefined;
-      if (!row) return fail(404, "Profil introuvable.");
-      ctx.db.profiles = ctx.db.profiles.filter((p) => p.id !== row.id);
-      audit(ctx.user!.id, "PROFILE_DELETED", row.user_id, row.profile_type);
-      commit();
-      return ok();
     }),
   },
 ];

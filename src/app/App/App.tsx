@@ -17,6 +17,8 @@ import { useCurrencyPreference } from "./useCurrencyPreference";
 import { useAppShell } from "./useAppShell";
 import { PublicPages } from "./PublicPages";
 import { GlobalOverlays } from "./GlobalOverlays";
+import { ModulePanelsProvider } from "@/shared/shell";
+import { moduleRegistry } from "../modules";
 
 /** `initialTab` : page à afficher dès le rendu serveur (fourni par la page Next.js selon l'adresse). */
 export default function App({ initialTab = "home" }: { initialTab?: string }) {
@@ -91,12 +93,15 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
               onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
             >
               <Suspense fallback={<PageLoadingFallback />}>
-                <DashboardView
-                  currency={currency}
-                  onNavigate={(tab) => setActiveTab(tab)}
-                  onOpenQuoteModal={() => handleOpenQuoteModal()}
-                  onOpenAuthModal={openAuthToDashboard}
-                />
+                {/* Panneaux prêtés entre modules (ex. « Mes documents » dans l'espace client) */}
+                <ModulePanelsProvider registry={moduleRegistry}>
+                  <DashboardView
+                    currency={currency}
+                    onNavigate={(tab) => setActiveTab(tab)}
+                    onOpenQuoteModal={() => handleOpenQuoteModal()}
+                    onOpenAuthModal={openAuthToDashboard}
+                  />
+                </ModulePanelsProvider>
               </Suspense>
             </PrivateLayout>
           ) : (

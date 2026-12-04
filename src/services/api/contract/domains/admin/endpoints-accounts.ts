@@ -108,7 +108,13 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     auth: ADMIN,
     request: "adminProfileStatusSchema { status: ACTIVE|PENDING|SUSPENDED }",
     response: "{ profile: AdminProfileDTO, user: AdminUserDTO }",
-    errors: [E400V, E401, E403, E404],
+    errors: [
+      E400V,
+      E401,
+      E403,
+      E404,
+      { status: 409, when: "Profil archivé (supprimé par l'admin ou compte anonymisé)" },
+    ],
     notes:
       "ACTIVE : profil ACTIVE + dernier abonnement PENDING_PAYMENT/SUSPENDED → ACTIVE (échéance +30 j) ; si c'est le rôle principal " +
       "du compte : proApproved=true, proStatus=ACTIF_ABONNE (l'espace est utilisable dès la connexion suivante) ; un prestataire " +
@@ -124,7 +130,9 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     auth: ADMIN,
     response: "{}",
     errors: [E401, E403, E404],
-    notes: "Supprime le profil et ses abonnements ; le compte est conservé.",
+    notes:
+      "Archive le profil (il sort des listes et de la bascule, ses abonnements sont clos) ; le compte est conservé. " +
+      "Un profil archivé ne se réactive plus par l'admin (409) : seul le titulaire le redemande (→ PENDING).",
     status: "done",
     owner: F,
   },

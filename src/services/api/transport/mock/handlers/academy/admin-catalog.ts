@@ -12,6 +12,7 @@ import {
   parse,
   toCourseDTO,
 } from "./shared";
+import { COURSE_ARCHIVED, isArchived } from "./course-state";
 
 export const adminCatalogRoutes: MockRoute[] = [
   /* ---------------- Admin : catalogue ---------------- */
@@ -39,6 +40,7 @@ export const adminCatalogRoutes: MockRoute[] = [
     handler: (ctx) => {
       const found = ownCourse(ctx, ctx.params.id);
       if ("error" in found) return found.error;
+      if (isArchived(found.course)) return fail(409, COURSE_ARCHIVED);
       const v = parse(courseUpdateSchema, ctx.body);
       if ("error" in v) return v.error;
       applyCourseFields(found.course, v.data);

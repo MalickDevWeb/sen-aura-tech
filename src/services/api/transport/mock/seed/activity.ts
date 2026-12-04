@@ -151,6 +151,36 @@ export function seedOrders(products: MockProduct[]): MockOrder[] {
       region: "Dakar",
       createdAt: daysAgo(4),
     }),
+    // Commande impayée annulée automatiquement après le délai de paiement (72 h) : motif EXPIREE, stock déjà restitué.
+    {
+      ...order({
+        id: "CMD-2026-0006",
+        userId: ID.client,
+        userName: "Awa Ndiaye",
+        items: [item("PROD-FE-002", 1)],
+        paymentMethod: "orange_money",
+        paymentStatus: "EN_ATTENTE",
+        status: "ANNULEE",
+        shippingAddress: "Sacré-Cœur 3, villa 45, Dakar",
+        region: "Dakar",
+        createdAt: daysAgo(9),
+      }),
+      cancelReason: "EXPIREE",
+      cancelledAt: daysAgo(6),
+    } as MockOrder,
+    // Client qui a supprimé son compte depuis : vendeur et admin voient « Compte supprimé », sans téléphone.
+    order({
+      id: "CMD-2026-0007",
+      userId: "usr-demo-compte-supprime",
+      userName: "Khady Sarr",
+      items: [item("PROD-ST-003", 1)],
+      paymentMethod: "wave",
+      paymentStatus: "SUCCES",
+      status: "LIVREE",
+      shippingAddress: "HLM Grand Yoff, Dakar",
+      region: "Dakar",
+      createdAt: daysAgo(30),
+    }),
     order({
       id: "CMD-2026-0003",
       userId: ID.partner,

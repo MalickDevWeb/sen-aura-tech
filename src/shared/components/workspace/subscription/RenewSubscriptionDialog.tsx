@@ -1,7 +1,7 @@
 /**
  * Renouvellement d'un abonnement : formule (catalogue du serveur), périodicité et moyen de paiement prévu.
  * POST /api/v1/abonnements/abonnements/:id/renouvellement → nouvel abonnement EN ATTENTE DE PAIEMENT.
- * Aucun paiement n'est fait ici (étape de paiement à part).
+ * Le paiement se fait juste après, par l'étape de paiement partagée (PaySubscriptionDialog).
  */
 import React, { useState } from "react";
 import { subscriptionsApi } from "@/services/api/endpoints/abonnements";
@@ -107,8 +107,8 @@ export const RenewSubscriptionDialog: React.FC<RenewSubscriptionDialogProps> = (
         </fieldset>
         <p className="text-[13px] text-ink-600">
           Montant : <PriceDisplay amountFcfa={amount} className="text-[13.5px]" /> /{" "}
-          {cycle === "YEARLY" ? "an" : "mois"}. Votre demande sera enregistrée « en attente de paiement » : l'abonnement
-          est prolongé dès que le paiement est confirmé.
+          {cycle === "YEARLY" ? "an" : "mois"}. Votre demande sera enregistrée « en attente de paiement » ; vous la
+          réglez aussitôt par Wave ou Orange Money et l'abonnement est prolongé dès que le paiement est confirmé.
         </p>
       </div>
     </Dialog>

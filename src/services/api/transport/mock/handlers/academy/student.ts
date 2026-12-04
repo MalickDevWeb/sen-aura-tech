@@ -5,7 +5,16 @@ import { certificateVerifySchema, enrollSchema } from "../../../../contract/doma
 import { validate } from "@/shared/validation";
 import { audit, commit, newId } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
-import { type AcademyEnrollment, courses, enrollments, parse, toCertificate, toMyEnrollment } from "./shared";
+import {
+  type AcademyEnrollment,
+  courses,
+  enrollments,
+  parse,
+  toCertificate,
+  toMyEnrollment,
+  trainerShare,
+} from "./shared";
+import { inCatalog } from "./course-state";
 
 export const studentRoutes: MockRoute[] = [
   /* ---------------- Apprenant ---------------- */
@@ -17,7 +26,7 @@ export const studentRoutes: MockRoute[] = [
       const v = parse(enrollSchema, ctx.body);
       if ("error" in v) return v.error;
       const course = courses(ctx).find((c) => c.id === v.data.courseId);
-      if (!course || course.status !== "PUBLIE") return fail(404, "Formation introuvable ou non publiée.");
+      if (!course || !inCatalog(ctx.db, course)) return fail(404, "Formation introuvable ou non publiée.");
       if (course.ownerId === ctx.user!.id) return fail(403, "Vous êtes le formateur de cette formation.");
       const existing = enrollments(ctx).find((e) => e.courseId === course.id && e.userId === ctx.user!.id);
       if (existing) return fail(409, "Vous êtes déjà inscrit à cette formation.", { enrollmentId: existing.id });
@@ -29,6 +38,7 @@ export const studentRoutes: MockRoute[] = [
         courseId: course.id,
         progressPercent: 0,
         paymentStatus: initialEnrollmentStatus(course.priceFCFA),
+        trainerPercent: trainerShare(ctx.db),
         createdAt: new Date().toISOString(),
       };
       ctx.db.enrollments.push(enrollment);

@@ -47,16 +47,15 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
   const deleteUser = (u: AdminUserRow) =>
     confirm({
       title: "Supprimer ce compte ?",
-      message: `Le compte de ${u.name} et ses profils métier seront définitivement supprimés.`,
+      message: `Le compte de ${u.name} sera anonymisé : nom, téléphone, e-mail et région effacés, profils métier retirés, plus aucune connexion. Ses commandes, paiements et factures restent (nom figé). C'est définitif.`,
       danger: true,
       onConfirm: async () => {
         const res = await adminApi.deleteUser(u.id);
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
-        const next = users.filter((item) => item.id !== u.id);
-        usersApi.setUsers(next);
-        setAdminUsers(next);
+        // La ligne reste (« Compte supprimé ») : liste relue auprès du serveur.
+        void usersApi.reload();
         void profilesApi.reload();
-        notify("success", `Compte de ${u.name} supprimé.`);
+        notify("success", `Compte de ${u.name} supprimé : il apparaît désormais comme « Compte supprimé ».`);
       },
     });
 

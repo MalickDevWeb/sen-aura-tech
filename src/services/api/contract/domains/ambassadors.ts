@@ -13,8 +13,9 @@
  * - Solde disponible = commissions gagnées (COMMISSION_VALIDEE, PAIEMENT_DEMANDE, PAYE) − retraits versés − retraits en attente.
  *   Une demande de retrait ne peut jamais dépasser ce solde.
  * - QR code / lien public : chaque ambassadeur validé a SON lien `${origin}/ambassadeurs?amb=<MATRICULE>` (ancien format /?tab=ambassadeur&amb= accepté).
- *   La page publique vérifie le matricule (GET /api/ambassadors/verify/:code) et, s'il est actif, mémorise le parrain
- *   dans sessionStorage (clé AMBASSADOR_REFERRER_STORAGE_KEY) pour l'attribution des demandes de devis suivantes.
+ *   Le site vérifie le matricule à l'arrivée (GET /api/ambassadors/verify/:code) et, s'il est actif, mémorise le parrain
+ *   30 jours (clé AMBASSADOR_REFERRER_STORAGE_KEY, via @/shared/storage) : il est joint aux inscriptions, commandes et
+ *   demandes de devis suivantes (`referrerCode`).
  */
 // Point d'entrée : parrainage, DTO et routes rangés dans ./ambassadors/
 import type { EndpointSpec } from "../endpoints";
@@ -22,7 +23,14 @@ import { AMBASSADORS_NETWORK_ENDPOINTS } from "./ambassadors/endpoints-network";
 import { AMBASSADORS_PROSPECTS_ENDPOINTS } from "./ambassadors/endpoints-prospects";
 import { AMBASSADORS_EARNINGS_ENDPOINTS } from "./ambassadors/endpoints-earnings";
 
-export { AMBASSADOR_REFERRER_STORAGE_KEY, AMBASSADOR_LINK_PARAM, buildAmbassadorLink } from "./ambassadors/referral";
+export {
+  AMBASSADOR_REFERRER_STORAGE_KEY,
+  AMBASSADOR_LINK_PARAM,
+  REFERRER_TTL_DAYS,
+  buildAmbassadorLink,
+  normalizeReferrerCode,
+  referrerCodeField,
+} from "./ambassadors/referral";
 export type { AmbassadorReferrer } from "./ambassadors/referral";
 export type {
   AmbassadorApplicationStatus,

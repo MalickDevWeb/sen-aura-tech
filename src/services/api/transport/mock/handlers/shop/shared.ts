@@ -25,6 +25,8 @@ import {
   type MockUser,
 } from "../../db";
 import { fail, ok, type MockContext, type MockResponse } from "../../router";
+import { orderView } from "./order-view";
+import { acceptedReferrer, paymentMethodRefusal, sentReferrerCode } from "./checkout-v1";
 
 /* ------------------------------------------------------------------ */
 /* Outils                                                              */
@@ -199,17 +201,17 @@ export function toLine(item: { product: any; quantity: number }): OrderLineDTO {
   };
 }
 
-export function toShopOrder(o: MockOrder): ShopOrderDTO {
+export function toShopOrder(o: MockOrder, db?: MockDbData): ShopOrderDTO {
   const items = o.items.map(toLine);
   return {
-    ...(o as any),
+    ...(orderView(o, db) as any),
     items,
     vendorIds: o.vendorIds?.length ? o.vendorIds : [...new Set(items.map((i) => i.product.vendorId))],
     status: o.status || "EN_ATTENTE",
   };
 }
 
-export function toVendorOrder(o: MockOrder, vendorId: string): VendorOrderDTO | null {
+export function toVendorOrder(o: MockOrder, vendorId: string, db?: MockDbData): VendorOrderDTO | null {
   const all = o.items.map(toLine);
   // Règle du domaine Commerce : le vendeur ne voit que SES lignes et SON sous-total.
   const share = vendorShare(
@@ -224,10 +226,10 @@ export function toVendorOrder(o: MockOrder, vendorId: string): VendorOrderDTO | 
   const own = share.lineIndexes.map((i) => all[i]);
   const isShared = share.isShared;
   const status = (o.status || "EN_ATTENTE") as OrderStatus;
-  const extra = o as MockOrder & { customerPhone?: string; updatedAt?: string };
+  const extra = orderView(o, db);
   return {
     id: o.id,
-    userName: o.userName,
+    userName: extra.userName,
     customerPhone: extra.customerPhone,
     shippingAddress: o.shippingAddress,
     region: o.region,
@@ -268,6 +270,9 @@ export function restock(data: MockDbData, o: MockOrder, onlyVendor?: string): vo
 export function createOrder(ctx: MockContext, input: CheckoutInput, opts: { id?: string } = {}): MockResponse {
   const data = ctx.db;
   const user = ctx.user;
+  // Moyen de paiement désactivé par l'admin : 422 avant tout enregistrement (le panier du client reste intact).
+  const methodRefused = paymentMethodRefusal(data, input.paymentMethod);
+  if (methodRefused) return methodRefused;
 
   // Fusion des lignes identiques
   const merged = new Map<string, number>();
@@ -326,6 +331,7 @@ export function createOrder(ctx: MockContext, input: CheckoutInput, opts: { id?:
     };
   });
   const totalFCFA = items.reduce((s, i) => s + i.product.priceFCFA * i.quantity, 0);
+  const referrer = acceptedReferrer(data, input.referrerCode, user);
   for (const { product, quantity } of lines) product.stock = (Number(product.stock) || 0) - quantity;
 
   const order = {
@@ -345,6 +351,7 @@ export function createOrder(ctx: MockContext, input: CheckoutInput, opts: { id?:
     guest: !user,
     createdAt: nowIso(),
     updatedAt: nowIso(),
+    ...referrer,
   } as MockOrder;
   data.orders.unshift(order);
   audit(
@@ -355,11 +362,13 @@ export function createOrder(ctx: MockContext, input: CheckoutInput, opts: { id?:
   );
   commit();
 
-  const dto = toShopOrder(order);
+  const dto = toShopOrder(order, data);
   return ok(
     {
       order: dto,
       payment: { method: input.paymentMethod, status: "EN_ATTENTE", amountFCFA: totalFCFA, reference: order.id },
+      // Un code envoyé (même mal formé, donc écarté par le schéma) reçoit une réponse : accepté ou non.
+      ...(sentReferrerCode(ctx.body) ? { referrerAccepted: !!referrer } : {}),
     },
     201,
   );

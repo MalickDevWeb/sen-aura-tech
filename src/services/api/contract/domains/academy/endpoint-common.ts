@@ -11,6 +11,11 @@ export const E403_OWNER: EndpointError = {
   status: 403,
   when: "La formation (ou l'inscription) appartient à un autre formateur",
 };
+export const E403_TRAINER_INACTIVE: EndpointError = {
+  status: 403,
+  when: "Profil formateur non actif (en attente de validation, abonnement expiré ou suspendu), sauf admin",
+};
+export const E409_ARCHIVED: EndpointError = { status: 409, when: "Formation archivée : plus modifiable ni publiable" };
 export const E404_COURSE: EndpointError = { status: 404, when: "Formation introuvable" };
 export const E400_COURSE: EndpointError = {
   status: 400,

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Lock } from "lucide-react";
 import { Button } from "@/shared/ui/Button";
 import { Notice } from "@/shared/ui/Notice";
@@ -6,6 +6,7 @@ import { AuthErrorAlert } from "../AuthErrorAlert";
 import { authLinkClass } from "../authShared";
 import type { AuthRegisterFormProps } from "./types";
 import { useAuthRegisterForm } from "./useAuthRegisterForm";
+import { readAmbassadorReferrer } from "@/services/api/endpoints/referral";
 import { IdentityFieldset } from "./IdentityFieldset";
 import { SecurityFieldset } from "./SecurityFieldset";
 
@@ -20,6 +21,8 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({
 }) => {
   const f = useAuthRegisterForm({ onSuccess, onClose, setError, error, onShowProRegisteredModal, prefill });
   const { fieldErrors, isSubmitting, handleSubmit } = f;
+  // Parrain vérifié mémorisé depuis un lien ?amb= : joint à l'inscription (ignoré sans erreur s'il n'est pas retenu)
+  const [referrer] = useState(readAmbassadorReferrer);
 
   return (
     <form
@@ -41,6 +44,12 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({
       <IdentityFieldset f={f} />
 
       <SecurityFieldset f={f} />
+
+      {referrer?.name && (
+        <p className="-mb-2 text-center text-[12.5px] text-ink-500">
+          Parrainé par <span className="font-semibold text-navy-900">{referrer.name}</span>
+        </p>
+      )}
 
       <Button id="btn-auth-submit" type="submit" variant="secondary" size="lg" fullWidth loading={isSubmitting}>
         {isSubmitting ? "Vérification en cours…" : "Créer mon compte"}

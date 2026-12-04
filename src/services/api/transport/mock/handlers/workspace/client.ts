@@ -2,6 +2,10 @@
 import { type ClientCourseDTO, type ClientStatsDTO } from "../../../../contract/domains/workspace";
 import { ok, type MockRoute } from "../../router";
 import { byDateDesc, withSeed } from "./shared";
+import { orderView } from "../shop/order-view";
+import { expireUnpaidOrders } from "../shop/cancellation";
+import { clientBookingView } from "./client-bookings";
+import { liveQuotes, refreshQuotePayments } from "../quotes/devis-effects";
 
 export const clientRoutes: MockRoute[] = [
   /* ---------- Client ---------- */
@@ -9,27 +13,44 @@ export const clientRoutes: MockRoute[] = [
     method: "GET",
     path: "/api/client/quotes",
     auth: "user",
-    handler: withSeed((ctx) => ok({ quotes: ctx.db.quotes.filter((q) => q.userId === ctx.user!.id).sort(byDateDesc) })),
+    handler: withSeed((ctx) => {
+      // Règlement des devis acceptés à jour ; devis archivés (« supprimés ») cachés.
+      refreshQuotePayments(ctx.db);
+      return ok({
+        quotes: liveQuotes(ctx.db)
+          .filter((q) => q.userId === ctx.user!.id)
+          .sort(byDateDesc),
+      });
+    }),
   },
   {
     method: "GET",
     path: "/api/client/orders",
     auth: "user",
-    handler: withSeed((ctx) =>
-      ok({
+    handler: withSeed((ctx) => {
+      expireUnpaidOrders(ctx.db); // commandes impayées après le délai : ANNULEE, motif EXPIREE
+      return ok({
         orders: ctx.db.orders
           .filter((o) => o.userId === ctx.user!.id)
-          .map(({ vendorIds: _v, ...o }) => o)
+          .map((o) => {
+            const { vendorIds: _v, ...view } = orderView(o);
+            return view;
+          })
           .sort(byDateDesc),
-      }),
-    ),
+      });
+    }),
   },
   {
     method: "GET",
     path: "/api/client/bookings",
     auth: "user",
     handler: withSeed((ctx) =>
-      ok({ bookings: ctx.db.bookings.filter((b) => b.clientId === ctx.user!.id).sort(byDateDesc) }),
+      ok({
+        bookings: ctx.db.bookings
+          .filter((b) => b.clientId === ctx.user!.id)
+          .sort(byDateDesc)
+          .map(clientBookingView),
+      }),
     ),
   },
   {

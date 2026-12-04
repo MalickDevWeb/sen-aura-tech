@@ -1,7 +1,8 @@
-/** Academy, formateur : ses formations. */
+/** Academy, formateur : ses formations (création et publication réservées à un profil formateur actif). */
 import { courseCreateSchema, courseUpdateSchema } from "../../../../contract/domains/academy.schemas";
 import { audit, commit } from "../../db";
-import { ok, type MockRoute } from "../../router";
+import { fail, ok, type MockRoute } from "../../router";
+import { COURSE_ARCHIVED, isArchived, refuseInactiveTrainer } from "./course-state";
 import {
   applyCourseFields,
   courses,
@@ -23,7 +24,7 @@ export const trainerCourseRoutes: MockRoute[] = [
     handler: (ctx) => {
       const ownerId = isAdmin(ctx) ? ctx.query.get("ownerId") : ctx.user!.id;
       const list = courses(ctx)
-        .filter((c) => !ownerId || c.ownerId === ownerId)
+        .filter((c) => !isArchived(c) && (!ownerId || c.ownerId === ownerId))
         .map((c) => toCourseDTO(c, ctx.db, true))
         .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
       return ok({ courses: list, count: list.length });
@@ -34,6 +35,8 @@ export const trainerCourseRoutes: MockRoute[] = [
     path: "/api/trainer/courses",
     auth: ["FORMATEUR"],
     handler: (ctx) => {
+      const inactive = refuseInactiveTrainer(ctx);
+      if (inactive) return inactive;
       const v = parse(courseCreateSchema, ctx.body);
       if ("error" in v) return v.error;
       const owner = ctx.user!;
@@ -52,8 +55,12 @@ export const trainerCourseRoutes: MockRoute[] = [
     handler: (ctx) => {
       const found = ownCourse(ctx, ctx.params.id);
       if ("error" in found) return found.error;
+      if (isArchived(found.course)) return fail(409, COURSE_ARCHIVED);
       const v = parse(courseUpdateSchema, ctx.body);
       if ("error" in v) return v.error;
+      // Publier exige un profil formateur actif ; repasser en brouillon reste toujours permis.
+      const inactive = v.data.status === "PUBLIE" ? refuseInactiveTrainer(ctx) : null;
+      if (inactive) return inactive;
       applyCourseFields(found.course, v.data);
       audit(ctx.user!.id, "COURSE_UPDATED", found.course.id, Object.keys(v.data).join(","));
       commit();

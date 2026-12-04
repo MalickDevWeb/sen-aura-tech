@@ -3,6 +3,7 @@
  * Formes « fil » : ce que le faux serveur renvoie aujourd'hui et ce que le backend Rust devra renvoyer.
  */
 import type { BookingDTO, CartItemDTO, OrderDTO, ProductDTO } from "../types";
+import type { OrderCancellationFields, ShopRatingFields } from "./shop/commerce-v1";
 
 /* ------------------------------------------------------------------ */
 /* Produits                                                            */
@@ -71,7 +72,7 @@ export interface OrderLineDTO extends CartItemDTO {
  * Commande complète — forme renvoyée au CLIENT (GET /api/orders, GET /api/client/orders du domaine d)
  * et à l'ADMIN (GET /api/db/orders). Chaque ligne porte `product.vendorId` / `product.vendorName`.
  */
-export interface ShopOrderDTO extends OrderDTO {
+export interface ShopOrderDTO extends OrderDTO, OrderCancellationFields {
   items: OrderLineDTO[];
   status: OrderStatus;
   /** Vendeurs concernés (ids distincts des lignes). */
@@ -125,6 +126,7 @@ export interface CheckoutRequestDTO {
     region?: string;
   };
   channel?: "PANIER" | "EXPRESS";
+  referrerCode?: string; // matricule du parrain (lien ?amb=), ignoré sans erreur s'il n'est pas retenu
 }
 
 export interface CheckoutResponseDTO {
@@ -137,6 +139,7 @@ export interface CheckoutResponseDTO {
     /** Référence à rappeler lors du paiement Wave / Orange Money (= id de la commande). */
     reference: string;
   };
+  referrerAccepted?: boolean; // vrai si le code de parrainage a été retenu ; absent si aucun code
 }
 
 /** Corps de PUT /api/db/orders/:id (admin). */
@@ -149,7 +152,7 @@ export interface AdminOrderUpdateDTO {
 /* Fiche boutique du vendeur                                           */
 /* ------------------------------------------------------------------ */
 
-export interface VendorShopProfileDTO {
+export interface VendorShopProfileDTO extends ShopRatingFields {
   vendorId: string;
   shopName: string;
   category: string;

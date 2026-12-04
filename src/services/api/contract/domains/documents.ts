@@ -7,7 +7,8 @@
  */
 import type { EndpointSpec } from "../endpoints";
 import type { InvoiceDocumentDTO } from "./quotes";
-import { oneOf, z } from "@/shared/validation";
+import { longText, oneOf, z } from "@/shared/validation";
+import { CANCEL_REASON_REQUIRED } from "./cancel-reason";
 
 const OWNER = "a-devis-contact-communaute-partenaires-documents-ia" as const;
 const E401 = { status: 401, when: "Pas de session valide" };
@@ -36,6 +37,8 @@ export interface MyDocumentDTO {
   /** Factures : montant TTC et statut du paiement */
   totalFCFA?: number;
   paymentStatus?: InvoicePaymentStatus;
+  /** Factures : objet facturé (numéro de commande CMD-…, ou référence libre) — retrouver la facture d'une commande */
+  sourceId?: string;
 }
 
 /** Résultat public de la vérification d'une facture (VerificationFactureDto) : rien de personnel au-delà. */
@@ -61,6 +64,16 @@ export const invoiceNumberSchema = z
 
 export const invoiceLookupSchema = z.object({ numero: invoiceNumberSchema });
 
+/** POST /api/v1/documents/factures/:numero/annulation (ADMIN) : motif de 5 à 500 caractères, HTML refusé. */
+export const invoiceCancelSchema = z.object({
+  reason: z.preprocess(
+    (v) => (v == null ? "" : v),
+    longText("Le motif", { min: 0, max: 500, required: false }).refine((v) => v.length >= 5, CANCEL_REASON_REQUIRED),
+  ),
+});
+export type InvoiceCancelInput = z.input<typeof invoiceCancelSchema>;
+export const INVOICE_PAID_CANCEL = "Cette facture est payée : elle ne s'annule que par un remboursement intégral.";
+
 /** GET /api/v1/documents/documents?type= */
 export const myDocumentsQuerySchema = z.object({
   type: oneOf(MY_DOCUMENT_TYPES, "Le type de document").optional(),
@@ -80,6 +93,10 @@ export const DOCUMENTS_ENDPOINTS: EndpointSpec[] = [
     response:
       "{ count, documents: MyDocumentDTO[] } — factures émises, PDF archivés, certificats ; plus récents d'abord ; ADMIN : tous",
     errors: [{ status: 400, when: "Type inconnu : `{ error, fieldErrors }`" }, E401],
+    notes:
+      "Chaque facture porte `sourceId` (objet facturé : numéro de commande CMD-… ou référence libre) : « Mes commandes » y retrouve " +
+      "la facture officielle d'une commande. Une commande n'a de facture qu'une fois payée (CommandePayee). " +
+      "Écart signalé : `sourceId` n'est pas encore dans le DocumentDto du contrat v1.",
   }),
   spec({
     id: "nouveau.documents.factureLire",
@@ -89,6 +106,24 @@ export const DOCUMENTS_ENDPOINTS: EndpointSpec[] = [
     response: "{ invoice: InvoiceDocumentDTO } — reprise de la facture enregistrée, sans la régénérer",
     errors: [E401, E404_FACTURE],
     notes: "Propriétaire de la facture ou ADMIN.",
+  }),
+  spec({
+    id: "nouveau.documents.factureAnnuler",
+    method: "POST",
+    path: "/api/v1/documents/factures/:numero/annulation",
+    auth: ["ADMIN"],
+    request: "invoiceCancelSchema { reason 5–500 }",
+    response: "{ invoice: InvoiceDocumentDTO } — EN_ATTENTE → ANNULEE ; déjà ANNULEE : même réponse",
+    errors: [
+      { status: 400, when: "Motif absent ou trop court → { error, fieldErrors: { reason } }" },
+      E401,
+      { status: 403, when: "Rôle autre qu'ADMIN ou jeton « Voir comme »" },
+      { status: 404, when: "Facture introuvable" },
+      { status: 409, when: INVOICE_PAID_CANCEL },
+    ],
+    notes:
+      "Facture libre jamais payée (émise par erreur) : numéro conservé, rien n'est effacé ; le paiement attendu FACTURE " +
+      "est annulé (FactureAnnulee) ; la vérification publique la montre « annulée » (valid = false). Journalisé INVOICE_CANCELLED.",
   }),
   spec({
     id: "nouveau.documents.factureVerifier",

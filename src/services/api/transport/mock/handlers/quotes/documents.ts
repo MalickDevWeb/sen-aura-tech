@@ -1,24 +1,15 @@
-/** Documents : génération de factures, archivage, e-mails, WhatsApp et notifications. */
-import {
-  documentArchiveSchema,
-  emailSendSchema,
-  invoiceGenerateSchema,
-  proReceiptSchema,
-  whatsappTemplateSchema,
-} from "../../../../contract/domains/quotes";
+/**
+ * Documents : génération de factures et archivage. Les notifications (e-mails, WhatsApp, accusés) sont dans
+ * ./notifications.ts et gardent leur place dans la table des routes (après les documents).
+ */
+import { documentArchiveSchema, invoiceGenerateSchema } from "../../../../contract/domains/quotes";
 import { invoiceVerificationUrl } from "@/shared/routes";
 import { audit, commit, newId } from "../../db";
 import { eurOf, invoiceStore, sellerInfoFrom, usdOf } from "../documents/invoices";
-import { fail, ok, type MockRoute } from "../../router";
-import {
-  type ArchivedDocument,
-  type OutboxMessage,
-  type StoredInvoice,
-  domainA,
-  isAdmin,
-  nextNumber,
-  parse,
-} from "./shared";
+import { ok, type MockRoute } from "../../router";
+import { currentFiscal } from "../baremes/state";
+import { notificationRoutes } from "./notifications";
+import { type ArchivedDocument, type StoredInvoice, domainA, isAdmin, nextNumber, parse } from "./shared";
 
 export const documentsRoutes: MockRoute[] = [
   /* ================= Documents ================= */
@@ -40,7 +31,8 @@ export const documentsRoutes: MockRoute[] = [
         totalFCFA: it.quantity && it.unitPriceFCFA ? it.quantity * it.unitPriceFCFA : it.totalFCFA,
       }));
       const subtotal = items.reduce((s, it) => s + it.totalFCFA, 0);
-      const vatRate = v.includeVAT ? 18 : 0;
+      // TVA du barème fiscal en vigueur, figée dans la facture.
+      const vatRate = v.includeVAT ? currentFiscal(ctx.db).vatRate : 0;
       const vat = Math.round((subtotal * vatRate) / 100);
       const total = subtotal + vat;
       const invoiceNumber = nextNumber(
@@ -67,8 +59,8 @@ export const documentsRoutes: MockRoute[] = [
         vatRate,
         vatFCFA: vat,
         totalFCFA: total,
-        totalEUR: eurOf(total),
-        totalUSD: usdOf(total),
+        totalEUR: eurOf(ctx.db, total),
+        totalUSD: usdOf(ctx.db, total),
         paymentMethod: v.paymentMethod || "WAVE",
         notes: "Document généré en mode démo : non valable comme facture fiscale.",
         verificationUrl: invoiceVerificationUrl(invoiceNumber),
@@ -109,105 +101,5 @@ export const documentsRoutes: MockRoute[] = [
     },
   },
 
-  /* ================= Notifications ================= */
-  {
-    method: "POST",
-    path: "/api/email/send",
-    auth: "user",
-    handler: (ctx) => {
-      const parsed = parse(emailSendSchema, ctx.body);
-      if (parsed.error) return parsed.error;
-      const v = parsed.data;
-      const user = ctx.user!;
-      if (!isAdmin(ctx) && (!user.email || user.email.toLowerCase() !== v.to)) {
-        return fail(403, "Vous ne pouvez envoyer un document qu'à l'adresse e-mail de votre compte.");
-      }
-      const d = domainA(ctx.db);
-      const recent = d.outbox.filter(
-        (m) => m.senderId === user.id && m.channel === "EMAIL" && Date.now() - Date.parse(m.createdAt) < 10 * 60_000,
-      );
-      if (!isAdmin(ctx) && recent.length >= 10)
-        return fail(429, "Trop d'envois récents : réessayez dans quelques minutes.");
-      const msg: OutboxMessage = {
-        id: newId("MAIL"),
-        channel: "EMAIL",
-        senderId: user.id,
-        to: v.to,
-        subject: v.subject,
-        body: v.body.slice(0, 2000),
-        status: "EN_FILE",
-        createdAt: new Date().toISOString(),
-      };
-      d.outbox.unshift(msg);
-      if (d.outbox.length > 200) d.outbox.length = 200;
-      commit();
-      return ok(
-        {
-          messageId: msg.id,
-          queued: true,
-          message: `E-mail mis en file d'attente pour ${v.to} (mode démo : aucun envoi réel).`,
-        },
-        202,
-      );
-    },
-  },
-  {
-    method: "POST",
-    path: "/api/whatsapp/send-template",
-    auth: ["ADMIN"],
-    handler: (ctx) => {
-      const parsed = parse(whatsappTemplateSchema, ctx.body);
-      if (parsed.error) return parsed.error;
-      const d = domainA(ctx.db);
-      const msg: OutboxMessage = {
-        id: newId("WA"),
-        channel: "WHATSAPP",
-        senderId: ctx.user!.id,
-        to: parsed.data.phone,
-        templateName: parsed.data.templateName,
-        status: "EN_FILE",
-        createdAt: new Date().toISOString(),
-      };
-      d.outbox.unshift(msg);
-      if (d.outbox.length > 200) d.outbox.length = 200;
-      commit();
-      return ok(
-        {
-          messageId: msg.id,
-          queued: true,
-          message: "Message WhatsApp mis en file d'attente (mode démo : aucun envoi réel).",
-        },
-        202,
-      );
-    },
-  },
-  {
-    method: "POST",
-    path: "/api/notifications/pro-receipt",
-    auth: "public",
-    handler: (ctx) => {
-      const parsed = parse(proReceiptSchema, ctx.body);
-      if (parsed.error) return parsed.error;
-      const d = domainA(ctx.db);
-      const to = parsed.data.phone;
-      if (
-        d.outbox.some(
-          (m) => m.channel === "PRO_RECEIPT" && m.to === to && Date.now() - Date.parse(m.createdAt) < 3_600_000,
-        )
-      ) {
-        return ok({ queued: false, duplicate: true });
-      }
-      d.outbox.unshift({
-        id: newId("RCPT"),
-        channel: "PRO_RECEIPT",
-        senderId: ctx.user?.id || null,
-        to,
-        templateName: `ACCUSE_${parsed.data.role}`,
-        status: "EN_FILE",
-        createdAt: new Date().toISOString(),
-      });
-      commit();
-      return ok({ queued: true }, 202);
-    },
-  },
+  ...notificationRoutes,
 ];

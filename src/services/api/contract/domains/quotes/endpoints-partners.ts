@@ -115,6 +115,17 @@ export const COMMUNITY_PARTNERS_ENDPOINTS: EndpointSpec[] = [
     auth: ["ADMIN"],
     request: "{ status: EN_ATTENTE | VALIDE | REFUSE | SUSPENDU } (VALIDE enregistre validatedAt la première fois)",
     response: "{ partner: PartnerDTO }",
-    errors: [E400, E401, E403_ROLE, { status: 404, when: "Fiche introuvable" }],
+    errors: [
+      E400,
+      E401,
+      E403_ROLE,
+      { status: 404, when: "Fiche introuvable" },
+      {
+        status: 409,
+        when: "Fiche anonymisée (compte supprimé) : « Cette fiche a été anonymisée (compte supprimé) et ne peut plus changer. »",
+      },
+    ],
+    notes:
+      "Fiche anonymisée : anonymizedAt renseigné, contact effacé, statut SUSPENDU définitif (affichée « Compte supprimé »).",
   }),
 ];

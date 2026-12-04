@@ -2,7 +2,7 @@
 import type { SectionDef } from "../types";
 import { brandingSection, contactsSection, leadershipSection, legalSection, socialsSection } from "./identity";
 import { showcaseSection, weeklySolutionsSection } from "./showcase";
-import { commissionsSection, financeSection, logisticsSection, paymentsSection, promosSection } from "./business";
+import { commissionsSection, financeSection, logisticsSection, promosSection } from "./business";
 import { academySection, notificationsSection, securitySection } from "./platform";
 import { ecosystemSection, homeSectionsSection, modulesSection } from "./pilotage";
 
@@ -17,7 +17,7 @@ export const SETTINGS_GROUPS: SectionGroup[] = [
   { label: "Site public", sections: [showcaseSection, ecosystemSection, weeklySolutionsSection, leadershipSection] },
   {
     label: "Commerce",
-    sections: [commissionsSection, financeSection, paymentsSection, promosSection, logisticsSection],
+    sections: [commissionsSection, financeSection, promosSection, logisticsSection],
   },
   { label: "Plateforme", sections: [academySection, notificationsSection] },
 ];

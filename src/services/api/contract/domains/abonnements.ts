@@ -39,6 +39,16 @@ export interface SubscriptionRowDTO extends ProfileSubscriptionRowDTO {
   profile_type?: PlanProfileType;
 }
 
+export const TRIAL_UNAVAILABLE = "L'essai gratuit n'est pas disponible pour cette formule.";
+
+/**
+ * Demande d'essai gratuit pas encore démarrée : en attente, moyen FREE, prix 0, sans fin d'essai.
+ * L'essai démarre (TRIAL) seulement quand l'admin valide le profil ; aucun paiement n'est attendu.
+ */
+export const isTrialRequest = (
+  s: Pick<ProfileSubscriptionRowDTO, "status" | "payment_method" | "price_fcfa" | "trial_ends_at">,
+) => s.status === "PENDING_PAYMENT" && s.payment_method === "FREE" && s.price_fcfa === 0 && !s.trial_ends_at;
+
 /* ---------------- Validation ---------------- */
 
 /** GET /api/v1/abonnements/formules?profileType= */

@@ -41,6 +41,8 @@ export function useVendeurProfileForm(onSaved?: () => void) {
   const [guarantees, setGuarantees] = useState<string[]>([]);
   const [isOpen, setIsOpen] = useState(true);
   const [logo, setLogo] = useState("");
+  // Note publique du vendeur (avis des clients), lue seule : 0 et 0 avis tant qu'il n'est pas noté.
+  const [publicRating, setPublicRating] = useState<{ rating: number; reviewsCount: number } | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const { errors, submit, clearError, setServerErrors } = useValidatedForm(vendorProfileSchema);
@@ -60,6 +62,7 @@ export function useVendeurProfileForm(onSaved?: () => void) {
         setGuarantees(toList(p.guarantees));
         if (typeof p.isOpen === "boolean") setIsOpen(p.isOpen);
         setLogo(p.logo || "");
+        setPublicRating({ rating: p.rating ?? 0, reviewsCount: p.reviewsCount ?? 0 });
       } else if (!r.ok) {
         setNotice({ tone: "error", text: `Impossible de charger votre fiche : ${r.error}` });
       }
@@ -99,6 +102,7 @@ export function useVendeurProfileForm(onSaved?: () => void) {
   };
 
   return {
+    publicRating,
     loading,
     shopName,
     setShopName,

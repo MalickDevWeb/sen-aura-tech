@@ -2,6 +2,7 @@
  * Paiements Wave / Orange Money (contrat : contract/domains/payments.ts, routes v1 du futur paiements-service).
  * Réponses passées par ../mappers/payments.ts. L'en-tête Idempotency-Key est ajouté par le transport.
  */
+import type { CancelReasonInput } from "../contract/domains/cancel-reason";
 import type { PaymentInitiateInput, PaymentMethodUpdateInput } from "../contract/domains/payments.schemas";
 import { request } from "../transport";
 import { f, mapped, shape } from "../mappers/core";
@@ -64,6 +65,10 @@ export const paymentsApi = {
   },
   fail(id: string, body: { reason?: string }) {
     return mapped(request("POST", `${P}/paiements/${enc(id)}/echec`, { body }), onePayment);
+  },
+  /** Abandon d'un paiement resté sans suite (motif obligatoire). */
+  cancel(id: string, body: CancelReasonInput) {
+    return mapped(request("POST", `${P}/paiements/${enc(id)}/annulation`, { body }), onePayment);
   },
   refund(id: string, body: { amountFCFA: number; reason: string; operatorReference: string }) {
     return mapped(

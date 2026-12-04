@@ -5,3 +5,4 @@
  */
 export * from "./money";
 export * from "./lifecycle";
+export * from "./deleted-account";

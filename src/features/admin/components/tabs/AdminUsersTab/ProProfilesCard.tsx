@@ -13,6 +13,7 @@ import {
   type ProfileStatus,
 } from "../../../hooks/useAdminData";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { PROFILE_ARCHIVED } from "@/services/api/contract/domains/admin";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 
 const PROFILE_STATUS: Record<string, string> = { ACTIVE: "ACTIVE", PENDING: "EN_ATTENTE", SUSPENDED: "SUSPENDED" };
@@ -44,6 +45,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
   const updateProfile = async (p: AdminProfile, status: ProfileStatus) => {
     const { error, user } = await profilesApi.setStatus(p.id, status);
     if (user) onUserChanged(toUserRow(user));
+    if (error === PROFILE_ARCHIVED) void profilesApi.reload(); // supprimé entre-temps : il sort de la liste
     const label =
       status === "ACTIVE"
         ? "activé — l'espace est utilisable dès la prochaine connexion"
@@ -159,7 +161,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
               onClick: (p) =>
                 confirm({
                   title: "Suspendre ce profil ?",
-                  message: `${p.full_name || "L'utilisateur"} perdra l'accès à son espace ${ROLE_LABELS[p.profile_type] ?? p.profile_type}.`,
+                  message: `${p.full_name || "L'utilisateur"} perdra l'accès à son espace ${ROLE_LABELS[p.profile_type] ?? p.profile_type}. Seul un administrateur pourra lever la suspension (un paiement ne la lève pas).`,
                   confirmLabel: "Suspendre",
                   onConfirm: () => updateProfile(p, "SUSPENDED"),
                 }),
@@ -171,7 +173,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
               onClick: (p) =>
                 confirm({
                   title: "Supprimer ce profil ?",
-                  message: `Le profil ${ROLE_LABELS[p.profile_type] ?? p.profile_type} de ${p.full_name || "l'utilisateur"} et ses abonnements seront supprimés. Le compte utilisateur est conservé.`,
+                  message: `Le profil ${ROLE_LABELS[p.profile_type] ?? p.profile_type} de ${p.full_name || "l'utilisateur"} sera archivé et ses abonnements clos. Il ne pourra plus être réactivé ici : seul le titulaire pourra en refaire la demande. Le compte est conservé.`,
                   danger: true,
                   onConfirm: async () => {
                     const err = await profilesApi.remove(p.id);

@@ -1,7 +1,9 @@
-/** Support (admin) : priorité, statut d'un ticket et colonnes du tableau. */
+/** Support (admin) : priorité, statut, demandeur d'un ticket et colonnes du tableau. */
 import React from "react";
+import type { SupportTicketDTO } from "@/services/api/contract/domains/quotes";
 import { Badge, type BadgeTone, type DataTableColumn } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
+import { DELETED_ACCOUNT_NAME, displayParty } from "@/shared/domain";
 import { timeAgo, POLE_LABELS } from "@/shared/utils/format";
 
 export const PRIORITY_TONE: Record<string, BadgeTone> = {
@@ -14,7 +16,11 @@ export const status = (t: { status: string }) => t.status; // déjà normalisé 
 
 export const STATUS_LABELS: Record<string, string> = { OUVERT: "Ouvert", EN_COURS: "En cours", RESOLU: "Résolu" };
 
-export const ticketColumns: DataTableColumn<any>[] = [
+/** Demandeur affiché : « Compte supprimé » (sans téléphone) si le ticket est anonymisé. */
+export const requester = (t: SupportTicketDTO) =>
+  t.anonymizedAt ? DELETED_ACCOUNT_NAME : displayParty({ name: t.userName }, "Client").name;
+
+export const ticketColumns: DataTableColumn<SupportTicketDTO>[] = [
   {
     key: "subject",
     header: "Ticket",
@@ -26,7 +32,11 @@ export const ticketColumns: DataTableColumn<any>[] = [
       </span>
     ),
   },
-  { key: "client", header: "Client", render: (t) => t.userName || "—" },
+  {
+    key: "client",
+    header: "Client",
+    render: (t) => (t.anonymizedAt ? <Badge tone="neutral">{DELETED_ACCOUNT_NAME}</Badge> : <>{requester(t)}</>),
+  },
   { key: "pole", header: "Pôle", render: (t) => POLE_LABELS[t.pole] ?? t.pole ?? t.category ?? "—" },
   {
     key: "priority",

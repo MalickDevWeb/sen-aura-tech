@@ -3,6 +3,7 @@ import { formatPhone, MOCK_DB_VERSION, type MockDbData } from "../db";
 import { seedConfig, seedEnrollments, seedMissions, seedOrders, seedProviders } from "./activity";
 import { seedCourses, seedProducts } from "./catalog";
 import { ID, IMG, daysAgo, inDays } from "./helpers";
+import { demoPartnerProjects, demoPartners, demoQuotes } from "./prestations-demo";
 import { seedProfiles, seedUsers } from "./users";
 
 export function buildSeed(): MockDbData {
@@ -131,6 +132,7 @@ export function buildSeed(): MockDbData {
         publishedAt: daysAgo(20),
         createdAt: daysAgo(25),
       },
+      ...demoQuotes(),
     ],
     orders: seedOrders(products),
     tickets: [
@@ -309,6 +311,7 @@ export function buildSeed(): MockDbData {
         status: "EN_ATTENTE",
         createdAt: daysAgo(5),
       },
+      ...demoPartners(),
     ],
     partnerProjects: [
       {
@@ -341,6 +344,7 @@ export function buildSeed(): MockDbData {
         status: "EN_COURS",
         createdAt: daysAgo(5),
       },
+      ...demoPartnerProjects(),
     ],
     portfolio: [
       {

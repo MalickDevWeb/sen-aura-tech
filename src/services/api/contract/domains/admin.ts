@@ -44,6 +44,7 @@ export {
   adminUserStatusSchema,
   adminResetPinSchema,
   adminProfileStatusSchema,
+  PROFILE_ARCHIVED,
   securitySettingsSchema,
   unblockIpSchema,
   providerVerifySchema,

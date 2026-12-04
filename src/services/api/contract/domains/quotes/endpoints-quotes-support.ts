@@ -14,15 +14,16 @@ export const QUOTES_SUPPORT_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/quotes/submit",
     auth: "user",
-    request: `QuoteSubmitInput { pole, serviceTitle, projectType?, description, options?, budgetFCFA?, timeframe?, region, userName, userPhone, userEmail?, referrerCode? }. Règles (quoteSubmitSchema) : ${QUOTE_RULES}`,
+    request: `QuoteSubmitInput { pole, serviceTitle, projectType?, description, options?, budgetFCFA?, timeframe?, region, userName, userPhone, userEmail?, referrerCode?, partnerCode? }. Règles (quoteSubmitSchema) : ${QUOTE_RULES}`,
     response:
-      "201 { quoteId: string, quote: QuoteDTO } — 200 { quoteId, quote, duplicate: true } si la même demande (même compte, intitulé et description) a déjà été reçue il y a moins de 10 min (envoi idempotent).",
+      "201 { quoteId: string, quote: QuoteDTO, referrerAccepted, partnerAccepted? } — 200 { quoteId, quote, duplicate: true } si la même demande (même compte, intitulé et description) a déjà été reçue il y a moins de 10 min (envoi idempotent).",
     errors: [E400, E401, E403_ROLE],
     notes:
       "Le serveur génère l'identifiant (DEV-AAAA-NNNN), fixe status EN_ATTENTE et createdAt ; il ignore userId/status/id envoyés. " +
       "Non-admin : le devis appartient TOUJOURS au compte de la session (userName/userPhone par défaut = ceux du compte). " +
       "Admin : création pour le compte d'un client — rattaché à l'utilisateur dont le téléphone correspond, sinon à un contact externe « ext-<9 chiffres> ». " +
-      "Parrainage : referrerCode conservé (avec referrerName) seulement si c'est le matricule d'un ambassadeur VALIDE et qu'il ne s'agit pas d'auto-parrainage ; sinon ignoré sans erreur (réponse `referrerAccepted: false`).",
+      "Parrainage : referrerCode conservé (avec referrerName) seulement si c'est le matricule d'un ambassadeur VALIDE et qu'il ne s'agit pas d'auto-parrainage ; sinon ignoré sans erreur (réponse `referrerAccepted: false`). " +
+      "Partenaire apporteur : partnerCode (PART-…, saisi ou lien ?partenaire= mémorisé) retenu avec partnerName si la fiche est VALIDE, sinon ignoré sans erreur ; `partnerAccepted` absent sans code.",
   }),
   spec({
     id: "quotes.list",
@@ -97,8 +98,14 @@ export const QUOTES_SUPPORT_ENDPOINTS: EndpointSpec[] = [
         status: 409,
         when: "Propriétaire non admin : seule une demande EN_ATTENTE (pas encore étudiée) peut être annulée",
       },
+      {
+        status: 409,
+        when: "Devis accepté (VALIDE), annulé (ANNULE) ou réglé, même pour l'admin : « Ce devis a été accepté : il ne peut pas être supprimé. Annulez-le (avec un motif) pour arrêter le paiement, la mission et la commission. »",
+      },
     ],
-    notes: "Admin : suppression de tout devis (journalisée). Client : annulation de sa propre demande non traitée.",
+    notes:
+      "Suppression = archivage (devis caché des listes, jamais effacé). Admin : tout devis non accepté (journalisé QUOTE_DELETED). " +
+      "Client : annulation de sa propre demande non traitée. Devis accepté : POST /api/v1/devis/admin/devis/:id/annulation.",
   }),
 
   /* ---------------- Support / contact ---------------- */

@@ -21,6 +21,8 @@ export interface AdminUserDTO extends AccountDTO {
   profiles: { type: ProfileRowDTO["profile_type"]; status: ProfileRowDTO["status"] }[];
   /** Compte rattaché à une fiche partenaire (Partenaire = CLIENT + fiche). */
   partnerCompany?: string | null;
+  /** Compte supprimé = anonymisé (nom « Compte supprimé », sans téléphone ni e-mail) : plus aucune action possible. */
+  anonymizedAt?: string;
 }
 
 /** Profil métier + coordonnées du titulaire (GET /api/admin/profiles). */

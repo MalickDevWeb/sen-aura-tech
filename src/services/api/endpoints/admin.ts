@@ -124,7 +124,11 @@ export const adminApi = {
       shape({ payouts: f.list(toAdminTrainerPayout) }),
     );
   },
-  processTrainerPayout(payoutId: string, body: { decision: "PAYE" | "REJETE"; note?: string }) {
+  /** Façade de TraiterReversement (paiements) : PAYE exige transactionRef, REJETE un motif (note ≥ 5). */
+  processTrainerPayout(
+    payoutId: string,
+    body: { decision: "PAYE" | "REJETE"; transactionRef?: string; note?: string },
+  ) {
     return mapped(
       request("POST", `/api/admin/academy/payouts/${id(payoutId)}/process`, { body }),
       shape({ payout: f.optObj(toAdminTrainerPayout) }),

@@ -12,11 +12,11 @@ import {
   checkProspectStatusChange,
   commissionAmount,
   commissionStatusAfter,
-  defaultCommissionRate,
   type CommissionStatus,
   type ProspectStatus,
 } from "@/domains/ambassadeurs";
 import { audit, commit, newId } from "../../db";
+import { currentCommissionScale } from "../baremes/state";
 import { fail, ok, type MockRoute } from "../../router";
 import {
   type Application,
@@ -186,6 +186,13 @@ export const prospectRoutes: MockRoute[] = [
       let commission: AmbassadorCommissionDTO | undefined = ctx.db.commissions.find(
         (c) => c.prospectId === p.id && c.status !== "ANNULEE",
       );
+      // Commission acquise : son montant et son taux ne changent plus (correction par le journal des gains).
+      const adjusts = signedAmountFCFA !== undefined || commissionRatePercent !== undefined;
+      if (adjusts && commission?.status === "COMMISSION_VALIDEE")
+        return fail(
+          409,
+          "Cette commission est déjà acquise : son montant ne peut plus être modifié (passez par une correction du journal des gains).",
+        );
       if (status === "PROJET_SIGNE" || status === "PAYE") {
         const ambassador = apps(ctx.db).find((a) => a.ambassadorCode === p.ambassadorCode);
         const amount = signedAmountFCFA ?? commission?.projectAmountFCFA ?? p.estimatedBudgetFCFA;
@@ -195,7 +202,7 @@ export const prospectRoutes: MockRoute[] = [
           commissionRatePercent ??
           commission?.commissionRatePercent ??
           ambassador?.commissionRatePercent ??
-          defaultCommissionRate(amount);
+          currentCommissionScale(ctx.db).rateFor(amount); // barème daté en vigueur, figé dans la commission
         if (!commission) {
           commission = {
             id: newId("COM"),
@@ -211,7 +218,7 @@ export const prospectRoutes: MockRoute[] = [
             createdAt: now,
           };
           ctx.db.commissions.push(commission);
-        } else if (signedAmountFCFA !== undefined || commissionRatePercent !== undefined) {
+        } else if (adjusts) {
           commission.projectAmountFCFA = amount;
           commission.commissionRatePercent = rate;
           commission.commissionAmountFCFA = commissionAmount(amount, rate);

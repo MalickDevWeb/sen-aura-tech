@@ -5,6 +5,8 @@ import { adminOrderUpdateSchema, checkoutSchema, guestCheckoutSchema } from "../
 import { audit, commit } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { isObject } from "../shared";
+import { markCancelled } from "./order-view";
+import { expireUnpaidOrders } from "./cancellation";
 import { byNewest, check, createOrder, isAdmin, nowIso, restock, toShopOrder } from "./shared";
 
 export const orderRoutes: MockRoute[] = [
@@ -24,9 +26,10 @@ export const orderRoutes: MockRoute[] = [
     path: "/api/orders",
     auth: "user",
     handler: (ctx) => {
+      expireUnpaidOrders(ctx.db);
       const list = ctx.db.orders
         .filter((o) => isAdmin(ctx) || (o.userId && o.userId === ctx.user!.id))
-        .map(toShopOrder)
+        .map((o) => toShopOrder(o, ctx.db))
         .sort(byNewest);
       return ok({ count: list.length, orders: list });
     },
@@ -36,9 +39,10 @@ export const orderRoutes: MockRoute[] = [
     path: "/api/orders/:id",
     auth: "user",
     handler: (ctx) => {
+      expireUnpaidOrders(ctx.db);
       const o = ctx.db.orders.find((x) => x.id === ctx.params.id);
       if (!o || (!isAdmin(ctx) && o.userId !== ctx.user!.id)) return fail(404, "Commande introuvable.");
-      return ok({ order: toShopOrder(o) });
+      return ok({ order: toShopOrder(o, ctx.db) });
     },
   },
   {
@@ -53,7 +57,7 @@ export const orderRoutes: MockRoute[] = [
         if (existing) {
           if (existing.userId !== ctx.user!.id && !isAdmin(ctx))
             return fail(409, "Cette référence de commande est déjà utilisée.");
-          return ok({ order: toShopOrder(existing), duplicate: true });
+          return ok({ order: toShopOrder(existing, ctx.db), duplicate: true });
         }
       }
       const pm = String(body.paymentMethod || "").toLowerCase();
@@ -75,7 +79,8 @@ export const orderRoutes: MockRoute[] = [
     path: "/api/db/orders",
     auth: ["ADMIN"],
     handler: (ctx) => {
-      const list = ctx.db.orders.map(toShopOrder).sort(byNewest);
+      expireUnpaidOrders(ctx.db);
+      const list = ctx.db.orders.map((o) => toShopOrder(o, ctx.db)).sort(byNewest);
       return ok({ count: list.length, orders: list });
     },
   },
@@ -96,7 +101,8 @@ export const orderRoutes: MockRoute[] = [
         if (refused) return fail(409, refused, { fieldErrors: { status: refused } });
         if (restocksOnChange(current, v.data.status as OrderStatus)) restock(ctx.db, order);
         changes.push(`statut ${order.status} → ${v.data.status}`);
-        order.status = v.data.status;
+        if (v.data.status === "ANNULEE") markCancelled(order, "ADMIN", nowIso());
+        else order.status = v.data.status;
       }
       if (v.data.paymentStatus && v.data.paymentStatus !== order.paymentStatus) {
         if (!paymentLifecycle.can(order.paymentStatus as never, v.data.paymentStatus as never)) {
@@ -112,7 +118,7 @@ export const orderRoutes: MockRoute[] = [
       (order as any).updatedAt = nowIso();
       audit(ctx.user!.id, "ORDER_ADMIN_UPDATE", order.id, changes.join(" ; ") || "aucun changement");
       commit();
-      return ok({ order: toShopOrder(order) });
+      return ok({ order: toShopOrder(order, ctx.db) });
     },
   },
 ];
