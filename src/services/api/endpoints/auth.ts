@@ -49,9 +49,16 @@ const registered = shape({
   referrerAccepted: f.optBool(),
 });
 
+/**
+ * Déconnexion en cours. Le store l'envoie sans l'attendre (l'écran se met à jour tout de suite) : une connexion ou une
+ * inscription qui suit l'attend d'abord, sinon la réponse tardive de la déconnexion effacerait la nouvelle session.
+ */
+let pendingLogout: Promise<unknown> = Promise.resolve();
+
 export const authApi = {
   /** Connexion téléphone + PIN (le serveur pose `sat_session`). 404 = numéro sans compte, 401 = PIN faux, 403 = bloqué. */
   async verifyPin(phone: string, pin: string) {
+    await pendingLogout;
     return rememberAccount(
       await mapped(
         request("POST", "/api/auth/verify-pin", { body: { phone, pin } }),
@@ -74,7 +81,9 @@ export const authApi = {
   /** Déconnexion : le serveur efface `sat_session` et `sat_consultation`. */
   async logout() {
     setSessionContext(null);
-    return mapped(request("POST", "/api/auth/logout"), shape({}));
+    const done = mapped(request("POST", "/api/auth/logout"), shape({}));
+    pendingLogout = done.catch(() => undefined);
+    return done;
   },
 
   updatePin(currentPin: string, newPin: string) {
@@ -90,6 +99,7 @@ export const authApi = {
 
   /** Inscription : crée le compte, ouvre la session (cookie `sat_session`). 409 = numéro / email déjà pris. */
   async register(input: RegisterInput) {
+    await pendingLogout;
     return rememberAccount(
       await mapped(
         request("POST", "/api/db/users/sync", {
