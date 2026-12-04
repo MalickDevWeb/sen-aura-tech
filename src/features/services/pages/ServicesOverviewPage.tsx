@@ -45,7 +45,12 @@ export const ServicesOverviewPage: React.FC = () => {
       <PageHero
         title="Nos Services"
         subtitle="Une gamme complète de solutions pour réussir votre transformation digitale."
-        image="/images/pages/banner-code.webp"
+        banner={{
+          src: "/images/banners/services-large.webp",
+          alt: "SEN AURA TECH, Nos Services : des solutions complètes pour votre réussite digitale. Solutions Numériques, Infrastructures Tech, Conseil & Ingénierie, Academy, Marketplace des Pros et Boutique. Demandez votre devis gratuit.",
+          width: 2172,
+          height: 724,
+        }}
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Nos Services" }]}
         onNavigate={navigate}
       />
