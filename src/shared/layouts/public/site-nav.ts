@@ -31,6 +31,19 @@ export const SECTION_ICONS: Record<string, LucideIcon> = {
   une_semaine_une_solution: Rocket,
 };
 
+/**
+ * Visuels animés des 6 pôles (WebP animés de la marque) — UNE source pour les cartes de l'accueil et de « Nos Services ».
+ * Servis tels quels (pas de retraitement Next/Image, qui figerait l'animation).
+ */
+export const SERVICE_VISUALS: Record<string, string> = {
+  solutions_numeriques: "/images/cards/solutions-numeriques.webp",
+  infrastructures_techniques: "/images/cards/infrastructures-techniques.webp",
+  conseil: "/images/cards/conseil-ingenierie.webp",
+  academy: "/images/cards/academy.webp",
+  marketplace: "/images/cards/marketplace.webp",
+  boutique: "/images/cards/boutique.webp",
+};
+
 export interface NavEntry {
   label: string;
   /** Lien direct… */

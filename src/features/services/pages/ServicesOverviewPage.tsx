@@ -2,51 +2,39 @@ import React from "react";
 import Image from "next/image";
 import { ArrowRight, ChevronRight, FileText, Rocket } from "lucide-react";
 import { Container, IconTile, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
-import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
+import { SECTION_ICONS, SERVICE_VISUALS } from "@/shared/layouts/public/site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 
-const SERVICES: { tab: string; title: string; text: string; image: string; animated?: boolean }[] = [
+const SERVICES: { tab: string; title: string; text: string }[] = [
   {
     tab: "solutions_numeriques",
     title: "Solutions Numériques",
     text: "Développement web et mobile, ERP, CRM, agents IA et cloud.",
-    /** Visuel animé de la marque (WebP animé) : servi tel quel, sans retraitement */
-    image: "/images/cards/solutions-numeriques.webp",
-    animated: true,
   },
   {
     tab: "infrastructures_techniques",
     title: "Infrastructures Tech",
     text: "Vidéosurveillance, fibre, réseaux, contrôle d'accès et solaire.",
-    image: "/images/cards/infrastructures-techniques.webp",
-    animated: true,
   },
   {
     tab: "conseil",
     title: "Conseil & Ingénierie",
     text: "Audit sécurité, transformation digitale et gestion de projet.",
-    image: "/images/pages/conseil.webp",
   },
   {
     tab: "academy",
     title: "Academy",
     text: "Formations, e-learning, bootcamps et certifications.",
-    image: "/images/cards/academy.webp",
-    animated: true,
   },
   {
     tab: "marketplace",
     title: "Marketplace des Pros",
     text: "Trouvez un professionnel vérifié près de chez vous.",
-    image: "/images/cards/marketplace.webp",
-    animated: true,
   },
   {
     tab: "boutique",
     title: "Boutique",
     text: "Matériel informatique, caméras, solaire, paiement Wave / OM.",
-    image: "/images/cards/boutique.webp",
-    animated: true,
   },
 ];
 
@@ -75,11 +63,11 @@ export const ServicesOverviewPage: React.FC = () => {
                 {/* Mobile : vignette carrée à gauche (maquettes) ; bureau : grande image en tête de carte */}
                 <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl lg:aspect-[16/9] lg:h-auto lg:w-full lg:rounded-none">
                   <Image
-                    src={s.image}
+                    src={SERVICE_VISUALS[s.tab]}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 380px, 64px"
-                    unoptimized={s.animated}
+                    unoptimized
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>

@@ -1,6 +1,7 @@
 import React from "react";
+import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import { useOpenServiceLinks } from "@/shared/layouts/public/site-nav";
+import { SERVICE_VISUALS, useOpenServiceLinks } from "@/shared/layouts/public/site-nav";
 import { IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { SERVICE_DETAILS } from "../content";
 import { useHomeSection } from "../useHomeSection";
@@ -41,27 +42,42 @@ export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
               <button
                 type="button"
                 onClick={() => onNavigate(s.tab)}
-                className={`${cardClass} group relative flex h-full w-full flex-col overflow-hidden p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-raised sm:p-6`}
+                className={`${cardClass} group relative flex h-full w-full flex-col overflow-hidden text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-raised`}
               >
-                <span className="flex items-center gap-3">
-                  {s.icon && <IconTile icon={s.icon} />}
-                  <span className="text-[17px] font-bold leading-snug text-navy-900">{s.label}</span>
-                </span>
-                {detail && (
-                  <>
-                    <span className="mt-3 block text-[14px] leading-relaxed text-ink-600">{detail.text}</span>
-                    <ul className="mt-3 space-y-1.5">
-                      {detail.benefits.map((b) => (
-                        <li key={b} className="flex items-center gap-2 text-[13.5px] font-medium text-navy-900">
-                          <Check className="h-4 w-4 shrink-0 text-gold-600" strokeWidth={2.4} aria-hidden="true" /> {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+                {SERVICE_VISUALS[s.tab] && (
+                  <span className="relative block aspect-[16/9] w-full overflow-hidden">
+                    <Image
+                      src={SERVICE_VISUALS[s.tab]}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 380px, 50vw"
+                      unoptimized
+                      className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                  </span>
                 )}
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13.5px] font-semibold text-gold-700">
-                  Découvrir{" "}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <span className="flex flex-1 flex-col p-5 sm:p-6">
+                  <span className="flex items-center gap-3">
+                    {s.icon && <IconTile icon={s.icon} />}
+                    <span className="text-[17px] font-bold leading-snug text-navy-900">{s.label}</span>
+                  </span>
+                  {detail && (
+                    <>
+                      <span className="mt-3 block text-[14px] leading-relaxed text-ink-600">{detail.text}</span>
+                      <ul className="mt-3 space-y-1.5">
+                        {detail.benefits.map((b) => (
+                          <li key={b} className="flex items-center gap-2 text-[13.5px] font-medium text-navy-900">
+                            <Check className="h-4 w-4 shrink-0 text-gold-600" strokeWidth={2.4} aria-hidden="true" />{" "}
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13.5px] font-semibold text-gold-700">
+                    Découvrir{" "}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
                 </span>
                 <span
                   aria-hidden="true"
