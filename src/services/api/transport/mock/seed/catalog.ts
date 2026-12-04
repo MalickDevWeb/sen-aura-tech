@@ -1,6 +1,7 @@
 /** Données de démo : produits et formations. */
 import { type MockCourse, type MockProduct } from "../db";
 import { ID, IMG, daysAgo } from "./helpers";
+import { withDemoReviewsCount } from "./product-reviews";
 
 export function product(
   p: Omit<MockProduct, "image" | "mainMediaUrl" | "mediaType" | "galleryImages" | "status" | "featured"> & {
@@ -14,7 +15,7 @@ export function product(
 export function seedProducts(): MockProduct[] {
   const v1 = { ownerId: ID.vendor1, vendorId: ID.vendor1, vendorName: "Sall Tech Store" };
   const v2 = { ownerId: ID.vendor2, vendorId: ID.vendor2, vendorName: "Fall Énergie Solaire" };
-  return [
+  return withDemoReviewsCount([
     product({
       id: "PROD-ST-001",
       ...v1,
@@ -130,10 +131,10 @@ export function seedProducts(): MockProduct[] {
       rating: 4.3,
       createdAt: daysAgo(20),
     }),
-  ];
+  ]);
 }
 
-function course(
+export function course(
   c: Omit<
     MockCourse,
     "instructor" | "duration" | "studentsCount" | "status" | "instructorAvatar" | "certificateProvided"

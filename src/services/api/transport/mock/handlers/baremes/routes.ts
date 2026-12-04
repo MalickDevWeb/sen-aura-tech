@@ -15,7 +15,8 @@ import {
 } from "../../../../contract/domains/baremes.schemas";
 import { PAYOUT_ORIGINS } from "../../../../contract/domains/payments.schemas";
 import { validate, type z } from "@/shared/validation";
-import { audit, commit } from "../../db";
+import { DELETED_ACCOUNT_NAME } from "@/shared/domain";
+import { audit, commit, type MockDbData } from "../../db";
 import { fail, ok, type MockContext, type MockResponse, type MockRoute } from "../../router";
 import { SUBSCRIPTION_PLANS } from "../../seed/plans";
 import { baremesDb, type BaremesDb } from "./state";
@@ -44,7 +45,12 @@ interface ScaleDef<S extends z.ZodTypeAny, V extends ScaleVersionDTO> {
 }
 
 function routesFor<S extends z.ZodTypeAny, V extends ScaleVersionDTO>(def: ScaleDef<S, V>): MockRoute[] {
-  const show = (v: V) => (def.view ? { ...v, ...def.view(v) } : v);
+  // « Publié par » : nom de l'auteur résolu à la lecture (« Compte supprimé » si son compte a disparu).
+  const show = (db: MockDbData) => (v: V) => ({
+    ...v,
+    publishedByName: db.users.find((u) => u.id === v.publishedBy && !u.anonymizedAt)?.fullName ?? DELETED_ACCOUNT_NAME,
+    ...def.view?.(v),
+  });
   const admin = (ctx: MockContext) => (ctx.session?.readOnly ? fail(403, FORBIDDEN) : null);
   return [
     {
@@ -53,7 +59,7 @@ function routesFor<S extends z.ZodTypeAny, V extends ScaleVersionDTO>(def: Scale
       auth: ["ADMIN"],
       handler: (ctx) => {
         const scope = def.queryScope ? ctx.query.get(def.queryScope) || undefined : undefined;
-        return ok({ [def.many]: newestFirst(def.list(baremesDb(ctx.db), scope)).map(show) });
+        return ok({ [def.many]: newestFirst(def.list(baremesDb(ctx.db), scope)).map(show(ctx.db)) });
       },
     },
     {
@@ -76,7 +82,7 @@ function routesFor<S extends z.ZodTypeAny, V extends ScaleVersionDTO>(def: Scale
         if (!all.includes(out.version)) all.push(out.version);
         audit(ctx.user!.id, def.audit, out.version.id, def.scopeOf?.(res.data));
         commit();
-        return ok({ [def.one]: show(out.version) }, 201);
+        return ok({ [def.one]: show(ctx.db)(out.version) }, 201);
       },
     },
   ];

@@ -8,7 +8,7 @@ import { useValidatedForm } from "@/shared/validation";
 import { Button, Dialog, Input, Notice, PhoneInput, PriceDisplay, Select } from "@/shared/ui";
 import { DELIVERY_CITIES } from "../constants/categories";
 import { PAYMENT_LABELS, placeOrder } from "../services/order.service";
-import { ProductThumb } from "./BoutiqueProductCard";
+import { ProductThumb } from "./ProductThumb";
 import { useCheckoutMethods } from "./CartDrawer/PaymentPicker";
 
 interface BoutiqueExpressOrderModalProps {

@@ -33,7 +33,7 @@ export const clientRoutes: MockRoute[] = [
         orders: ctx.db.orders
           .filter((o) => o.userId === ctx.user!.id)
           .map((o) => {
-            const { vendorIds: _v, ...view } = orderView(o);
+            const { vendorIds: _v, ...view } = orderView(o, ctx.db);
             return view;
           })
           .sort(byDateDesc),
@@ -62,7 +62,7 @@ export const clientRoutes: MockRoute[] = [
       for (const e of ctx.db.enrollments.filter((x) => x.userId === ctx.user!.id).sort(byDateDesc)) {
         const c = ctx.db.courses.find((x) => x.id === e.courseId);
         if (!c) continue;
-        const { ownerId: _o, status: _s, instructor: _i, duration: _d, studentsCount: _c, ...course } = c;
+        const { ownerId: _o, status: _s, instructor: _i, duration: _d, studentsCount: _c, createdAt: _ca, ...course } = c as typeof c & { createdAt?: string };
         courses.push({
           ...course,
           enrollmentId: e.id,

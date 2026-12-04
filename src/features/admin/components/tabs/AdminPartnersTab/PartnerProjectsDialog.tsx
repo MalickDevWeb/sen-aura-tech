@@ -5,6 +5,7 @@
  * un projet ANNULE (décision de l'admin, ou devis d'origine annulé) reste affiché, sans commission.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Ban, CheckCircle2, FolderKanban, Truck } from "lucide-react";
 import {
   PARTNER_DELETED_LABEL,
@@ -18,6 +19,7 @@ import { partnersApi } from "@/services/api/endpoints/partners";
 import { Button, DataTable, Dialog, Notice, PriceDisplay, type DataTableColumn } from "@/shared/ui";
 import { BusinessStatus } from "@/shared/components/workspace/overviewHelpers";
 import { formatDate } from "@/shared/utils/format";
+import { allowIf } from "../../../hooks/teamGate";
 
 const columns: DataTableColumn<PartnerProjectDTO>[] = [
   {
@@ -62,6 +64,8 @@ export const PartnerProjectsDialog: React.FC<Props> = ({ partner, onClose, onCre
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [cancelling, setCancelling] = useState<PartnerProjectDTO | null>(null);
   const partnerId = partner?.id;
+  const canCreate = useCan("partenaires.projets", "creer");
+  const canEdit = useCan("partenaires.projets", "modifier");
 
   const load = useCallback(async () => {
     if (!partnerId) return;
@@ -113,7 +117,7 @@ export const PartnerProjectsDialog: React.FC<Props> = ({ partner, onClose, onCre
           <Button variant="ghost" onClick={onClose}>
             Fermer
           </Button>
-          {partner?.status === "VALIDE" && <Button onClick={() => onCreate(partner)}>Nouveau projet</Button>}
+          {canCreate && partner?.status === "VALIDE" && <Button onClick={() => onCreate(partner)}>Nouveau projet</Button>}
         </>
       }
     >
@@ -136,33 +140,33 @@ export const PartnerProjectsDialog: React.FC<Props> = ({ partner, onClose, onCre
           </span>
         </Notice>
       )}
-      <DataTable
+      <DataTable<PartnerProjectDTO>
         label="Projets du partenaire"
         rows={projects}
         loading={loading && !projects.length}
         rowKey={(p) => p.id}
         columns={columns}
         actions={[
-          {
+          allowIf(canEdit, {
             label: "Marquer livré",
             icon: <Truck className="h-4 w-4" />,
             hidden: (p) => p.status !== "EN_COURS",
             onClick: advance,
-          },
-          {
+          }),
+          allowIf(canEdit, {
             label: "Marquer payé",
             icon: <CheckCircle2 className="h-4 w-4" />,
             tone: "primary",
             hidden: (p) => p.status !== "LIVRE",
             onClick: advance,
-          },
-          {
+          }),
+          allowIf(canEdit, {
             label: "Annuler le projet",
             icon: <Ban className="h-4 w-4" />,
             tone: "danger",
             hidden: (p) => !partnerProjectLifecycle.can(p.status, "ANNULE"),
             onClick: (p) => setCancelling(p),
-          },
+          }),
         ]}
         empty={{
           icon: <FolderKanban className="h-5 w-5" />,

@@ -7,6 +7,8 @@ import { AmbassadorStatusBadge } from "../../../../components/AmbassadorStatusBa
 
 export const prospectColumns = (
   onChangeStatus: (id: string, status: string) => void,
+  /** Étape en lecture seule (membre de l'équipe : changement réservé au super-administrateur) */
+  readOnly = false,
 ): DataTableColumn<AmbassadorProspectDTO>[] => [
   {
     key: "company",
@@ -51,8 +53,9 @@ export const prospectColumns = (
         <select
           aria-label={`Changer l'étape de ${p.companyName}`}
           value={p.status}
+          disabled={readOnly}
           onChange={(e) => onChangeStatus(p.id, e.target.value)}
-          className="h-9 w-full min-w-0 max-w-[13rem] rounded-lg border border-ink-200 bg-surface px-2 text-[12.5px] text-navy-900 focus:border-navy-900 focus:outline-none"
+          className="h-9 w-full min-w-0 max-w-[13rem] rounded-lg border border-ink-200 bg-surface px-2 text-[12.5px] text-navy-900 focus:border-navy-900 focus:outline-none disabled:opacity-60"
         >
           {PROSPECT_STATUSES.map((s) => (
             <option key={s.value} value={s.value}>

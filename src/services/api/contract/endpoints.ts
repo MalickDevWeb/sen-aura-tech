@@ -4,9 +4,17 @@
  *
  * Conventions communes à toutes les routes :
  * - Corps JSON. Réponse `{ success: true, ...données }` ou `{ success: false, error: "message en français" }`.
- * - Auth : `Authorization: Bearer <jeton>` (jeton gardé en mémoire) ou cookie de session httpOnly (même origine).
+ * - Auth « httpOnly pur » : la session est portée UNIQUEMENT par des cookies httpOnly posés par le serveur —
+ *   `sat_session` (7 jours) et `sat_consultation` (« Voir comme », 15 min, prioritaire s'il est valable). Le
+ *   navigateur les renvoie seul (`credentials: "include"`) ; le frontend ne reçoit, ne garde et n'envoie AUCUN jeton
+ *   (pas d'en-tête `Authorization`, pas de `token` dans les réponses, pas de décodage côté client).
+ * - Révocation : chaque compte a une `sessionVersion` recopiée dans ses sessions ; changement ou réinitialisation du
+ *   PIN, suspension, suppression et changement de rôle l'incrémentent → 401 sur les sessions existantes (après son
+ *   propre changement de PIN, la session de l'appareil est réémise).
+ * - CSRF (serveur réel) : toute méthode autre que GET dont l'en-tête `Origin` n'est pas autorisé → 403 « Origine de la
+ *   requête non autorisée. » (le faux serveur, sans origine, ne le simule pas).
  * - `auth` : "public" | "user" (toute session valide) | liste de rôles (l'ADMIN passe toujours).
- * - Jeton « Voir comme » (`readOnly`) : toute méthode autre que GET → 403 (sauf POST /api/auth/logout).
+ * - Session « Voir comme » (`readOnly`) : toute méthode autre que GET → 403 (sauf POST /api/auth/logout).
  * - 401 = pas de session valide ; 403 = rôle / propriétaire / lecture seule ; 404 = introuvable ;
  *   409 = conflit (doublon) ; 413 = trop volumineux ; 415 = type de fichier refusé.
  * - Cloisonnement : chaque utilisateur ne lit / modifie que SES données (vendeur → ses produits et les
@@ -41,6 +49,10 @@ import { PRESTATIONS_V1_ENDPOINTS } from "./domains/prestations-v1";
 import { PARTENAIRES_V1_ENDPOINTS } from "./domains/partenaires-v1";
 import { ABONNEMENTS_ENDPOINTS } from "./domains/abonnements";
 import { BAREMES_ENDPOINTS } from "./domains/baremes";
+import { EQUIPE_ENDPOINTS } from "./domains/equipe";
+import { RECRUTEMENT_ENDPOINTS } from "./domains/recrutement";
+import { ROUTE_PERMISSIONS } from "./route-permissions";
+import type { TeamAction } from "@/domains/identite";
 
 export type EndpointAuth = "public" | "user" | UserRole[];
 
@@ -73,6 +85,11 @@ export interface EndpointSpec {
   owner: EndpointOwner;
   /** Fichiers du frontend qui appellent encore la route directement (à migrer). */
   usedBy?: string[];
+  /**
+   * Permission d'équipe exigée (contrat backend, champ `permission`) : l'ADMIN passe toujours ; un membre d'équipe
+   * passe s'il la détient (ressource non réservée) — et, sur une route partagée, il obtient la vue « admin : tous ».
+   */
+  permission?: { resource: string; action: TeamAction };
 }
 
 /* ================================================================== */
@@ -100,11 +117,19 @@ const DOMAINS: EndpointSpec[] = [
   ...PARTENAIRES_V1_ENDPOINTS,
   ...ABONNEMENTS_ENDPOINTS,
   ...BAREMES_ENDPOINTS,
+  ...EQUIPE_ENDPOINTS,
+  ...RECRUTEMENT_ENDPOINTS,
 ];
 const specified = new Set(DOMAINS.map((e) => `${e.method} ${e.path}`));
+
+/** Permission déclarée par le contrat backend (route-permissions.ts), rattachée par identifiant de route. */
+const withPermission = (e: EndpointSpec): EndpointSpec => {
+  const p = ROUTE_PERMISSIONS[e.id];
+  return p && !e.permission ? { ...e, permission: { resource: p[0], action: p[1] } } : e;
+};
 
 export const ENDPOINTS: EndpointSpec[] = [
   ...FOUNDATION,
   ...DOMAINS,
   ...TODO.filter((t) => !specified.has(`${t.method} ${t.path}`)),
-];
+].map(withPermission);

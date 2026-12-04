@@ -80,7 +80,19 @@ export const MobileBottomBar: React.FC<{
   );
 };
 
-/** Liste d'entrées de menu ; `onDark` = barre latérale marine, sinon panneau clair (Drawer mobile). */
+/** Entrées consécutives de même `section` regroupées (un groupe sans titre si le menu n'a pas de sections). */
+const groupBySection = (items: DashboardMenuItem[]) =>
+  items.reduce<{ title?: string; items: DashboardMenuItem[] }[]>((groups, item) => {
+    const last = groups[groups.length - 1];
+    if (last && last.title === item.section) last.items.push(item);
+    else groups.push({ title: item.section, items: [item] });
+    return groups;
+  }, []);
+
+/**
+ * Liste d'entrées de menu ; `onDark` = barre latérale marine, sinon panneau clair (Drawer mobile).
+ * Les entrées qui ont une `section` sont rangées en sous-groupes titrés, séparés par un filet.
+ */
 export const MenuList: React.FC<{
   items: DashboardMenuItem[];
   activeId: string;
@@ -88,40 +100,68 @@ export const MenuList: React.FC<{
   onDark: boolean;
   label: string;
 }> = ({ items, activeId, onSelect, onDark, label }) => (
-  <ul className="space-y-1" aria-label={label}>
-    {items.map((item) => {
-      const active = isActive(item, activeId);
-      const Icon = item.icon;
-      const tone = active
-        ? "bg-gold-500 text-navy-950 font-bold shadow-gold"
-        : onDark
-          ? "text-navy-100 hover:bg-navy-800 hover:text-on-strong font-medium"
-          : "text-navy-900 hover:bg-ink-100 font-medium";
-      const badgeTone = active
-        ? "bg-navy-950/15 text-navy-950"
-        : onDark
-          ? "bg-navy-800 text-gold-300"
-          : "bg-ink-100 text-navy-700";
-      return (
-        <li key={item.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(item.id)}
-            aria-current={active ? "page" : undefined}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 ${tone}`}
+  <div aria-label={label} role="group">
+    {groupBySection(items).map((group, gi) => (
+      <div
+        key={group.title ?? gi}
+        className={gi > 0 ? `mt-3 border-t pt-3 ${onDark ? "border-navy-700/70" : "border-ink-100"}` : ""}
+      >
+        {group.title && (
+          <p
+            className={`mb-1 px-3 text-[11px] font-bold uppercase tracking-[0.12em] ${onDark ? "text-navy-300" : "text-ink-500"}`}
           >
-            <Icon
-              className={`h-[18px] w-[18px] shrink-0 ${active ? "text-navy-950" : onDark ? "text-gold-400" : "text-gold-600"}`}
+            {group.title}
+          </p>
+        )}
+        <ul className="space-y-1" aria-label={group.title ?? label}>
+          {group.items.map((item) => (
+            <MenuEntry
+              key={item.id}
+              item={item}
+              active={isActive(item, activeId)}
+              onSelect={onSelect}
+              onDark={onDark}
             />
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            {item.badge !== undefined && item.badge !== null && item.badge !== "" && (
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeTone}`}>
-                {item.badge}
-              </span>
-            )}
-          </button>
-        </li>
-      );
-    })}
-  </ul>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
 );
+
+const MenuEntry: React.FC<{
+  item: DashboardMenuItem;
+  active: boolean;
+  onSelect: (id: string) => void;
+  onDark: boolean;
+}> = ({ item, active, onSelect, onDark }) => {
+  const Icon = item.icon;
+  const tone = active
+    ? "bg-gold-500 text-navy-950 font-bold shadow-gold"
+    : onDark
+      ? "text-navy-100 hover:bg-navy-800 hover:text-on-strong font-medium"
+      : "text-navy-900 hover:bg-ink-100 font-medium";
+  const badgeTone = active
+    ? "bg-navy-950/15 text-navy-950"
+    : onDark
+      ? "bg-navy-800 text-gold-300"
+      : "bg-ink-100 text-navy-700";
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => onSelect(item.id)}
+        aria-current={active ? "page" : undefined}
+        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 ${tone}`}
+      >
+        <Icon
+          className={`h-[18px] w-[18px] shrink-0 ${active ? "text-navy-950" : onDark ? "text-gold-400" : "text-gold-600"}`}
+        />
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        {item.badge !== undefined && item.badge !== null && item.badge !== "" && (
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeTone}`}>{item.badge}</span>
+        )}
+      </button>
+    </li>
+  );
+};

@@ -18,6 +18,7 @@ import { num, NumberField, pct, tierInput, tierRows, tiersText, TiersEditor } fr
 
 export const academyScale: ScaleDefinition<BaremeAcademyDTO> = {
   id: "academy",
+  resource: "academy.baremes",
   label: "Part formateur",
   description: "Part des inscriptions payées reversée au formateur. Chaque inscription garde la part de sa version.",
   values: [
@@ -35,6 +36,7 @@ export const academyScale: ScaleDefinition<BaremeAcademyDTO> = {
 
 export const commissionScale: ScaleDefinition<BaremeCommissionDTO> = {
   id: "ambassadeurs",
+  resource: "ambassadeurs.baremes",
   label: "Commissions ambassadeurs",
   description:
     "Taux selon le montant signé et taux personnel par défaut d'un nouvel ambassadeur. Chaque commission garde le taux de sa version.",
@@ -65,6 +67,7 @@ export const commissionScale: ScaleDefinition<BaremeCommissionDTO> = {
 
 export const partnerScale: ScaleDefinition<BaremePartenaireDTO> = {
   id: "partenaires",
+  resource: "partenaires.baremes",
   label: "Commissions partenaires",
   description: "Taux de commission selon le montant du projet apporté. Chaque projet garde le taux de sa version.",
   values: [{ header: "Tranches", render: (v) => tiersText(v.tiers) }],

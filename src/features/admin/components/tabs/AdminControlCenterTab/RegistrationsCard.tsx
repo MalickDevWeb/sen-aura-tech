@@ -10,9 +10,11 @@ interface RegistrationsCardProps {
   config: SystemConfig;
   setRegistration: (key: keyof SystemConfig["security"], on: boolean, label: string) => Promise<void>;
   openSettings: (sectionId: string) => void;
+  /** Membre de l'équipe sans contenu.site × modifier : interrupteurs désactivés */
+  readOnly?: boolean;
 }
 
-export const RegistrationsCard: React.FC<RegistrationsCardProps> = ({ config, setRegistration, openSettings }) => (
+export const RegistrationsCard: React.FC<RegistrationsCardProps> = ({ config, setRegistration, openSettings, readOnly }) => (
   <Card>
     <CardHeader title="Inscriptions" />
     <p className="mb-2 text-[13px] text-ink-600">
@@ -28,6 +30,7 @@ export const RegistrationsCard: React.FC<RegistrationsCardProps> = ({ config, se
             </span>
             <Switch
               checked={on}
+              disabled={readOnly}
               label={`Inscriptions ${r.label} : ${on ? "ouvertes" : "fermées"}`}
               onChange={(v) => void setRegistration(r.key, v, r.label)}
             />

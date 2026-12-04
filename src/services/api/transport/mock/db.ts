@@ -22,9 +22,10 @@ import type {
 } from "../../contract/types";
 import type { VendorShopProfileDTO } from "../../contract/domains/shop.types";
 import type { TrainerPayoutDTO } from "../../contract/domains/academy";
+import type { MockTeamState } from "./handlers/equipe/state";
 import { buildSeed } from "./seed";
 
-export const MOCK_DB_VERSION = 3;
+export const MOCK_DB_VERSION = 8;
 const DB_KEY = `sat_mock_db_v${MOCK_DB_VERSION}`;
 
 /* ------------------------------------------------------------------ */
@@ -50,6 +51,11 @@ export interface MockUser {
   proFreeTrialActive?: boolean;
   failedAttempts: number;
   lockedUntil: number | null;
+  /**
+   * Version des sessions du compte (copiée dans chaque session ouverte) : changement ou réinitialisation du PIN,
+   * suspension, suppression et changement de rôle l'incrémentent, ce qui ferme les sessions existantes.
+   */
+  sessionVersion: number;
   /** Compte de démonstration (listé dans API_CONTRACT.md). */
   isTestAccount?: boolean;
   createdAt: string;
@@ -218,6 +224,8 @@ export interface MockAuditEntry {
   action: string;
   targetId?: string;
   details?: string;
+  /** Action d'un membre de l'équipe : nom du rôle au titre duquel elle a été faite. */
+  teamRole?: string;
 }
 
 export interface MockDbData {
@@ -250,6 +258,8 @@ export interface MockDbData {
   /** Configuration globale du site (`null` = valeurs par défaut du frontend). */
   config: { site: Record<string, any> | null; updatedAt: string | null };
   auditLog: MockAuditEntry[];
+  /** Équipe : rôles sur mesure et délégations (créée au premier accès, voir handlers/equipe/state.ts). */
+  team?: MockTeamState;
 }
 
 /* ------------------------------------------------------------------ */

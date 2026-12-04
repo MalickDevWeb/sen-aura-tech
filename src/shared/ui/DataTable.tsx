@@ -18,3 +18,5 @@ export type {
 } from "./DataTable/types";
 export { DataTable } from "./DataTable/DataTable";
 export { CellText, CellMuted } from "./DataTable/Cells";
+/** Pagination seule : listes paginées par le serveur (DataTable sans `pageSize` + Pager sous le tableau). */
+export { Pager } from "./DataTable/Pager";

@@ -30,7 +30,7 @@ export const FOUNDATION_PLATFORM: EndpointSpec[] = [
     method: "GET",
     path: "/api/health",
     auth: "public",
-    response: "{ service, mode?: 'mock'|'http', databaseConfigured: boolean, timestamp }",
+    response: "{ service, databaseConfigured: boolean, readDatabase: boolean, outboxLagSeconds: number, timestamp }",
     status: "done",
     owner: "socle",
   },

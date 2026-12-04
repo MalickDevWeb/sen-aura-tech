@@ -9,6 +9,8 @@ export interface DashboardMenuItem {
   badge?: React.ReactNode;
   /** Autres identifiants d'onglet qui activent aussi cette entrée (ex. « shop » pour « store ») */
   match?: string[];
+  /** Sous-groupe du menu (titre affiché au-dessus des entrées consécutives de même section) */
+  section?: string;
 }
 
 export interface DashboardLayoutProps {

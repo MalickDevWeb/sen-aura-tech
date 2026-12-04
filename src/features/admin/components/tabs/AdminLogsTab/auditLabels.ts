@@ -3,7 +3,7 @@ import type { BadgeTone } from "@/shared/ui";
 import { ROLE_LABELS } from "../../../types";
 
 export const auditTone = (action: string): BadgeTone =>
-  action.startsWith("VIEW_AS")
+  action.startsWith("VIEW_AS") || action.startsWith("TEAM_")
     ? "gold"
     : /DELETED|SUSPEND|UNVERIFIED/.test(action)
       ? "danger"
@@ -14,6 +14,7 @@ export const auditTone = (action: string): BadgeTone =>
 /** Catégorie lisible d'une action d'audit (le code brut n'est jamais affiché). */
 export const AUDIT_CATEGORIES: [RegExp, string][] = [
   [/^VIEW_AS/, "Voir comme"],
+  [/^TEAM_/, "Équipe"],
   [/^(USER|PROFILE|PIN)/, "Compte"],
   [/^(SECURITY|IP_)/, "Sécurité"],
   [/^ambassador\./, "Ambassadeur"],
@@ -56,6 +57,10 @@ export const DETAIL_CODES: Record<string, string> = {
   GRATUIT: "gratuit",
   BROUILLON: "brouillon",
   PUBLIE: "publié",
+  ARCHIVE: "archivé",
+  SUSPENDUE: "suspendue",
+  RETIREE: "retirée",
+  EXPIREE: "expirée",
 };
 /** Champs modifiés (liste technique « title,category,… ») → libellés lisibles. */
 export const FIELD_LABELS: Record<string, string> = {

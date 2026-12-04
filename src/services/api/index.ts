@@ -7,7 +7,7 @@ import { IS_MOCK_API } from "./config";
 export { API_MODE, IS_MOCK_API, type ApiMode } from "./config";
 export { request } from "./transport";
 export type { ApiResult, ApiRequestOptions, HttpMethod } from "./transport/types";
-export { getAuthToken, setAuthToken, decodeTokenPayload } from "./transport/token";
+// Session « httpOnly pur » : aucun jeton n'est exposé au JavaScript (cookies du serveur uniquement).
 
 export { authApi } from "./endpoints/auth";
 export { profilesApi, toUserProfile } from "./endpoints/profiles";

@@ -5,6 +5,7 @@
  * y compris sur la page publique de vérification.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Ban, ExternalLink, Receipt, RefreshCw } from "lucide-react";
 import {
   invoiceCancelSchema,
@@ -28,6 +29,7 @@ import {
   type BadgeTone,
   type DataTableColumn,
 } from "@/shared/ui";
+import { allowIf } from "../../../hooks/teamGate";
 
 const STATUS: Record<InvoicePaymentStatus, { label: string; tone: BadgeTone }> = {
   PAYEE: { label: "Payée", tone: "success" },
@@ -65,6 +67,7 @@ export const InvoicesSection: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [target, setTarget] = useState<MyDocumentDTO | null>(null);
+  const canCancel = useCan("documents.factures", "supprimer");
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -118,7 +121,7 @@ export const InvoicesSection: React.FC = () => {
           {error}
         </Notice>
       )}
-      <DataTable
+      <DataTable<MyDocumentDTO>
         pageSize={10}
         label="Factures"
         rows={rows}
@@ -140,13 +143,13 @@ export const InvoicesSection: React.FC = () => {
             href: (d) => invoiceVerificationPath(d.documentId),
             onClick: () => undefined,
           },
-          {
+          allowIf(canCancel, {
             label: "Annuler la facture",
             icon: <Ban className="h-4 w-4" />,
             tone: "danger",
             hidden: (d) => d.paymentStatus !== "EN_ATTENTE",
             onClick: (d) => setTarget(d),
-          },
+          }),
         ]}
         empty={{
           icon: <Receipt className="h-5 w-5" />,

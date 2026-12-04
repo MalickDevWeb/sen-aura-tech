@@ -3,13 +3,22 @@ import { getSession } from "@/shared/shell";
 import { useState } from "react";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
 import { communityApi } from "@/services/api/endpoints/community";
-import { cvSubmissionSchema } from "@/services/api/contract/domains/quotes";
+import { cvSubmissionSchema } from "@/services/api/contract/domains/recrutement";
+import type { CvPurpose } from "@/domains/contenu";
 import { useValidatedForm, validate } from "@/shared/validation";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
 import { SPECIALITIES, cvFileSchema, safeFileName } from "./constants";
 
+/** Ce que vise le dépôt : une offre publiée, ou un objet sans offre (vivier, bénévolat, participation). */
+export interface CvTarget {
+  purpose?: CvPurpose;
+  offer?: { id: string; title: string } | null;
+}
+
 /** État du formulaire de dépôt de CV, validation, téléversement et envoi. */
-export function useCvSubmission(onClose: () => void) {
+export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
+  const offer = target.offer ?? null;
+  const [purpose, setPurpose] = useState<CvPurpose>(target.purpose ?? "CANDIDATURE_SPONTANEE");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -36,7 +45,17 @@ export function useCvSubmission(onClose: () => void) {
     setFileError(fileCheck && !fileCheck.ok ? Object.values(fileCheck.errors)[0] : undefined);
     if (fileCheck && !fileCheck.ok) return;
 
-    const values = { fullName, email, phone, speciality, experienceLevel, linkedinUrl, bioSkills };
+    const values = {
+      fullName,
+      email,
+      phone,
+      speciality,
+      experienceLevel,
+      linkedinUrl,
+      bioSkills,
+      purpose: offer ? "OFFRE" : purpose,
+      offerId: offer?.id,
+    };
     await runValidated(values, async (data) => {
       setIsSubmitting(true);
       try {
@@ -88,6 +107,9 @@ export function useCvSubmission(onClose: () => void) {
   const onDialogClose = useStableHandler(() => (isSuccess ? handleReset() : handleClose()));
 
   return {
+    offer,
+    purpose,
+    setPurpose,
     fullName,
     setFullName,
     email,

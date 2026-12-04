@@ -26,6 +26,10 @@ export interface ProductDTO {
   vendorId?: string;
   vendorName?: string;
   createdAt?: string;
+  /** Note moyenne des avis publiés (0 à 5, une décimale) ; absente si aucun avis. */
+  rating?: number;
+  /** Nombre d'avis publiés ; absent si aucun avis. */
+  reviewsCount?: number;
 }
 
 export interface CourseDTO {

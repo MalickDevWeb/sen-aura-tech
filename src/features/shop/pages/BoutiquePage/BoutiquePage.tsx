@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { Flame } from "lucide-react";
+import { Flame, Heart } from "lucide-react";
+import { useModulePage } from "@/config/system-config";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { Chips, Container, PageHero } from "@/shared/ui";
-import { useCartCount } from "@/shared/components/catalog";
-import { useBoutique } from "../../hooks/useBoutique";
-import { BoutiqueProductCard } from "../../components/BoutiqueProductCard";
+import { FAVORITES_FILTER, useBoutique } from "../../hooks/useBoutique";
+import { BoutiqueProductCard, type ProductCardLayout } from "../../components/BoutiqueProductCard";
 import { BoutiqueProductDetail } from "../../components/BoutiqueProductDetail";
 import { BoutiqueExpressOrderModal } from "../../components/BoutiqueExpressOrderModal";
 import { PRODUCT_CATEGORIES } from "../../constants/categories";
@@ -27,7 +27,6 @@ interface BoutiquePageProps {
 export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   const { products, filteredProducts, loading, categoryCounts, filters, cartState, modals } = useBoutique();
   const nav = useSiteNav();
-  const cartCount = useCartCount();
   const openCart = onOpenCart ?? nav.openCart;
 
   const [expressProduct, setExpressProduct] = useState<ProductDTO | null>(null);
@@ -46,6 +45,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
 
   const categoryItems = [
     { id: "", label: "Toutes" },
+    { id: FAVORITES_FILTER, label: "Favoris", icon: <Heart className="h-4 w-4" aria-hidden="true" /> },
     ...PRODUCT_CATEGORIES.map((c) => {
       const Icon = c.icon;
       return { id: c.id, label: c.label, icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
@@ -57,10 +57,11 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   // « Meilleures ventes » seulement quand le catalogue est grand (sinon ce sont les mêmes produits que la grille)
   const bestSellers =
     browsing && products.length > 8 ? products.filter((p) => p.featured && p.stock > 0).slice(0, 6) : [];
-  const card = (prod: ProductDTO) => (
+  const card = (prod: ProductDTO, layout: ProductCardLayout = "grid") => (
     <BoutiqueProductCard
       key={prod.id}
       prod={prod}
+      layout={layout}
       onQuickView={modals.setQuickViewProduct}
       onExpressOrder={startExpressOrder}
       onAddToCart={(p) => cartState.handleAddToCart(p)}
@@ -68,31 +69,39 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   );
   const requestQuote = () => nav.openQuote("BOUTIQUE", "Demande de matériel");
 
+  const page = useModulePage("boutique");
   return (
     <div className="min-h-screen bg-ink-50 pb-16">
       {/* ===== Bannière de la boutique (visuel de marque), à la taille du bandeau standard ===== */}
       <PageHero
-        title="Boutique SEN AURA"
-        subtitle="Matériel informatique, caméras, solaire et accessoires, livrés partout au Sénégal. Paiement Wave ou Orange Money."
+        title={page.title || "Boutique SEN AURA"}
+        subtitle={
+          page.subtitle ||
+          "Matériel informatique, caméras, solaire et accessoires, livrés partout au Sénégal. Paiement Wave ou Orange Money."
+        }
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Boutique" }]}
         onNavigate={nav.navigate}
-        banner={{
-          src: "/images/banners/boutique-large.webp",
-          alt: "SEN AURA TECH Boutique : achetez malin, vivez connecté ! Produits de qualité, livraison rapide, paiement sécurisé. Shoppez maintenant.",
-          width: 2172,
-          height: 724,
-        }}
+        // Photo choisie dans Paramètres → Pages des services : elle remplace la bannière illustrée
+        image={page.image || undefined}
+        banner={
+          page.image
+            ? undefined
+            : {
+                src: "/images/banners/boutique-large.webp",
+                alt: "SEN AURA TECH Boutique : achetez malin, vivez connecté ! Produits de qualité, livraison rapide, paiement sécurisé. Shoppez maintenant.",
+                width: 2172,
+                height: 724,
+              }
+        }
       />
 
       {/* ===== Barre de la boutique : recherche + panier (comme une boutique en ligne) ===== */}
       <BoutiqueTopBar
         searchQuery={filters.searchQuery}
         setSearchQuery={filters.setSearchQuery}
-        cartCount={cartCount}
-        openCart={openCart}
       />
 
-      <Container className="mt-5 grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <Container className="mt-5 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Catégories (ordinateur) */}
         <CategorySidebar
           filters={filters}
@@ -109,7 +118,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
 
           {/* Meilleures ventes */}
           {bestSellers.length > 0 && (
-            <section aria-labelledby="shop-best" className="rounded-xl bg-white p-3 ring-1 ring-ink-100 sm:p-4">
+            <section aria-labelledby="shop-best" className="rounded-2xl border border-ink-100 bg-white p-3 sm:p-4">
               <div className="mb-3 flex items-center justify-between rounded-lg bg-gold-500 px-3 py-2">
                 <h2 id="shop-best" className="flex items-center gap-2 text-[15px] font-extrabold text-navy-950">
                   <Flame className="h-4 w-4" aria-hidden="true" /> Meilleures ventes

@@ -15,6 +15,8 @@ import {
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { PROFILE_ARCHIVED } from "@/services/api/contract/domains/admin";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
+import { allowIf } from "../../../hooks/teamGate";
+import { useCan } from "@/shared/shell";
 
 const PROFILE_STATUS: Record<string, string> = { ACTIVE: "ACTIVE", PENDING: "EN_ATTENTE", SUSPENDED: "SUSPENDED" };
 /** Libellés français des statuts d'abonnement (jamais le code brut). */
@@ -42,6 +44,8 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
   notify,
   confirm,
 }) => {
+  const canValidate = useCan("identite.profils", "valider");
+  const canDelete = useCan("identite.profils", "supprimer");
   const updateProfile = async (p: AdminProfile, status: ProfileStatus) => {
     const { error, user } = await profilesApi.setStatus(p.id, status);
     if (user) onUserChanged(toUserRow(user));
@@ -123,7 +127,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
           </Button>
         </div>
       ) : (
-        <DataTable
+        <DataTable<AdminProfile>
           pageSize={10}
           label="Profils professionnels"
           rows={profilesApi.profiles}
@@ -141,20 +145,20 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
             { id: "SUSPENDED", label: "Suspendus", match: (p) => p.status === "SUSPENDED" },
           ]}
           actions={[
-            {
+            allowIf(canValidate, {
               label: "Activer",
               icon: <CheckCircle2 className="h-4 w-4" />,
               tone: "primary",
               hidden: (p) => p.status === "ACTIVE",
               onClick: (p) => updateProfile(p, "ACTIVE"),
-            },
-            {
+            }),
+            allowIf(canValidate, {
               label: "Mettre en attente",
               icon: <PauseCircle className="h-4 w-4" />,
               hidden: (p) => p.status === "PENDING",
               onClick: (p) => updateProfile(p, "PENDING"),
-            },
-            {
+            }),
+            allowIf(canValidate, {
               label: "Suspendre",
               icon: <ShieldOff className="h-4 w-4" />,
               hidden: (p) => p.status === "SUSPENDED",
@@ -165,8 +169,8 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
                   confirmLabel: "Suspendre",
                   onConfirm: () => updateProfile(p, "SUSPENDED"),
                 }),
-            },
-            {
+            }),
+            allowIf(canDelete, {
               label: "Supprimer",
               icon: <Trash2 className="h-4 w-4" />,
               tone: "danger",
@@ -180,7 +184,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
                     notify(err ? "error" : "success", err ?? "Profil supprimé.");
                   },
                 }),
-            },
+            }),
           ]}
           empty={{
             icon: <UserCheck className="h-5 w-5" />,

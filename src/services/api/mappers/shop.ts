@@ -57,6 +57,8 @@ export const toProduct = mapper<ProductDTO>({
   vendorId: f.optStr(),
   vendorName: f.optStr(),
   createdAt: f.optDate(),
+  rating: f.optNum(),
+  reviewsCount: f.optNum(),
 });
 
 export const toVendorProduct = mapper<VendorProductDTO>({

@@ -5,6 +5,7 @@ import type { FieldDef, FieldValue } from "../types";
 import { fieldError } from "../validation";
 import { ListInput, MultiChoice, NumberInput, ToggleRow } from "./basic-inputs";
 import { DateTimeInput, ImageInput } from "./media-inputs";
+import { CustomizeButton } from "./CustomizeButton";
 
 /* ---------------- Rendu d'un champ décrit par le schéma ---------------- */
 export const FieldControl: React.FC<{ def: FieldDef; value: FieldValue; onChange: (v: FieldValue) => void }> = ({
@@ -63,7 +64,14 @@ export const FieldControl: React.FC<{ def: FieldDef; value: FieldValue; onChange
       );
     case "toggle":
       return (
-        <ToggleRow label={def.label} hint={def.hint} checked={!!value} onChange={onChange} disabled={def.readOnly} />
+        <ToggleRow
+          label={def.label}
+          hint={def.hint}
+          checked={!!value}
+          onChange={onChange}
+          disabled={def.readOnly}
+          action={def.customize && <CustomizeButton target={def.customize} label={def.label} />}
+        />
       );
     case "select":
       return (

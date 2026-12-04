@@ -3,14 +3,14 @@
  * bouton compact dans la barre du tableau de bord, liste des profils dans une Dialog.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { getSession, on, sessionActions } from "@/shared/shell";
-import { ChevronDown, User, Plus, Handshake } from "lucide-react";
+import { getSession, on, sessionActions, setTeamSpace, useTeamSpace } from "@/shared/shell";
+import { ChevronDown, User, Plus, Handshake, UsersRound } from "lucide-react";
 import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
 import { Button, Dialog, Notice } from "@/shared/ui";
 import { ICONS, SUB_LABEL } from "./constants";
-import { PartnerOption, ProfileRoleOption } from "./ProfileOptions";
+import { ProfileRoleOption, SpaceOption } from "./ProfileOptions";
 
 interface ProfileSwitcherProps {
   onOpenActivationModal?: (initialProfile?: ProfileType) => void;
@@ -21,6 +21,9 @@ interface ProfileSwitcherProps {
   /** Compte relié à une fiche partenaire : affiche l'Espace Partenaire dans la liste */
   partnerAvailable?: boolean;
   onOpenPartner?: () => void;
+  /** Membre de l'équipe (délégation ACTIVE) : affiche l'« Espace Équipe » dans la liste */
+  teamAvailable?: boolean;
+  onOpenTeam?: () => void;
 }
 
 export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
@@ -29,8 +32,11 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
   className = "",
   partnerAvailable = false,
   onOpenPartner,
+  teamAvailable = false,
+  onOpenTeam,
 }) => {
   const partnerOn = usePartnerSpace();
+  const inTeam = useTeamSpace() && teamAvailable;
   const [open, setOpen] = useState(false);
   const [currentRole, setCurrentRole] = useState<ProfileType>((getSession().user.role as ProfileType) || "CLIENT");
   const [switching, setSwitching] = useState<ProfileType | null>(null);
@@ -47,9 +53,13 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
   }, []);
 
   const profiles = getSession().user.profiles || {};
-  const inPartner = partnerAvailable && partnerOn && currentRole === "CLIENT";
-  const meta = inPartner ? { title: "Partenaire" } : PROFILES_METADATA[currentRole] || PROFILES_METADATA.CLIENT;
-  const CurrentIcon = inPartner ? Handshake : (ICONS[currentRole] ?? User);
+  const inPartner = partnerAvailable && partnerOn && currentRole === "CLIENT" && !inTeam;
+  const meta = inTeam
+    ? { title: "Espace Équipe" }
+    : inPartner
+      ? { title: "Partenaire" }
+      : PROFILES_METADATA[currentRole] || PROFILES_METADATA.CLIENT;
+  const CurrentIcon = inTeam ? UsersRound : inPartner ? Handshake : (ICONS[currentRole] ?? User);
 
   const roles: ProfileType[] = ["CLIENT", "VENDEUR", "PROFESSIONAL", "FORMATEUR"];
   if (getSession().user.role === "ADMIN" || getSession().user.id === "admin") roles.push("ADMIN");
@@ -62,6 +72,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
 
   const handleSwitch = async (role: ProfileType) => {
     setPartnerSpace(false);
+    setTeamSpace(false);
     if (role === currentRole) {
       setOpen(false);
       return;
@@ -105,7 +116,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
             <span className="block truncate text-[13px] font-bold text-navy-900">{meta.title}</span>
             {!compact && (
               <span className="block truncate text-[12px] text-ink-500">
-                {inPartner ? "Partenaire officiel" : statusText(currentRole)}
+                {inTeam ? "Droits délégués" : inPartner ? "Partenaire officiel" : statusText(currentRole)}
               </span>
             )}
           </span>
@@ -133,7 +144,7 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
         )}
         <ul className="space-y-2">
           {roles.map((role) => {
-            const active = currentRole === role && !inPartner;
+            const active = currentRole === role && !inPartner && !inTeam;
             const created = role === "CLIENT" || !!profiles[role]?.active;
             const requested = !created && !!profiles[role]?.subscription;
             return (
@@ -155,11 +166,26 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
             );
           })}
           {partnerAvailable && (
-            <PartnerOption
-              inPartner={inPartner}
+            <SpaceOption
+              active={inPartner}
+              icon={Handshake}
+              title="Partenaire"
+              text="Badge, projets apportés, commissions"
               onClick={() => {
                 setOpen(false);
                 if (!inPartner) onOpenPartner?.();
+              }}
+            />
+          )}
+          {teamAvailable && (
+            <SpaceOption
+              active={inTeam}
+              icon={UsersRound}
+              title="Espace Équipe"
+              text="Ce que vos rôles d'équipe vous permettent de gérer"
+              onClick={() => {
+                setOpen(false);
+                if (!inTeam) onOpenTeam?.();
               }}
             />
           )}

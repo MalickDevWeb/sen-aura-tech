@@ -10,9 +10,11 @@ interface HomeSectionsCardProps {
   config: SystemConfig;
   setSection: (key: HomeSectionKey, on: boolean, label: string) => Promise<void>;
   openSettings: (sectionId: string) => void;
+  /** Membre de l'équipe sans contenu.site × modifier : interrupteurs désactivés */
+  readOnly?: boolean;
 }
 
-export const HomeSectionsCard: React.FC<HomeSectionsCardProps> = ({ config, setSection, openSettings }) => (
+export const HomeSectionsCard: React.FC<HomeSectionsCardProps> = ({ config, setSection, openSettings, readOnly }) => (
   <Card>
     <CardHeader
       title="Sections de l'accueil"
@@ -37,6 +39,7 @@ export const HomeSectionsCard: React.FC<HomeSectionsCardProps> = ({ config, setS
             </span>
             <Switch
               checked={on}
+              disabled={readOnly}
               label={`Section ${s.label} : ${on ? "affichée" : "masquée"}`}
               onChange={(v) => void setSection(s.key, v, s.label)}
             />

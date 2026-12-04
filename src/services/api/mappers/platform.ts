@@ -25,8 +25,9 @@ export const toConfigSaved = shape({ updatedAt: f.date() });
 
 export const toHealth = shape({
   service: f.str(),
-  mode: f.optOneOf(["mock", "http"] as const),
   databaseConfigured: f.bool(),
+  readDatabase: f.bool(),
+  outboxLagSeconds: f.num(),
   timestamp: f.date(),
 });
 

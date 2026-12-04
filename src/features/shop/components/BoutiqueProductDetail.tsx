@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, CreditCard, ShieldCheck, ShoppingCart, Truck
 import type { ProductDTO } from "@/services/api/contract/types";
 import { Badge, Button, Dialog, PriceDisplay } from "@/shared/ui";
 import { QuantityStepper } from "@/shared/components/catalog";
-import { ProductThumb } from "./BoutiqueProductCard";
+import { ProductThumb } from "./ProductThumb";
 
 interface BoutiqueProductDetailProps {
   product: ProductDTO | null;

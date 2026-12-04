@@ -1,4 +1,8 @@
-/** Socle du store : session (connexion, restauration, déconnexion), jeton et données chargées. */
+/**
+ * Socle du store : session (connexion, restauration, déconnexion) et données chargées.
+ * Session « httpOnly pur » : elle vit dans les cookies httpOnly du serveur (`sat_session`, `sat_consultation`) ;
+ * le navigateur ne voit, ne garde ni n'envoie aucun jeton. L'état vient de la connexion ou de `GET /api/auth/session`.
+ */
 import type {
   UserDTO,
   QuoteRequestDTO,
@@ -12,11 +16,10 @@ import type {
   CourseDTO,
   ProductDTO,
   ProfessionalDTO,
+  SessionDTO,
 } from "@/services/api/contract/types";
 import { eventBus, EVENTS } from "../../event-bus";
 import { authApi } from "@/services/api/endpoints/auth";
-import type { ViewAsSessionDTO } from "@/services/api/contract/domains/admin";
-import { decodeTokenPayload, getAuthToken, setAuthToken } from "@/services/api";
 import {
   VIEW_AS_EVENTS,
   readStoredViewAs,
@@ -75,7 +78,8 @@ export abstract class SessionStore {
   protected async initDatabaseSync() {
     const epoch = this.sessionEpoch;
     try {
-      const isAdmin = decodeTokenPayload<{ role?: string }>(this.getAuthToken())?.role === "ADMIN";
+      // Lectures réservées à l'admin : profil actif ADMIN hors consultation (le serveur contrôle de toute façon).
+      const isAdmin = this.isLoggedIn && !this.readOnlySession && this.currentUser.role === "ADMIN";
 
       const [productsRes, coursesRes, providersRes, quotesRes, bookingsRes, ordersRes] =
         await fetchInitialData(isAdmin);
@@ -114,40 +118,55 @@ export abstract class SessionStore {
     return user;
   }
 
-  /**
-   * Restaure la session après un rechargement : le serveur relit le cookie httpOnly
-   * et renvoie le compte + le jeton (gardé ensuite en mémoire comme à la connexion).
-   */
+  /** Copies locales propres au compte (rechargées par ses écrans) : vidées quand la session change de compte. */
+  protected clearAccountData(): void {
+    this.quotes = [];
+    this.bookings = [];
+    this.orders = [];
+    this.tickets = [];
+    this.enrolledCourseIds = [];
+    this.cart = [];
+  }
+
+  /** Restaure la session après un rechargement : le serveur relit ses cookies httpOnly. */
   async restoreSession(): Promise<boolean> {
     if (this.isLoggedIn) return true;
+    return this.reloadSession();
+  }
+
+  /**
+   * Relit la session auprès du serveur (`GET /api/auth/session`) et l'applique : session du compte, ou consultation
+   * « Voir comme » si le cookie `sat_consultation` est valable (les repères de l'onglet sont repris s'ils concernent
+   * le même compte). Faux si aucune session n'est active.
+   */
+  protected async reloadSession(): Promise<boolean> {
     const res = await authApi.restoreSession();
-    if (!res.ok || !res.data?.account || !res.data.token) return false;
-    const { account, activeProfile, readOnly } = res.data;
-    await this.applyFromAccount(account);
-    this.readOnlySession = !!readOnly;
-    if (activeProfile) {
-      this.currentUser = { ...this.currentUser, role: activeProfile as UserRole, activeProfile };
-    }
-    // Consultation « Voir comme » ouverte dans cet onglet avant le rechargement : on la reprend
-    // (la session admin, restaurée ci-dessus depuis le cookie, est remise de côté).
-    const stored = readStoredViewAs();
-    if (stored && this.accountRole === "ADMIN" && stored.session.impersonatedBy === account.id) {
-      await this.enterViewAs(stored.session, stored.startedAt, stored.returnTo);
+    if (!res.ok || !res.data?.account) return false;
+    const session = res.data;
+    if (session.readOnly && session.impersonatedBy) {
+      const stored = readStoredViewAs();
+      const marks = stored?.targetId === session.account.id ? stored : null;
+      await this.enterViewAs(session, marks?.startedAt ?? new Date().toISOString(), marks?.returnTo);
       return true;
     }
-    if (stored) writeStoredViewAs(null);
+    writeStoredViewAs(null);
+    this.readOnlySession = false;
+    await this.applyFromAccount(session.account);
+    if (session.activeProfile) {
+      this.currentUser = {
+        ...this.currentUser,
+        role: session.activeProfile as UserRole,
+        activeProfile: session.activeProfile,
+      };
+    }
     void this.initDatabaseSync(); // recharge les données réservées (ex. admin)
     eventBus.publish(EVENTS.USER_LOGGED_IN, { userId: this.currentUser.id, restored: true });
     eventBus.publish("PROFILE_SWITCHED", this.currentUser.activeProfile || "CLIENT");
     return true;
   }
 
-  /** Ouvre une consultation « Voir comme » (implémentée par ViewAsStore). */
-  protected abstract enterViewAs(
-    session: ViewAsSessionDTO,
-    startedAt: string,
-    returnTo?: AdminReturnPoint,
-  ): Promise<void>;
+  /** Affiche une consultation « Voir comme » relue par le serveur (implémentée par ViewAsStore). */
+  protected abstract enterViewAs(session: SessionDTO, startedAt: string, returnTo?: AdminReturnPoint): Promise<void>;
 
   /** Vrai pendant une consultation : publie le refus (bandeau) et empêche toute écriture locale. */
   blockIfReadOnly(): boolean {
@@ -156,7 +175,7 @@ export abstract class SessionStore {
     return true;
   }
 
-  /** Ouvre la session à partir du compte renvoyé par le serveur (le jeton est déjà en mémoire). */
+  /** Ouvre la session à partir du compte renvoyé par le serveur (connexion ou `GET /api/auth/session`). */
   async applyFromAccount(account: AccountDTO): Promise<UserDTO> {
     return this.applyAccount(
       account.phone,
@@ -183,7 +202,7 @@ export abstract class SessionStore {
     userId?: string,
     email?: string,
   ) {
-    // Le jeton a déjà été reçu (authApi.verifyPin / authApi.register) : rien à synchroniser ici.
+    // La session est déjà ouverte côté serveur (cookie httpOnly posé par authApi.verifyPin / authApi.register).
     // `pin` reste dans la signature pour les appelants existants ; il n'est ni stocké ni renvoyé.
     void pin;
     await this.applyAccount(phone, fullName, role, region, proStatus, trialExpiresAt, proApproved, userId, email);
@@ -194,16 +213,8 @@ export abstract class SessionStore {
     eventBus.publish("PROFILE_SWITCHED", (role as ProfileType) || "CLIENT");
   }
 
-  setAuthToken(token: string | null) {
-    setAuthToken(token);
-  }
-
-  getAuthToken(): string | null {
-    return getAuthToken();
-  }
-
   logout() {
-    // Efface aussi le cookie de session côté serveur
+    // Le serveur efface ses deux cookies (sat_session et sat_consultation)
     void authApi.logout();
     this.sessionEpoch++;
     if (this.viewAsTimer) clearTimeout(this.viewAsTimer);
@@ -217,7 +228,6 @@ export abstract class SessionStore {
     this.readOnlySession = false;
     this.accountRole = "CLIENT";
     this.currentUser = createGuestUser();
-    this.setAuthToken(null);
     eventBus.publish(EVENTS.USER_LOGGED_OUT, null);
     eventBus.publish(EVENTS.ROLE_CHANGED, "CLIENT");
     eventBus.publish("PROFILE_SWITCHED", "CLIENT");

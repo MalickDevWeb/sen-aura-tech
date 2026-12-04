@@ -1,16 +1,15 @@
 /** Paiements : commande sans compte (payeur identifié par son téléphone pour initier et suivre le paiement). */
 export default async function ({ call, request, check, jiti }) {
   console.log("Paiements (commande invitée)");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const P = "/api/v1/paiements";
   const panier = {
     items: [{ productId: "PROD-ST-003", quantity: 1 }],
     paymentMethod: "wave",
     customer: { address: "Rue 12, Sicap Liberté, Dakar" },
   };
-  setAuthToken(null);
-  writeSessionCookie(null);
+  clearCookieJar();
   const invite = await request("POST", "/api/checkout/process", {
     body: { ...panier, customer: { ...panier.customer, fullName: "Khady Sarr", phone: "77 654 32 10" } },
   });

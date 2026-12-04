@@ -1,39 +1,25 @@
 /**
  * Tests de non-régression du faux serveur (mode démo), sans navigateur.  Usage : `npm run test:api`
- * Vérifie, pour chaque domaine, qu'une règle métier est bien appliquée par l'API simulée (codes 2xx / 4xx).
+ * Vérifie, pour chaque domaine, qu'une règle métier est bien appliquée par l'API simulée (codes 2xx / 4xx), et que
+ * chaque réponse est conforme au contrat du backend (champs, types, messages d'erreur).
+ * `API_URL=http://127.0.0.1:8080 npm run test:api` : mêmes tests contre le vrai backend (base de test) ; les suites
+ * qui lisent l'intérieur du faux serveur (`transport/mock`) sont alors sautées.
  */
 import { fileURLToPath } from "node:url";
-import { createJiti } from "jiti";
+import { preparer } from "./conformite/environnement.mjs";
+import { surveiller } from "./conformite/harnais.mjs";
 
-// Navigateur minimal : localStorage / sessionStorage en mémoire
-const store = () => {
-  const m = new Map();
-  return {
-    getItem: (k) => (m.has(k) ? m.get(k) : null),
-    setItem: (k, v) => m.set(k, String(v)),
-    removeItem: (k) => m.delete(k),
-    clear: () => m.clear(),
-    key: (i) => [...m.keys()][i] ?? null,
-    get length() {
-      return m.size;
-    },
-  };
-};
-globalThis.window = globalThis;
-globalThis.localStorage = store();
-globalThis.sessionStorage = store();
+// Faux serveur par défaut ; `API_URL=…` : vrai backend (base de TEST uniquement : ces tests écrivent).
+const { mode, jiti, transport, call, viderCookies } = await preparer();
+// Chaque réponse est validée contre le contrat du backend (scripts/conformite/contrat-v1.json).
+const conformite = surveiller(transport, { uuidStrict: mode === "http" });
+const { authApi } = await jiti.import("@/services/api/endpoints/auth.ts");
 
-const SRC = fileURLToPath(new URL("../src/", import.meta.url));
-const jiti = createJiti(import.meta.url, { alias: { "@/": SRC, "@": SRC } });
-const { mockTransport } = await jiti.import("@/services/api/transport/mock/index.ts");
-const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-
-const call = (method, path, body) => mockTransport.request({ method, path, body });
+/** Connexion par la couche API réelle : cookie posé par le serveur, session connue du transport (sans jeton). */
 async function login(phone, pin) {
-  setAuthToken(null);
-  const r = await call("POST", "/api/auth/verify-pin", { phone, pin });
+  viderCookies(); // nouvel « appareil » : ni sat_session ni sat_consultation
+  const r = await authApi.verifyPin(phone, pin);
   if (!r.ok) throw new Error(`connexion ${phone} : ${r.error}`);
-  setAuthToken(r.data.token);
 }
 
 let failed = 0;
@@ -360,12 +346,18 @@ check(k1.ok && k2.status === 422, "même clé pour une autre commande : refusée
 // Chaque fichier exporte `default async ({ call, request, login, check, jiti })` ; exécutés par ordre alphabétique.
 const { readdirSync } = await import("node:fs");
 const SUITES = fileURLToPath(new URL("./api-tests/", import.meta.url));
+const { readFileSync } = await import("node:fs");
 for (const file of readdirSync(SUITES)
   .filter((f) => f.endsWith(".mjs"))
   .sort()) {
+  if (mode === "http" && readFileSync(SUITES + file, "utf8").includes("transport/mock")) {
+    console.log(`(suite ${file} sautée : elle lit l'intérieur du faux serveur)`);
+    continue;
+  }
   const suite = await import(new URL(`./api-tests/${file}`, import.meta.url).href);
   await suite.default({ call, request, login, check, jiti });
 }
 
-console.log(failed ? `\n${failed} cas en échec` : "\nL'API simulée applique toutes les règles");
+failed += conformite.rapport();
+console.log(failed ? `\n${failed} cas en échec` : "\nL'API applique toutes les règles, conformément au contrat");
 process.exit(failed ? 1 : 0);

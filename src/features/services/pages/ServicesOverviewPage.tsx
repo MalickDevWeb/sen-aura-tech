@@ -18,7 +18,8 @@ const SERVICES: { tab: string; title: string; text: string; image: string; anima
     tab: "infrastructures_techniques",
     title: "Infrastructures Tech",
     text: "Vidéosurveillance, fibre, réseaux, contrôle d'accès et solaire.",
-    image: "/images/pages/infrastructures.webp",
+    image: "/images/cards/infrastructures-techniques.webp",
+    animated: true,
   },
   {
     tab: "conseil",

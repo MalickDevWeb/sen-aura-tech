@@ -3,19 +3,7 @@ import type { EndpointSpec } from "../../endpoints";
 import { E400, E401, E403_ROLE, spec } from "./endpoint-common";
 
 export const COMMUNITY_PARTNERS_ENDPOINTS: EndpointSpec[] = [
-  /* ---------------- Communauté / partenaires ---------------- */
-  spec({
-    id: "community.cvSubmission",
-    method: "POST",
-    path: "/api/community/cv-submission",
-    auth: "public",
-    request:
-      "CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160 }",
-    response:
-      "201 { submissionId } — 200 { submissionId, updated: true } si un profil existe déjà avec ce même e-mail (mise à jour)",
-    errors: [E400],
-    notes: "Vivier de talents (lecture admin). Ouvert aux visiteurs ; userId rattaché si une session est présente.",
-  }),
+  /* ---------------- Partenaires (dépôt de CV : ../recrutement/endpoints.ts) ---------------- */
   spec({
     id: "partners.apply",
     method: "POST",

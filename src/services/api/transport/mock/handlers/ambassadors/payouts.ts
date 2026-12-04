@@ -121,7 +121,7 @@ export const payoutRoutes: MockRoute[] = [
       if (!rev && !originRequestExists(ctx.db, "AMBASSADEURS", id)) return fail(404, "Demande de retrait introuvable.");
       const res = validate(payoutProcessSchema, ctx.body);
       if (!res.ok) return invalid(res.errors);
-      if (!rev) return fail(409, "Cette demande est en cours de transmission. Réessayez dans un instant.");
+      if (!rev) return fail(409, "Cette demande n'est pas encore arrivée dans la file des paiements : réessayez dans un instant.");
       const refused = decideReversement(ctx.db, rev, res.data, ctx.user!.id);
       if (refused) return refused;
       const { decision, transactionRef, notes } = res.data;

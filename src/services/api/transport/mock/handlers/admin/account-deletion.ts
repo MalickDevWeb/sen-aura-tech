@@ -1,7 +1,7 @@
 /**
  * Suppression d'un compte = anonymisation (api/contracts/v1/identite.yaml, admin.users.delete ; specs/support.yaml).
  * La ligne du compte reste (anonymizedAt posé) : nom → « Compte supprimé », téléphone, e-mail, région et empreinte du
- * PIN effacés, profils métier retirés, plus aucune connexion (le routeur ignore son jeton). Réaction du support
+ * PIN effacés, profils métier retirés, sessions ouvertes révoquées (sessionVersion) et plus aucune connexion. Réaction du support
  * (CompteSupprime) : ses tickets sont anonymisés et clos RESOLU, le texte des messages est conservé.
  */
 import { DELETED_ACCOUNT_NAME } from "@/shared/domain";
@@ -10,6 +10,7 @@ import { audit, commit, type MockDbData, type MockUser } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { ADMIN, activeAdmins, pathId, withSeed } from "./shared";
 import { archiveProfile } from "./profile-archive";
+import { revokeSessions } from "../../session";
 
 /** Tickets du demandeur : nom, téléphone et expéditeur effacés, ticket clos (idempotent). */
 function anonymizeTickets(db: MockDbData, user: MockUser, at: string): void {
@@ -40,6 +41,7 @@ export function anonymizeAccount(db: MockDbData, user: MockUser): void {
     lockedUntil: null,
     anonymizedAt: at,
   });
+  revokeSessions(user);
   // Profils métier archivés (jamais réactivables : le compte ne peut plus rien redemander).
   for (const row of db.profiles.filter((p) => p.user_id === user.id)) archiveProfile(db, row);
 }
@@ -66,6 +68,7 @@ export function ensureDeletedAccountDemo(db: MockDbData): void {
     status: "ACTIVE",
     failedAttempts: 0,
     lockedUntil: null,
+    sessionVersion: 0,
     createdAt: at(120),
     lastLoginAt: at(15),
     anonymizedAt: at(10),

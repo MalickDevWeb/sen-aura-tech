@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Download, FileUser, Handshake, MessagesSquare, Target } from "lucide-react";
+import { ArrowRight, Briefcase, Download, FileUser, Handshake, MessagesSquare, Target } from "lucide-react";
 import { Badge, Button, Card, CardHeader, Input, Textarea } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 
@@ -22,7 +22,7 @@ const SERVICES = [
 ];
 
 export const CarriereTab: React.FC = () => {
-  const { openQuote } = useSiteNav();
+  const { openQuote, navigate } = useSiteNav();
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [summary, setSummary] = useState("");
@@ -152,6 +152,25 @@ export const CarriereTab: React.FC = () => {
           Être accompagné
         </Button>
       </div>
+
+      <Card padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="inline-flex items-center gap-2 text-[17px] font-bold text-navy-900">
+            <Briefcase className="h-5 w-5 text-gold-600" aria-hidden="true" /> SEN AURA TECH recrute
+          </p>
+          <p className="mt-1 text-[14px] text-ink-600">
+            Emplois, stages, missions freelance et bénévolat : postulez à nos offres ou déposez une candidature
+            spontanée.
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          onClick={() => navigate("rejoindre")}
+          iconRight={<ArrowRight className="h-4 w-4" />}
+        >
+          Voir les offres
+        </Button>
+      </Card>
     </div>
   );
 };

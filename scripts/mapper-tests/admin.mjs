@@ -194,7 +194,6 @@ check(
 );
 
 const session = admin.toViewAsSession({
-  token: "t",
   account: { id: "u3", full_name: "Moussa", role: "vendeur" },
   read_only: false,
   impersonated_by: "u9",
@@ -227,6 +226,10 @@ const viewAs = (
   await call("POST", `/api/admin/view-as/${spaces.find((s) => s.type === "VENDEUR").candidates[0].userId}`)
 ).data;
 keeps(viewAs, admin.toViewAsSession(viewAs), "Voir comme : session de consultation");
+check(!("token" in viewAs), "Voir comme (faux serveur) : aucun jeton dans la réponse");
+const stopped = (await call("POST", "/api/admin/view-as/stop")).data;
+keeps(stopped, admin.toViewAsStop(stopped), "Voir comme terminé : compte admin rendu");
+check(stopped.account?.role === "ADMIN" && !("token" in stopped), "Voir comme terminé : compte admin, aucun jeton");
 
 async function mockGet(path, query) {
   const { mockTransport } = await jiti.import("@/services/api/transport/mock/index.ts");

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Eye, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar, buttonClass } from "@/shared/ui";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
@@ -24,6 +25,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
   onReject,
 }) => {
   const [filter, setFilter] = useState<Filter>("EN_ATTENTE");
+  const canDecide = useCan("ambassadeurs.candidatures", "valider");
   const [query, setQuery] = useState("");
   const count = (s: Filter) => (s === "ALL" ? applications.length : applications.filter((a) => a.status === s).length);
 
@@ -107,7 +109,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                   <Button size="sm" variant="ghost" onClick={() => onDetails(app)} icon={<Eye className="h-4 w-4" />}>
                     Dossier
                   </Button>
-                  {app.status === "EN_ATTENTE" && (
+                  {canDecide && app.status === "EN_ATTENTE" && (
                     <div className="flex gap-2">
                       <Button size="sm" variant="outline" onClick={() => onReject(app)}>
                         Refuser

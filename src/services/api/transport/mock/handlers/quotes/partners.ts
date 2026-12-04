@@ -1,6 +1,5 @@
-/** Communauté (CV) et partenaires : candidature, espace, retraits, vérification, administration. */
+/** Partenaires : candidature, espace, retraits, vérification, administration (dépôt de CV : ../recrutement/). */
 import {
-  cvSubmissionSchema,
   partnerApplySchema,
   partnerPayoutRequestSchema,
   partnerStatusSchema,
@@ -12,7 +11,6 @@ import {
 import { audit, cleanPhone, commit, type MockPartner } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import {
-  type CvSubmission,
   byNewest,
   domainA,
   isAdmin,
@@ -24,47 +22,9 @@ import {
   toPartnerDTO,
 } from "./shared";
 import { checkPartnerTransition } from "@/domains/partenaires";
+import { partnerProjectView } from "./partner-projects";
 
 export const partnersRoutes: MockRoute[] = [
-  /* ================= Communauté ================= */
-  {
-    method: "POST",
-    path: "/api/community/cv-submission",
-    auth: "public",
-    handler: (ctx) => {
-      const parsed = parse(cvSubmissionSchema, ctx.body);
-      if (parsed.error) return parsed.error;
-      const v = parsed.data;
-      const d = domainA(ctx.db);
-      const now = new Date().toISOString();
-      const cvUrl = v.cvUrl && v.cvUrl.length <= 2048 ? v.cvUrl : v.cvUrl ? "(fichier local — mode démo)" : undefined;
-      const existing = d.cvSubmissions.find((c) => c.email === v.email);
-      if (existing) {
-        Object.assign(existing, {
-          ...v,
-          cvUrl: cvUrl ?? existing.cvUrl,
-          userId: ctx.user?.id ?? existing.userId,
-          updatedAt: now,
-        });
-        commit();
-        return ok({ submissionId: existing.id, updated: true });
-      }
-      const row = {
-        id: nextNumber(
-          "CV",
-          d.cvSubmissions.map((c) => c.id),
-        ),
-        ...v,
-        cvUrl,
-        userId: ctx.user?.id,
-        createdAt: now,
-      } as CvSubmission;
-      d.cvSubmissions.unshift(row);
-      commit();
-      return ok({ submissionId: row.id }, 201);
-    },
-  },
-
   /* ================= Partenaires ================= */
   {
     method: "POST",
@@ -129,7 +89,8 @@ export const partnersRoutes: MockRoute[] = [
       const projects: PartnerProjectDTO[] = ctx.db.partnerProjects
         .filter((p) => (!partnerId ? isAdmin(ctx) : p.partnerId === partnerId))
         .slice()
-        .sort(byNewest);
+        .sort(byNewest)
+        .map(partnerProjectView);
       return ok({ projects });
     },
   },

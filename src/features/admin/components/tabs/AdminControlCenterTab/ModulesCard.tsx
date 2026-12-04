@@ -1,7 +1,8 @@
 /** Pilotage du site : services ouverts ou fermés aux visiteurs. */
 import React from "react";
 import type { ModuleKey, SystemConfig } from "@/config/system-config";
-import { Badge, Card, CardHeader } from "@/shared/ui";
+import { SlidersHorizontal } from "lucide-react";
+import { Badge, Button, Card, CardHeader } from "@/shared/ui";
 import { MODULES } from "./constants";
 import { Switch } from "./Switch";
 
@@ -9,9 +10,16 @@ interface ModulesCardProps {
   config: SystemConfig;
   closedCount: number;
   setModule: (key: ModuleKey, on: boolean, label: string) => Promise<void>;
+  /** Ouvre Paramètres → Pages des services sur l'onglet du service */
+  onCustomize?: (key: ModuleKey) => void;
+  /** Membre de l'équipe sans contenu.site × modifier : interrupteurs désactivés */
+  readOnly?: boolean;
 }
 
-export const ModulesCard: React.FC<ModulesCardProps> = ({ config, closedCount, setModule }) => (
+/** Services sans page à personnaliser (devis → page Contact, assistant → fenêtre) : pas de bouton « Personnaliser ». */
+const NO_PAGE = new Set<ModuleKey>(["quotes", "aiAssistant"]);
+
+export const ModulesCard: React.FC<ModulesCardProps> = ({ config, closedCount, setModule, onCustomize, readOnly }) => (
   <Card>
     <CardHeader
       title={
@@ -45,8 +53,19 @@ export const ModulesCard: React.FC<ModulesCardProps> = ({ config, closedCount, s
               </span>
               <span className="block text-[12.5px] text-ink-600">{m.text}</span>
             </span>
+            {onCustomize && !NO_PAGE.has(m.key) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<SlidersHorizontal className="h-4 w-4" />}
+                aria-label={`Personnaliser : ${m.label}`}
+                title="Personnaliser"
+                onClick={() => onCustomize(m.key)}
+              />
+            )}
             <Switch
               checked={on}
+              disabled={readOnly}
               label={`${m.label} : ${on ? "ouvert" : "fermé"}`}
               onChange={(v) => void setModule(m.key, v, m.label)}
             />

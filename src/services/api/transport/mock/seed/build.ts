@@ -2,6 +2,7 @@
 import { formatPhone, MOCK_DB_VERSION, type MockDbData } from "../db";
 import { seedConfig, seedEnrollments, seedMissions, seedOrders, seedProviders } from "./activity";
 import { seedCourses, seedProducts } from "./catalog";
+import { seedFreeCourses } from "./free-courses";
 import { ID, IMG, daysAgo, inDays } from "./helpers";
 import { demoPartnerProjects, demoPartners, demoQuotes } from "./prestations-demo";
 import { seedProfiles, seedUsers } from "./users";
@@ -14,7 +15,7 @@ export function buildSeed(): MockDbData {
     users: seedUsers(),
     profiles: seedProfiles(),
     products,
-    courses: seedCourses(),
+    courses: [...seedCourses(), ...seedFreeCourses()],
     enrollments: seedEnrollments(),
     providers: seedProviders(),
     missions: seedMissions(),

@@ -1,27 +1,25 @@
 /**
- * Transport HTTP réel : `fetch` vers `/api/*` avec le jeton en mémoire (en-tête Bearer)
- * et le cookie de session httpOnly du serveur. L'adresse du service est choisie selon le domaine de la route
- * (voir ../contexts.ts) : un seul backend aujourd'hui, un service par domaine demain.
+ * Transport HTTP réel : `fetch` vers `/api/*`. La session est portée UNIQUEMENT par les cookies httpOnly du serveur
+ * (`sat_session`, `sat_consultation`), renvoyés par le navigateur grâce à `credentials: "include"` : aucun jeton
+ * n'est lu, gardé ni envoyé par le JavaScript (pas d'en-tête `Authorization`).
+ * Protection CSRF côté serveur : toute méthode autre que GET dont l'en-tête `Origin` n'est pas autorisé est refusée
+ * (403 « Origine de la requête non autorisée. ») ; le navigateur pose cet en-tête lui-même.
+ * L'adresse du service est choisie selon le domaine de la route (voir ../contexts.ts) : un seul backend aujourd'hui,
+ * un service par domaine demain.
  */
 import { HTTP_TIMEOUT_MS } from "../config";
-import { getAuthToken } from "./token";
 import { serviceBaseUrl } from "../contexts";
 import { buildUrl, toApiResult, type ApiRequest, type ApiResult, type Transport } from "./types";
 
-/** `fetch` authentifié : ajoute `Authorization: Bearer <jeton>`, désactive le cache des GET, délai max 15 s. */
+/** `fetch` avec les cookies de session (`credentials: "include"`), sans cache pour les GET, délai max 15 s. */
 export async function httpFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const timeoutController = init?.signal ? undefined : new AbortController();
   const timeoutId = timeoutController ? setTimeout(() => timeoutController.abort(), HTTP_TIMEOUT_MS) : undefined;
   const method = (init?.method || "GET").toUpperCase();
 
-  const headers = init?.headers ? new Headers(init.headers) : new Headers();
-  const token = getAuthToken();
-  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
-
   try {
     return await fetch(input, {
       ...init,
-      headers,
       credentials: init?.credentials || "include",
       cache: init?.cache || (method === "GET" ? "no-store" : undefined),
       signal: init?.signal || timeoutController?.signal,

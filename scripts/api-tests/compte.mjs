@@ -3,12 +3,11 @@ const ME = "/api/v1/identite/comptes/moi";
 
 export default async function ({ call, login, check, jiti }) {
   console.log("Mon compte");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const { accountApi } = await jiti.import("@/services/api/endpoints/account.ts");
   const logout = () => {
-    setAuthToken(null);
-    writeSessionCookie(null);
+    clearCookieJar();
   };
 
   logout();
@@ -63,8 +62,8 @@ export default async function ({ call, login, check, jiti }) {
     log.data?.entries?.some((e) => e.targetId === "usr-test-formateur-2" && /fullName/.test(e.details ?? "")),
     "action journalisée USER_UPDATED (champs modifiés)",
   );
-  const viewAs = await call("POST", "/api/admin/view-as/usr-test-formateur-2");
-  setAuthToken(viewAs.data?.token ?? null);
+  const viewAs = await call("POST", "/api/admin/view-as/usr-test-formateur-2"); // pose sat_consultation
+  check(viewAs.ok, "« Voir comme » ouvert", viewAs.error);
   const readOnly = await call("PATCH", ME, { region: "Kaolack" });
   check(readOnly.status === 403, "session « Voir comme » : refusée (403)", `${readOnly.status}`);
 

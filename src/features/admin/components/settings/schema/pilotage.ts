@@ -14,12 +14,42 @@ export const modulesSection: SectionDef = {
     {
       title: "Catalogues et programmes",
       fields: [
-        { kind: "toggle", path: "modules.boutique", label: "Boutique" },
-        { kind: "toggle", path: "modules.marketplace", label: "Marketplace des pros" },
-        { kind: "toggle", path: "modules.academy", label: "Academy" },
-        { kind: "toggle", path: "modules.ambassadeurs", label: "Programme ambassadeurs" },
-        { kind: "toggle", path: "modules.partenaires", label: "Partenaires & écosystème" },
-        { kind: "toggle", path: "modules.weeklyApps", label: "1 Semaine = 1 App" },
+        {
+          kind: "toggle",
+          path: "modules.boutique",
+          label: "Boutique",
+          customize: { section: "modulePages", tab: "boutique" },
+        },
+        {
+          kind: "toggle",
+          path: "modules.marketplace",
+          label: "Marketplace des pros",
+          customize: { section: "modulePages", tab: "marketplace" },
+        },
+        {
+          kind: "toggle",
+          path: "modules.academy",
+          label: "Academy",
+          customize: { section: "modulePages", tab: "academy" },
+        },
+        {
+          kind: "toggle",
+          path: "modules.ambassadeurs",
+          label: "Programme ambassadeurs",
+          customize: { section: "modulePages", tab: "ambassadeurs" },
+        },
+        {
+          kind: "toggle",
+          path: "modules.partenaires",
+          label: "Partenaires & écosystème",
+          customize: { section: "modulePages", tab: "partenaires" },
+        },
+        {
+          kind: "toggle",
+          path: "modules.weeklyApps",
+          label: "1 Semaine = 1 App",
+          customize: { section: "modulePages", tab: "weeklyApps" },
+        },
       ],
     },
     {

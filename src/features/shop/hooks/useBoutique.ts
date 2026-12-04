@@ -5,6 +5,10 @@ import { boutiqueService } from "../services/boutique.service";
 import type { ProductDTO } from "@/services/api/contract/types";
 import { countByGroup, groupOf, matchesQuery } from "@/shared/components/catalog";
 import { PRODUCT_CATEGORIES } from "../constants/categories";
+import { useFavorites } from "./useFavorites";
+
+/** Filtre « Mes favoris » (rangé avec les catégories : même sélection, même barre). */
+export const FAVORITES_FILTER = "favoris";
 
 export type ProductSort = "featured" | "price-asc" | "price-desc" | "stock";
 
@@ -50,12 +54,15 @@ export const useBoutique = () => {
   const [quickViewProduct, setQuickViewProduct] = useState<ProductDTO | null>(null);
 
   const list = useMemo(() => (products || []).filter(Boolean), [products]);
+  const { favoriteIds } = useFavorites();
 
   const filteredProducts = useMemo(
     () =>
       list
         .filter((p) => {
-          if (selectedCat && groupOf(p.category, PRODUCT_CATEGORIES) !== selectedCat) return false;
+          if (selectedCat === FAVORITES_FILTER) {
+            if (!favoriteIds.includes(p.id)) return false;
+          } else if (selectedCat && groupOf(p.category, PRODUCT_CATEGORIES) !== selectedCat) return false;
           return matchesQuery(searchQuery, p.name, p.brand, p.category, p.description);
         })
         .sort((a, b) => {
@@ -64,10 +71,16 @@ export const useBoutique = () => {
           if (sortBy === "stock") return b.stock - a.stock;
           return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
         }),
-    [list, selectedCat, searchQuery, sortBy],
+    [list, selectedCat, searchQuery, sortBy, favoriteIds],
   );
 
-  const categoryCounts = useMemo(() => countByGroup(list, (p) => p.category, PRODUCT_CATEGORIES), [list]);
+  const categoryCounts = useMemo(
+    () => ({
+      ...countByGroup(list, (p) => p.category, PRODUCT_CATEGORIES),
+      [FAVORITES_FILTER]: list.filter((p) => favoriteIds.includes(p.id)).length,
+    }),
+    [list, favoriteIds],
+  );
 
   const handleAddToCart = (product: ProductDTO, quantity = 1) => {
     cartActions.add(product, quantity);

@@ -82,7 +82,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen
           <Badge tone="success">Inscrit</Badge>
         ) : (
           <Button variant="secondary" size="sm" onClick={onOpen} className="h-8 px-3.5 sm:h-9 sm:px-4">
-            S'inscrire
+            {course.priceFCFA > 0 ? "S'inscrire" : "Commencer"}
           </Button>
         )}
       </div>

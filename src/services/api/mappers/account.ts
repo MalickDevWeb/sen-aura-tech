@@ -104,16 +104,15 @@ export const toAccount = mapper<AccountDTO>({
 export const toMyAccount = shape({ user: f.obj(toAccount) });
 
 /**
- * Session (GET /api/auth/session ; même forme pour « Voir comme »). Le jeton est transmis tel quel ;
- * `readOnly` et `impersonatedBy` sont conservés à l'identique (consultation admin en lecture seule).
+ * Session (GET /api/auth/session ; même forme pour « Voir comme »). Aucun jeton : la session vit dans les cookies
+ * httpOnly du serveur. `readOnly` absent ou illisible → false ; `impersonatedBy` et `expiresAt` conservés à l'identique.
  */
 export const toSession = mapper<SessionDTO>({
   account: f.obj(toAccount),
-  token: f.str(),
   activeProfile: f.orNull(f.optOneOf(PROFILE_TYPES)),
-  readOnly: f.optBool(),
+  readOnly: f.bool(),
   impersonatedBy: f.nullableStr(),
-  expiresAt: f.optDate(),
+  expiresAt: f.date(),
 });
 
 /* ---------------- Profils métier : lignes serveur (snake_case) ---------------- */
@@ -147,6 +146,8 @@ export const toProfileRow = mapper<ProfileRowDTO>({
   region: f.nullableStr(),
   address: f.nullableStr(),
   created_at: f.date().from("createdAt"),
+  // Absente des listes et de la bascule (profil archivé exclu) : pas de clé
+  archived_at: f.optDate().from("archivedAt"),
   subscriptions: f.list(toProfileSubscriptionRow),
 });
 

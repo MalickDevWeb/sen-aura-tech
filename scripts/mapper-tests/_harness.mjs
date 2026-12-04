@@ -34,16 +34,16 @@ globalThis.window = globalThis;
 globalThis.localStorage = mem();
 globalThis.sessionStorage = mem();
 const { mockTransport } = await jiti.import("@/services/api/transport/mock/index.ts");
-const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
+// Session « httpOnly pur » : le faux serveur garde ses cookies dans son pot (aucun jeton côté test).
+const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
 
 export const call = (method, path, body) => mockTransport.request({ method, path, body });
 export async function login(phone, pin) {
-  setAuthToken(null);
+  clearCookieJar();
   const r = await call("POST", "/api/auth/verify-pin", { phone, pin });
   if (!r.ok) throw new Error(`connexion ${phone} : ${r.error}`);
-  setAuthToken(r.data.token);
 }
-export const logout = () => setAuthToken(null);
+export const logout = () => clearCookieJar();
 
 /** Toutes les clés du contrat présentes dans la réponse brute gardent leur valeur après mappage. */
 export function keeps(raw, mappedValue, label) {

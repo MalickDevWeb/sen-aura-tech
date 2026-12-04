@@ -3,14 +3,13 @@
  * Sorti de store.ts ; store.ts réexporte ces noms pour les écrans existants.
  */
 import type { UserRole } from "@/services/api/contract/types";
-import type { ViewAsSessionDTO } from "@/services/api/contract/domains/admin";
 
 /** Consultation « Voir comme » en cours (affichée par le bandeau du DashboardLayout). */
 export interface ViewAsState {
   targetId: string;
   targetName: string;
   targetRole: UserRole;
-  /** ISO : fin de validité du jeton de consultation (15 min). */
+  /** ISO : fin de validité de la consultation (cookie `sat_consultation`, 15 min). */
   expiresAt: string;
   startedAt: string;
 }
@@ -25,8 +24,13 @@ export const VIEW_AS_EVENTS = {
 
 export const READ_ONLY_MESSAGE = "Mode consultation : lecture seule, aucune modification n'est possible.";
 
-/** Consultation conservée pour l'onglet (survit au rechargement, jamais au-delà de 15 min). */
-const VIEW_AS_STORAGE_KEY = "sat_view_as_v1";
+/**
+ * Repères d'affichage de la consultation pour l'onglet (début, point de retour). La consultation elle-même vit dans
+ * le cookie httpOnly `sat_consultation` du serveur et se relit par `GET /api/auth/session` : rien de secret ici.
+ */
+const VIEW_AS_STORAGE_KEY = "sat_view_as_v2";
+/** Ancienne forme (contenait un jeton de consultation) : effacée à la première lecture. */
+const LEGACY_VIEW_AS_KEY = "sat_view_as_v1";
 /** Où l'admin se trouvait avant la consultation (onglet admin, défilement) : « Quitter » l'y ramène. */
 export interface AdminReturnPoint {
   tab?: string;
@@ -34,17 +38,22 @@ export interface AdminReturnPoint {
 }
 
 export interface StoredViewAs {
-  session: ViewAsSessionDTO;
+  /** Compte consulté (les repères ne valent que pour cette consultation). */
+  targetId: string;
   startedAt: string;
+  /** Fin de la consultation : au-delà, les repères sont oubliés. */
+  expiresAt: string;
   returnTo?: AdminReturnPoint;
 }
 
 export function readStoredViewAs(): StoredViewAs | null {
   try {
-    const raw = typeof window !== "undefined" ? window.sessionStorage.getItem(VIEW_AS_STORAGE_KEY) : null;
+    if (typeof window === "undefined") return null;
+    window.sessionStorage.removeItem(LEGACY_VIEW_AS_KEY);
+    const raw = window.sessionStorage.getItem(VIEW_AS_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredViewAs;
-    if (!parsed?.session?.token || Date.parse(parsed.session.expiresAt) <= Date.now()) {
+    if (!parsed?.targetId || !parsed.startedAt || !(Date.parse(parsed.expiresAt) > Date.now())) {
       window.sessionStorage.removeItem(VIEW_AS_STORAGE_KEY);
       return null;
     }

@@ -1,5 +1,6 @@
 /** Paiements (admin) → Reversements : file unique des retraits (formateurs, prestataires, ambassadeurs, partenaires). */
 import React, { useCallback, useEffect, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { HandCoins, RefreshCw, Send } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import { paymentsApi } from "@/services/api/endpoints/payments";
@@ -8,6 +9,7 @@ import { payoutDecisionSchema, type PayoutDTO } from "@/services/api/contract/do
 import { Button, Card, CardHeader, DataTable, Notice, Select, useNotice } from "@/shared/ui";
 import { PAYOUT_METHOD_LABELS, PAYOUT_ORIGIN_LABELS } from "@/shared/components/payment";
 import { AdminFormDialog } from "../../AdminFormDialog";
+import { allowIf } from "../../../hooks/teamGate";
 import { payoutColumns } from "./columns";
 import { PAYOUT_FIELDS } from "./forms";
 
@@ -30,6 +32,7 @@ export const PayoutsSection: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deciding, setDeciding] = useState<PayoutDTO | null>(null);
+  const canProcess = useCan("paiements.reversements", "valider");
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -76,7 +79,7 @@ export const PayoutsSection: React.FC = () => {
           {error}
         </Notice>
       )}
-      <DataTable
+      <DataTable<PayoutDTO>
         pageSize={10}
         label="Reversements"
         rows={rows}
@@ -88,13 +91,13 @@ export const PayoutsSection: React.FC = () => {
         }
         searchPlaceholder="N° RET-…, bénéficiaire, téléphone, référence…"
         actions={[
-          {
+          allowIf(canProcess, {
             label: "Traiter",
             icon: <Send className="h-4 w-4" />,
             tone: "primary",
             hidden: (x) => x.status !== "EN_ATTENTE",
             onClick: (x) => setDeciding(x),
-          },
+          }),
         ]}
         empty={{
           icon: <HandCoins className="h-5 w-5" />,

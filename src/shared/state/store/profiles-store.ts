@@ -10,7 +10,7 @@ import { ViewAsStore } from "./view-as-store";
 export abstract class ProfilesStore extends ViewAsStore {
   async switchProfile(profileType: ProfileType): Promise<boolean> {
     if (this.blockIfReadOnly()) return false;
-    // Le serveur émet un nouveau jeton (profil actif) : la session rechargée garde ce profil.
+    // Le serveur remplace son cookie de session (profil actif) : la session rechargée garde ce profil.
     let target: string = profileType;
     if (profileType !== "CLIENT" && profileType !== this.baseRole()) {
       const list = await profilesApi.list();

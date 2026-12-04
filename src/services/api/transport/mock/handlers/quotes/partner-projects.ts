@@ -5,10 +5,17 @@
  */
 import { PARTNER_PROJECT_TRANSITION_REFUSED, partnerProjectLifecycle } from "@/domains/partenaires";
 import { partnerProjectCreateSchema, partnerProjectStatusSchema } from "../../../../contract/domains/partenaires-v1";
+import type { PartnerProjectDTO } from "../../../../contract/domains/quotes/dtos";
 import { audit, commit, type MockPartnerProject } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
 import { currentPartnerCommission } from "../baremes/state";
 import { nextNumber, parse } from "./shared";
+
+/** ProjetPartenaireDto : le devis d'origine et la date d'annulation restent internes. */
+export function partnerProjectView(p: MockPartnerProject): PartnerProjectDTO {
+  const { devisId: _d, cancelledAt: _c, ...dto } = p;
+  return dto;
+}
 
 export const partnerProjectRoutes: MockRoute[] = [
   {
@@ -40,7 +47,7 @@ export const partnerProjectRoutes: MockRoute[] = [
       ctx.db.partnerProjects.unshift(project);
       audit(ctx.user!.id, "PARTNER_PROJECT_CREATED", project.id, `${partner.id} · ${project.amountFCFA} FCFA`);
       commit();
-      return ok({ project }, 201);
+      return ok({ project: partnerProjectView(project) }, 201);
     },
   },
   {
@@ -58,7 +65,7 @@ export const partnerProjectRoutes: MockRoute[] = [
       if (project.status === "ANNULE") project.cancelledAt = new Date().toISOString();
       audit(ctx.user!.id, "PARTNER_PROJECT_STATUS", project.id, project.status);
       commit();
-      return ok({ project });
+      return ok({ project: partnerProjectView(project) });
     },
   },
 ];

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useIsSuperAdmin } from "@/shared/shell";
 import { Plus, ShieldCheck, Target, X } from "lucide-react";
 import { Button, Card, EmptyState, SearchBar, Select, inputClass, DataTable } from "@/shared/ui";
 import type { AmbassadorProspectDTO } from "@/services/api/contracts";
@@ -23,6 +24,8 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
   onChangeStatus,
 }) => {
   const [status, setStatus] = useState("");
+  // Création et changement d'étape d'un prospect : pas de permission d'équipe dans le contrat (super-administrateur)
+  const canManage = useIsSuperAdmin();
   const [query, setQuery] = useState("");
   const [check, setCheck] = useState("");
   const [checkResult, setCheckResult] = useState<{ found?: AmbassadorProspectDTO } | null>(null);
@@ -141,9 +144,11 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
               className="sm:w-72"
             />
           </div>
-          <Button variant="secondary" onClick={onCreate} icon={<Plus className="h-4 w-4" />} className="shrink-0">
-            Nouveau prospect
-          </Button>
+          {canManage && (
+            <Button variant="secondary" onClick={onCreate} icon={<Plus className="h-4 w-4" />} className="shrink-0">
+              Nouveau prospect
+            </Button>
+          )}
         </div>
 
         <DataTable
@@ -151,7 +156,7 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
           label="Prospects du réseau"
           rows={rows}
           rowKey={(p) => p.id}
-          columns={prospectColumns(onChangeStatus)}
+          columns={prospectColumns(onChangeStatus, !canManage)}
           empty={
             <EmptyState
               icon={<Target className="h-5 w-5" />}

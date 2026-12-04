@@ -13,10 +13,11 @@ import { parseBody, withSeed } from "./shared";
 type StoredBooking = BookingDTO & Pick<ClientBookingDTO, "cancelledBy" | "cancelReason"> & { updatedAt?: string };
 
 /** Réservation vue par son client : `canCancel` tant qu'elle n'a pas démarré. */
-export const clientBookingView = (b: StoredBooking): ClientBookingDTO => ({
-  ...b,
-  canCancel: clientCanCancelBooking(b.status),
-});
+export const clientBookingView = (b: StoredBooking): ClientBookingDTO => {
+  // `proUserId` (compte du pro, interne à la Marketplace) n'appartient pas à ReservationDto.
+  const { proUserId: _p, updatedAt: _u, ...dto } = b as StoredBooking & { proUserId?: string | null };
+  return { ...dto, canCancel: clientCanCancelBooking(b.status) };
+};
 
 export const clientBookingRoutes: MockRoute[] = [
   {

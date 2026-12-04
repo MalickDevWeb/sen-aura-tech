@@ -10,7 +10,7 @@
  * Règles (voir ARCHITECTURE.md § Domaines) :
  *   - une route appartient à un seul domaine (le premier préfixe qui correspond, du plus précis au plus général) ;
  *   - un domaine ne lit jamais les données d'un autre : il passe par l'API publique de l'autre (ou par un identifiant) ;
- *   - le jeton de session (émis par « identite ») est accepté par tous les services.
+ *   - la session (cookies httpOnly émis par « identite ») est acceptée par tous les services.
  */
 
 export type BoundedContext =

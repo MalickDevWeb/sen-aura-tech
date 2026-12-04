@@ -93,15 +93,17 @@ const site = { branding: { name: "SEN AURA TECH" }, custom_key: [1, 2] };
 check(platform.toSiteConfigResponse({ config: site }).config === site, "configuration : objet libre transmis tel quel");
 const health = platform.toHealth({
   service: "api",
-  mode: "HTTP",
   database_configured: "true",
+  read_database: "false",
+  outbox_lag_seconds: "3",
   timestamp: 1764756000000,
 });
 check(
-  health.mode === "http" &&
-    health.databaseConfigured === true &&
+  health.databaseConfigured === true &&
+    health.readDatabase === false &&
+    health.outboxLagSeconds === 3 &&
     health.timestamp === new Date(1764756000000).toISOString(),
-  "santé : mode, booléen en texte, horodatage epoch → ISO",
+  "santé : booléens et nombre en texte, horodatage epoch → ISO",
 );
 check(
   platform.toMessageQueued({ message_id: 7 }).queued === false,

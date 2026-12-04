@@ -45,8 +45,9 @@ export const configRoutes: MockRoute[] = [
     handler: () =>
       ok({
         service: "sen-aura-tech-api",
-        mode: "mock",
         databaseConfigured: false,
+        readDatabase: false,
+        outboxLagSeconds: 0,
         timestamp: new Date().toISOString(),
       }),
   },

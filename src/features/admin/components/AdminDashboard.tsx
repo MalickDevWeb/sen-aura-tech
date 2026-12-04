@@ -15,15 +15,21 @@ import {
   AdminSecurityTab,
   AdminSpacesTab,
   AdminPartnersTab,
+  AdminRecruitmentTab,
   AdminPaymentsTab,
+  AdminTeamTab,
 } from "./tabs";
 import { type AdminDashboardProps } from "../types";
 import { AdminControlCenterTab } from "./tabs/AdminControlCenterTab";
 import { AdminReliabilityTab } from "@/features/reviews";
+import { TeamMemberConsole } from "./TeamMemberConsole";
 
 export type { AdminDashboardProps };
 
-/** Espace Super Admin : aiguillage vers l'onglet actif (menu : config/menus.ts). */
+/**
+ * Espace Super Admin : aiguillage vers l'onglet actif (menu : config/menus.ts). `teamMode` : la même console vue par
+ * un membre de l'équipe, réduite à ses droits (TeamMemberConsole).
+ */
 export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
   const { adminTab, setAdminTab } = props;
 
@@ -37,7 +43,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  switch (adminTab) {
+  if (props.teamMode)
+    return (
+      <TeamMemberConsole adminTab={adminTab} setAdminTab={setAdminTab}>
+        <AdminTab {...props} />
+      </TeamMemberConsole>
+    );
+  return <AdminTab {...props} />;
+};
+
+const AdminTab: React.FC<AdminDashboardProps> = (props) => {
+  switch (props.adminTab) {
+    case "team":
+      return <AdminTeamTab />;
     case "quotes":
       return <AdminQuotesTab {...props} />;
     case "users":
@@ -51,6 +69,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
       return <AdminAmbassadorsTab {...props} />;
     case "partners":
       return <AdminPartnersTab {...props} />;
+    case "recruitment":
+      return <AdminRecruitmentTab {...props} />;
     case "payments":
       return <AdminPaymentsTab />;
     case "academy":

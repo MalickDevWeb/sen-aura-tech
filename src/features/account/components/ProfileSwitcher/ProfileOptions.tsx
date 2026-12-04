@@ -1,5 +1,5 @@
 import React from "react";
-import { User, Check, ArrowRight, Loader2, Handshake, Plus } from "lucide-react";
+import { User, Check, ArrowRight, Loader2, Plus, type LucideIcon } from "lucide-react";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
 import { Badge } from "@/shared/ui";
@@ -73,8 +73,14 @@ export const ProfileRoleOption: React.FC<ProfileRoleOptionProps> = ({
   );
 };
 
-/** Ligne « Espace Partenaire » (compte relié à une fiche partenaire). */
-export const PartnerOption: React.FC<{ inPartner: boolean; onClick: () => void }> = ({ inPartner, onClick }) => (
+/** Ligne d'un espace rattaché au compte (« Partenaire », « Espace Équipe ») : ouvrir, ou « Actif » s'il est affiché. */
+export const SpaceOption: React.FC<{
+  active: boolean;
+  onClick: () => void;
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}> = ({ active: inPartner, onClick, icon: Icon, title, text }) => (
   <li>
     <button
       type="button"
@@ -85,11 +91,11 @@ export const PartnerOption: React.FC<{ inPartner: boolean; onClick: () => void }
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${inPartner ? "bg-navy-900 text-gold-500" : "bg-ink-100 text-navy-700"}`}
       >
-        <Handshake className="h-5 w-5" />
+        <Icon className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-bold text-navy-900">Partenaire</span>
-        <span className="block truncate text-[12.5px] text-ink-600">Badge, projets apportés, commissions</span>
+        <span className="block truncate text-[14px] font-bold text-navy-900">{title}</span>
+        <span className="block truncate text-[12.5px] text-ink-600">{text}</span>
       </span>
       {inPartner ? (
         <Badge tone="navy">

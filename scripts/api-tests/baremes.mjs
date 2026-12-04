@@ -14,8 +14,8 @@ const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
 
 export default async function ({ call, request, login, check, jiti }) {
   console.log("Barèmes datés");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
 
   // Accès : ADMIN seulement.
   await login("771000002", "2222");
@@ -24,8 +24,7 @@ export default async function ({ call, request, login, check, jiti }) {
     pro.status === 403 && pro.error === "Accès réservé à ce type de compte.",
     "prestataire : lecture refusée (403)",
   );
-  setAuthToken(null);
-  writeSessionCookie(null);
+  clearCookieJar();
   check((await call("GET", FIS)).status === 401, "sans session : 401");
 
   await login("771000009", "9999");
@@ -152,8 +151,8 @@ export default async function ({ call, request, login, check, jiti }) {
   );
 
   // « Voir comme » : écriture refusée.
-  const viewAs = await call("POST", "/api/admin/view-as/usr-test-formateur-2");
-  setAuthToken(viewAs.data?.token ?? null);
+  const viewAs = await call("POST", "/api/admin/view-as/usr-test-formateur-2"); // pose sat_consultation
+  check(viewAs.ok, "« Voir comme » ouvert", viewAs.error);
   const ro = await call("POST", ACA, { trainerPercent: 70 });
   check(ro.status === 403, "session « Voir comme » : publication refusée (403)", `${ro.status}`);
   await login("771000009", "9999");

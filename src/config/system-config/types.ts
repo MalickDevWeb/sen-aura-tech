@@ -1,5 +1,6 @@
 /** Formes de la configuration du site (hors vitrine de l'accueil). */
 import type { HomeSectionsConfig, ModulesConfig } from "./modules";
+import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
 
 // ============================================================================
@@ -179,4 +180,6 @@ export interface SystemConfig {
   modules: ModulesConfig;
   homeSections: HomeSectionsConfig;
   ecosystem: EcosystemConfig;
+  /** Contenus des pages des services (bandeau, message de fermeture) */
+  modulePages: ModulePagesConfig;
 }

@@ -6,12 +6,18 @@
  * Écritures via `adminApi`, revalidées par le serveur avec enrollmentDecisionSchema / trainerPayoutProcessSchema.
  */
 import React from "react";
+import { useCan } from "@/shared/shell";
 import { Banknote, CheckCircle2, RefreshCw, Wallet, XCircle } from "lucide-react";
-import { trainerPayoutProcessSchema } from "@/services/api/contract/domains/admin";
+import {
+  trainerPayoutProcessSchema,
+  type AdminEnrollmentDTO,
+  type AdminTrainerPayoutDTO,
+} from "@/services/api/contract/domains/admin";
 import { formatCurrency } from "@/config/constants";
 import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../AdminFormDialog";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
+import { allowIf } from "../../hooks/teamGate";
 import {
   METHOD_LABELS,
   PAY_FIELDS,
@@ -26,6 +32,8 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
   const { confirm, confirmDialog } = useAdminConfirm();
   const { enrollments, payouts, loading, error, deciding, setDeciding, reload, decideEnrollment, processPayout } =
     useAcademyPayments(currency, notify);
+  const canDecideEnrollment = useCan("academy.inscriptions", "valider");
+  const canProcessPayout = useCan("academy.reversements", "valider");
   const enrollmentColumns = buildEnrollmentColumns(currency);
   const payoutColumns = buildPayoutColumns(currency);
 
@@ -61,7 +69,7 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
         <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
           Validez une inscription payante seulement après réception du paiement Wave / Orange Money.
         </p>
-        <DataTable
+        <DataTable<AdminEnrollmentDTO>
           pageSize={8}
           label="Inscriptions à encaisser"
           rows={enrollments}
@@ -71,7 +79,7 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
           searchText={(e) => `${e.studentName} ${e.courseTitle} ${e.trainerName ?? ""}`}
           searchPlaceholder="Apprenant, formation…"
           actions={[
-            {
+            allowIf(canDecideEnrollment, {
               label: "Paiement reçu",
               icon: <CheckCircle2 className="h-4 w-4" />,
               tone: "primary",
@@ -82,8 +90,8 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
                   confirmLabel: "Paiement reçu",
                   onConfirm: () => decideEnrollment(e, "VALIDER"),
                 }),
-            },
-            {
+            }),
+            allowIf(canDecideEnrollment, {
               label: "Refuser",
               icon: <XCircle className="h-4 w-4" />,
               tone: "danger",
@@ -95,7 +103,7 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
                   danger: true,
                   onConfirm: () => decideEnrollment(e, "REFUSER"),
                 }),
-            },
+            }),
           ]}
           empty={{
             icon: <Banknote className="h-5 w-5" />,
@@ -107,7 +115,7 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
 
       <Card padding="lg">
         <CardHeader title={`Retraits des formateurs (${payouts.length})`} />
-        <DataTable
+        <DataTable<AdminTrainerPayoutDTO>
           pageSize={8}
           label="Retraits des formateurs"
           rows={payouts}
@@ -117,18 +125,18 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
           searchText={(p) => `${p.trainerName ?? ""} ${p.phone}`}
           searchPlaceholder="Formateur, téléphone…"
           actions={[
-            {
+            allowIf(canProcessPayout, {
               label: "Marquer payé",
               icon: <CheckCircle2 className="h-4 w-4" />,
               tone: "primary",
               onClick: (p) => setDeciding({ payout: p, decision: "PAYE" }),
-            },
-            {
+            }),
+            allowIf(canProcessPayout, {
               label: "Refuser",
               icon: <XCircle className="h-4 w-4" />,
               tone: "danger",
               onClick: (p) => setDeciding({ payout: p, decision: "REJETE" }),
-            },
+            }),
           ]}
           empty={{
             icon: <Wallet className="h-5 w-5" />,

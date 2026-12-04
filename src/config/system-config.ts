@@ -40,6 +40,9 @@ export type {
   HomeSectionsConfig,
 } from "./system-config/modules";
 export { TAB_MODULES, isModuleOn, isTabOpen, DEFAULT_MODULES, DEFAULT_HOME_SECTIONS } from "./system-config/modules";
+export type { ModulePageConfig, ModulePagesConfig } from "./system-config/module-pages";
+export { DEFAULT_MODULE_PAGES } from "./system-config/module-pages";
+export { useModulePage } from "./system-config/use-module-page";
 export { DEFAULT_SYSTEM_CONFIG } from "./system-config/defaults";
 export {
   loadSystemConfig,

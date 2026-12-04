@@ -71,3 +71,8 @@ export function normalizeCourse(c: CourseDTO): AcademyCourse | null {
     reviews: [],
   };
 }
+
+/** Filtre « Tarif » du catalogue : "" = toutes, "free" = gratuites (0 FCFA), "paid" = payantes. */
+export type PriceFilter = "" | "free" | "paid";
+export const matchesPrice = (c: AcademyCourse, p: PriceFilter) =>
+  !p || (p === "free" ? c.priceFCFA <= 0 : c.priceFCFA > 0);

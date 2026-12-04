@@ -4,6 +4,8 @@
  */
 import { ok, type MockRoute } from "../router";
 import { inCatalog } from "./academy/course-state";
+import { toCourseDTO } from "./academy/mappers";
+import { productView } from "./shop/product-view";
 
 export const catalogRoutes: MockRoute[] = [
   {
@@ -13,7 +15,8 @@ export const catalogRoutes: MockRoute[] = [
     handler: (ctx) => {
       // Produits publiés, hors boutiques fermées par leur vendeur (le paiement les refuse déjà : 409).
       const closed = new Set((ctx.db.vendorShops ?? []).filter((s) => s.isOpen === false).map((s) => s.vendorId));
-      return ok({ products: ctx.db.products.filter((p) => p.status === "PUBLIE" && !closed.has(p.ownerId)) });
+      const products = ctx.db.products.filter((p) => p.status === "PUBLIE" && !closed.has(p.ownerId));
+      return ok({ products: products.map(productView) });
     },
   },
   {
@@ -21,7 +24,7 @@ export const catalogRoutes: MockRoute[] = [
     path: "/api/courses",
     auth: "public",
     handler: (ctx) => {
-      const courses = ctx.db.courses.filter((c) => inCatalog(ctx.db, c));
+      const courses = ctx.db.courses.filter((c) => inCatalog(ctx.db, c)).map((c) => toCourseDTO(c, ctx.db, false));
       return ok({ count: courses.length, courses });
     },
   },
@@ -30,7 +33,7 @@ export const catalogRoutes: MockRoute[] = [
     path: "/api/db/courses",
     auth: "public",
     handler: (ctx) => {
-      const courses = ctx.db.courses.filter((c) => inCatalog(ctx.db, c));
+      const courses = ctx.db.courses.filter((c) => inCatalog(ctx.db, c)).map((c) => toCourseDTO(c, ctx.db, false));
       return ok({ count: courses.length, courses });
     },
   },
@@ -38,6 +41,13 @@ export const catalogRoutes: MockRoute[] = [
     method: "GET",
     path: "/api/db/providers",
     auth: "public",
-    handler: (ctx) => ok({ providers: ctx.db.providers }),
+    // ProfessionnelDto : les champs internes de la fiche (compte, zone, présence) ne sortent pas.
+    handler: (ctx) =>
+      ok({
+        providers: ctx.db.providers.map((p: any) => {
+          const { userId: _u, name: _n, location: _l, coverageAreas: _c, isOnline: _o, ...dto } = p;
+          return dto;
+        }),
+      }),
   },
 ];

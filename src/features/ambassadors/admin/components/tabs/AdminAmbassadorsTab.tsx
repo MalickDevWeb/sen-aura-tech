@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Ban, Download, FileDown, RotateCcw, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar } from "@/shared/ui";
 import type { AmbassadorApplicationDTO } from "@/services/api/contracts";
@@ -27,6 +28,7 @@ const AmbassadorRow: React.FC<
   const link = ambassadorLink(code);
   const input = () => ({ canvas: qrRef.current, matricule: code, fullName: app.fullName, link });
   const validatedAt = app.validatedAt;
+  const canDecide = useCan("ambassadeurs.candidatures", "valider");
 
   return (
     <Card as="li" className="flex flex-col gap-4 sm:flex-row">
@@ -76,15 +78,21 @@ const AmbassadorRow: React.FC<
             PDF
           </Button>
           <CopyLinkButton value={link} label="Lien" variant="ghost" size="sm" />
-          {app.status === "VALIDE" ? (
-            <Button size="sm" variant="ghost" icon={<Ban className="h-4 w-4" />} onClick={() => onSuspend(app)}>
-              Suspendre
-            </Button>
-          ) : (
-            <Button size="sm" variant="soft" icon={<RotateCcw className="h-4 w-4" />} onClick={() => onReactivate(app)}>
-              Réactiver
-            </Button>
-          )}
+          {canDecide &&
+            (app.status === "VALIDE" ? (
+              <Button size="sm" variant="ghost" icon={<Ban className="h-4 w-4" />} onClick={() => onSuspend(app)}>
+                Suspendre
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="soft"
+                icon={<RotateCcw className="h-4 w-4" />}
+                onClick={() => onReactivate(app)}
+              >
+                Réactiver
+              </Button>
+            ))}
         </div>
       </div>
     </Card>

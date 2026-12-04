@@ -2,7 +2,7 @@
 import type { SystemConfig } from "./types";
 
 export const DEFAULT_LEADERSHIP: SystemConfig["leadership"] = {
-  revision: 9,
+  revision: 10,
   enabled: true,
   eyebrow: "Co-fondateurs",
   title: "Notre Équipe",
@@ -39,12 +39,12 @@ export const DEFAULT_LEADERSHIP: SystemConfig["leadership"] = {
         "Systèmes agentiques",
       ],
       achievements: [
-        "Études en MPI (Mathématiques, Physique et Informatique)",
-        "Formation en développement web et mobile — ISEP de Thiès",
-        "Sonatel Academy — diplômes et certifications du numérique",
-        "Plus de sept formations et certifications professionnelles (dont freeCodeCamp et Force-N)",
         "Sonatel — Squad Mini Apps de MAXIT",
+        "Sonatel Academy — diplômes et certifications du numérique",
         "Membre d'AI4Africa Ignition (activités au Sénégal)",
+        "Plus de sept formations et certifications professionnelles (dont freeCodeCamp et Force-N)",
+        "Formation en développement web et mobile — ISEP de Thiès",
+        "Études en MPI (Mathématiques, Physique et Informatique)",
       ],
       bio: "Papa Malick Teuw est un ingénieur passionné par les technologies numériques, le développement logiciel et l'intelligence artificielle. Son parcours académique débute par des études en MPI (Mathématiques, Physique et Informatique), qui lui ont permis d'acquérir de solides bases scientifiques et analytiques.\n\nIl s'est ensuite spécialisé dans le développement web et mobile, avec une formation à l'ISEP de Thiès et à la Sonatel Academy, où il a obtenu des diplômes et certifications dans le domaine du numérique. Il a également suivi plus de sept formations et certifications professionnelles, notamment à travers des programmes de formation en ligne tels que freeCodeCamp et Force-N, renforçant continuellement ses compétences en développement logiciel et en intelligence artificielle.\n\nIl travaille actuellement chez Sonatel, au sein du Squad Mini Apps de MAXIT, où il participe à la conception et au développement de mini-applications intégrées à l'écosystème MAXIT, contribuant ainsi à la création de nouveaux services numériques.\n\nSon expertise couvre plusieurs technologies et domaines : Laravel, Spring Boot, Node.js, React, Vue.js, TypeScript, Flutter, PostgreSQL, conception d'API, architectures logicielles et intelligence artificielle. Il s'intéresse particulièrement aux systèmes distribués, aux architectures évolutives et aux systèmes agentiques.\n\nEngagé dans le développement de l'écosystème technologique africain, il fait également partie d'AI4Africa Ignition, une initiative panafricaine qui rassemble experts, chercheurs et acteurs de l'innovation autour des enjeux stratégiques de l'intelligence artificielle en Afrique. Il participe notamment au développement des activités de cette initiative au Sénégal.\n\nEn parallèle, en tant que co-fondateur de SEN AURA TECH, il contribue à la conception et au développement de solutions technologiques innovantes destinées aux entreprises, aux institutions et aux collectivités.\n\nConvaincu que l'Afrique doit être actrice de sa propre transformation technologique, il ambitionne de mettre ses compétences au service de la création de solutions numériques utiles, accessibles, performantes et adaptées aux réalités du continent.",
       focus:

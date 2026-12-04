@@ -23,16 +23,19 @@ export interface AccountDTO {
   createdAt?: string;
 }
 
-/** GET /api/auth/session */
+/**
+ * GET /api/auth/session — état de la session lue dans les cookies httpOnly (`sat_consultation` valable, sinon
+ * `sat_session`). Aucun jeton : le navigateur ne voit jamais les cookies.
+ */
 export interface SessionDTO {
   account: AccountDTO;
-  /** Jeton à garder en mémoire (Authorization: Bearer). */
-  token: string;
   activeProfile: ProfileType | null;
-  /** Session « Voir comme » (admin) : lecture seule. */
-  readOnly?: boolean;
-  impersonatedBy?: string | null;
-  expiresAt?: string;
+  /** Consultation « Voir comme » (admin) : lecture seule. */
+  readOnly: boolean;
+  /** Id de l'admin qui consulte (consultation seulement), sinon null. */
+  impersonatedBy: string | null;
+  /** Fin de validité de la session (ISO). */
+  expiresAt: string;
 }
 
 /** Abonnement d'un profil, tel que renvoyé par GET /api/profiles (snake_case). */
@@ -65,6 +68,8 @@ export interface ProfileRowDTO {
   region: string | null;
   address: string | null;
   created_at: string;
+  /** Date d'archivage (profil ARCHIVE, après suppression) ; jamais renvoyée par les listes ni la bascule. */
+  archived_at?: string | null;
   /** Du plus récent au plus ancien. */
   subscriptions: ProfileSubscriptionRowDTO[];
 }

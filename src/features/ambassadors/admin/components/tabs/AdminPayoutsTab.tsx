@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Check, Wallet } from "lucide-react";
 import { Button, Card, CardHeader, Chips, EmptyState, DataTable, PriceDisplay } from "@/shared/ui";
 import { AmbassadorCommissionDTO, AmbassadorPayoutDTO } from "@/services/api/contracts";
@@ -17,6 +18,7 @@ type CommFilter = "ALL" | "COMMISSION_VALIDEE" | "PAYE" | "EN_ATTENTE_PAIEMENT_C
 /** Demandes de retrait à verser et grand livre des commissions. */
 export const AdminPayoutsTab: React.FC<AdminPayoutsTabProps> = ({ payouts, commissions, isLoading, onProcess }) => {
   const [filter, setFilter] = useState<CommFilter>("ALL");
+  const canProcess = useCan("ambassadeurs.retraits", "valider");
   const pending = payouts
     .filter((p) => p.status === "EN_ATTENTE")
     .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
@@ -64,11 +66,12 @@ export const AdminPayoutsTab: React.FC<AdminPayoutsTabProps> = ({ payouts, commi
               key: "action",
               header: "Action",
               align: "right",
-              render: (p) => (
-                <Button size="sm" onClick={() => onProcess(p)} icon={<Check className="h-4 w-4" />}>
-                  Marquer versé
-                </Button>
-              ),
+              render: (p) =>
+                canProcess && (
+                  <Button size="sm" onClick={() => onProcess(p)} icon={<Check className="h-4 w-4" />}>
+                    Marquer versé
+                  </Button>
+                ),
             },
           ]}
           empty={

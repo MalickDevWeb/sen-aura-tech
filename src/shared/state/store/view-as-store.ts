@@ -1,26 +1,37 @@
-/** « Voir comme » : consultation de l'espace d'un utilisateur par l'admin (lecture seule, session admin mise de côté). */
-import type { UserRole, ProfileType } from "@/services/api/contract/types";
+/**
+ * « Voir comme » : consultation de l'espace d'un utilisateur par l'admin, en lecture seule.
+ *
+ * La consultation vit dans le cookie httpOnly `sat_consultation` posé par le serveur (15 min, prioritaire sur le
+ * `sat_session` de l'admin, qui reste intact). Le navigateur ne garde aucun jeton de côté :
+ * - démarrer = `POST /api/admin/view-as/:userId`, puis état relu par `GET /api/auth/session` ;
+ * - terminer = `POST /api/admin/view-as/stop` (efface `sat_consultation`), puis état relu de la même façon.
+ */
+import type { UserRole, ProfileType, SessionDTO } from "@/services/api/contract/types";
 import { eventBus, EVENTS } from "../event-bus";
 import { adminApi } from "@/services/api/endpoints/admin";
-import type { ViewAsSessionDTO } from "@/services/api/contract/domains/admin";
-import { getAuthToken, setAuthToken } from "@/services/api";
+import { authApi } from "@/services/api/endpoints/auth";
 import { VIEW_AS_EVENTS, writeStoredViewAs, type AdminReturnPoint } from "../view-as";
 import { SessionStore } from "./session-store";
 
+/** Durée d'une consultation si le serveur n'en donne pas la fin (contrat : 15 min). */
+const VIEW_AS_FALLBACK_MS = 15 * 60 * 1000;
+
 export abstract class ViewAsStore extends SessionStore {
-  /**
-   * Ouvre l'espace réel de `userId` en lecture seule (jeton 15 min, journalisé côté serveur).
-   * La session admin (jeton, utilisateur, données chargées) est mise de côté, jamais écrasée.
-   */
+  /** Ouvre l'espace réel de `userId` en lecture seule (15 min, journalisé côté serveur). */
   async startViewAs(userId: string, from?: { tab?: string }): Promise<{ ok: boolean; error?: string }> {
     if (this.viewAs) await this.stopViewAs();
     if (!this.isLoggedIn || this.accountRole !== "ADMIN")
       return { ok: false, error: "Réservé aux administrateurs connectés." };
     const returnTo: AdminReturnPoint = { tab: from?.tab, scrollY: typeof window !== "undefined" ? window.scrollY : 0 };
-    const res = await adminApi.startViewAs(userId);
-    if (!res.ok || !res.data?.token || !res.data.account)
-      return { ok: false, error: res.error || "Consultation impossible." };
-    await this.enterViewAs(res.data, new Date().toISOString(), returnTo);
+    const started = await adminApi.startViewAs(userId);
+    if (!started.ok || !started.data?.account) return { ok: false, error: started.error || "Consultation impossible." };
+    // État relu chez le serveur : c'est son cookie `sat_consultation` qui fait foi.
+    const session = await authApi.restoreSession();
+    if (!session.ok || !session.data?.readOnly) {
+      await adminApi.stopViewAs().catch(() => null); // ne pas laisser une consultation ouverte et invisible
+      return { ok: false, error: session.error || "Consultation impossible." };
+    }
+    await this.enterViewAs(session.data, new Date().toISOString(), returnTo);
     return { ok: true };
   }
 
@@ -31,60 +42,41 @@ export abstract class ViewAsStore extends SessionStore {
     return point;
   }
 
-  protected async enterViewAs(
-    session: ViewAsSessionDTO,
-    startedAt: string,
-    returnTo?: AdminReturnPoint,
-  ): Promise<void> {
+  protected async enterViewAs(session: SessionDTO, startedAt: string, returnTo?: AdminReturnPoint): Promise<void> {
     this.viewAsReturn = returnTo ?? null;
     this.adminReturn = null;
     this.sessionEpoch++;
-    this.adminAside = {
-      token: this.getAuthToken(),
-      currentUser: this.currentUser,
-      accountRole: this.accountRole,
-      quotes: this.quotes,
-      bookings: this.bookings,
-      orders: this.orders,
-      tickets: this.tickets,
-      enrolledCourseIds: this.enrolledCourseIds,
-      cart: this.cart,
-    };
-    // Données de l'utilisateur consulté : rechargées par ses écrans, avec le jeton de consultation.
-    this.quotes = [];
-    this.bookings = [];
-    this.orders = [];
-    this.tickets = [];
-    this.enrolledCourseIds = [];
-    this.cart = [];
-    this.setAuthToken(session.token);
+    // Seul le panier local de l'admin est mis de côté (le serveur ne le connaît pas) ; tout le reste sera relu.
+    if (!this.viewAs && !this.adminAside && this.isLoggedIn) this.adminAside = { cart: this.cart };
+    this.clearAccountData();
     this.readOnlySession = true;
     await this.applyFromAccount(session.account);
     const role = (session.activeProfile || session.account.role) as UserRole;
     this.currentUser = { ...this.currentUser, role, activeProfile: role as ProfileType };
+    const expiresAt = session.expiresAt || new Date(Date.now() + VIEW_AS_FALLBACK_MS).toISOString();
     this.viewAs = {
       targetId: session.account.id,
       targetName: session.account.fullName,
       targetRole: role,
-      expiresAt: session.expiresAt,
+      expiresAt,
       startedAt,
     };
-    writeStoredViewAs({ session, startedAt, returnTo });
+    writeStoredViewAs({ targetId: session.account.id, startedAt, expiresAt, returnTo });
     if (this.viewAsTimer) clearTimeout(this.viewAsTimer);
-    const ms = Math.max(0, Date.parse(session.expiresAt) - Date.now());
+    const ms = Math.max(0, Date.parse(expiresAt) - Date.now());
     this.viewAsTimer = setTimeout(() => void this.stopViewAs(), Math.min(ms, 2_147_000_000));
     eventBus.publish(VIEW_AS_EVENTS.CHANGED, this.viewAs);
     eventBus.publish(EVENTS.ROLE_CHANGED, role);
     eventBus.publish("PROFILE_SWITCHED", role);
   }
 
-  /** Quitte la consultation et rend à l'admin sa session telle qu'il l'avait laissée. */
+  /** Quitte la consultation : le serveur efface `sat_consultation`, puis la session admin est relue. */
   async stopViewAs(): Promise<boolean> {
-    if (!this.viewAs && !this.adminAside) return false;
+    if (!this.viewAs) return false;
     if (this.viewAsTimer) clearTimeout(this.viewAsTimer);
     this.viewAsTimer = null;
-    // Journalise la fin (avec le jeton de consultation) ; renvoie un jeton admin si besoin.
-    const stopped = await adminApi.stopViewAs().catch(() => null);
+    // Journalise la fin et efface le cookie de consultation (déjà expiré : le serveur répond 400, sans effet).
+    await adminApi.stopViewAs().catch(() => null);
     writeStoredViewAs(null);
     this.sessionEpoch++;
     const aside = this.adminAside;
@@ -93,33 +85,17 @@ export abstract class ViewAsStore extends SessionStore {
     this.viewAsReturn = null;
     this.viewAs = null;
     this.readOnlySession = false;
-
-    if (aside) {
-      this.setAuthToken(aside.token ?? stopped?.data?.token ?? null);
-      this.currentUser = aside.currentUser;
-      this.accountRole = aside.accountRole;
-      this.quotes = aside.quotes;
-      this.bookings = aside.bookings;
-      this.orders = aside.orders;
-      this.tickets = aside.tickets;
-      this.enrolledCourseIds = aside.enrolledCourseIds;
-      this.cart = aside.cart;
-      this.isLoggedIn = true;
-    } else if (stopped?.ok && stopped.data?.token && stopped.data.account) {
-      this.setAuthToken(stopped.data.token);
-      await this.applyFromAccount(stopped.data.account);
-    } else {
-      // Jeton de consultation expiré : la session admin est relue depuis le cookie.
-      this.isLoggedIn = false;
-      this.setAuthToken(null);
-      const restored = await this.restoreSession();
-      if (!restored) this.logout();
-    }
-    void this.initDatabaseSync();
+    this.isLoggedIn = false;
+    this.clearAccountData();
     eventBus.publish(VIEW_AS_EVENTS.CHANGED, null);
-    const role = this.currentUser.role;
-    eventBus.publish(EVENTS.ROLE_CHANGED, role);
-    eventBus.publish("PROFILE_SWITCHED", this.currentUser.activeProfile || role);
+
+    // Session admin relue dans son cookie `sat_session` (jamais gardée de côté par le navigateur).
+    if (!(await this.reloadSession())) {
+      this.logout();
+      return true;
+    }
+    if (!this.viewAs && aside) this.cart = aside.cart;
+    eventBus.publish(EVENTS.ROLE_CHANGED, this.currentUser.role);
     return true;
   }
 }

@@ -96,6 +96,7 @@ export const toAuditEntry = mapper<AuditEntryDTO>({
   targetId: f.optStr(),
   targetName: f.nullableStr(),
   details: f.optStr(),
+  teamRole: f.optStr().from("team_role", "asRole", "onBehalfOf"),
 });
 
 /* ---------------- Academy : encaissements, retraits formateurs ---------------- */
@@ -156,16 +157,16 @@ const activeProfileField: Field<UserRole> = {
   from: () => activeProfileField,
 };
 
+/** « Voir comme » démarré : le cookie `sat_consultation` est posé par le serveur, aucun jeton dans la réponse. */
 export const toViewAsSession = mapper<ViewAsSessionDTO>({
-  token: f.str(),
   account: f.obj(toAccount),
   activeProfile: activeProfileField,
-  readOnly: f.constant(true as const), // un jeton « Voir comme » est toujours en lecture seule
+  readOnly: f.constant(true as const), // une consultation « Voir comme » est toujours en lecture seule
   impersonatedBy: f.str(),
   expiresAt: f.date(),
 });
 
+/** « Voir comme » terminé : `sat_consultation` effacé, compte admin rendu. */
 export const toViewAsStop = mapper<ViewAsStopDTO>({
   account: f.obj(toAccount),
-  token: f.str(),
 });

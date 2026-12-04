@@ -1,22 +1,10 @@
-import type {
-  UserDTO,
-  QuoteRequestDTO,
-  BookingDTO,
-  CartItemDTO,
-  OrderDTO,
-  TicketDTO,
-  UserRole,
-} from "@/services/api/contract/types";
+import type { CartItemDTO } from "@/services/api/contract/types";
 
-/** Session admin mise de côté pendant une consultation (jamais écrasée). */
+/**
+ * Copies purement locales de l'admin mises de côté pendant une consultation « Voir comme » (son panier, que le
+ * serveur ne connaît pas). Jamais de jeton : la session admin reste dans son cookie httpOnly `sat_session` et se
+ * relit par `GET /api/auth/session` à la fin de la consultation.
+ */
 export interface AdminAside {
-  token: string | null;
-  currentUser: UserDTO;
-  accountRole: UserRole;
-  quotes: QuoteRequestDTO[];
-  bookings: BookingDTO[];
-  orders: OrderDTO[];
-  tickets: TicketDTO[];
-  enrolledCourseIds: string[];
   cart: CartItemDTO[];
 }

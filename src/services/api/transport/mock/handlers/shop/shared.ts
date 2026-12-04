@@ -26,14 +26,14 @@ import {
 } from "../../db";
 import { fail, ok, type MockContext, type MockResponse } from "../../router";
 import { orderView } from "./order-view";
+import { OFFICIAL_VENDOR_ID, OFFICIAL_VENDOR_NAME, lineView } from "./product-view";
 import { acceptedReferrer, paymentMethodRefusal, sentReferrerCode } from "./checkout-v1";
 
 /* ------------------------------------------------------------------ */
 /* Outils                                                              */
 /* ------------------------------------------------------------------ */
 
-export const OFFICIAL_VENDOR_ID = "sat-official";
-export const OFFICIAL_VENDOR_NAME = "SEN AURA TECH";
+export { OFFICIAL_VENDOR_ID, OFFICIAL_VENDOR_NAME };
 
 export const nowIso = () => new Date().toISOString();
 export const byNewest = <T extends { createdAt?: string }>(a: T, b: T) =>
@@ -188,17 +188,7 @@ export function newProduct(ownerId: string, vendorName: string): MockProduct {
 /* ---------------- Commandes ---------------- */
 
 export function toLine(item: { product: any; quantity: number }): OrderLineDTO {
-  const quantity = Number(item.quantity) || 0;
-  const price = Number(item.product?.priceFCFA) || 0;
-  return {
-    product: {
-      ...item.product,
-      vendorId: item.product?.vendorId || OFFICIAL_VENDOR_ID,
-      vendorName: item.product?.vendorName || OFFICIAL_VENDOR_NAME,
-    },
-    quantity,
-    lineTotalFCFA: price * quantity,
-  };
+  return lineView(item);
 }
 
 export function toShopOrder(o: MockOrder, db?: MockDbData): ShopOrderDTO {

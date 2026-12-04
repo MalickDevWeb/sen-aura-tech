@@ -8,6 +8,7 @@ import {
 } from "../../../../contract/domains/admin";
 import { audit, cleanPhone, commit, db, hashPin, newId, type MockUser } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
+import { revokeSessions } from "../../session";
 import { toAccount } from "../shared";
 import { accountDeletionRoutes, ensureDeletedAccountDemo } from "./account-deletion";
 import {
@@ -80,6 +81,7 @@ export const accountRoutes: MockRoute[] = [
         status: "ACTIVE",
         failedAttempts: 0,
         lockedUntil: null,
+        sessionVersion: 0,
         createdAt: new Date().toISOString(),
       };
       ctx.db.users.push(user);
@@ -110,6 +112,7 @@ export const accountRoutes: MockRoute[] = [
           return fail(403, "Impossible de retirer le dernier administrateur.");
         const previous = target.role;
         target.role = input.role;
+        revokeSessions(target); // ses sessions portaient l'ancien rôle : reconnexion obligatoire
         if (PRO_ROLES.includes(input.role)) approvePro(ctx.db, target, true);
         else {
           if (input.role === "AMBASSADOR") activateProfileRow(ctx.db, target, "AMBASSADOR", true);
@@ -156,6 +159,7 @@ export const accountRoutes: MockRoute[] = [
         if (target.role === "ADMIN" && activeAdmins(ctx.db).length <= 1)
           return fail(403, "Impossible de suspendre le dernier administrateur.");
         target.status = "SUSPENDED";
+        revokeSessions(target);
       } else {
         target.status = "ACTIVE";
         if (PRO_ROLES.includes(target.role)) {
@@ -186,6 +190,7 @@ export const accountRoutes: MockRoute[] = [
         });
       const newPin = parsed.data.newPin || randomPin();
       target.pinHash = hashPin(newPin);
+      revokeSessions(target);
       target.failedAttempts = 0;
       target.lockedUntil = null;
       audit(ctx.user!.id, "PIN_RESET_BY_ADMIN", target.id);

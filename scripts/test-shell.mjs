@@ -65,6 +65,37 @@ check(s1 !== s0 && s1.isLoggedIn && !!s1.user.id, "connexion : nouvelle session,
 await shell.sessionActions.logout();
 check(shell.getSession().isLoggedIn === false, "déconnexion visible");
 
+/* ---------------- Session httpOnly : état relu chez le serveur, aucun jeton ---------------- */
+console.log("Session httpOnly et « Voir comme »");
+const { authApi } = await jiti.import("@/services/api/endpoints/auth.ts");
+const { getSessionContext } = await jiti.import("@/services/api/transport/session-context.ts");
+const signIn = await authApi.verifyPin("771000009", "9999");
+await store.applyFromAccount(signIn.data.account);
+check(signIn.ok && !("token" in signIn.data), "connexion admin : aucun jeton reçu");
+check(!("getAuthToken" in store) && !("setAuthToken" in store), "le store n'a plus d'accès à un jeton");
+check(getSessionContext().accountId === "usr-test-admin", "transport : compte de la session connu, sans jeton");
+const started = await shell.viewAsActions.start("usr-test-vendeur-1", { tab: "users" });
+check(
+  started.ok && store.viewAs?.targetId === "usr-test-vendeur-1" && store.readOnlySession,
+  "Voir comme : état relu par /api/auth/session (consultation, lecture seule)",
+);
+check(getSessionContext().readOnly === true, "transport : lecture seule connue (bandeau de refus)");
+check(!store.adminAside || !("token" in store.adminAside), "Voir comme : aucun jeton admin gardé de côté");
+store.isLoggedIn = false; // rechargement de la page : seul le cookie du serveur reste
+check(
+  (await store.restoreSession()) && store.viewAs?.targetId === "usr-test-vendeur-1",
+  "rechargement : consultation reprise",
+);
+await shell.viewAsActions.stop();
+check(
+  !store.viewAs && !store.readOnlySession && store.currentUser.id === "usr-test-admin" && store.baseRole() === "ADMIN",
+  "Voir comme terminé : session admin relue chez le serveur",
+);
+check(store.takeAdminReturn()?.tab === "users", "Voir comme terminé : retour à l'onglet admin d'origine");
+store.logout();
+await new Promise((r) => setTimeout(r, 400)); // déconnexion envoyée sans attente par le store (latence simulée ≤ 300 ms)
+check(!(await authApi.restoreSession()).ok && getSessionContext().accountId === null, "déconnexion : plus de session");
+
 /* ---------------- Panier ---------------- */
 console.log("Panier");
 const product = { id: "p-test", name: "Clavier", priceFCFA: 12500, stock: 3 };
@@ -174,6 +205,39 @@ check(appStorage.local.getJSON("bad", "défaut") === "défaut", "JSON illisible 
 setStorageAdapter("session", memoryStore());
 appStorage.session.set("x", "1");
 check(appStorage.session.take("x") === "1" && appStorage.session.get("x") === null, "take : lit puis efface");
+
+/* ---------------- Équipe (droits délégués, affichage seulement) ---------------- */
+console.log("Équipe");
+const deleg = (status) => ({ id: "d", roleName: "Support client", status, scope: { type: "ALL", label: "Tout" } });
+const member = {
+  superAdmin: false,
+  permissions: [{ resource: "support.tickets", actions: ["lire", "modifier"], scopes: [{ type: "ALL" }] }],
+  delegations: [deleg("ACTIVE")],
+};
+const none = { superAdmin: false, permissions: [], delegations: [] };
+check(
+  shell.canDo(member, "support.tickets", "modifier") && !shell.canDo(member, "devis.devis", "lire"),
+  "canDo : action du rôle seulement",
+);
+check(shell.canDo({ ...none, superAdmin: true }, "plateforme.securite", "modifier"), "super-administrateur : tout");
+check(shell.hasTeamSpace(member) && !shell.hasTeamSpace(none), "espace Équipe proposé avec une délégation ACTIVE");
+check(!shell.hasTeamSpace({ ...member, delegations: [deleg("SUSPENDUE")] }), "délégation suspendue : pas d'entrée");
+check(
+  shell.canOpenAdminTab(member, "support") && !shell.canOpenAdminTab(member, "quotes"),
+  "onglet ouvert selon ses ressources",
+);
+check(
+  !shell.canOpenAdminTab(member, "team") && !shell.canOpenAdminTab(member, "security"),
+  "équipe et sécurité : super-admin seul",
+);
+check(
+  shell.allowedAdminTabs(member, ["overview", "quotes", "support", "team"]).join() === "support",
+  "liste des onglets permis, dans l'ordre",
+);
+shell.setTeamSpace(true);
+check(sessionStorage.getItem("sat-team-space") === "1", "choix de l'espace Équipe mémorisé pour l'onglet");
+shell.setTeamSpace(false);
+check(sessionStorage.getItem("sat-team-space") === null, "sortie de l'espace Équipe");
 
 console.log(failed ? `\n${failed} cas en échec` : "\nLe contrat de la coque et les ports sont respectés");
 process.exit(failed ? 1 : 0);

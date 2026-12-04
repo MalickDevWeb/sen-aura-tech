@@ -1,4 +1,5 @@
 import React from "react";
+import { useCan } from "@/shared/shell";
 import { Button, Dialog } from "@/shared/ui";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
@@ -13,6 +14,7 @@ interface Props {
 
 /** Dossier complet d'une candidature. */
 export const AdminApplicationDetailsModal: React.FC<Props> = ({ app, onClose, onValidate, onReject }) => {
+  const canDecide = useCan("ambassadeurs.candidatures", "valider");
   if (!app) return null;
   const socials = Object.entries(app.socialNetworks || {}).filter(([, v]) => v);
   const rows: [string, React.ReactNode][] = [
@@ -35,7 +37,7 @@ export const AdminApplicationDetailsModal: React.FC<Props> = ({ app, onClose, on
       title={app.fullName}
       description={`Candidature ${app.id}${app.createdAt ? ` · reçue le ${formatDate(app.createdAt)}` : ""}`}
       footer={
-        app.status === "EN_ATTENTE" ? (
+        canDecide && app.status === "EN_ATTENTE" ? (
           <>
             <Button variant="ghost" onClick={() => onReject(app)}>
               Refuser

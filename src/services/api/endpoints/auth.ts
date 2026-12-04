@@ -1,10 +1,15 @@
 /**
  * Authentification : PIN, session, inscription. Voir contract/endpoints.ts (domaine « auth »).
  * Chaque réponse passe par un mappeur (../mappers/account.ts) : l'interface reçoit toujours la forme du contrat.
+ *
+ * Session « httpOnly pur » : le serveur pose ses cookies (`sat_session`, `sat_consultation`) et le navigateur les
+ * renvoie seul. Aucune réponse ne contient de jeton ; l'état de session vient de la connexion ou de
+ * `GET /api/auth/session`. Seuls l'identifiant du compte et le mode lecture seule sont recopiés pour le transport
+ * (../transport/session-context.ts).
  */
-import type { UserRole } from "../contract/types";
+import type { AccountDTO, UserRole } from "../contract/types";
 import { request } from "../transport";
-import { setAuthToken } from "../transport/token";
+import { setSessionContext } from "../transport/session-context";
 import type { ApiResult } from "../transport/types";
 import { f, mapped, shape } from "../mappers/core";
 import { toAccount, toSession } from "../mappers/account";
@@ -27,9 +32,9 @@ export interface UniquenessResult {
   isEmailTaken: boolean;
 }
 
-/** Garde le jeton reçu en mémoire. */
-function keepToken<T extends { token?: string }>(res: ApiResult<T>): ApiResult<T> {
-  if (res.ok && res.data?.token) setAuthToken(res.data.token);
+/** Connexion ou inscription réussie : le compte devient la session connue du transport (lecture seule : non). */
+function rememberAccount<T extends { account?: AccountDTO }>(res: ApiResult<T>): ApiResult<T> {
+  if (res.ok && res.data?.account) setSessionContext({ accountId: res.data.account.id, readOnly: false }, true);
   return res;
 }
 
@@ -41,30 +46,35 @@ const uniqueness = shape({ available: f.bool(), isPhoneTaken: f.bool(), isEmailT
 const registered = shape({
   user: f.optObj(toAccount),
   account: f.optObj(toAccount),
-  token: f.optStr(),
   referrerAccepted: f.optBool(),
 });
 
 export const authApi = {
-  /** Connexion téléphone + PIN. 404 = numéro sans compte, 401 = PIN faux, 403 = bloqué. */
+  /** Connexion téléphone + PIN (le serveur pose `sat_session`). 404 = numéro sans compte, 401 = PIN faux, 403 = bloqué. */
   async verifyPin(phone: string, pin: string) {
-    return keepToken(
+    return rememberAccount(
       await mapped(
         request("POST", "/api/auth/verify-pin", { body: { phone, pin } }),
-        shape({ account: f.obj(toAccount), token: f.str() }),
+        shape({ account: f.obj(toAccount) }),
       ),
     );
   },
 
-  /** Restaure la session (cookie httpOnly / « cookie » simulé) après un rechargement. */
+  /**
+   * État de la session lu par le serveur dans ses cookies httpOnly : après un rechargement, et après « Voir comme »
+   * (démarrer / terminer). 401 = aucune session active.
+   */
   async restoreSession() {
-    return keepToken(await mapped(request("GET", "/api/auth/session"), toSession));
+    const res = await mapped(request("GET", "/api/auth/session"), toSession);
+    if (res.ok && res.data) setSessionContext({ accountId: res.data.account.id, readOnly: res.data.readOnly });
+    else if (res.status === 401) setSessionContext(null);
+    return res;
   },
 
+  /** Déconnexion : le serveur efface `sat_session` et `sat_consultation`. */
   async logout() {
-    const res = await mapped(request("POST", "/api/auth/logout"), shape({}));
-    setAuthToken(null);
-    return res;
+    setSessionContext(null);
+    return mapped(request("POST", "/api/auth/logout"), shape({}));
   },
 
   updatePin(currentPin: string, newPin: string) {
@@ -78,9 +88,9 @@ export const authApi = {
     return mapped(request("POST", "/api/auth/check-uniqueness", { body: { phone, email: email || "" } }), uniqueness);
   },
 
-  /** Inscription : crée le compte, ouvre la session (jeton + cookie). 409 = numéro / email déjà pris. */
+  /** Inscription : crée le compte, ouvre la session (cookie `sat_session`). 409 = numéro / email déjà pris. */
   async register(input: RegisterInput) {
-    return keepToken(
+    return rememberAccount(
       await mapped(
         request("POST", "/api/db/users/sync", {
           body: {

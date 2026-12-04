@@ -5,6 +5,7 @@
  * mission » (pas encore partie) ou « Interrompre la mission » (déjà partie, ne sera pas terminée).
  */
 import React, { useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Ban, Briefcase, OctagonX, PlusCircle, RefreshCw } from "lucide-react";
 import {
   missionPublishSchema,
@@ -14,6 +15,7 @@ import {
 import { cancelReasonSchema } from "@/services/api/contract/domains/cancel-reason";
 import { Button, Card, CardHeader, DataTable, Notice, ReasonDialog, Select, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../../AdminFormDialog";
+import { allowIf } from "../../../hooks/teamGate";
 import { canCancelMission, canInterruptMission, missionColumns as columns } from "./missionColumns";
 import { missionFields, missionInitial, quoteOptionLabel } from "./missionForm";
 import { usePublishedMissions, type MissionStopKind } from "./usePublishedMissions";
@@ -39,6 +41,9 @@ export const PublishedMissionsCard: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [devisId, setDevisId] = useState("");
   const quote = quotes.find((q) => q.id === devisId);
+  const canPublish = useCan("prestations.missions", "creer");
+  const canCancel = useCan("prestations.missions", "supprimer");
+  const canInterrupt = useCan("prestations.missions", "modifier");
 
   const submit = async (_values: unknown, data: MissionPublishData) => {
     const res = await publish({ ...data, devisId: quote?.id });
@@ -57,27 +62,29 @@ export const PublishedMissionsCard: React.FC = () => {
           </Button>
         }
       />
-      <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-ink-100 bg-ink-50 p-4 sm:flex-row sm:items-end">
-        <Select
-          label="Partir d'un devis accepté (facultatif)"
-          value={devisId}
-          onChange={(e) => setDevisId(e.target.value)}
-          options={[
-            { value: "", label: "Sans devis" },
-            ...quotes.map((q) => ({ value: q.id, label: quoteOptionLabel(q) })),
-          ]}
-          className="flex-1"
-        />
-        <Button icon={<PlusCircle className="h-4 w-4" />} onClick={() => setOpen(true)}>
-          Publier une mission
-        </Button>
-      </div>
+      {canPublish && (
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-ink-100 bg-ink-50 p-4 sm:flex-row sm:items-end">
+          <Select
+            label="Partir d'un devis accepté (facultatif)"
+            value={devisId}
+            onChange={(e) => setDevisId(e.target.value)}
+            options={[
+              { value: "", label: "Sans devis" },
+              ...quotes.map((q) => ({ value: q.id, label: quoteOptionLabel(q) })),
+            ]}
+            className="flex-1"
+          />
+          <Button icon={<PlusCircle className="h-4 w-4" />} onClick={() => setOpen(true)}>
+            Publier une mission
+          </Button>
+        </div>
+      )}
       {error && (
         <Notice tone="error" className="mb-4">
           {error}
         </Notice>
       )}
-      <DataTable
+      <DataTable<MissionDTO>
         pageSize={10}
         label="Missions des prestataires"
         rows={missions}
@@ -87,20 +94,20 @@ export const PublishedMissionsCard: React.FC = () => {
         searchText={(m) => `${m.id} ${m.title} ${m.clientName} ${m.pole} ${m.assignedPro || ""} ${m.region}`}
         searchPlaceholder="Mission, client, spécialité…"
         actions={[
-          {
+          allowIf(canCancel, {
             label: "Annuler la mission",
             icon: <Ban className="h-4 w-4" />,
             tone: "danger",
             hidden: (m) => !canCancelMission(m),
             onClick: (m) => setStopping({ mission: m, kind: "cancel" }),
-          },
-          {
+          }),
+          allowIf(canInterrupt, {
             label: "Interrompre la mission",
             icon: <OctagonX className="h-4 w-4" />,
             tone: "danger",
             hidden: (m) => !canInterruptMission(m),
             onClick: (m) => setStopping({ mission: m, kind: "interrupt" }),
-          },
+          }),
         ]}
         filters={[
           { id: "ALL", label: "Toutes" },

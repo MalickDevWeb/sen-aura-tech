@@ -5,6 +5,7 @@
  *   - événements typés : emit(), on(), useAppEvent()
  *   - modules : defineModule() et le type AppModule (registre des pages, des espaces et des panneaux prêtés)
  *   - panneaux : <ModulePanel id="…" /> affiche le panneau prêté par un autre module
+ *   - équipe : useTeamRights(), useCan(ressource, action), espace « Équipe » (useTeamSpace, setTeamSpace)
  * Un module qui n'importe que ce contrat (et shared/ui, services/*) peut être sorti dans sa propre
  * application : il suffira que celle-ci fournisse le même contrat.
  */
@@ -15,6 +16,7 @@ export * from "./session-data";
 export * from "./modules";
 export * from "./pages";
 export * from "./panels";
+export * from "./team";
 export { confirmAction, alertInfo, askText, type ConfirmOptions, type TextOptions } from "./dialogs";
 /** Actions globales du site public (devise, devis, panier, connexion, navigation) */
 export { useSiteNav, type SiteNav } from "@/shared/state/SiteNavContext";

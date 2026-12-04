@@ -5,14 +5,13 @@
  */
 export default async function ({ call, login, check, jiti }) {
   console.log("Commerce : annulation, expiration, moyen indisponible");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const { db } = await jiti.import("@/services/api/transport/mock/db.ts");
   const { paymentsDb } = await jiti.import("@/services/api/transport/mock/handlers/payments/state.ts");
   const { ordersApi } = await jiti.import("@/services/api/endpoints/orders.ts");
   const logout = () => {
-    setAuthToken(null);
-    writeSessionCookie(null);
+    clearCookieJar();
   };
   const cancelPath = (id) => `/api/v1/commerce/commandes/${id}/annulation`;
   const stockOf = (id) => db().products.find((p) => p.id === id)?.stock;

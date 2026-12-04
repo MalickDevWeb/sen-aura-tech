@@ -11,7 +11,7 @@
 import { API_MODE } from "../config";
 import { httpFetch, httpTransport } from "./http";
 import type { ApiRequestOptions, ApiResult, HttpMethod, Transport } from "./types";
-import { decodeTokenPayload, getAuthToken } from "./token";
+import { getSessionContext, sessionScope } from "./session-context";
 import { forgetIdempotencyKey, idempotencyKeyFor, isIdempotentRoute } from "./idempotence";
 
 let mockTransport: Promise<Transport> | null = null;
@@ -42,7 +42,7 @@ export async function request<T = any>(
   }
   if (res.status === 403) notifyReadOnlyBlocked(res.error);
   if (res.status >= 400 && res.status < 500 && !options.idempotencyKey && isIdempotentRoute(method, path)) {
-    forgetIdempotencyKey(method, path, options.body, getAuthToken() || "anonyme");
+    forgetIdempotencyKey(method, path, options.body, sessionScope());
   }
   return res;
 }
@@ -53,18 +53,18 @@ function withIdempotencyKey(method: HttpMethod, path: string, options: ApiReques
   if (Object.keys(headers).some((k) => k.toLowerCase() === "idempotency-key")) return headers;
   if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
   else if (isIdempotentRoute(method, path)) {
-    headers["Idempotency-Key"] = idempotencyKeyFor(method, path, options.body, getAuthToken() || "anonyme");
+    headers["Idempotency-Key"] = idempotencyKeyFor(method, path, options.body, sessionScope());
   }
   return headers;
 }
 
 /**
- * Écriture refusée pendant une consultation « Voir comme » (jeton en lecture seule) : on prévient
+ * Écriture refusée pendant une consultation « Voir comme » (session en lecture seule) : on prévient
  * le bandeau du tableau de bord, qui affiche le refus quel que soit l'écran.
  */
 function notifyReadOnlyBlocked(message?: string | null): void {
   if (typeof window === "undefined") return;
-  if (!decodeTokenPayload<{ readOnly?: boolean }>(getAuthToken())?.readOnly) return;
+  if (!getSessionContext().readOnly) return;
   window.dispatchEvent(
     new CustomEvent("sat:read-only-blocked", { detail: { message: message || "Mode consultation : lecture seule." } }),
   );
@@ -84,7 +84,7 @@ function isApiUrl(input: RequestInfo | URL): boolean {
 }
 
 /**
- * Compatibilité : même signature que `fetch`, ajoute le jeton.
+ * Compatibilité : même signature que `fetch`, avec les cookies de session (aucun jeton).
  * @deprecated Utiliser les fonctions de `@/services/api/endpoints/*` (migration par domaine en cours).
  */
 export async function authFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {

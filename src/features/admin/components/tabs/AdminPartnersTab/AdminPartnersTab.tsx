@@ -6,13 +6,14 @@
  * avancement EN_COURS → LIVRE → PAYE (usePartnerProjectTools, routes /api/v1/partenaires/admin/projets).
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { viewAsActions } from "@/shared/shell";
+import { useCan, useIsSuperAdmin, viewAsActions } from "@/shared/shell";
 import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, XCircle } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import { partnerStatusSchema, type PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
 import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { allowIf } from "../../../hooks/teamGate";
 import type { AdminDashboardProps } from "../../../types";
 import { partnerColumns as columns } from "./columns";
 import { usePartnerProjectTools } from "./usePartnerProjectTools";
@@ -29,6 +30,12 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const projects = usePartnerProjectTools(partners, notify);
+  const can = {
+    decide: useCan("partenaires.partenaires", "valider"),
+    projects: useCan("partenaires.projets", "lire"),
+    createProject: useCan("partenaires.projets", "creer"),
+    viewAs: useIsSuperAdmin(),
+  };
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -72,14 +79,16 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
           title={error || loading ? "Partenaires" : `Partenaires (${partners.length})`}
           action={
             <span className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                icon={<PlusCircle className="h-4 w-4" />}
-                onClick={() => projects.openCreate()}
-              >
-                Nouveau projet
-              </Button>
+              {can.createProject && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon={<PlusCircle className="h-4 w-4" />}
+                  onClick={() => projects.openCreate()}
+                >
+                  Nouveau projet
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -100,7 +109,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             Partenaires indisponibles : {error}
           </p>
         )}
-        <DataTable
+        <DataTable<PartnerDTO>
           pageSize={10}
           label="Partenaires"
           rows={partners}
@@ -118,19 +127,19 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "ANONYME", label: "Comptes supprimés", match: isAnonymizedPartner },
           ]}
           actions={[
-            {
+            allowIf(can.projects, {
               label: "Projets & commissions",
               icon: <FolderKanban className="h-4 w-4" />,
               hidden: (p) => p.status !== "VALIDE" && p.status !== "SUSPENDU",
               onClick: projects.openProjects,
-            },
-            {
+            }),
+            allowIf(can.viewAs, {
               label: "Voir son espace",
               icon: <Eye className="h-4 w-4" />,
               hidden: (p) => !p.userId || p.status !== "VALIDE",
               onClick: viewSpace,
-            },
-            {
+            }),
+            allowIf(can.decide, {
               label: (p0) => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"),
               icon: <CheckCircle2 className="h-4 w-4" />,
               hidden: (p) => !canMove(p, "VALIDE"),
@@ -142,8 +151,8 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                     ? `Badge de ${p.companyName} réactivé.`
                     : `${p.companyName} est désormais partenaire validé.`,
                 ),
-            },
-            {
+            }),
+            allowIf(can.decide, {
               label: "Suspendre le badge",
               icon: <PauseCircle className="h-4 w-4" />,
               tone: "danger",
@@ -156,14 +165,14 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                   danger: true,
                   onConfirm: () => setStatus(p, "SUSPENDU", `Badge de ${p.companyName} suspendu.`),
                 }),
-            },
-            {
+            }),
+            allowIf(can.decide, {
               label: "Remettre en attente",
               icon: <PauseCircle className="h-4 w-4" />,
               hidden: (p) => !canMove(p, "EN_ATTENTE"),
               onClick: (p) => setStatus(p, "EN_ATTENTE", `${p.companyName} remis en attente.`),
-            },
-            {
+            }),
+            allowIf(can.decide, {
               label: "Refuser",
               icon: <XCircle className="h-4 w-4" />,
               tone: "danger",
@@ -176,7 +185,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                   danger: true,
                   onConfirm: () => setStatus(p, "REFUSE", `Demande de ${p.companyName} refusée.`),
                 }),
-            },
+            }),
           ]}
           empty={{
             icon: <Handshake className="h-5 w-5" />,

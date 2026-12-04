@@ -42,12 +42,13 @@ export const AuditLogCard: React.FC<{ auditLog: ReturnType<typeof useAuditLog> }
         columns={auditColumns}
         pageSize={10}
         searchText={(e) =>
-          `${AUDIT_ACTION_LABELS[e.action] ?? e.action} ${e.actorName ?? ""} ${e.targetName ?? ""} ${e.details ?? ""}`
+          `${AUDIT_ACTION_LABELS[e.action] ?? e.action} ${e.actorName ?? ""} ${e.targetName ?? ""} ${e.details ?? ""} ${e.teamRole ?? ""}`
         }
         searchPlaceholder="Rechercher une action, un compte…"
         filters={[
           { id: "ALL", label: "Tout" },
           { id: "VIEW_AS", label: "Voir comme", match: (e) => e.action.startsWith("VIEW_AS") },
+          { id: "TEAM", label: "Équipe", match: (e) => e.action.startsWith("TEAM_") || !!e.teamRole },
           {
             id: "USER",
             label: "Comptes",

@@ -41,7 +41,9 @@ export const ToggleRow: React.FC<{
   checked: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
-}> = ({ label, hint, checked, onChange, disabled }) => {
+  /** Bouton affiché avant l'interrupteur (ex. « Personnaliser ») */
+  action?: React.ReactNode;
+}> = ({ label, hint, checked, onChange, disabled, action }) => {
   const id = React.useId();
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-ink-100 bg-ink-50 px-4 py-3">
@@ -55,13 +57,16 @@ export const ToggleRow: React.FC<{
           </p>
         )}
       </div>
-      <Switch
-        checked={checked}
-        onChange={onChange}
-        label={label}
-        describedBy={hint ? `${id}-h` : undefined}
-        disabled={disabled}
-      />
+      <div className="flex shrink-0 items-center gap-3">
+        {action}
+        <Switch
+          checked={checked}
+          onChange={onChange}
+          label={label}
+          describedBy={hint ? `${id}-h` : undefined}
+          disabled={disabled}
+        />
+      </div>
     </div>
   );
 };

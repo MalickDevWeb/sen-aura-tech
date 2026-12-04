@@ -31,6 +31,8 @@ export interface AdminDashboardProps {
   onOpenAuthModal?: () => void;
   adminTab: string;
   setAdminTab: (tab: string) => void;
+  /** Espace « Équipe » : console réduite aux droits délégués du membre (bandeau, onglets permis). */
+  teamMode?: boolean;
   onNavigate?: (view: string) => void;
   currency: "FCFA" | "EUR";
   /** Conservé pour les onglets non migrés (ambassadeurs, paramètres). */

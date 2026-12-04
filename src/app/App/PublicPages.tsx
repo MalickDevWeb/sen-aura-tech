@@ -1,7 +1,7 @@
 import React from "react";
 import { HomePage } from "@/features/home";
 import type { PoleType } from "@/services/api/contracts";
-import { isModuleOn, type useSystemConfig } from "@/config/system-config";
+import { TAB_MODULES, isModuleOn, type useSystemConfig } from "@/config/system-config";
 import { ServiceClosedPage } from "@/shared/components/ServiceClosedPage";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { getSession, lazyPage } from "@/shared/shell";
@@ -34,7 +34,14 @@ export const PublicPages: React.FC<PublicPagesProps> = ({
   const open = moduleRegistry.isOpen(activeTab, (key) => isModuleOn(config, key));
 
   if (!open && !isAdmin) {
-    return <ServiceClosedPage onNavigateHome={() => setActiveTab("home")} onContact={() => setActiveTab("contact")} />;
+    const moduleKey = TAB_MODULES[activeTab];
+    return (
+      <ServiceClosedPage
+        message={moduleKey ? config.modulePages?.[moduleKey]?.closedMessage : undefined}
+        onNavigateHome={() => setActiveTab("home")}
+        onContact={() => setActiveTab("contact")}
+      />
+    );
   }
 
   const closedBanner = !open && (

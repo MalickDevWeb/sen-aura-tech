@@ -1,5 +1,6 @@
 /** Paiements (admin) → Moyens de paiement : configuration d'UN opérateur (activation, mode, numéro marchand). */
 import React, { useEffect, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { KeyRound, Save } from "lucide-react";
 import { IS_MOCK_API } from "@/services/api";
 import { paymentsApi } from "@/services/api/endpoints/payments";
@@ -30,6 +31,7 @@ export const PaymentMethodCard: React.FC<{
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { errors, submit, clearError, setServerErrors } = useValidatedForm(paymentMethodUpdateSchema);
+  const canEdit = useCan("paiements.moyens", "modifier");
 
   useEffect(() => {
     setEnabled(method.enabled);
@@ -108,11 +110,13 @@ export const PaymentMethodCard: React.FC<{
           {error}
         </Notice>
       )}
-      <div className="mt-4 flex justify-end">
-        <Button icon={<Save className="h-4 w-4" />} loading={busy} onClick={() => void save()}>
-          Enregistrer
-        </Button>
-      </div>
+      {canEdit && (
+        <div className="mt-4 flex justify-end">
+          <Button icon={<Save className="h-4 w-4" />} loading={busy} onClick={() => void save()}>
+            Enregistrer
+          </Button>
+        </div>
+      )}
     </Card>
   );
 };

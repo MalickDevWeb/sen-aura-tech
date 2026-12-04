@@ -13,6 +13,8 @@ interface AdminDashboardSectionProps {
   onOpenAuthModal?: () => void;
   isRoleActive: (r: string) => boolean;
   setProRoleActivations: ReturnType<typeof useDashboardProAccess>["setProRoleActivations"];
+  /** Espace « Équipe » d'un membre : console réduite à ses droits */
+  teamMode?: boolean;
 }
 
 /** Espace administrateur. */
@@ -25,6 +27,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   onOpenAuthModal,
   isRoleActive,
   setProRoleActivations,
+  teamMode = false,
 }) => {
   const { productSearch, setProductSearch, askPrompt, setSelectedCertStudent, setConfirmConfig } = s;
   const { adminQuotes, setAdminQuotes, formateurBalance, setAdminQuoteFilter, adminQuoteFilter } = s;
@@ -32,6 +35,7 @@ export const AdminDashboardSection: React.FC<AdminDashboardSectionProps> = ({
   const { setUserRoleFilter, userRoleFilter, setProSearch, proSearch } = s;
   return (
     <AdminDashboard
+      teamMode={teamMode}
       productSearch={productSearch}
       setProductSearch={setProductSearch}
       askPrompt={askPrompt}

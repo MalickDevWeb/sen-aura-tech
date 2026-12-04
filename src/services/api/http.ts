@@ -4,4 +4,3 @@
  * sont servis par le faux serveur du navigateur.
  */
 export { authFetch } from "./transport";
-export { setAuthToken, getAuthToken } from "./transport/token";

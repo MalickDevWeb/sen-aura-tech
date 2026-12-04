@@ -17,7 +17,10 @@ export interface ScaleVersionDTO {
   validFrom: string;
   /** Absente = version en vigueur (ou dernière version future). */
   validTo?: string;
+  /** Identifiant du compte auteur. */
   publishedBy: string;
+  /** Nom de l'auteur, résolu à la lecture (« Compte supprimé » si anonymisé) ; absent d'une réponse ancienne. */
+  publishedByName?: string;
 }
 
 export type PayoutOrigin = (typeof PAYOUT_ORIGINS)[number];

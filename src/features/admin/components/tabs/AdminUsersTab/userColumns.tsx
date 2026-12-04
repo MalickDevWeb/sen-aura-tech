@@ -41,6 +41,8 @@ export const statusCell = (u: AdminUserRow) => {
 export const userColumns = (
   selfId: string | null,
   changeRole: (u: AdminUserRow, role: UserRole) => void,
+  /** Droits de la session : `edit` = identite.comptes : modifier ; `superAdmin` seul touche au rôle ADMIN. */
+  rights: { edit: boolean; superAdmin: boolean } = { edit: true, superAdmin: true },
 ): DataTableColumn<AdminUserRow>[] => [
   {
     key: "user",
@@ -80,18 +82,26 @@ export const userColumns = (
       <select
         aria-label={`Rôle de ${u.name}`}
         value={u.role}
-        disabled={u.id === selfId || isDeletedAccount(u)}
+        disabled={u.id === selfId || isDeletedAccount(u) || !rights.edit || (u.role === "ADMIN" && !rights.superAdmin)}
         title={
           u.id === selfId
             ? "Vous ne pouvez pas modifier le rôle de votre propre compte."
             : isDeletedAccount(u)
               ? "Compte supprimé : plus aucune modification possible."
-              : undefined
+              : !rights.edit
+                ? "Votre rôle ne permet pas de modifier les comptes."
+                : u.role === "ADMIN" && !rights.superAdmin
+                  ? "Seul le super-administrateur peut agir sur un compte administrateur."
+                  : undefined
         }
         onChange={(e) => changeRole(u, e.target.value as UserRole)}
         className="h-9 w-full rounded-xl border border-ink-200 bg-white px-3 text-[13px] text-navy-900 focus:border-navy-900 focus:outline-none disabled:opacity-60 md:w-auto md:min-w-[9rem]"
       >
-        {ROLE_OPTIONS.filter((o) => (ADMIN_ROLES as readonly string[]).includes(o.value)).map((o) => (
+        {ROLE_OPTIONS.filter(
+          (o) =>
+            (ADMIN_ROLES as readonly string[]).includes(o.value) &&
+            (o.value !== "ADMIN" || rights.superAdmin || u.role === "ADMIN"),
+        ).map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>

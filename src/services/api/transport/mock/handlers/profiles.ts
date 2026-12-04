@@ -2,10 +2,10 @@
  * Profils métier d'un utilisateur (multi-profils) : liste, demande d'activation, bascule.
  * Chaque utilisateur ne voit et ne bascule que SES profils.
  */
-import type { ProfileType, UserRole } from "../../../contract/types";
+import type { ProfileType } from "../../../contract/types";
 import { audit, commit, newId, type MockProfileRow } from "../db";
 import { fail, ok, type MockRoute } from "../router";
-import { signMockToken } from "../session";
+import { openSession } from "../session";
 import { isObject, REGISTRATIONS_CLOSED, registrationsOpen, str } from "./shared";
 import { findPlan, planPrice } from "../seed/plans";
 import { pricedPlan } from "./baremes/state";
@@ -115,28 +115,16 @@ export const profileRoutes: MockRoute[] = [
         base === "CLIENT" ||
         (base === user.role && (!["PROFESSIONAL", "VENDEUR", "FORMATEUR"].includes(base) || !!user.proApproved));
       if (baseAllowed) {
-        const token = signMockToken({
-          sub: user.id,
-          role: base as UserRole,
-          activeProfile: base as ProfileType,
-          phone: user.phone,
-        });
-        ctx.setSessionCookie(token);
-        return ok({ activeProfile: base, profile: null, token });
+        openSession(user, base as ProfileType); // remplace sat_session (profil actif = rôle de la session)
+        return ok({ activeProfile: base, profile: null });
       }
       const row = ctx.db.profiles.find((p) => p.id === ctx.params.id && p.user_id === user.id);
       const activeSub = row?.subscriptions.find((s) => s.status === "ACTIVE" || s.status === "TRIAL");
       if (!row || row.status !== "ACTIVE" || !activeSub) {
         return fail(403, "Ce profil n'est pas actif ou son abonnement n'est pas valide.");
       }
-      const token = signMockToken({
-        sub: user.id,
-        role: row.profile_type as UserRole,
-        activeProfile: row.profile_type as ProfileType,
-        phone: user.phone,
-      });
-      ctx.setSessionCookie(token);
-      return ok({ activeProfile: row.profile_type, profile: row, token });
+      openSession(user, row.profile_type as ProfileType);
+      return ok({ activeProfile: row.profile_type, profile: row });
     },
   },
 ];

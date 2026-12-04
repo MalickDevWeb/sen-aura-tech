@@ -2,50 +2,60 @@ import React from "react";
 import { Send } from "lucide-react";
 import { SocialPillsBar } from "@/shared/components/SocialCommunityPills";
 import { formatSenegalPhone } from "@/shared/utils/phoneValidator";
-import { Button, Dialog } from "@/shared/ui";
+import { Button, Dialog, Notice, Select } from "@/shared/ui";
 import { FormNotice, SuccessPanel } from "@/shared/components/forms/FormBlocks";
+import { CV_PURPOSE_LABELS, type CvPurpose } from "@/domains/contenu";
 import { CvFormFields } from "./CvFormFields";
-import { useCvSubmission } from "./useCvSubmission";
+import { useCvSubmission, type CvTarget } from "./useCvSubmission";
 
-interface CvSubmissionModalProps {
+interface CvSubmissionModalProps extends CvTarget {
   isOpen: boolean;
   onClose: () => void;
 }
 
+/** Objets proposés sans offre (la réponse à une offre passe par le bouton « Postuler » de l'offre). */
+const PURPOSE_OPTIONS = (["CANDIDATURE_SPONTANEE", "BENEVOLAT", "PARTICIPATION"] as CvPurpose[]).map((value) => ({
+  value,
+  label: CV_PURPOSE_LABELS[value],
+}));
+
+const TITLES: Record<CvPurpose, string> = {
+  CANDIDATURE_SPONTANEE: "Déposer mon CV",
+  OFFRE: "Postuler",
+  BENEVOLAT: "Proposer mon aide bénévole",
+  PARTICIPATION: "Participer à l'équipe",
+};
+
 /**
- * Dépôt de CV dans le vivier de talents : communityApi.submitCv (POST /api/community/cv-submission),
- * fichier PDF téléversé (envoi direct signé, réservé aux comptes connectés). Validation : cvSubmissionSchema (même schéma que le serveur).
+ * Dépôt d'une candidature : vivier de talents, réponse à une offre publiée (`offer`), bénévolat ou participation
+ * (`purpose`) — communityApi.submitCv (POST /api/community/cv-submission). Fichier PDF téléversé (envoi direct
+ * signé, réservé aux comptes connectés). Validation : cvSubmissionSchema (même schéma que le serveur).
  */
-export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, onClose }) => {
-  const cv = useCvSubmission(onClose);
-  const {
-    fullName,
-    phone,
-    isSubmitting,
-    submitError,
-    uploadWarning,
-    isSuccess,
-    handleSubmit,
-    handleReset,
-    onDialogClose,
-  } = cv;
+export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, onClose, purpose, offer }) => {
+  const cv = useCvSubmission(onClose, { purpose, offer });
+  const { fullName, phone, isSubmitting, submitError, uploadWarning, isSuccess } = cv;
+  const { handleSubmit, handleReset, onDialogClose, errors } = cv;
+  const kind: CvPurpose = cv.offer ? "OFFRE" : cv.purpose;
 
   return (
     <Dialog
       open={isOpen}
       onClose={onDialogClose}
       size="lg"
-      title={isSuccess ? undefined : "Déposer mon CV"}
+      title={isSuccess ? undefined : cv.offer ? `Postuler : ${cv.offer.title}` : TITLES[kind]}
       description={
-        isSuccess ? undefined : "Rejoignez le vivier de talents SEN AURA TECH : emplois, stages et missions freelance."
+        isSuccess ? undefined : "Rejoignez SEN AURA TECH : emplois, stages, missions freelance, bénévolat et projets."
       }
-      ariaLabel="Profil enregistré"
+      ariaLabel="Candidature enregistrée"
     >
       {isSuccess ? (
         <div className="space-y-6 pt-2">
-          <SuccessPanel title="Profil enregistré">
-            Merci {fullName}. Votre profil a rejoint le vivier de compétences SEN AURA TECH ; nous vous contacterons au{" "}
-            {formatSenegalPhone(phone)} dès qu'une opportunité correspond.
+          <SuccessPanel title="Candidature enregistrée">
+            Merci {fullName}.{" "}
+            {cv.offer
+              ? `Votre candidature à « ${cv.offer.title} » est transmise à l'équipe`
+              : "Votre profil est transmis à l'équipe SEN AURA TECH"}{" "}
+            ; nous vous contacterons au {formatSenegalPhone(phone)} pour la suite.
           </SuccessPanel>
           {uploadWarning && <FormNotice tone="warning">{uploadWarning}</FormNotice>}
           <div className="rounded-2xl border border-ink-100 bg-ink-50 p-4">
@@ -60,14 +70,28 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          {cv.offer ? (
+            <Notice tone="info" title="Offre visée">
+              {cv.offer.title} ({cv.offer.id})
+            </Notice>
+          ) : (
+            <Select
+              label="Vous souhaitez"
+              name="purpose"
+              value={cv.purpose}
+              error={errors.purpose}
+              options={PURPOSE_OPTIONS}
+              onChange={(e) => cv.setPurpose(e.target.value as CvPurpose)}
+            />
+          )}
           <CvFormFields cv={cv} />
 
-          {submitError && <FormNotice tone="error">{submitError}</FormNotice>}
+          {(submitError || errors.offerId) && <FormNotice tone="error">{submitError || errors.offerId}</FormNotice>}
 
           <div className="flex flex-col gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12.5px] text-ink-500">Vos données servent uniquement au recrutement SEN AURA TECH.</p>
             <Button type="submit" variant="secondary" loading={isSubmitting} icon={<Send className="h-4 w-4" />}>
-              {isSubmitting ? "Envoi en cours…" : "Envoyer mon profil"}
+              {isSubmitting ? "Envoi en cours…" : "Envoyer ma candidature"}
             </Button>
           </div>
         </form>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { AppWindow, GraduationCap, MapPin, Rocket, Timer } from "lucide-react";
-import { useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
+import { useModulePage, useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
 import type { PoleType } from "@/services/api/contracts";
 import { Button, Chips, Container, CtaBand, EmptyState, PageHero, SectionHeading, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
@@ -64,15 +64,17 @@ export const WeeklyAppsPage: React.FC<WeeklyAppsPageProps> = ({ onNavigate, onOp
   const visible = sector === ALL ? solutions : solutions.filter((s) => s.category === sector);
   const proposeProblem = () => openQuote("SOLUTIONS_NUMERIQUES", "Proposition pour « 1 Semaine = 1 Application »");
 
+  const page = useModulePage("weeklyApps");
   return (
     <>
       <PageHero
-        title="1 Semaine = 1 Application"
+        title={page.title || "1 Semaine = 1 Application"}
         subtitle={
+          page.subtitle ||
           weekly?.subtitle ||
           "Chaque semaine, nos ingénieurs et les talents de l'Academy conçoivent, développent et livrent une solution opérationnelle."
         }
-        image="/images/pages/banner-code.webp"
+        image={page.image || "/images/pages/banner-code.webp"}
         breadcrumb={[
           { label: "Accueil", tab: "home" },
           { label: "À propos", tab: "a_propos" },

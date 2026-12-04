@@ -10,10 +10,20 @@ interface DesktopNavProps {
   setOpenMenu: React.Dispatch<React.SetStateAction<string | null>>;
   go: (tab: string) => void;
   cartCount: number;
+  /** Sur la page Boutique, le lien mis en avant devient « Panier » et ouvre le panier. */
+  openCart: () => void;
 }
 
 /** Navigation bureau : liens, menus déroulants et lien mis en avant (Boutique). */
-export const DesktopNav: React.FC<DesktopNavProps> = ({ nav, activeTab, openMenu, setOpenMenu, go, cartCount }) => {
+export const DesktopNav: React.FC<DesktopNavProps> = ({
+  nav,
+  activeTab,
+  openMenu,
+  setOpenMenu,
+  go,
+  cartCount,
+  openCart,
+}) => {
   const linkClass = (active: boolean) =>
     `relative inline-flex items-center gap-1 whitespace-nowrap py-2 text-[14.5px] transition-colors ${
       active
@@ -21,26 +31,30 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({ nav, activeTab, openMenu
         : "font-medium text-navy-900/80 hover:text-navy-900"
     }`;
 
-  /** Lien mis en avant (Boutique) : pastille or, icône et nombre d'articles du panier */
+  /**
+   * Lien mis en avant (Boutique) : pastille or, icône et nombre d'articles du panier. Sur la page Boutique, il devient
+   * « Panier » et ouvre le panier : l'en-tête reste visible au défilement, le panier aussi.
+   */
   const featuredLink = (entry: NavEntry, mobile = false) => {
     const Icon = entry.icon;
     const active = activeTab === entry.tab;
+    const items = `${cartCount} article${cartCount > 1 ? "s" : ""}`;
     return (
       <button
         key={entry.label}
         type="button"
-        onClick={() => go(entry.tab!)}
-        aria-current={active ? "page" : undefined}
+        onClick={() => (active ? openCart() : go(entry.tab!))}
+        aria-label={active ? `Ouvrir le panier (${items})` : undefined}
         className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded-full border-2 font-semibold text-navy-900 transition-colors ${
           active ? "border-gold-500 bg-gold-500 text-navy-950" : "border-gold-400 bg-gold-100 hover:bg-gold-500 hover:text-navy-950"
         } ${mobile ? "mt-1 flex h-12 w-full justify-center text-[16px]" : "h-10 px-4 text-[14.5px]"}`}
       >
         {Icon && <Icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />}
-        {entry.label}
+        {active ? "Panier" : entry.label}
         {cartCount > 0 && (
           <span
             className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-navy-900 px-1.5 text-[11px] font-bold text-on-strong"
-            aria-label={`${cartCount} article${cartCount > 1 ? "s" : ""} dans le panier`}
+            aria-label={`${items} dans le panier`}
           >
             {cartCount > 99 ? "99+" : cartCount}
           </span>

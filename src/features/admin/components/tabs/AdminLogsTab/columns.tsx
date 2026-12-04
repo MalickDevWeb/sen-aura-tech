@@ -43,7 +43,17 @@ export const auditColumns: DataTableColumn<AuditEntryDTO>[] = [
       </span>
     ),
   },
-  { key: "actor", header: "Par", className: "whitespace-nowrap", render: (e) => e.actorName || e.actorId },
+  {
+    key: "actor",
+    header: "Par",
+    className: "whitespace-nowrap",
+    render: (e) => (
+      <span className="block">
+        {e.actorName || e.actorId}
+        {e.teamRole && <span className="block text-[12px] text-ink-600">au titre de : {e.teamRole}</span>}
+      </span>
+    ),
+  },
   { key: "type", header: "Type", render: (e) => <Badge tone={auditTone(e.action)}>{auditCategory(e.action)}</Badge> },
   {
     key: "date",

@@ -4,7 +4,8 @@
  * adminOrderUpdateSchema), revalidés par le serveur.
  */
 import React, { useState } from "react";
-import { Ban, Boxes, CheckCircle2, Package, PackageCheck, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { Boxes, Package, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { useCan } from "@/shared/shell";
 import { shopApi } from "@/services/api/endpoints/shop";
 import {
   adminOrderUpdateSchema,
@@ -13,18 +14,18 @@ import {
 } from "@/services/api/contract/domains/shop.schemas";
 import type { AdminOrderUpdateDTO } from "@/services/api/contract/domains/shop.types";
 import { validate } from "@/shared/validation";
-import { formatCurrency } from "@/config/constants";
 import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import {
   PRODUCT_FIELDS,
   STOCK_FIELDS,
-  canMoveTo,
   orderColumns as buildOrderColumns,
   productColumns as buildProductColumns,
 } from "./columns";
+import { orderActions } from "./orderActions";
 
 export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   adminProducts = [],
@@ -40,6 +41,12 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   const [creating, setCreating] = useState(false);
   const [stockTarget, setStockTarget] = useState<any | null>(null);
   const setProducts = (list: any[]) => setAdminProducts?.(list);
+  const can = {
+    create: useCan("commerce.produits", "creer"),
+    edit: useCan("commerce.produits", "modifier"),
+    remove: useCan("commerce.produits", "supprimer"),
+    editOrder: useCan("commerce.commandes", "modifier"),
+  };
 
   const createProduct = async (_v: Record<string, string>, data: any) => {
     const res = await shopApi.adminCreateProduct(data);
@@ -70,7 +77,6 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
       },
     });
 
-  /** Paiement Wave / Orange Money confirmé à la main, statut logistique : jamais automatique. */
   const updateOrder = async (o: any, change: AdminOrderUpdateDTO, done: string) => {
     const checked = validate(adminOrderUpdateSchema, change);
     if (!checked.ok) return notify("error", Object.values(checked.errors)[0] || "Statut invalide.");
@@ -104,13 +110,25 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
             { id: "OUT", label: "En rupture", match: (p) => !(p.stock > 0) },
           ]}
           toolbar={
-            <Button variant="secondary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-              Ajouter un produit
-            </Button>
+            can.create && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Plus className="h-4 w-4" />}
+                onClick={() => setCreating(true)}
+              >
+                Ajouter un produit
+              </Button>
+            )
           }
           actions={[
-            { label: "Modifier le stock", icon: <Boxes className="h-4 w-4" />, onClick: setStockTarget },
-            { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: deleteProduct },
+            allowIf(can.edit, { label: "Modifier le stock", icon: <Boxes className="h-4 w-4" />, onClick: setStockTarget }),
+            allowIf(can.remove, {
+              label: "Supprimer",
+              icon: <Trash2 className="h-4 w-4" />,
+              tone: "danger",
+              onClick: deleteProduct,
+            }),
           ]}
           empty={{
             icon: <Package className="h-5 w-5" />,
@@ -136,49 +154,7 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
             { id: "PENDING", label: "En attente", match: (o) => o.paymentStatus === "EN_ATTENTE" },
             { id: "FAILED", label: "Échouées", match: (o) => o.paymentStatus === "ECHEC" },
           ]}
-          actions={[
-            {
-              label: "Confirmer le paiement",
-              icon: <CheckCircle2 className="h-4 w-4" />,
-              tone: "primary",
-              hidden: (o) => o.paymentStatus === "SUCCES" || o.status === "ANNULEE",
-              onClick: (o) =>
-                confirm({
-                  title: "Confirmer le paiement ?",
-                  message: `Confirmez uniquement si le paiement de ${formatCurrency(o.totalFCFA, currency)} (réf. ${o.id}) a bien été reçu.`,
-                  confirmLabel: "Paiement reçu",
-                  onConfirm: () =>
-                    updateOrder(o, { paymentStatus: "SUCCES" }, `Paiement de la commande #${o.id} confirmé.`),
-                }),
-            },
-            {
-              label: "Marquer expédiée",
-              icon: <Truck className="h-4 w-4" />,
-              hidden: (o) => o.paymentStatus !== "SUCCES" || o.status === "EXPEDIEE" || !canMoveTo(o, "EXPEDIEE"),
-              onClick: (o) => updateOrder(o, { status: "EXPEDIEE" }, `Commande #${o.id} expédiée.`),
-            },
-            {
-              label: "Marquer livrée",
-              icon: <PackageCheck className="h-4 w-4" />,
-              hidden: (o) => o.paymentStatus !== "SUCCES" || !canMoveTo(o, "LIVREE"),
-              onClick: (o) => updateOrder(o, { status: "LIVREE" }, `Commande #${o.id} livrée.`),
-            },
-            {
-              label: "Annuler",
-              icon: <Ban className="h-4 w-4" />,
-              tone: "danger",
-              // Une commande expédiée, livrée ou déjà annulée ne s'annule plus
-              hidden: (o) => !canMoveTo(o, "ANNULEE"),
-              onClick: (o) =>
-                confirm({
-                  title: "Annuler cette commande ?",
-                  message: `La commande #${o.id} de ${o.userName || "ce client"} sera annulée.`,
-                  danger: true,
-                  confirmLabel: "Annuler la commande",
-                  onConfirm: () => updateOrder(o, { status: "ANNULEE" }, `Commande #${o.id} annulée.`),
-                }),
-            },
-          ]}
+          actions={orderActions({ confirm, updateOrder, currency, canEdit: can.editOrder })}
           empty={{
             icon: <ShoppingBag className="h-5 w-5" />,
             title: "Aucune commande",

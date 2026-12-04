@@ -11,7 +11,9 @@ export const ServiceClosedPage: React.FC<{
   onNavigateHome: () => void;
   onContact: () => void;
   adminPreview?: boolean;
-}> = ({ onNavigateHome, onContact, adminPreview }) => {
+  /** Message choisi dans Paramètres → Pages des services (vide = texte par défaut) */
+  message?: string;
+}> = ({ onNavigateHome, onContact, adminPreview, message }) => {
   if (adminPreview) {
     return (
       <div role="status" className="border-b border-gold-500/50 bg-gold-100">
@@ -33,8 +35,8 @@ export const ServiceClosedPage: React.FC<{
         Service momentanément indisponible
       </h1>
       <p className="mt-2 max-w-md text-[15px] leading-relaxed text-ink-600">
-        Ce service est en cours d'amélioration et rouvrira très bientôt. Notre équipe reste joignable pour toute
-        demande.
+        {message?.trim() ||
+          "Ce service est en cours d'amélioration et rouvrira très bientôt. Notre équipe reste joignable pour toute demande."}
       </p>
       <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button size="lg" icon={<ArrowLeft className="h-5 w-5" />} onClick={onNavigateHome}>

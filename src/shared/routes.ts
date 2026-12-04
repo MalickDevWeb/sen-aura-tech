@@ -21,6 +21,7 @@ export const TAB_PATHS: Record<string, string> = {
   boutique: "/boutique",
   dashboard: "/espace",
   ecosystem: "/ecosysteme",
+  rejoindre: "/rejoindre",
   cofondateur: "/equipe",
   ambassadeur: "/ambassadeurs",
   une_semaine_une_solution: "/une-semaine-une-solution",

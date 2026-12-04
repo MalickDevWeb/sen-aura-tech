@@ -18,6 +18,7 @@ import { ambassadorsModule } from "@/features/ambassadors/module";
 import { weeklyAppsModule } from "@/features/weekly-apps/module";
 import { paymentsModule } from "@/features/payments/module";
 import { documentsModule } from "@/features/documents/module";
+import { communityModule } from "@/features/community/module";
 
 export const APP_MODULES = [
   homeModule,
@@ -33,6 +34,7 @@ export const APP_MODULES = [
   weeklyAppsModule,
   paymentsModule,
   documentsModule,
+  communityModule,
 ] as const;
 
 export const moduleRegistry = createModuleRegistry(APP_MODULES);

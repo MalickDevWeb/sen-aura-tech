@@ -2,17 +2,21 @@
  * Routeur du faux serveur : table (MÉTHODE, motif de chemin) → handler.
  * Applique les mêmes règles transverses que la future API :
  * - `auth: "public" | "user" | rôles[]` → 401 sans session valide, 403 si le rôle ne convient pas
- *   (l'ADMIN passe partout, comme `requireRole` du backend actuel) ;
- * - jeton « Voir comme » (`readOnly`) → toute écriture refusée en 403 ;
+ *   (l'ADMIN passe partout ; un membre de l'équipe passe s'il détient la permission déclarée : equipe/guard.ts) ;
+ * - session : cookies httpOnly simulés (./session.ts) — `sat_consultation` valable d'abord, sinon `sat_session` ;
+ *   l'en-tête `Authorization` est ignoré (le navigateur ne détient aucun jeton) ;
+ * - consultation « Voir comme » (`readOnly`) → toute écriture refusée en 403 ;
  * - route inconnue → 404 ;
  * - latence simulée.
  */
 import { MOCK_LATENCY_MS } from "../../config";
 import type { UserRole } from "../../contract/types";
 import type { HttpMethod } from "../types";
-import { db, type MockDbData, type MockUser } from "./db";
-import { readSessionCookie, verifyMockToken, writeSessionCookie, type MockSessionClaims } from "./session";
+import { commit, db, type MockDbData, type MockUser } from "./db";
+import { checkAccess, filterByRegion, stampAudit, type TeamGrant } from "./handlers/equipe/guard";
+import { currentSession, type MockSessionClaims } from "./session";
 import { rememberIdempotent, replayIdempotent } from "./idempotence";
+import { compile } from "./route-pattern";
 
 export type RouteAuth = "public" | "user" | UserRole[];
 
@@ -23,13 +27,13 @@ export interface MockContext {
   query: URLSearchParams;
   body: any;
   headers: Record<string, string>;
-  /** Session issue de l'en-tête Bearer, sinon du « cookie » simulé. */
+  /** Session lue dans les cookies simulés (`sat_consultation` valable, sinon `sat_session`). */
   session: MockSessionClaims | null;
   /** Utilisateur de la session (null si anonyme). */
   user: MockUser | null;
   db: MockDbData;
-  /** Équivalent de Set-Cookie / Clear-Cookie. */
-  setSessionCookie(token: string | null): void;
+  /** Membre de l'équipe autorisé par une permission (null : admin, rôle de la route ou route publique). */
+  team?: TeamGrant | null;
 }
 
 export interface MockResponse {
@@ -45,7 +49,7 @@ export interface MockRoute {
   path: string;
   auth: RouteAuth;
   handler: MockHandler;
-  /** Autorisé même avec un jeton en lecture seule (ex. déconnexion). */
+  /** Autorisé même pendant une consultation en lecture seule (ex. déconnexion). */
   allowReadOnly?: boolean;
 }
 
@@ -75,22 +79,6 @@ interface CompiledRoute extends MockRoute {
 }
 
 const routes: CompiledRoute[] = [];
-
-function compile(pattern: string): { regex: RegExp; keys: string[] } {
-  const keys: string[] = [];
-  const source = pattern
-    .split("/")
-    .map((segment) => {
-      if (segment.startsWith(":")) {
-        const optional = segment.endsWith("?");
-        keys.push(segment.slice(1).replace(/\?$/, ""));
-        return optional ? "?([^/]*)" : "([^/]+)";
-      }
-      return segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    })
-    .join("/");
-  return { regex: new RegExp(`^${source}/?$`), keys };
-}
 
 export function registerRoutes(list: MockRoute[]): void {
   for (const route of list) routes.push({ ...route, ...compile(route.path) });
@@ -142,25 +130,10 @@ export async function dispatch(req: MockIncomingRequest): Promise<MockResponse> 
     if (value !== undefined && value !== "") params[key] = decodeURIComponent(value);
   });
 
-  // Session : en-tête Bearer prioritaire, sinon « cookie » simulé.
-  const bearer = (headers["authorization"] || "").replace(/^Bearer\s+/i, "").trim();
-  const session = verifyMockToken(bearer || readSessionCookie());
+  // Session : cookies simulés uniquement (compte supprimé, suspendu ou sessions révoquées → aucune session).
+  const session = currentSession()?.claims ?? null;
   const data = db();
-  // Compte supprimé (anonymisé) : son jeton ne vaut plus rien.
   const user = (session && data.users.find((u) => u.id === session.sub && !u.anonymizedAt)) || null;
-
-  if (route.auth !== "public") {
-    if (!session || !user) return fail(401, "Session expirée ou absente. Veuillez vous reconnecter.");
-    if (Array.isArray(route.auth)) {
-      const role = session.role;
-      if (role !== "ADMIN" && !route.auth.includes(role)) {
-        return fail(403, "Accès réservé à ce type de compte.");
-      }
-    }
-  }
-  if (session?.readOnly && method !== "GET" && !route.allowReadOnly) {
-    return fail(403, "Mode consultation : lecture seule, aucune modification n'est possible.");
-  }
 
   let body = req.body;
   if (typeof body === "string") {
@@ -171,23 +144,49 @@ export async function dispatch(req: MockIncomingRequest): Promise<MockResponse> 
     }
   }
 
+  if (route.auth !== "public" && (!session || !user))
+    return fail(401, "Session expirée ou absente. Veuillez vous reconnecter.");
+  // Garde centrale : rôle de la route, sinon permission d'équipe déclarée par le contrat (handlers/equipe/guard.ts).
+  const access =
+    session && user
+      ? checkAccess({
+          method,
+          routePath: route.path,
+          auth: route.auth,
+          session,
+          user,
+          db: data,
+          params,
+          body: body ?? {},
+        })
+      : { grant: null };
+  if ("deny" in access) return access.deny;
+  const { grant } = access;
+  if (session?.readOnly && method !== "GET" && !route.allowReadOnly) {
+    return fail(403, "Mode consultation : lecture seule, aucune modification n'est possible.");
+  }
+
   const idem = { key: headers["idempotency-key"], method, path, body: body ?? {}, account: user?.id || "anonyme" };
   const replay = replayIdempotent(idem);
   if (replay) return replay;
 
   try {
-    const response = await route.handler({
+    const auditHead = data.auditLog[0];
+    let response = await route.handler({
       method,
       path,
       params,
       query: url.searchParams,
       body: body ?? {},
       headers,
-      session,
+      // Membre autorisé par une permission : vu comme l'admin sur cette route seulement.
+      session: grant && session ? { ...session, role: "ADMIN" } : session,
       user,
       db: data,
-      setSessionCookie: writeSessionCookie,
+      team: grant,
     });
+    if (grant && user && stampAudit(data, auditHead, user.id, grant.roleName)) commit();
+    if (grant?.regions && method === "GET") response = filterByRegion(response, grant.regions);
     rememberIdempotent(idem, response);
     return response;
   } catch (err) {

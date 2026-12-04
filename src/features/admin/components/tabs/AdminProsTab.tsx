@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useCan } from "@/shared/shell";
 import { BadgeCheck, BadgeX, MessageCircle, Wrench } from "lucide-react";
 import { adminApi } from "@/services/api/endpoints/admin";
 import {
@@ -13,6 +14,7 @@ import {
   useNotice,
 } from "@/shared/ui";
 import { type AdminDashboardProps } from "../../types";
+import { allowIf } from "../../hooks/teamGate";
 import { whatsappLink } from "@/services/notifications";
 
 /**
@@ -22,6 +24,7 @@ import { whatsappLink } from "@/services/notifications";
 export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdminPros, proSearch, setProSearch }) => {
   const { notify, noticeEl } = useNotice();
   const [busy, setBusy] = useState<string | null>(null);
+  const canVerify = useCan("prestations.prestataires", "valider");
 
   const setVerified = async (p: any, verified: boolean) => {
     setBusy(String(p.id));
@@ -76,7 +79,7 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
     <Card padding="lg">
       {noticeEl}
       <CardHeader title={`Prestataires (${adminPros.length})`} />
-      <DataTable
+      <DataTable<any>
         pageSize={10}
         label="Prestataires"
         rows={adminPros}
@@ -92,21 +95,21 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
           { id: "UNVERIFIED", label: "Non certifiés", match: (p) => !p.verified },
         ]}
         actions={[
-          {
+          allowIf(canVerify, {
             label: (p) => (busy === String(p.id) ? "Certification…" : "Certifier"),
             icon: <BadgeCheck className="h-4 w-4" />,
             tone: "primary",
             hidden: (p) => !!p.verified,
             disabled: () => !!busy,
             onClick: (p) => setVerified(p, true),
-          },
-          {
+          }),
+          allowIf(canVerify, {
             label: "Retirer la certification",
             icon: <BadgeX className="h-4 w-4" />,
             hidden: (p) => !p.verified,
             disabled: () => !!busy,
             onClick: (p) => setVerified(p, false),
-          },
+          }),
           {
             label: "WhatsApp",
             icon: <MessageCircle className="h-4 w-4" />,

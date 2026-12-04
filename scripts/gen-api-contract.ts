@@ -48,11 +48,17 @@ Le code pas encore migré utilise \`authFetch\` (même signature que \`fetch\`) 
 ## Conventions
 
 - Corps JSON. Succès : \`{ "success": true, ...données }\`. Échec : \`{ "success": false, "error": "message en français" }\`.
-- Authentification : en-tête \`Authorization: Bearer <jeton>\` (jeton gardé **en mémoire** côté navigateur) ou cookie de session httpOnly
-  (même origine), relu par \`GET /api/auth/session\` après un rechargement.
-- Jeton (JWT) : \`{ sub, role, activeProfile, readOnly?, impersonatedBy?, exp }\`. \`role\` = profil actif.
+- Authentification « httpOnly pur » : la session est portée **uniquement** par des cookies httpOnly posés par le serveur,
+  \`sat_session\` (7 jours) et \`sat_consultation\` (« Voir comme », 15 min, prioritaire s'il est valable), renvoyés par le
+  navigateur (\`credentials: "include"\`). Le frontend ne reçoit, ne garde et n'envoie **aucun jeton** (pas d'en-tête
+  \`Authorization\`, pas de \`token\` dans les réponses) ; il relit l'état par \`GET /api/auth/session\`.
+- Session : \`{ sub, role, activeProfile, sessionVersion, readOnly?, impersonatedBy?, exp }\`. \`role\` = profil actif.
+  Changer ou réinitialiser le PIN, suspendre, supprimer ou changer le rôle d'un compte incrémente sa \`sessionVersion\` :
+  ses sessions ouvertes deviennent invalides (401) ; après son propre changement de PIN, la session de l'appareil est réémise.
+- CSRF : le serveur réel refuse toute méthode autre que GET dont l'en-tête \`Origin\` n'est pas autorisé
+  (403 « Origine de la requête non autorisée. ») ; le faux serveur ne le simule pas.
 - Colonne « Accès » : \`public\`, \`connecté\` (toute session valide) ou liste de rôles — **l'ADMIN passe toujours**.
-- Jeton « Voir comme » (\`readOnly\`, 15 min, journalisé) : toute méthode autre que GET → **403** (sauf \`POST /api/auth/logout\`).
+- Session « Voir comme » (\`readOnly\`, 15 min, journalisée) : toute méthode autre que GET → **403** (sauf \`POST /api/auth/logout\`).
 - Codes : 400 invalide · 401 pas de session · 403 rôle / propriétaire / lecture seule · 404 introuvable · 409 doublon · 413 trop lourd · 415 type refusé.
 - Cloisonnement : chacun ne voit que ses données (vendeur → ses produits et les commandes qui les contiennent ; formateur → ses formations ;
   client, prestataire, ambassadeur, partenaire → les leurs). L'admin voit tout. La configuration du site est **globale**.
@@ -63,7 +69,7 @@ Le code pas encore migré utilise \`authFetch\` (même signature que \`fetch\`) 
 Chaque route appartient à un domaine métier (\`src/services/api/contexts.ts\`). Aujourd'hui tout est servi par la même adresse ;
 chaque domaine pourra devenir un service indépendant (sa base de données, ses règles) : il suffira de renseigner
 \`NEXT_PUBLIC_API_URL_<DOMAINE>\` (ex. \`NEXT_PUBLIC_API_URL_COMMERCE\`), ou de router par préfixe dans une passerelle.
-Un service ne lit jamais la base d'un autre ; le jeton de session émis par « identite » est accepté par tous.
+Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émise par « identite » est acceptée par tous.
 
 | Domaine | Futur service | Préfixes | Routes |
 | --- | --- | --- | --- |
@@ -103,6 +109,7 @@ ${done
       `- **Domaine** : ${ctx ? `${CONTEXTS[ctx].label} → \`${CONTEXTS[ctx].service}\`` : "non répertorié"}`,
       `- **Accès** : ${auth(e.auth)}`,
     ];
+    if (e.permission) lines.push(`- **Permission d'équipe** : \`${e.permission.resource}\` : ${e.permission.action}`);
     if (e.request) lines.push(`- **Requête** : ${e.request}`);
     if (e.response) lines.push(`- **Réponse** : ${e.response}`);
     if (e.errors?.length) lines.push(`- **Erreurs** : ${e.errors.map((x) => `${x.status} ${x.when}`).join(" ; ")}`);

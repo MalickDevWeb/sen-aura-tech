@@ -17,11 +17,12 @@ import { useDashboardAuth } from "../../hooks/useDashboardAuth";
 import { useDashboardProAccess } from "../../hooks/useDashboardProAccess";
 import { useDashboardTabs } from "../../hooks/useDashboardTabs";
 import { usePartnerAccess } from "../../hooks/usePartnerAccess";
+import { useTeamSpaceAccess } from "../../hooks/useTeamSpaceAccess";
 import type { PartnerSection } from "@/features/partners";
 import { useDashboardData } from "../../hooks/useDashboardData";
 import { ROLE_DESCRIPTIONS } from "../../constants/dashboard.constants";
 import { useDashboardPageState } from "./useDashboardPageState";
-import { buildDashboardMenu, createSelectHandler } from "./dashboardMenu";
+import { buildDashboardMenu, createSelectHandler, spaceSwitcherProps } from "./dashboardMenu";
 import { ProRoleDashboards } from "./ProRoleDashboards";
 import { AdminDashboardSection } from "./AdminDashboardSection";
 import { DashboardModals } from "./DashboardModals";
@@ -56,9 +57,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const isPartner = usePartnerAccess(getSession().user.id, isLoggedIn);
   // Espace Partenaire : choisi dans le sélecteur d'espace (compte Client relié à une fiche partenaire)
   const partnerSpaceOn = usePartnerSpace();
-  const inPartnerSpace = role === "CLIENT" && isPartner && partnerSpaceOn;
+  // Espace Équipe : la console d'administration réduite aux droits délégués du membre
+  const team = useTeamSpaceAccess(role);
+  const { inTeamSpace } = team;
+  const inPartnerSpace = role === "CLIENT" && isPartner && partnerSpaceOn && !inTeamSpace;
   const [partnerTab, setPartnerTab] = useState<PartnerSection | "security">("overview");
-  const data = useDashboardData(role);
+  const data = useDashboardData(inTeamSpace ? "ADMIN" : role);
   const client = useClientDashboard();
   const myEnrollments = useMyEnrollments();
 
@@ -74,6 +78,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     role,
     inPartnerSpace,
     isPartner,
+    team,
     partnerTab,
     setPartnerTab,
     tabs,
@@ -96,6 +101,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     setActiveTab,
   });
 
+  // Sélecteur d'espace (barre supérieure et tiroir mobile) : rôles, Partenaire, Équipe
+  const switcher = spaceSwitcherProps(handleSelect, handleOpenActivationModal, isPartner, team.teamAvailable);
   const currencyToggle =
     shell && CURRENCY_SWITCH_ENABLED ? (
       <CurrencyToggle currency={shell.currency} setCurrency={shell.setCurrency} />
@@ -121,13 +128,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       topbarActions={
         <>
           <div className="w-60">
-            <ProfileSwitcher
-              onOpenActivationModal={handleOpenActivationModal}
-              compact
-              align="right"
-              partnerAvailable={isPartner}
-              onOpenPartner={() => handleSelect("action:partner")}
-            />
+            <ProfileSwitcher {...switcher} compact align="right" />
           </div>
           {currencyToggle}
           {shell && <AiAssistantButton onClick={shell.onOpenAiDrawer} />}
@@ -135,50 +136,50 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       }
       drawerExtra={
         <div className="space-y-3">
-          <ProfileSwitcher
-            onOpenActivationModal={handleOpenActivationModal}
-            compact={false}
-            partnerAvailable={isPartner}
-            onOpenPartner={() => handleSelect("action:partner")}
-          />
+          <ProfileSwitcher {...switcher} compact={false} />
           {currencyToggle}
         </div>
       }
     >
       <ProStatusBanner
-        role={role}
+        role={inTeamSpace ? "ADMIN" : role}
         proBannerState={proBannerState}
         roleTitle={ROLE_DESCRIPTIONS[role]?.title || role}
         setConfirmConfig={s.setConfirmConfig}
       />
 
       <AccountTabGate activeTab={activeTab}>
-        <ClientSpaceSections
-          role={role}
-          inPartnerSpace={inPartnerSpace}
-          partnerTab={partnerTab}
-          setPartnerTab={setPartnerTab}
-          tabs={tabs}
-          s={s}
-          currency={currency}
-          onNavigate={onNavigate}
-          onOpenQuoteModal={onOpenQuoteModal}
-          handleOpenActivationModal={handleOpenActivationModal}
-        />
+        {!inTeamSpace && (
+          <ClientSpaceSections
+            role={role}
+            inPartnerSpace={inPartnerSpace}
+            partnerTab={partnerTab}
+            setPartnerTab={setPartnerTab}
+            tabs={tabs}
+            s={s}
+            currency={currency}
+            onNavigate={onNavigate}
+            onOpenQuoteModal={onOpenQuoteModal}
+            handleOpenActivationModal={handleOpenActivationModal}
+          />
+        )}
 
-        <ProRoleDashboards
-          role={role}
-          activeTab={activeTab}
-          isRoleActive={isRoleActive}
-          tabs={tabs}
-          data={data}
-          s={s}
-          currency={currency}
-          onNavigate={onNavigate}
-        />
+        {!inTeamSpace && (
+          <ProRoleDashboards
+            role={role}
+            activeTab={activeTab}
+            isRoleActive={isRoleActive}
+            tabs={tabs}
+            data={data}
+            s={s}
+            currency={currency}
+            onNavigate={onNavigate}
+          />
+        )}
 
-        {role === "ADMIN" && (
+        {(role === "ADMIN" || inTeamSpace) && (
           <AdminDashboardSection
+            teamMode={inTeamSpace}
             tabs={tabs}
             data={data}
             s={s}
@@ -190,7 +191,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           />
         )}
 
-        {role === "AMBASSADOR" && (
+        {role === "AMBASSADOR" && !inTeamSpace && (
           <AmbassadorDashboardPage
             currency={currency}
             activeTab={tabs.ambassadorTab as any}

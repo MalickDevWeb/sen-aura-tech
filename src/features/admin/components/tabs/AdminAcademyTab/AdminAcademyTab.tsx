@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Award, BookOpen, Eye, EyeOff, GraduationCap, Plus, Trash2, Users } from "lucide-react";
 import { adminCoursesApi } from "@/services/api/endpoints/academy";
 import { adminCourseCreateSchema, courseUpdateSchema } from "@/services/api/contract/domains/academy.schemas";
@@ -7,6 +8,7 @@ import { Button, Card, CardHeader, StatCard, DataTable, useNotice } from "@/shar
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { AdminAcademyPayments } from "../../AdminAcademyPayments";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
 
@@ -20,6 +22,9 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
+  const canCreate = useCan("academy.formations", "creer");
+  const canEdit = useCan("academy.formations", "modifier");
+  const canDelete = useCan("academy.formations", "supprimer");
   // Copie locale : le parent ne fournit pas toujours de setter (les mises à jour restent visibles ici).
   const [courses, setCourses] = useState<any[]>(formateurCourses);
   useEffect(() => setCourses(formateurCourses), [formateurCourses]);
@@ -118,17 +123,29 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
             { id: "DRAFT", label: "Brouillons", match: (c) => !isPublished(c) },
           ]}
           toolbar={
-            <Button variant="secondary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-              Nouvelle formation
-            </Button>
+            canCreate && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Plus className="h-4 w-4" />}
+                onClick={() => setCreating(true)}
+              >
+                Nouvelle formation
+              </Button>
+            )
           }
           actions={[
-            {
+            allowIf(canEdit, {
               label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
               icon: <EyeOff className="h-4 w-4" />,
               onClick: togglePublish,
-            },
-            { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: deleteCourse },
+            }),
+            allowIf(canDelete, {
+              label: "Supprimer",
+              icon: <Trash2 className="h-4 w-4" />,
+              tone: "danger",
+              onClick: deleteCourse,
+            }),
           ]}
           empty={{
             icon: <GraduationCap className="h-5 w-5" />,

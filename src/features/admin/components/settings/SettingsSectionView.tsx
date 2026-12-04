@@ -9,17 +9,21 @@ import type { SystemConfig } from "@/config/system-config";
 import { getAt, setAt } from "./configPath";
 import { FieldGrid, Switch } from "./SettingsFields";
 import { SettingsCollection } from "./SettingsCollection";
+import { SettingsLinks } from "./SettingsFields/CustomizeButton";
 import type { FieldDef, FieldValue, GroupDef, SectionDef } from "./types";
 
 interface Props {
   section: SectionDef;
   config: SystemConfig;
   onChange: (next: SystemConfig) => void;
+  /** Onglet ouvert au départ (bouton « Personnaliser » d'un service) */
+  initialTab?: string;
 }
 
-export const SettingsSectionView: React.FC<Props> = ({ section, config, onChange }) => {
-  const [tab, setTab] = useState(section.tabs?.[0]?.id ?? "");
-  useEffect(() => setTab(section.tabs?.[0]?.id ?? ""), [section]);
+export const SettingsSectionView: React.FC<Props> = ({ section, config, onChange, initialTab }) => {
+  const firstTab = section.tabs?.find((t) => t.id === initialTab)?.id ?? section.tabs?.[0]?.id ?? "";
+  const [tab, setTab] = useState(firstTab);
+  useEffect(() => setTab(firstTab), [section, firstTab]);
 
   const read = (def: FieldDef) => getAt(config, def.path);
   const write = (def: FieldDef, value: FieldValue) =>
@@ -86,6 +90,8 @@ const SettingsGroup: React.FC<{
       )}
 
       {group.fields && group.fields.length > 0 && <FieldGrid fields={group.fields} read={read} write={write} />}
+
+      {group.links && <SettingsLinks links={group.links} />}
 
       {group.collection && (
         <div className={group.fields?.length ? "mt-5" : ""}>

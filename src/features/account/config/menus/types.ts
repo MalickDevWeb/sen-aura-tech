@@ -7,7 +7,9 @@ export type MenuAction =
   | "action:ambassador_page"
   | "action:leave_ambassador"
   | "action:partner"
-  | "action:leave_partner";
+  | "action:leave_partner"
+  | "action:team"
+  | "action:leave_team";
 
 export interface RoleMenuConfig {
   /** Libellé de l'espace (barre supérieure) */

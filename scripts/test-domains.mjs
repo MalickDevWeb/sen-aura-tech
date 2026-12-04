@@ -318,5 +318,87 @@ check(
 );
 check(!!lms.checkGrade(21, 20) && lms.checkGrade(15.5, 20) === null, "note bornée au barème");
 
+/* ---------------- Identité : équipe (grille des rôles, périmètre, délégations) ---------------- */
+const eq = await jiti.import("@/domains/identite/index.ts");
+console.log("Identité : équipe");
+const formations = {
+  id: "academy.formations",
+  module: "academy",
+  label: "Formations",
+  actions: ["lire", "creer", "modifier"],
+  reserved: false,
+};
+const securite = {
+  id: "plateforme.securite",
+  module: "plateforme",
+  label: "Sécurité",
+  actions: ["lire", "modifier"],
+  reserved: true,
+};
+const site = { id: "contenu.site", module: "contenu", label: "Site", actions: ["modifier"], reserved: false };
+let g = eq.toggleCell([], formations, "modifier");
+check(g.length === 2 && eq.hasPermission(g, "academy.formations", "lire"), "cocher une action coche « lire » d'office");
+check(eq.toggleCell(g, formations, "lire").length === 0, "décocher « lire » vide la ligne");
+check(
+  eq.toggleCell([], formations, "valider").length === 0 && eq.toggleCell([], securite, "lire").length === 0,
+  "case non proposée ou réservée : inactive",
+);
+g = eq.toggleRow([], formations);
+check(
+  g.length === 3 && eq.rowFull(g, formations) && eq.toggleRow(g, formations).length === 0,
+  "« Tout » : coche puis vide la ligne",
+);
+g = eq.toggleColumn([], [formations, securite, site], "modifier");
+check(
+  g.length === 3 && !g.some((p) => p.resource === "plateforme.securite"),
+  "colonne : seulement les lignes qui la proposent",
+);
+check(eq.toggleColumn(g, [formations, securite, site], "modifier").length === 1, "colonne pleine : décochée partout");
+check(eq.toggleCell([], site, "modifier").length === 1, "ressource sans « lire » : l'action seule");
+const cat = [formations, securite, site];
+const n = eq.normalizePermissions(
+  [
+    { resource: "academy.formations", action: "creer" },
+    { resource: "academy.formations", action: "creer" },
+  ],
+  cat,
+);
+check(n.ok && n.permissions.length === 2, "normalisation : doublon fusionné, « lire » ajouté");
+check(eq.normalizePermissions([], cat).problem?.code === "EMPTY", "aucune permission refusée");
+check(
+  eq.normalizePermissions([{ resource: "plateforme.securite", action: "lire" }], cat).problem?.code === "RESERVED",
+  "ressource réservée refusée",
+);
+check(
+  eq.normalizePermissions([{ resource: "academy.formations", action: "valider" }], cat).problem?.code === "UNKNOWN",
+  "action non proposée refusée",
+);
+const comptes = [{ resource: "identite.comptes", action: "lire" }];
+check(
+  eq.scopeAccepted(comptes, { type: "REGION", value: "Thiès" }) &&
+    !eq.scopeAccepted([{ resource: "support.tickets", action: "lire" }], { type: "REGION", value: "Thiès" }),
+  "périmètre REGION : seulement sur les ressources à région",
+);
+check(
+  eq.scopeAccepted(comptes, { type: "ALL" }) && !eq.scopeAccepted(comptes, { type: "CATEGORY", value: "x" }),
+  "TOUT toujours accepté, CATEGORY jamais",
+);
+check(eq.sameRegion("Thiès", " thies ") && !eq.sameRegion("", ""), "régions comparées sans casse ni accents");
+const teamNow = Date.parse("2026-12-04T12:00:00Z");
+check(
+  eq.shouldExpire({ status: "SUSPENDUE", endsAt: "2026-12-01T00:00:00Z" }, teamNow) &&
+    !eq.shouldExpire({ status: "RETIREE", endsAt: "2026-12-01T00:00:00Z" }, teamNow),
+  "expiration : délégation ouverte et fin passée",
+);
+check(
+  !eq.delegationEffective({ status: "ACTIVE", startsAt: "2026-12-05T00:00:00Z", endsAt: null }, teamNow),
+  "délégation future : pas encore de droits",
+);
+check(
+  !eq.datesValid("2026-12-04T00:00:00Z", "2026-12-03T00:00:00Z", teamNow) &&
+    eq.datesValid("2026-12-04T00:00:00Z", null, teamNow),
+  "dates : fin après le début et dans le futur",
+);
+
 console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
 process.exit(failed ? 1 : 0);

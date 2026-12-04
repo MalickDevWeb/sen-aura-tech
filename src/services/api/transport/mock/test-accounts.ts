@@ -157,4 +157,17 @@ export const TEST_ACCOUNTS: TestAccount[] = [
     email: "rokhaya.sene@test.senauratech.sn",
     notes: "Boutique « Sène Mode & Tech » en attente de validation (abonnement non payé).",
   },
+  {
+    id: "usr-test-equipe",
+    group: "principal",
+    label: "Membre de l'équipe",
+    fullName: "TEST Équipe Support",
+    phone: "771000012",
+    pin: "1111",
+    role: "CLIENT",
+    region: "Dakar",
+    email: "equipe.support@test.senauratech.sn",
+    notes:
+      "Compte client + délégation « Support client » (tout) : voit l'« Espace Équipe » (onglet Support : tous les tickets, statut modifiable) ; le reste de l'administration lui est refusé (403).",
+  },
 ];

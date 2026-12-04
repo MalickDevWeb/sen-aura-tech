@@ -20,6 +20,7 @@ const version: Spec<ScaleVersionDTO> = {
   validFrom: f.date(),
   validTo: f.optDate(),
   publishedBy: f.str(),
+  publishedByName: f.optStr(),
 };
 
 export const toScaleTier = mapper<ScaleTierDTO>({ minFCFA: f.num(), ratePercent: f.num() });

@@ -1,5 +1,6 @@
 /** Configuration d'usine (valeurs utilisées tant que l'administration n'a rien modifié). */
 import { DEFAULT_HOME_SECTIONS, DEFAULT_MODULES } from "./modules";
+import { DEFAULT_MODULE_PAGES } from "./module-pages";
 import type { SystemConfig } from "./types";
 import { DEFAULT_BRANDING, DEFAULT_CONTACTS, DEFAULT_LEGAL, DEFAULT_SOCIALS } from "./defaults-identity";
 import { DEFAULT_LEADERSHIP } from "./defaults-leadership";
@@ -42,4 +43,5 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   modules: DEFAULT_MODULES,
   homeSections: DEFAULT_HOME_SECTIONS,
   ecosystem: DEFAULT_ECOSYSTEM,
+  modulePages: DEFAULT_MODULE_PAGES,
 };

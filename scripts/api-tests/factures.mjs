@@ -1,12 +1,11 @@
 /** Factures et documents (contexte documents, routes v1) : mes documents, détail, vérification publique. */
 export default async function ({ call, login, check, jiti }) {
   console.log("Factures & documents");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const { documentsApi } = await jiti.import("@/services/api/endpoints/documents.ts");
   const logout = () => {
-    setAuthToken(null);
-    writeSessionCookie(null);
+    clearCookieJar();
   };
 
   // Client (PIN modifié plus haut dans test-mock-api.mjs)

@@ -14,5 +14,7 @@ export default async function ({ call, request, login, check }) {
 
 - `call(method, path, body)` : appel direct au faux serveur (sans en-tête automatique).
 - `request(method, path, options)` : appel par la couche API réelle (ajoute `Idempotency-Key`…).
-- `login(téléphone, pin)` : ouvre une session (jeton gardé pour les appels suivants).
+- `login(téléphone, pin)` : vide le pot à cookies du faux serveur puis ouvre une session (cookie `sat_session` simulé,
+  aucun jeton). Pour simuler un autre appareil : `exportCookieJar()` / `importCookieJar()` de
+  `@/services/api/transport/mock/cookie-jar.ts`.
 - `check(condition, libellé, détail)` : compte un échec si la condition est fausse.

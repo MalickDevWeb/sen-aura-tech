@@ -4,6 +4,7 @@
  * La décision reste humaine : l'indice et le conseil ne font qu'orienter.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { allowIf, useCan } from "@/shared/shell";
 import { AlertTriangle, Ban, MessageSquareQuote, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { Button, Card, CardHeader, DataTable, Notice, StatCard } from "@/shared/ui";
 import type { ReliabilityRowDTO, ReviewDTO } from "@/services/api/contract/domains/reviews";
@@ -22,6 +23,12 @@ export const AdminReliabilityTab: React.FC = () => {
   const [list, setList] = useState<ReviewDTO[]>([]);
   const [confirm, setConfirm] = useState<ReliabilityRowDTO | null>(null);
   const [busy, setBusy] = useState(false);
+  const can = {
+    readReviews: useCan("avis.avis", "lire"),
+    moderate: useCan("avis.avis", "valider"),
+    // Suspension / réactivation : route des comptes (PUT /api/admin/users/:phone/status)
+    accountStatus: useCan("identite.comptes", "modifier"),
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -127,7 +134,7 @@ export const AdminReliabilityTab: React.FC = () => {
             {error}
           </Notice>
         )}
-        <DataTable
+        <DataTable<ReliabilityRowDTO>
           frame="inset"
           label="Fiabilité des professionnels"
           rows={rows}
@@ -144,18 +151,18 @@ export const AdminReliabilityTab: React.FC = () => {
             { id: "FIABLE", label: "Fiables", match: (r) => r.level === "FIABLE" },
           ]}
           actions={[
-            {
+            allowIf(can.readReviews, {
               label: "Voir les avis",
               icon: <MessageSquareQuote className="h-4 w-4" />,
               onClick: (r) => void openReviews(r),
-            },
-            {
+            }),
+            allowIf(can.accountStatus, {
               label: (r) => (r.accountStatus === "SUSPENDED" ? "Réactiver le compte" : "Suspendre le compte"),
               icon: <Ban className="h-4 w-4" />,
               tone: "danger",
               hidden: (r) => !r.hasAccount,
               onClick: (r) => setConfirm(r),
-            },
+            }),
           ]}
           empty={{
             icon: <MessageSquareQuote className="h-5 w-5" />,
@@ -166,7 +173,13 @@ export const AdminReliabilityTab: React.FC = () => {
       </Card>
 
       {/* Avis d'un professionnel */}
-      <ReviewsDialog open={open} onClose={() => setOpen(null)} list={list} toggleReview={toggleReview} />
+      <ReviewsDialog
+        open={open}
+        onClose={() => setOpen(null)}
+        list={list}
+        toggleReview={toggleReview}
+        canModerate={can.moderate}
+      />
 
       {/* Confirmation suspension / réactivation */}
       <AccountStatusDialog

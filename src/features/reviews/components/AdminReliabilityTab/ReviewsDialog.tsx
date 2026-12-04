@@ -11,9 +11,11 @@ interface ReviewsDialogProps {
   onClose: () => void;
   list: ReviewDTO[];
   toggleReview: (r: ReviewDTO) => Promise<void>;
+  /** Droit affiché (espace « Équipe ») : masquer / republier un avis (avis.avis × valider) */
+  canModerate: boolean;
 }
 
-export const ReviewsDialog: React.FC<ReviewsDialogProps> = ({ open, onClose, list, toggleReview }) => (
+export const ReviewsDialog: React.FC<ReviewsDialogProps> = ({ open, onClose, list, toggleReview, canModerate }) => (
   <Dialog
     open={!!open}
     onClose={onClose}
@@ -36,14 +38,16 @@ export const ReviewsDialog: React.FC<ReviewsDialogProps> = ({ open, onClose, lis
               </p>
               <span className="flex items-center gap-2">
                 <StarRating value={r.rating} size={14} />
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={r.status === "PUBLIE" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  onClick={() => void toggleReview(r)}
-                >
-                  {r.status === "PUBLIE" ? "Masquer" : "Republier"}
-                </Button>
+                {canModerate && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={r.status === "PUBLIE" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    onClick={() => void toggleReview(r)}
+                  >
+                    {r.status === "PUBLIE" ? "Masquer" : "Republier"}
+                  </Button>
+                )}
               </span>
             </div>
             {r.comment && <p className="mt-1 text-[14px] text-ink-700">« {r.comment} »</p>}

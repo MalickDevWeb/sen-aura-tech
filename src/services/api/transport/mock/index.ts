@@ -2,18 +2,21 @@
  * Faux serveur du mode démo (NEXT_PUBLIC_API_MODE=mock).
  * Chargé à la demande par `transport/index.ts`. Chaque domaine ajoute ses routes dans `handlers/`
  * puis les enregistre ici.
+ *
+ * Session « httpOnly pur », comme le vrai serveur : l'appelant est identifié par les cookies simulés du pot
+ * (./cookie-jar.ts), jamais par un jeton envoyé par le navigateur.
  */
 import { toApiResult, buildUrl, type ApiRequest, type ApiResult, type HttpMethod, type Transport } from "../types";
 import { db, resetMockDb } from "./db";
 import { dispatch, listMockRoutes, registerRoutes } from "./router";
-import { writeSessionCookie } from "./session";
-import { getAuthToken } from "../token";
+import { clearCookieJar } from "./cookie-jar";
 import { authRoutes } from "./handlers/auth";
 import { profileRoutes } from "./handlers/profiles";
 import { configRoutes } from "./handlers/config";
 import { catalogRoutes } from "./handlers/catalog";
 import { mediaRoutes } from "./handlers/media";
 import { identiteV1Routes } from "./handlers/identite-v1";
+import { equipeRoutes } from "./handlers/equipe";
 import { quotesRoutes } from "./handlers/quotes";
 import { shopRoutes } from "./handlers/shop";
 import { academyRoutes } from "./handlers/academy";
@@ -26,9 +29,10 @@ import { paymentsRoutes } from "./handlers/payments";
 import { documentsV1Routes } from "./handlers/documents";
 import { abonnementsRoutes } from "./handlers/abonnements";
 import { baremesRoutes } from "./handlers/baremes";
+import { recrutementRoutes } from "./handlers/recrutement";
 
 registerRoutes([...authRoutes, ...profileRoutes, ...configRoutes, ...catalogRoutes, ...mediaRoutes]);
-registerRoutes(identiteV1Routes);
+registerRoutes([...identiteV1Routes, ...equipeRoutes]);
 // Domaines (un fichier par domaine, voir handlers/<domaine>.ts)
 registerRoutes([
   ...quotesRoutes,
@@ -43,6 +47,7 @@ registerRoutes([
   ...documentsV1Routes,
   ...abonnementsRoutes,
   ...baremesRoutes,
+  ...recrutementRoutes,
 ]);
 
 function headersToRecord(headers?: HeadersInit): Record<string, string> {
@@ -54,11 +59,6 @@ function headersToRecord(headers?: HeadersInit): Record<string, string> {
   return out;
 }
 
-function withAuth(headers: Record<string, string>, token: string | null): Record<string, string> {
-  const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
-  return token && !hasAuth ? { ...headers, Authorization: `Bearer ${token}` } : headers;
-}
-
 export const mockTransport: Transport = {
   kind: "mock",
 
@@ -67,7 +67,7 @@ export const mockTransport: Transport = {
       method: req.method,
       url: buildUrl(req.path, req.query),
       body: req.body,
-      headers: withAuth(req.headers || {}, getAuthToken()),
+      headers: req.headers || {},
     });
     return toApiResult<T>(res.status ?? 200, res.body);
   },
@@ -88,10 +88,7 @@ export const mockTransport: Transport = {
       method,
       url,
       body,
-      headers: withAuth(
-        headersToRecord(init?.headers || (isRequest ? (input as Request).headers : undefined)),
-        getAuthToken(),
-      ),
+      headers: headersToRecord(init?.headers || (isRequest ? (input as Request).headers : undefined)),
     });
     return new Response(JSON.stringify(res.body ?? null), {
       status: res.status ?? 200,
@@ -103,7 +100,7 @@ export const mockTransport: Transport = {
 /** Remet les données de démonstration à zéro et ferme la session simulée. */
 export function resetDemo(): void {
   resetMockDb();
-  writeSessionCookie(null);
+  clearCookieJar();
 }
 
 /** Outils de test exposés dans la console (`window.__satMock`). */

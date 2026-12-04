@@ -1,14 +1,15 @@
 import React from "react";
-import { Search, ShoppingCart } from "lucide-react";
+import { Search } from "lucide-react";
 import { Container } from "@/shared/ui";
 
-/** Barre de la boutique : nom, recherche et panier. */
+/**
+ * Barre de la boutique : nom et recherche. Le panier est dans l'en-tête du site (« Panier » à la place de
+ * « Boutique » sur cette page), toujours visible au défilement.
+ */
 export const BoutiqueTopBar: React.FC<{
   searchQuery: string;
   setSearchQuery: (q: string) => void;
-  cartCount: number;
-  openCart: () => void;
-}> = ({ searchQuery, setSearchQuery, cartCount, openCart }) => (
+}> = ({ searchQuery, setSearchQuery }) => (
   <div className="border-b border-ink-100 bg-white">
     <Container className="flex flex-wrap items-center gap-3 py-4 sm:flex-nowrap sm:gap-5">
       {/* Le titre de page (h1) est dans la bannière au-dessus ; sur ordinateur elle l'affiche déjà */}
@@ -42,20 +43,6 @@ export const BoutiqueTopBar: React.FC<{
           </button>
         </div>
       </form>
-      <button
-        type="button"
-        onClick={openCart}
-        aria-label={`Ouvrir le panier (${cartCount} article${cartCount > 1 ? "s" : ""})`}
-        className="relative hidden h-11 shrink-0 items-center gap-2 rounded-full bg-gold-500 px-4 text-[14px] font-bold text-navy-950 transition-colors hover:bg-gold-400 sm:inline-flex"
-      >
-        <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-        <span className="hidden sm:inline">Panier</span>
-        {cartCount > 0 && (
-          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-navy-900 px-1.5 text-[12px] font-bold text-on-strong">
-            {cartCount}
-          </span>
-        )}
-      </button>
     </Container>
   </div>
 );

@@ -122,8 +122,10 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/admin/audit-log",
     auth: ADMIN,
-    request: "auditQuerySchema ?limit=1–500 (100 par défaut)&action=CODE_ACTION",
-    response: "{ entries: AuditEntryDTO[] } — du plus récent au plus ancien",
+    request:
+      "auditQuerySchema ?limit=1–500 (100 par défaut)&action=CODE_ACTION&actorId=<compte> (activité d'une personne)",
+    response:
+      "{ entries: AuditEntryDTO[] } — du plus récent au plus ancien ; `teamRole` = rôle d'équipe au titre duquel un membre a agi",
     errors: [E400V, E401, E403],
     status: "done",
     owner: F,
@@ -148,7 +150,7 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
     auth: ADMIN,
     request: ":userId = id du compte à consulter (pathIdSchema)",
     response:
-      "ViewAsSessionDTO { token (lecture seule, 15 min), account, activeProfile, readOnly: true, impersonatedBy, expiresAt }",
+      "ViewAsSessionDTO { account, activeProfile, readOnly: true, impersonatedBy, expiresAt } + cookie httpOnly sat_consultation (lecture seule, 15 min)",
     errors: [
       { status: 400, when: "Son propre compte" },
       E401,
@@ -158,8 +160,9 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
       { status: 409, when: "Compte cible suspendu" },
     ],
     notes:
-      "Ne touche PAS au cookie de session de l'admin. Journalisé VIEW_AS_START (cible, rôle). Le jeton ne donne accès qu'aux lectures " +
-      "de l'espace de la cible ; toute écriture → 403 « Mode consultation ».",
+      "Ne touche PAS au cookie sat_session de l'admin ; aucun jeton dans la réponse. Journalisé VIEW_AS_START (cible, rôle). " +
+      "Tant qu'il est valable, sat_consultation est prioritaire : il ne donne accès qu'aux lectures de l'espace de la cible ; " +
+      "toute écriture → 403 « Mode consultation ». Le navigateur relit ensuite l'état par GET /api/auth/session.",
     status: "done",
     owner: F,
   },
@@ -168,15 +171,16 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/admin/view-as/stop",
     auth: "user",
-    request: "Jeton « Voir comme » en Authorization: Bearer",
-    response: "ViewAsStopDTO { account (admin), token (admin, neuf) }",
+    request: "Cookie httpOnly sat_consultation (envoyé par le navigateur)",
+    response: "ViewAsStopDTO { account (admin) } + cookie sat_consultation effacé (sat_session inchangé)",
     errors: [
-      { status: 400, when: "Le jeton n'est pas un jeton « Voir comme »" },
+      { status: 400, when: "Aucune consultation « Voir comme » en cours (« Aucune consultation en cours. »)" },
       E401,
       { status: 403, when: "L'admin d'origine n'est plus admin ou est suspendu" },
     ],
     notes:
-      "Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Si le jeton a expiré (401), le navigateur restaure la session admin via le cookie.",
+      "Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Le navigateur relit ensuite l'état par GET /api/auth/session " +
+      "(session admin) ; si la consultation avait déjà expiré, il fait de même.",
     status: "done",
     owner: F,
   },

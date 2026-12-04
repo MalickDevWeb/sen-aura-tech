@@ -31,103 +31,96 @@ interface PageHeroProps {
   banner?: HeroBanner;
 }
 
-/** Bannière de page : marine profond, photo à droite, titre blanc, fil d'Ariane. */
-export const PageHero: React.FC<PageHeroProps> = (props) =>
-  props.banner ? <BannerHero {...props} banner={props.banner} /> : <PhotoHero {...props} />;
-
-/** Fondu de la bannière sur ses deux côtés, vers le marine du bandeau. */
-const SIDE_FADE = "linear-gradient(to right, transparent 0%, #000 16%, #000 97%, transparent 100%)";
-
 /**
- * Variante « bannière illustrée », à la taille du bandeau standard.
- * Ordinateur : titre, sous-titre, actions et fil d'Ariane à gauche ; la bannière entière à droite (ni rognée ni
- * déformée). Mobile : la bannière en pleine largeur, puis les actions et le fil d'Ariane (le titre reste pour Google
- * et les lecteurs d'écran, l'image le porte déjà).
+ * Bannière de page, une seule mise en page pour tout le site (celle de l'Academy et de la Boutique) :
+ * marine profond ; ordinateur : titre, sous-titre, actions et fil d'Ariane à gauche, visuel à droite fondu sur ses
+ * côtés ; mobile : visuel en pleine largeur, puis le texte. Le visuel est la bannière de marque si elle existe,
+ * sinon la photo de la page, cadrée au même format (3:1).
  */
-const BannerHero: React.FC<PageHeroProps & { banner: HeroBanner }> = ({
+export const PageHero: React.FC<PageHeroProps> = (props) => {
+  if (props.banner) return <HeroLayout {...props} visual={{ kind: "banner", banner: props.banner }} />;
+  if (props.image) return <HeroLayout {...props} visual={{ kind: "photo", src: props.image, alt: props.imageAlt ?? "" }} />;
+  return <HeroLayout {...props} />;
+};
+
+/** Fondu du visuel sur ses deux côtés, vers le marine du bandeau. */
+const SIDE_FADE = "linear-gradient(to right, transparent 0%, #000 16%, #000 97%, transparent 100%)";
+const FADE_STYLE = { maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE };
+
+type HeroVisual = { kind: "banner"; banner: HeroBanner } | { kind: "photo"; src: string; alt: string };
+
+/** Photo cadrée au format des bannières (3:1), sans déformation. */
+const PhotoFrame: React.FC<{ src: string; alt: string; sizes: string; faded?: boolean }> = ({ src, alt, sizes, faded }) => (
+  <div className="relative aspect-[3/1] w-full" style={faded ? FADE_STYLE : undefined}>
+    <Image src={src} alt={alt} fill priority sizes={sizes} className="object-cover" />
+  </div>
+);
+
+const HeroLayout: React.FC<PageHeroProps & { visual?: HeroVisual }> = ({
   title,
   subtitle,
-  banner,
+  visual,
   breadcrumb,
   onNavigate,
   children,
-}) => (
-  <section className="relative overflow-hidden bg-navy-900">
-    <div className="lg:hidden">
-      <BannerImage banner={banner} />
-    </div>
-    <div className="absolute inset-y-0 right-0 hidden w-[60%] items-center justify-end py-6 lg:flex">
-      <Image
-        src={banner.src}
-        alt={banner.alt}
-        width={banner.width ?? 1672}
-        height={banner.height ?? 941}
-        priority
-        sizes="(min-width: 1024px) 60vw, 100vw"
-        className="h-auto max-h-full w-auto max-w-full"
-        style={{ maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE }}
-      />
-    </div>
-    <Container className="relative py-5 sm:py-7 lg:py-20">
-      <div className="lg:max-w-[38%]">
-        <h1 className="sr-only lg:not-sr-only lg:block font-display lg:text-[40px] font-extrabold leading-[1.1] tracking-[-0.01em] text-on-strong">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="sr-only lg:not-sr-only lg:mt-3 lg:block text-[16px] leading-relaxed text-on-strong/85">
-            {subtitle}
-          </p>
-        )}
-        {children && <div className="lg:mt-6">{children}</div>}
-        {breadcrumb && breadcrumb.length > 0 && (
-          <HeroBreadcrumb items={breadcrumb} onNavigate={onNavigate} className={children ? "mt-5" : "lg:mt-6"} />
-        )}
-      </div>
-    </Container>
-  </section>
-);
-
-const PhotoHero: React.FC<PageHeroProps> = ({
-  title,
-  subtitle,
-  image,
-  imageAlt = "",
-  breadcrumb,
-  onNavigate,
-  children,
-}) => (
-  <section className="relative overflow-hidden bg-navy-900">
-    {image && (
-      <div className="absolute inset-y-0 right-0 w-full sm:w-[62%]">
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          priority
-          sizes="(min-width: 640px) 62vw, 100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/75 to-navy-900/10" />
-        <div className="absolute inset-0 bg-navy-900/40 sm:hidden" />
-      </div>
-    )}
-    <span
-      aria-hidden="true"
-      className="absolute -right-10 -top-10 hidden h-56 w-6 rotate-[35deg] bg-gold-500/90 sm:block"
-    />
-
-    <Container className="relative py-8 sm:py-16 lg:py-20">
-      <div className="max-w-[580px]">
-        <h1 className="font-display text-[30px] sm:text-[38px] lg:text-[44px] font-extrabold leading-[1.1] tracking-[-0.01em] text-on-strong">
-          {title}
-        </h1>
-        {subtitle && <p className="mt-3 text-[15.5px] sm:text-[17px] leading-relaxed text-on-strong/85">{subtitle}</p>}
-        {children && <div className="mt-6">{children}</div>}
-        {breadcrumb && breadcrumb.length > 0 && <HeroBreadcrumb items={breadcrumb} onNavigate={onNavigate} />}
-      </div>
-    </Container>
-  </section>
-);
+}) => {
+  // Une bannière de marque porte déjà le titre : sur mobile, il reste pour Google et les lecteurs d'écran.
+  const textInImage = visual?.kind === "banner";
+  const mobileOnly = textInImage ? "sr-only lg:not-sr-only lg:block" : "";
+  return (
+    <section className="relative overflow-hidden bg-navy-900">
+      {visual && (
+        <div className="lg:hidden">
+          {visual.kind === "banner" ? (
+            <BannerImage banner={visual.banner} />
+          ) : (
+            <PhotoFrame src={visual.src} alt={visual.alt} sizes="100vw" />
+          )}
+        </div>
+      )}
+      {visual && (
+        <div className="absolute inset-y-0 right-0 hidden w-[60%] items-center justify-end py-6 lg:flex">
+          {visual.kind === "banner" ? (
+            <Image
+              src={visual.banner.src}
+              alt={visual.banner.alt}
+              width={visual.banner.width ?? 1672}
+              height={visual.banner.height ?? 941}
+              priority
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="h-auto max-h-full w-auto max-w-full"
+              style={FADE_STYLE}
+            />
+          ) : (
+            <PhotoFrame src={visual.src} alt={visual.alt} sizes="(min-width: 1024px) 60vw, 100vw" faded />
+          )}
+        </div>
+      )}
+      <Container className="relative py-6 sm:py-8 lg:py-20">
+        <div className={visual ? "lg:max-w-[38%]" : "max-w-[640px]"}>
+          <h1
+            className={`${mobileOnly} font-display text-[28px] sm:text-[34px] lg:text-[40px] font-extrabold leading-[1.1] tracking-[-0.01em] text-on-strong`}
+          >
+            {title}
+          </h1>
+          {subtitle && (
+            <p className={`${mobileOnly} mt-3 text-[15px] sm:text-[16px] leading-relaxed text-on-strong/85`}>
+              {subtitle}
+            </p>
+          )}
+          {children && <div className={textInImage ? "lg:mt-6" : "mt-5 lg:mt-6"}>{children}</div>}
+          {breadcrumb && breadcrumb.length > 0 && (
+            <HeroBreadcrumb
+              items={breadcrumb}
+              onNavigate={onNavigate}
+              className={children || !textInImage ? "mt-5" : "lg:mt-6"}
+            />
+          )}
+        </div>
+      </Container>
+    </section>
+  );
+};
 
 export const SectionHeading: React.FC<{
   title: React.ReactNode;

@@ -73,6 +73,12 @@ export const PAGE_SEO: Record<string, PageSeo> = {
       "Devenez partenaire de SEN AURA TECH, découvrez l'équipe fondatrice et vérifiez un partenaire officiel.",
     image: "/images/pages/banner-network.webp",
   },
+  rejoindre: {
+    title: "Rejoindre SEN AURA TECH — offres d'emploi, stages, bénévolat",
+    description:
+      "Offres d'emploi, de stage, missions freelance et bénévolat chez SEN AURA TECH ; candidature spontanée, partenariat et programme ambassadeurs.",
+    image: "/images/pages/banner-network.webp",
+  },
   cofondateur: {
     title: "Notre équipe — cofondateurs",
     description: "Les cofondateurs de SEN AURA TECH : parcours, domaines d'expertise et vision.",

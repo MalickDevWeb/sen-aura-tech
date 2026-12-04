@@ -25,6 +25,7 @@ export function seedUsers(): MockUser[] {
       proApproved: isPro ? !pending : undefined,
       failedAttempts: 0,
       lockedUntil: null,
+      sessionVersion: 0,
       isTestAccount: true,
       createdAt: daysAgo(120 - i * 7),
     };

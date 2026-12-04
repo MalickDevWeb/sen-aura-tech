@@ -7,6 +7,7 @@ import {
   type HomeSectionKey,
   type HomeSectionsConfig,
 } from "./modules";
+import { normalizeModulePages } from "./module-pages";
 import type { SystemConfig } from "./types";
 
 /** Clé du cache local de la configuration (localStorage). */
@@ -82,6 +83,7 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
     security: { ...DEFAULT_SYSTEM_CONFIG.security, ...parsed.security },
     notifications: { ...DEFAULT_SYSTEM_CONFIG.notifications, ...parsed.notifications },
     modules: { ...DEFAULT_MODULES, ...(parsed.modules || {}) },
+    modulePages: normalizeModulePages(parsed.modulePages),
     ecosystem: {
       ...DEFAULT_SYSTEM_CONFIG.ecosystem,
       ...(parsed.ecosystem || {}),

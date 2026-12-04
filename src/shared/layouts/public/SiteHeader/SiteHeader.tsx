@@ -101,6 +101,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
           setOpenMenu={setOpenMenu}
           go={go}
           cartCount={cartCount}
+          openCart={openCart}
         />
 
         {/* Actions */}

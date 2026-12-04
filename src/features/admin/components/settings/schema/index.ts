@@ -5,6 +5,7 @@ import { showcaseSection, weeklySolutionsSection } from "./showcase";
 import { commissionsSection, financeSection, logisticsSection, promosSection } from "./business";
 import { academySection, notificationsSection, securitySection } from "./platform";
 import { ecosystemSection, homeSectionsSection, modulesSection } from "./pilotage";
+import { modulePagesSection } from "./module-pages";
 
 export interface SectionGroup {
   label: string;
@@ -12,7 +13,7 @@ export interface SectionGroup {
 }
 
 export const SETTINGS_GROUPS: SectionGroup[] = [
-  { label: "Pilotage", sections: [securitySection, modulesSection, homeSectionsSection] },
+  { label: "Pilotage", sections: [securitySection, modulesSection, modulePagesSection, homeSectionsSection] },
   { label: "Identité", sections: [brandingSection, contactsSection, legalSection, socialsSection] },
   { label: "Site public", sections: [showcaseSection, ecosystemSection, weeklySolutionsSection, leadershipSection] },
   {

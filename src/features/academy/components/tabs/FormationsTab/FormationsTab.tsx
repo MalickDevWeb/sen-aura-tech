@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { ArrowRight, Code2, GraduationCap, LayoutGrid, Network, Sparkles, Kanban } from "lucide-react";
+import { ArrowRight, Code2, Gift, GraduationCap, LayoutGrid, Network, Sparkles, Kanban, Wallet } from "lucide-react";
 import { Button, Chips, EmptyState, FilterPanel, SearchBar, SectionHeading, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { CourseCard } from "../../CourseCard";
-import { AcademyCourse, CATEGORIES, CategoryKey } from "../../courseUtils";
+import { AcademyCourse, CATEGORIES, CategoryKey, matchesPrice, type PriceFilter } from "../../courseUtils";
 import { SkeletonCard } from "./SkeletonCard";
 import { FormationsExtras } from "./FormationsExtras";
+import { FreeCoursesStrip } from "./FreeCoursesStrip";
 
 const CATEGORY_ICONS: Record<CategoryKey, React.ReactNode> = {
   dev: <Code2 className="h-4 w-4" />,
@@ -28,7 +29,9 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
   const { openQuote } = useSiteNav();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"" | CategoryKey>("");
+  const [price, setPrice] = useState<PriceFilter>("");
   const [showAll, setShowAll] = useState(false);
+  const freeCourses = useMemo(() => courses.filter((c) => c.priceFCFA <= 0), [courses]);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};
@@ -40,16 +43,20 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
     const q = query.trim().toLowerCase();
     return courses
       .filter((c) => !category || c.categoryKey === category)
+      .filter((c) => matchesPrice(c, price))
       .filter((c) => !q || [c.title, c.instructor, c.category].some((s) => s.toLowerCase().includes(q)))
       .sort((a, b) => b.studentsCount - a.studentsCount || b.rating - a.rating);
-  }, [courses, query, category]);
+  }, [courses, query, category, price]);
 
-  const filtering = !!query.trim() || !!category;
-  const visible = showAll || filtering ? filtered : filtered.slice(0, PREVIEW_COUNT);
-  const hasMore = !showAll && !filtering && filtered.length > PREVIEW_COUNT;
+  const filtering = !!query.trim() || !!category || !!price;
+  // Sans filtre, les formations gratuites sont dans leur bandeau : la liste « populaires » montre les autres
+  const listed = filtering ? filtered : filtered.filter((c) => c.priceFCFA > 0);
+  const visible = showAll || filtering ? listed : listed.slice(0, PREVIEW_COUNT);
+  const hasMore = !showAll && !filtering && listed.length > PREVIEW_COUNT;
   const resetFilters = () => {
     setQuery("");
     setCategory("");
+    setPrice("");
   };
 
   return (
@@ -70,6 +77,21 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
                   icon: CATEGORY_ICONS[c.key],
                   count: counts[c.key] || 0,
                 })),
+              },
+              {
+                id: "price",
+                title: "Tarif",
+                value: price,
+                onChange: (v) => setPrice(v as PriceFilter),
+                options: [
+                  { value: "free", label: "Gratuites", icon: <Gift className="h-4 w-4" />, count: freeCourses.length },
+                  {
+                    value: "paid",
+                    label: "Payantes",
+                    icon: <Wallet className="h-4 w-4" />,
+                    count: courses.length - freeCourses.length,
+                  },
+                ],
               },
             ]}
           />
@@ -93,9 +115,24 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
             ]}
           />
 
+          {!filtering && !isLoading && (
+            <FreeCoursesStrip
+              courses={freeCourses}
+              enrolledIds={enrolledIds}
+              onOpenCourse={onOpenCourse}
+              onSeeAll={() => setPrice("free")}
+            />
+          )}
+
           <SectionHeading
             align="left"
-            title={filtering ? "Résultats" : "Formations populaires"}
+            title={
+              filtering
+                ? price === "free" && !query.trim() && !category
+                  ? "Formations gratuites"
+                  : "Résultats"
+                : "Formations populaires"
+            }
             subtitle={
               isLoading
                 ? "Chargement du catalogue…"

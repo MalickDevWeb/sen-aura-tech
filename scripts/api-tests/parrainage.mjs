@@ -4,14 +4,13 @@
  */
 export default async function ({ call, request, login, check, jiti }) {
   console.log("Parrainage");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const { db } = await jiti.import("@/services/api/transport/mock/db.ts");
   const referral = await jiti.import("@/services/api/endpoints/referral.ts");
   const { appStorage } = await jiti.import("@/shared/storage/index.ts");
   const logout = () => {
-    setAuthToken(null);
-    writeSessionCookie(null);
+    clearCookieJar();
   };
   const panier = (referrerCode) => ({
     items: [{ productId: "PROD-ST-004", quantity: 1 }],

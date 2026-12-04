@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSession, on, sessionActions, sessionData } from "@/shared/shell";
-import { getAuthToken } from "@/services/api";
 import { academyApi, type MyEnrollmentDTO } from "@/services/api/endpoints/academy";
 
-const isLoggedIn = () => getSession().isLoggedIn || !!getAuthToken();
+/** Session connue du store (connexion ou `GET /api/auth/session`) : aucun jeton n'est lisible côté navigateur. */
+const isLoggedIn = () => getSession().isLoggedIn;
 
 /**
  * Inscriptions de l'utilisateur connecté (GET /api/courses/my-enrollments), source de « Mes formations ».

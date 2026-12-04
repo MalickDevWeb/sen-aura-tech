@@ -4,3 +4,4 @@ export * from "./components/PartnerSpacePanel";
 export * from "./pages/CofounderProfilePage";
 export * from "./components/PartnerBadgeCard";
 export { PartnersCofounders } from "./components/PartnersCofounders";
+export { RegisterPartnerModal } from "./components/RegisterPartnerModal";

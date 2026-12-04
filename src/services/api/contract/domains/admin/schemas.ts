@@ -111,6 +111,12 @@ export const auditQuerySchema = z.object({
     .trim()
     .regex(/^[A-Z_]{0,60}$/, "Action invalide.")
     .optional(),
+  /** Activité d'une personne (onglet Équipe → Activité) : actions dont elle est l'auteur. */
+  actorId: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{1,80}$/, "Compte invalide.")
+    .optional(),
 });
 
 /* ---------- Configuration du site (PUT /api/admin/config) ---------- */

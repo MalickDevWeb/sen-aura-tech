@@ -1,8 +1,12 @@
-/** Journal d'audit et « voir comme » (parcourir les espaces en lecture seule). */
+/**
+ * Journal d'audit et « voir comme » (parcourir les espaces en lecture seule).
+ * « Voir comme » : démarrer pose le cookie `sat_consultation` (15 min) sans toucher au `sat_session` de l'admin ;
+ * terminer efface `sat_consultation`. Aucune réponse ne contient de jeton.
+ */
 import { auditQuerySchema, type AuditEntryDTO, type SpaceEntryDTO } from "../../../../contract/domains/admin";
 import { audit, commit } from "../../db";
 import { fail, ok, type MockRoute } from "../../router";
-import { signMockToken, tokenForUser, VIEW_AS_TTL_S } from "../../session";
+import { closeConsultation, openConsultation } from "../../session";
 import { toAccount } from "../shared";
 import { ADMIN, SPACES, parse, pathId, spaceCandidates, withSeed } from "./shared";
 
@@ -16,12 +20,14 @@ export const auditSpaceRoutes: MockRoute[] = [
       const parsed = parse(auditQuerySchema, {
         limit: ctx.query.get("limit") ?? undefined,
         action: ctx.query.get("action") ?? undefined,
+        actorId: ctx.query.get("actorId") ?? undefined,
       });
       if ("error" in parsed) return parsed.error;
       const limit = parsed.data.limit ?? 100;
       const nameOf = (id?: string) => (id ? (ctx.db.users.find((u) => u.id === id)?.fullName ?? null) : null);
       const entries: AuditEntryDTO[] = ctx.db.auditLog
         .filter((e) => !parsed.data.action || e.action === parsed.data.action)
+        .filter((e) => !parsed.data.actorId || e.actorId === parsed.data.actorId)
         .slice()
         .sort((a, b) => b.at.localeCompare(a.at))
         .slice(0, limit)
@@ -52,9 +58,10 @@ export const auditSpaceRoutes: MockRoute[] = [
       const admin = ctx.db.users.find((u) => u.id === session.impersonatedBy);
       if (!admin || admin.role !== "ADMIN" || admin.status !== "ACTIVE")
         return fail(403, "Session administrateur d'origine invalide.");
+      closeConsultation(); // sat_session de l'admin inchangé
       audit(admin.id, "VIEW_AS_STOP", session.sub);
       commit();
-      return ok({ account: toAccount(admin), token: tokenForUser(admin) });
+      return ok({ account: toAccount(admin) });
     }),
   },
   {
@@ -72,26 +79,15 @@ export const auditSpaceRoutes: MockRoute[] = [
         return fail(403, "La consultation de l'espace d'un autre administrateur n'est pas autorisée.");
       if (target.status !== "ACTIVE")
         return fail(409, "Ce compte est suspendu : son espace ne peut pas être consulté.");
-      const token = signMockToken(
-        {
-          sub: target.id,
-          role: target.role,
-          activeProfile: target.role,
-          phone: target.phone,
-          readOnly: true,
-          impersonatedBy: admin.id,
-        },
-        VIEW_AS_TTL_S,
-      );
+      const consultation = openConsultation(admin, target);
       audit(admin.id, "VIEW_AS_START", target.id, target.role);
       commit();
       return ok({
-        token,
         account: toAccount(target),
-        activeProfile: target.role,
+        activeProfile: consultation.activeProfile,
         readOnly: true,
         impersonatedBy: admin.id,
-        expiresAt: new Date(Date.now() + VIEW_AS_TTL_S * 1000).toISOString(),
+        expiresAt: new Date(consultation.exp * 1000).toISOString(),
       });
     }),
   },

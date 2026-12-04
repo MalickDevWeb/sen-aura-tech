@@ -9,6 +9,7 @@ import { formatDate } from "@/shared/utils/format";
 import { type AdminDashboardProps } from "../../../types";
 import { PRIORITY_TONE, STATUS_LABELS, requester, status, ticketColumns as columns } from "./columns";
 import { useTicketDetail } from "./useTicketDetail";
+import { useCan, useIsSuperAdmin } from "@/shared/shell";
 
 /**
  * Tickets de support (ticketsApi) : liste, détail des échanges, réponse de l'équipe (ticketMessageSchema)
@@ -18,6 +19,9 @@ import { useTicketDetail } from "./useTicketDetail";
 export const AdminSupportTab: React.FC<AdminDashboardProps> = () => {
   const { tickets, loading, error, reload, replace } = useSupportTickets();
   const { detail, setDetail, reply, busy, actionError, actionOk, changeStatus } = useTicketDetail(replace);
+  const canEdit = useCan("support.tickets", "modifier");
+  // La réponse au client n'a pas de permission d'équipe dans le contrat : réservée au super-administrateur
+  const canReply = useIsSuperAdmin();
 
   return (
     <div className="space-y-5">
@@ -113,12 +117,12 @@ export const AdminSupportTab: React.FC<AdminDashboardProps> = () => {
                 name="status"
                 label="Statut du ticket"
                 value={status(detail)}
-                disabled={busy || !!detail.anonymizedAt}
+                disabled={busy || !!detail.anonymizedAt || !canEdit}
                 hint={detail.anonymizedAt ? "Ticket anonymisé : son statut ne peut plus changer." : undefined}
                 options={TICKET_STATUSES.map((v) => ({ value: v, label: STATUS_LABELS[v] }))}
                 onChange={(e) => void changeStatus(e.target.value)}
               />
-              <TicketReplyBox ticket={detail} state={reply} label="Répondre au client" />
+              {canReply && <TicketReplyBox ticket={detail} state={reply} label="Répondre au client" />}
               {actionError && <Notice tone="error">{actionError}</Notice>}
               {actionOk && <Notice tone="success">{actionOk}</Notice>}
             </div>

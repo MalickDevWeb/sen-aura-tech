@@ -7,6 +7,7 @@
  * Chaque interrupteur enregistre immédiatement la configuration (publiée pour tous les visiteurs).
  */
 import React, { useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Construction } from "lucide-react";
 import {
   getLastConfigSync,
@@ -32,6 +33,8 @@ export const AdminControlCenterTab: React.FC<AdminDashboardProps> = ({ setAdminT
   const [confirmMaintenance, setConfirmMaintenance] = useState(false);
   const [message, setMessage] = useState(config.security.maintenanceMessage);
   const { errors, submit, clearError } = useValidatedForm(messageSchema);
+  // Chaque interrupteur enregistre la configuration (PUT /api/admin/config : contenu.site × modifier)
+  const readOnly = !useCan("contenu.site", "modifier");
 
   /** Enregistre une modification et confirme sa publication (ou signale l'échec). */
   const apply = async (next: SystemConfig, done: string) => {
@@ -111,17 +114,29 @@ export const AdminControlCenterTab: React.FC<AdminDashboardProps> = ({ setAdminT
         saveMessage={saveMessage}
         setMaintenance={setMaintenance}
         setConfirmMaintenance={setConfirmMaintenance}
+        readOnly={readOnly}
       />
 
       {/* Services */}
-      <ModulesCard config={config} closedCount={closedCount} setModule={setModule} />
+      <ModulesCard
+        config={config}
+        closedCount={closedCount}
+        setModule={setModule}
+        onCustomize={(key) => openSettings(`modulePages:${key}`)}
+        readOnly={readOnly}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Sections de l'accueil */}
-        <HomeSectionsCard config={config} setSection={setSection} openSettings={openSettings} />
+        <HomeSectionsCard config={config} setSection={setSection} openSettings={openSettings} readOnly={readOnly} />
 
         {/* Inscriptions */}
-        <RegistrationsCard config={config} setRegistration={setRegistration} openSettings={openSettings} />
+        <RegistrationsCard
+          config={config}
+          setRegistration={setRegistration}
+          openSettings={openSettings}
+          readOnly={readOnly}
+        />
       </div>
 
       <Dialog

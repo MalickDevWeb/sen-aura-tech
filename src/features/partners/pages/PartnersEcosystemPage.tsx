@@ -12,7 +12,7 @@ import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
 import { PartnerVerification } from "../components/PartnerVerification";
 import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners, EcosystemStats } from "../components/EcosystemSections";
-import { isModuleOn, useSystemConfig } from "@/config/system-config";
+import { isModuleOn, useModulePage, useSystemConfig } from "@/config/system-config";
 
 interface PartnersEcosystemPageProps {
   /** Conservé pour compatibilité avec App.tsx ; la devise vient de useSiteNav(). */
@@ -31,12 +31,16 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
   const showAmbassadors = config.ecosystem?.showAmbassadors !== false && isModuleOn(config, "ambassadeurs");
   const close = useCallback(() => setDialog(null), []);
 
+  const page = useModulePage("partenaires");
   return (
     <>
       <PageHero
-        title="Partenaires & Écosystème"
-        subtitle="Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, des ambassadeurs vérifiés, un laboratoire d'innovation et une communauté tech engagée."
-        image="/images/pages/banner-network.webp"
+        title={page.title || "Partenaires & Écosystème"}
+        subtitle={
+          page.subtitle ||
+          "Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, des ambassadeurs vérifiés, un laboratoire d'innovation et une communauté tech engagée."
+        }
+        image={page.image || "/images/pages/banner-network.webp"}
         breadcrumb={[
           { label: "Accueil", tab: "home" },
           { label: "À propos", tab: "a_propos" },

@@ -213,7 +213,11 @@ export function earningsFor(ctx: MockContext, trainerId: string): TrainerEarning
     requestedFCFA,
     balanceFCFA: Math.max(0, earnedFCFA - paidOutFCFA - requestedFCFA),
     byCourse,
-    payouts,
+    // ReversementFormateurDto : la note de traitement (motif de rejet) reste côté administration.
+    payouts: payouts.map((p) => {
+      const { note: _n, ...dto } = p as typeof p & { note?: string };
+      return dto;
+    }),
   };
 }
 

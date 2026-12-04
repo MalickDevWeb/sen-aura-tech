@@ -1,7 +1,7 @@
 /** Navigation publique du site (en-tête, menu mobile, pied de page). */
 import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import type { LucideIcon } from "lucide-react";
-import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, Users } from "lucide-react";
+import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, UserPlus, Users } from "lucide-react";
 import { DEFAULT_BUSINESS_WHATSAPP, whatsappLink } from "@/services/notifications/contact";
 
 export interface NavLink {
@@ -27,6 +27,7 @@ export const SECTION_ICONS: Record<string, LucideIcon> = {
   a_propos: Info,
   ecosystem: Handshake,
   ambassadeur: Megaphone,
+  rejoindre: UserPlus,
   une_semaine_une_solution: Rocket,
 };
 
@@ -55,6 +56,7 @@ export const ABOUT_LINKS: NavLink[] = [
   { tab: "a_propos", label: "Qui sommes-nous", hint: "Mission, vision, valeurs", icon: SECTION_ICONS.a_propos },
   { tab: "ecosystem", label: "Partenaires & Écosystème", hint: "Notre réseau, devenir partenaire", icon: SECTION_ICONS.ecosystem },
   { tab: "ambassadeur", label: "Programme Ambassadeurs", hint: "Recommandez, gagnez des commissions", icon: SECTION_ICONS.ambassadeur },
+  { tab: "rejoindre", label: "Rejoindre l'équipe", hint: "Emplois, stages, bénévolat, candidature", icon: SECTION_ICONS.rejoindre },
   { tab: "une_semaine_une_solution", label: "1 Semaine = 1 Application", hint: "Nos solutions livrées chaque semaine", icon: SECTION_ICONS.une_semaine_une_solution },
 ];
 
@@ -70,6 +72,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { tab: "home", label: "Accueil" },
   { tab: "a_propos", label: "À propos" },
   { tab: "services", label: "Nos Services" },
+  { tab: "rejoindre", label: "Nous rejoindre" },
   { tab: "contact", label: "Contact" },
 ];
 

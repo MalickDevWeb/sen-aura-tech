@@ -6,6 +6,7 @@
 import React from "react";
 import { KeyRound, LayoutGrid, Plus, Users } from "lucide-react";
 import { adminUserCreateSchema } from "@/services/api/contract/domains/admin";
+import { useCan, useIsSuperAdmin } from "@/shared/shell";
 import { Button, Card, CardHeader, DataTable } from "@/shared/ui";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import type { AdminUserRow } from "../../../hooks/useAdminData";
@@ -48,7 +49,14 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
     viewSpace,
     createUser,
   } = useUserAccounts(setAdminUsers);
-  const userColumns = buildUserColumns(selfId, changeRole);
+  const can = {
+    create: useCan("identite.comptes", "creer"),
+    edit: useCan("identite.comptes", "modifier"),
+    remove: useCan("identite.comptes", "supprimer"),
+    viewAs: useIsSuperAdmin(),
+    spaces: useCan("plateforme.espaces", "lire"),
+  };
+  const userColumns = buildUserColumns(selfId, changeRole, { edit: can.edit, superAdmin: can.viewAs });
 
   return (
     <div className="space-y-5">
@@ -58,7 +66,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
         <CardHeader
           title={usersApi.loading && !users.length ? "Comptes utilisateurs" : `Comptes utilisateurs (${users.length})`}
           action={
-            setAdminTab ? (
+            setAdminTab && can.spaces ? (
               <Button
                 size="sm"
                 variant="soft"
@@ -108,22 +116,26 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
           ]}
           toolbar={
             <>
-              <Button
-                variant="outline"
-                size="sm"
-                icon={<KeyRound className="h-4 w-4" />}
-                onClick={() => setPinTarget({})}
-              >
-                Réinitialiser un PIN
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Plus className="h-4 w-4" />}
-                onClick={() => setCreating(true)}
-              >
-                Nouveau compte
-              </Button>
+              {can.edit && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={<KeyRound className="h-4 w-4" />}
+                  onClick={() => setPinTarget({})}
+                >
+                  Réinitialiser un PIN
+                </Button>
+              )}
+              {can.create && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Plus className="h-4 w-4" />}
+                  onClick={() => setCreating(true)}
+                >
+                  Nouveau compte
+                </Button>
+              )}
             </>
           }
           actions={userActions({
@@ -134,6 +146,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
             setPinTarget,
             confirm,
             deleteUser,
+            can,
           })}
           empty={{
             icon: <Users className="h-5 w-5" />,

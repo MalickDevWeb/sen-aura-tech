@@ -145,7 +145,7 @@ export default async function ({ call, request, login, check, jiti }) {
       body: { decision: "PAYE", transactionRef: "OM-AMB-7004" },
     });
     check(
-      t.status === 409 && t.error === "Cette demande est en cours de transmission. Réessayez dans un instant.",
+      t.status === 409 && t.error === "Cette demande n'est pas encore arrivée dans la file des paiements : réessayez dans un instant.",
       "ambassadeurs : demande en transit → 409",
     );
     pay.reversementsEnTransit = [];

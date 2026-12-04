@@ -3,7 +3,6 @@ import { Award, BarChart3, Clock, ShoppingCart, Users } from "lucide-react";
 import { Badge, Button, Dialog, Notice, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { cartActions, getSession, sessionActions } from "@/shared/shell";
-import { getAuthToken } from "@/services/api";
 import { academyApi } from "@/services/api/endpoints/academy";
 import { AcademyCourse } from "../courseUtils";
 import { CourseThumb } from "../CourseCard";
@@ -19,7 +18,8 @@ interface CourseDialogProps {
   onEnrolled: (courseId: string) => void;
 }
 
-const isLoggedIn = () => getSession().isLoggedIn || !!getAuthToken();
+/** Session connue du store (connexion ou `GET /api/auth/session`) : aucun jeton n'est lisible côté navigateur. */
+const isLoggedIn = () => getSession().isLoggedIn;
 
 /** Fiche formation + inscription, dans la fenêtre partagée. */
 export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, onClose, onEnrolled }) => {
@@ -174,7 +174,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
                     </Button>
                   )}
                   <Button variant="primary" size="lg" loading={loading} onClick={handleEnroll}>
-                    S'inscrire maintenant
+                    {course.priceFCFA > 0 ? "S'inscrire maintenant" : "Commencer gratuitement"}
                   </Button>
                 </div>
               )}

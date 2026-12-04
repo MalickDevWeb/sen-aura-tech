@@ -4,11 +4,10 @@
  */
 export default async function ({ call, request, login, check, jiti }) {
   console.log("Paiements");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const logout = () => {
-    setAuthToken(null);
-    writeSessionCookie(null);
+    clearCookieJar();
   };
   const { db } = await jiti.import("@/services/api/transport/mock/db.ts");
   const { paymentsDb } = await jiti.import("@/services/api/transport/mock/handlers/payments/state.ts");

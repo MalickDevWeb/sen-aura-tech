@@ -19,7 +19,7 @@ export const EnrollSuccess: React.FC<{
       Vous êtes inscrit à « {course.title} ».
       {course.priceFCFA > 0
         ? " Finalisez le paiement par Wave ou Orange Money pour activer votre accès."
-        : " Retrouvez la formation dans votre espace."}
+        : " Formation gratuite : votre accès est ouvert, vous pouvez commencer tout de suite."}
     </p>
     {enrollmentId && <p className="mt-2 text-[12.5px] text-ink-500">Référence : {enrollmentId}</p>}
     {course.priceFCFA > 0 && enrollmentId && (
@@ -32,7 +32,7 @@ export const EnrollSuccess: React.FC<{
     )}
     <div className="mt-4 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
       <Button variant={course.priceFCFA > 0 ? "outline" : "primary"} onClick={onGoDashboard}>
-        Aller à mon espace
+        {course.priceFCFA > 0 ? "Aller à mon espace" : "Commencer la formation"}
       </Button>
     </div>
   </div>

@@ -68,11 +68,12 @@ export function DataTable<T>({
   const aside = columns.find((c) => c.aside && c !== primary);
   const details = columns.filter((c) => c !== primary && c !== aside && !c.hideOnMobile);
 
+  const slots = Array.isArray(actions) ? actions.filter((a) => visible.some((r) => !a.hidden?.(r))) : undefined;
   const renderActions = (row: T, compact: boolean) =>
     typeof actions === "function" ? (
       actions(row)
     ) : actions?.length ? (
-      <RowActions row={row} actions={actions} compact={compact} />
+      <RowActions row={row} actions={actions} compact={compact} slots={slots} />
     ) : null;
   const hasActions = typeof actions === "function" || !!actions?.length;
 

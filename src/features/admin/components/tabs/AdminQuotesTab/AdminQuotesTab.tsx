@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { quoteActions, sessionData } from "@/shared/shell";
+import { quoteActions, sessionData, useCan } from "@/shared/shell";
 import { Ban, ClipboardCheck, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
@@ -8,6 +8,7 @@ import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { AdminQuoteProposalModal } from "../../AdminQuoteProposalModal";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { quoteColumns } from "./columns";
 import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, waLink } from "./helpers";
@@ -28,6 +29,8 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
   const [detail, setDetail] = useState<QuoteRequestDTO | null>(null);
+  const canEdit = useCan("devis.devis", "modifier");
+  const canDelete = useCan("devis.devis", "supprimer");
 
   // Doublons d'identifiant possibles entre store et API : on n'affiche chaque devis qu'une fois.
   const quotes = adminQuotes.filter((q, i, all) => all.findIndex((x) => x.id === q.id) === i);
@@ -80,7 +83,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
           Étudiez les demandes, chiffrez et publiez la proposition : le client peut alors télécharger son devis PDF.
         </p>
-        <DataTable
+        <DataTable<QuoteRequestDTO>
           pageSize={10}
           label="Demandes de devis"
           rows={quotes}
@@ -103,24 +106,31 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
             { id: "ANNULE", label: "Annulés", match: (q) => q.status === "ANNULE" },
           ]}
           toolbar={
-            <Button variant="secondary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-              Nouveau devis
-            </Button>
+            canEdit && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Plus className="h-4 w-4" />}
+                onClick={() => setCreating(true)}
+              >
+                Nouveau devis
+              </Button>
+            )
           }
           actions={[
-            {
+            allowIf(canEdit, {
               label: (q) => (isPending(q) ? "Chiffrer" : "Modifier"),
               icon: <Sparkles className="h-4 w-4" />,
               tone: "primary",
               hidden: (q) => q.status === "ANNULE",
               onClick: (q) => setSelectedQuoteForProposal(q),
-            },
-            {
+            }),
+            allowIf(canEdit, {
               label: "Mettre en étude",
               icon: <ClipboardCheck className="h-4 w-4" />,
               hidden: (q) => !canStartReview(q),
               onClick: (q) => void startReview(q),
-            },
+            }),
             { label: "Détail", icon: <Eye className="h-4 w-4" />, onClick: (q) => setDetail(q) },
             {
               label: "WhatsApp",
@@ -129,20 +139,20 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               hidden: (q) => !q.userPhone,
               onClick: () => {},
             },
-            {
+            allowIf(canDelete, {
               label: "Annuler ce devis accepté",
               icon: <Ban className="h-4 w-4" />,
               tone: "danger",
               hidden: (q) => !canCancelQuote(q),
               onClick: (q) => cancellation.askCancel(q),
-            },
-            {
+            }),
+            allowIf(canDelete, {
               label: "Supprimer",
               icon: <Trash2 className="h-4 w-4" />,
               tone: "danger",
               hidden: (q) => !canDeleteQuote(q),
               onClick: cancellation.remove,
-            },
+            }),
           ]}
           empty={{
             icon: <FileText className="h-5 w-5" />,

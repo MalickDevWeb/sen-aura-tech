@@ -3,6 +3,7 @@
  * paiement resté sans suite (motif obligatoire), rembourser.
  */
 import React from "react";
+import { useCan } from "@/shared/shell";
 import { Ban, Banknote, CheckCircle2, RefreshCw, RotateCcw, XCircle } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import {
@@ -15,6 +16,7 @@ import { cancelReasonSchema } from "@/services/api/contract/domains/cancel-reaso
 import { Button, Card, CardHeader, DataTable, Notice, ReasonDialog, Select, useNotice } from "@/shared/ui";
 import { PAYMENT_PURPOSE_LABELS, PAYMENT_STATUS } from "@/shared/components/payment";
 import { AdminFormDialog } from "../../AdminFormDialog";
+import { allowIf } from "../../../hooks/teamGate";
 import { paymentColumns } from "./columns";
 import { CONFIRM_FIELDS, FAIL_FIELDS, REFUND_FIELDS } from "./forms";
 import { usePaymentsAdmin } from "./usePaymentsAdmin";
@@ -39,6 +41,10 @@ export const PaymentsSection: React.FC = () => {
     usePaymentsAdmin(notify);
   const p = dialog?.payment;
   const remaining = p ? p.amountFCFA - p.refundedFCFA : 0;
+  // Confirmer et rembourser : paiements × valider ; déclarer un échec : × modifier ; annuler : × supprimer
+  const canValidate = useCan("paiements.paiements", "valider");
+  const canEdit = useCan("paiements.paiements", "modifier");
+  const canDelete = useCan("paiements.paiements", "supprimer");
   const open = (kind: "confirm" | "fail" | "cancel" | "refund") => (payment: (typeof rows)[number]) =>
     setDialog({ kind, payment });
 
@@ -98,33 +104,33 @@ export const PaymentsSection: React.FC = () => {
         }
         searchPlaceholder="Référence, client, téléphone…"
         actions={[
-          {
+          allowIf(canValidate, {
             label: "Confirmer",
             icon: <CheckCircle2 className="h-4 w-4" />,
             tone: "primary",
             hidden: (x) => x.status !== "EN_ATTENTE" && x.status !== "ECHOUE",
             onClick: open("confirm"),
-          },
-          {
+          }),
+          allowIf(canEdit, {
             label: "Déclarer un échec",
             icon: <XCircle className="h-4 w-4" />,
             tone: "danger",
             hidden: (x) => x.status !== "EN_ATTENTE",
             onClick: open("fail"),
-          },
-          {
+          }),
+          allowIf(canDelete, {
             label: "Annuler le paiement",
             icon: <Ban className="h-4 w-4" />,
             tone: "danger",
             hidden: (x) => x.status !== "EN_ATTENTE" && x.status !== "ECHOUE",
             onClick: open("cancel"),
-          },
-          {
+          }),
+          allowIf(canValidate, {
             label: "Rembourser",
             icon: <RotateCcw className="h-4 w-4" />,
             hidden: (x) => x.status !== "CONFIRME" && x.status !== "PARTIELLEMENT_REMBOURSE",
             onClick: open("refund"),
-          },
+          }),
         ]}
         empty={{
           icon: <Banknote className="h-5 w-5" />,

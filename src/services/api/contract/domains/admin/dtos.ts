@@ -55,11 +55,12 @@ export interface AuditEntryDTO {
   targetId?: string;
   targetName?: string | null;
   details?: string;
+  /** Action d'un membre de l'équipe : nom du rôle au titre duquel il a agi (« au titre de »). */
+  teamRole?: string;
 }
 
-/** Réponse de POST /api/admin/view-as/:userId. */
+/** Réponse de POST /api/admin/view-as/:userId (le cookie httpOnly `sat_consultation` est posé ; aucun jeton). */
 export interface ViewAsSessionDTO {
-  token: string;
   account: AccountDTO;
   activeProfile: UserRole;
   readOnly: true;
@@ -67,10 +68,9 @@ export interface ViewAsSessionDTO {
   expiresAt: string;
 }
 
-/** Réponse de POST /api/admin/view-as/stop : session admin rendue. */
+/** Réponse de POST /api/admin/view-as/stop : `sat_consultation` effacé, compte admin (sa session `sat_session` reprend). */
 export interface ViewAsStopDTO {
   account: AccountDTO;
-  token: string;
 }
 
 export type SpaceType = "CLIENT" | "PROFESSIONAL" | "VENDEUR" | "FORMATEUR" | "AMBASSADOR" | "PARTENAIRE";
@@ -202,6 +202,14 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "ambassador.application.refuse": "Candidature ambassadeur refusée",
   "ambassador.application.complement_demande": "Complément demandé à un candidat ambassadeur",
   "ambassador.application.suspendu": "Ambassadeur suspendu",
+  TEAM_ROLE_CREATED: "Rôle d'équipe créé",
+  TEAM_ROLE_UPDATED: "Rôle d'équipe modifié",
+  TEAM_ROLE_ARCHIVED: "Rôle d'équipe archivé",
+  TEAM_DELEGATION_GRANTED: "Rôle attribué à un membre",
+  TEAM_DELEGATION_UPDATED: "Délégation modifiée",
+  TEAM_DELEGATION_SUSPENDED: "Délégation suspendue",
+  TEAM_DELEGATION_RESUMED: "Délégation reprise",
+  TEAM_DELEGATION_REVOKED: "Délégation retirée",
 };
 
 export type { ProfessionalDTO };

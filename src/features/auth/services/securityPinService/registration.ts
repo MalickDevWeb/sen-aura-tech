@@ -139,7 +139,7 @@ export async function registerAccount(params: {
     proFreeTrialActive,
   };
 
-  // Création du compte côté serveur : ouvre aussi la session (jeton en mémoire + cookie).
+  // Création du compte côté serveur : ouvre aussi la session (cookie httpOnly posé par le serveur, aucun jeton).
   // Parrain mémorisé depuis un lien ?amb= : un code non retenu est ignoré sans erreur par le serveur.
   const created = await authApi.register({
     fullName: account.fullName,

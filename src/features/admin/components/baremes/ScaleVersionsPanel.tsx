@@ -3,6 +3,7 @@
  * « Publier une nouvelle version à partir du … ». Branché pour chaque barème via sa ScaleDefinition (./scales/).
  */
 import React from "react";
+import { useCan } from "@/shared/shell";
 import { CalendarClock, History, Plus, RefreshCw } from "lucide-react";
 import type { ScaleVersionDTO } from "@/services/api/contract/domains/baremes.schemas";
 import {
@@ -35,6 +36,7 @@ export function ScaleVersionsPanel<V extends ScaleVersionDTO>({ def }: { def: Sc
   const data = useScaleVersions(def);
   const publish = usePublishVersion(def, () => void data.reload());
   const scopeLabel = data.scopes.find((o) => o.id === data.scope)?.label;
+  const canPublish = useCan(def.resource, "creer");
 
   const columns: DataTableColumn<V>[] = [
     { key: "period", header: "Période", primary: true, render: (v) => period(v) },
@@ -45,7 +47,7 @@ export function ScaleVersionsPanel<V extends ScaleVersionDTO>({ def }: { def: Sc
       render: (v) => <Badge tone={STATES[versionState(v)].tone}>{STATES[versionState(v)].label}</Badge>,
     },
     ...def.values.map((c, i) => ({ key: `value-${i}`, header: c.header, render: c.render })),
-    { key: "by", header: "Publié par", hideOnMobile: true, render: (v) => v.publishedBy || "—" },
+    { key: "by", header: "Publié par", hideOnMobile: true, render: (v) => v.publishedByName || "—" },
   ];
 
   return (
@@ -71,9 +73,11 @@ export function ScaleVersionsPanel<V extends ScaleVersionDTO>({ def }: { def: Sc
         <CardHeader
           title={`En vigueur${scopeLabel ? ` · ${scopeLabel}` : ""}`}
           action={
-            <Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => publish.start(data.current)}>
-              Publier une nouvelle version
-            </Button>
+            canPublish && (
+              <Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => publish.start(data.current)}>
+                Publier une nouvelle version
+              </Button>
+            )
           }
         />
         {data.current ? (

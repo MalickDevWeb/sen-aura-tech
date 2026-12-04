@@ -17,6 +17,7 @@ import { withSubscriptionItem } from "./menus/subscription";
 export type { MenuAction, RoleMenuConfig } from "./menus/types";
 export { withBadges } from "./menus/withBadges";
 export { PARTNER_MENU, PARTNER_SHORTCUT } from "./menus/partner";
+export { TEAM_SHORTCUT, teamMenu } from "./menus/team";
 export { ACCOUNT_TAB } from "./menus/account";
 export { SUBSCRIPTION_TAB } from "./menus/subscription";
 

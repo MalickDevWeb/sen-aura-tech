@@ -126,35 +126,6 @@ export const ticketMessageSchema = z.object({ text: longText("Le message", { min
 /** PUT /api/tickets/:id/status (admin) */
 export const ticketStatusSchema = z.object({ status: oneOf(TICKET_STATUSES, "Le statut") });
 
-/** POST /api/community/cv-submission */
-export const cvSubmissionSchema = z.object({
-  fullName: personName("Le nom complet"),
-  email: email({ required: true }),
-  phone: phoneSN("Le téléphone"),
-  speciality: shortText("La spécialité", { max: 80 }),
-  experienceLevel: shortText("Le niveau d'expérience", { max: 60 }),
-  linkedinUrl: optional(
-    z
-      .string()
-      .trim()
-      .max(300, "Le lien LinkedIn est trop long.")
-      .refine(
-        (v) => /^https:\/\/([\w-]+\.)*linkedin\.com\/[^\s<>"']*$/i.test(v),
-        "Lien LinkedIn invalide (https://www.linkedin.com/in/…).",
-      ),
-  ),
-  bioSkills: optional(longText("La présentation", { min: 0, max: 2000, required: false })),
-  /** URL renvoyée par POST /api/upload (https:// ; le mode démo peut renvoyer blob:). */
-  cvUrl: optional(
-    z
-      .string()
-      .max(2048, "Lien du CV trop long.")
-      .refine((v) => /^(https:\/\/|blob:)/.test(v), "Lien du CV invalide."),
-  ),
-  cvFileName: optional(shortText("Le nom du fichier", { min: 1, max: 160 })),
-});
-export type CvSubmissionInput = z.input<typeof cvSubmissionSchema>;
-
 /** POST /api/partners/apply */
 export const partnerApplySchema = z.object({
   name: personName("Le nom complet"),

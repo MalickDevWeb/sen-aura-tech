@@ -30,13 +30,12 @@ function fakeXhr(status, body) {
 
 export default async function ({ call, login, check, jiti }) {
   console.log("Médias (envoi direct signé)");
-  const { setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
-  const { writeSessionCookie } = await jiti.import("@/services/api/transport/mock/session.ts");
+  // Déconnexion = pot à cookies du faux serveur vidé (sat_session et sat_consultation).
+  const { clearCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
   const { uploadToCloudinary } = await jiti.import("@/services/api/cloudinary.ts");
   const { sendToCloudinary } = await jiti.import("@/services/api/media-upload/cloudinary-direct.ts");
 
-  setAuthToken(null);
-  writeSessionCookie(null);
+  clearCookieJar();
   const anon = await call("POST", SIGN, { folder: "sen_aura_pro_gallery", size: 1000, mimeType: "image/png" });
   check(anon.status === 401, "signature sans session : refusée (401)", `${anon.status}`);
 

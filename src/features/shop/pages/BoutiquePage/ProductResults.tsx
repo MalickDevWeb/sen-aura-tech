@@ -1,78 +1,123 @@
-import React from "react";
-import { PackageSearch } from "lucide-react";
+import React, { useState } from "react";
+import { LayoutGrid, List, PackageSearch } from "lucide-react";
 import { Button } from "@/shared/ui";
 import { InlineSelect } from "@/shared/components/catalog";
-import type { ProductSort } from "../../hooks/useBoutique";
+import { FAVORITES_FILTER, type ProductSort } from "../../hooks/useBoutique";
+import type { ProductCardLayout } from "../../components/BoutiqueProductCard";
 import { PRODUCT_SORTS, type PRODUCT_CATEGORIES } from "../../constants/categories";
 import type { ProductDTO } from "@/services/api/contract/types";
 import type { BoutiqueFilters } from "./types";
 
-/** Section « Tous les produits » : titre, tri, chargement, état vide ou grille. */
+const GRID = "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
+
+/** Bascule Grille / Liste (le bouton actif est sur fond or). */
+const ViewToggle: React.FC<{ value: ProductCardLayout; onChange: (v: ProductCardLayout) => void }> = ({
+  value,
+  onChange,
+}) => (
+  <div role="group" aria-label="Affichage des produits" className="flex gap-1">
+    {(
+      [
+        { id: "grid", label: "Affichage en grille", Icon: LayoutGrid },
+        { id: "list", label: "Affichage en liste", Icon: List },
+      ] as const
+    ).map(({ id, label, Icon }) => (
+      <Button
+        key={id}
+        size="icon"
+        variant={value === id ? "secondary" : "ghost"}
+        aria-pressed={value === id}
+        aria-label={label}
+        title={label}
+        onClick={() => onChange(id)}
+      >
+        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+      </Button>
+    ))}
+  </div>
+);
+
+/** Section « Tous les produits » : titre, tri, affichage, chargement, état vide, grille ou liste. */
 export const ProductResults: React.FC<{
   filters: BoutiqueFilters;
   loading: boolean;
   products: ProductDTO[];
   filteredProducts: ProductDTO[];
   activeCat: (typeof PRODUCT_CATEGORIES)[number] | undefined;
-  card: (prod: ProductDTO) => React.ReactNode;
+  card: (prod: ProductDTO, layout: ProductCardLayout) => React.ReactNode;
   onRequestQuote: () => void;
-}> = ({ filters, loading, products, filteredProducts, activeCat, card, onRequestQuote }) => (
-  <section aria-labelledby="shop-all" className="rounded-xl bg-white p-3 ring-1 ring-ink-100 sm:p-4">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 pb-3">
-      <h2 id="shop-all" className="text-[16px] font-extrabold text-navy-900">
-        {filters.searchQuery.trim()
-          ? `Résultats pour « ${filters.searchQuery.trim()} »`
-          : activeCat
-            ? activeCat.label
-            : "Tous les produits"}
-        <span className="ml-2 text-[13px] font-semibold text-ink-500">
-          {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
-        </span>
-      </h2>
-      <InlineSelect
-        value={filters.sortBy}
-        onChange={(v) => filters.setSortBy(v as ProductSort)}
-        options={PRODUCT_SORTS}
-        label="Trier les produits"
-        prefix="Trier :"
-      />
-    </div>
-    {loading && products.length === 0 ? (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <li key={i} className="aspect-[3/4] animate-pulse rounded-xl bg-ink-100" />
-        ))}
-      </ul>
-    ) : filteredProducts.length === 0 ? (
-      <div className="flex flex-col items-center py-12 text-center">
-        <PackageSearch className="h-10 w-10 text-ink-300" aria-hidden="true" />
-        <p className="mt-3 text-[16px] font-bold text-navy-900">
-          {products.length === 0
-            ? "Le catalogue est en cours de mise à jour"
-            : "Aucun produit ne correspond à votre recherche"}
-        </p>
-        <p className="mt-1 max-w-md text-[14px] text-ink-600">
-          {products.length === 0
-            ? "Besoin d'un équipement précis ? Demandez-nous un devis."
-            : "Essayez un autre mot ou une autre catégorie."}
-        </p>
-        <div className="mt-4 flex gap-2">
-          {products.length > 0 && (
-            <Button variant="outline" size="sm" onClick={filters.resetFilters}>
-              Voir tous les produits
-            </Button>
-          )}
-          <Button variant="secondary" size="sm" onClick={onRequestQuote}>
-            Demander un devis
-          </Button>
+}> = ({ filters, loading, products, filteredProducts, activeCat, card, onRequestQuote }) => {
+  const [layout, setLayout] = useState<ProductCardLayout>("grid");
+  const favorites = filters.selectedCat === FAVORITES_FILTER;
+  return (
+    <section aria-labelledby="shop-all" className="rounded-2xl border border-ink-100 bg-white p-3 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 pb-4">
+        <h2 id="shop-all" className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-display text-[20px] font-extrabold text-navy-900 sm:text-[24px]">
+            {filters.searchQuery.trim()
+              ? `Résultats pour « ${filters.searchQuery.trim()} »`
+              : favorites
+                ? "Mes favoris"
+                : activeCat
+                  ? activeCat.label
+                  : "Tous les produits"}
+          </span>
+          <span className="text-[14px] font-medium text-ink-500">
+            {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
+          </span>
+        </h2>
+        <div className="flex items-center gap-3">
+          <InlineSelect
+            value={filters.sortBy}
+            onChange={(v) => filters.setSortBy(v as ProductSort)}
+            options={PRODUCT_SORTS}
+            label="Trier les produits"
+            prefix="Trier :"
+          />
+          <ViewToggle value={layout} onChange={setLayout} />
         </div>
       </div>
-    ) : (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {filteredProducts.map((p) => (
-          <li key={p.id}>{card(p)}</li>
-        ))}
-      </ul>
-    )}
-  </section>
-);
+      {loading && products.length === 0 ? (
+        <ul className={GRID}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <li key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-ink-100" />
+          ))}
+        </ul>
+      ) : filteredProducts.length === 0 ? (
+        <div className="flex flex-col items-center py-12 text-center">
+          <PackageSearch className="h-10 w-10 text-ink-300" aria-hidden="true" />
+          <p className="mt-3 text-[16px] font-bold text-navy-900">
+            {products.length === 0
+              ? "Le catalogue est en cours de mise à jour"
+              : favorites && !filters.searchQuery.trim()
+                ? "Aucun favori pour l'instant"
+                : "Aucun produit ne correspond à votre recherche"}
+          </p>
+          <p className="mt-1 max-w-md text-[14px] text-ink-600">
+            {products.length === 0
+              ? "Besoin d'un équipement précis ? Demandez-nous un devis."
+              : favorites && !filters.searchQuery.trim()
+                ? "Touchez le cœur d'un produit pour le retrouver ici."
+                : "Essayez un autre mot ou une autre catégorie."}
+          </p>
+          <div className="mt-4 flex gap-2">
+            {products.length > 0 && (
+              <Button variant="outline" size="sm" onClick={filters.resetFilters}>
+                Voir tous les produits
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" onClick={onRequestQuote}>
+              Demander un devis
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <ul className={layout === "grid" ? GRID : "space-y-3"}>
+          {filteredProducts.map((p) => (
+            <li key={p.id}>{card(p, layout)}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};

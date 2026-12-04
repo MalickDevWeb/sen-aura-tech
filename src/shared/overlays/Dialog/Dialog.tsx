@@ -82,7 +82,7 @@ export const Dialog: React.FC<DialogProps> = ({
             <div className={title || description ? "mt-5" : ""}>{children}</div>
             {/* Téléphone : boutons collés en bas pendant le défilement d'un long contenu */}
             {footer && (
-              <div className="sticky bottom-0 -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] mt-6 flex flex-col-reverse gap-2 bg-white px-6 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:bg-transparent sm:p-0">
+              <div className="sticky bottom-0 z-40 -mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] mt-6 flex flex-col-reverse gap-2 bg-white px-6 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:bg-transparent sm:p-0">
                 {footer}
               </div>
             )}

@@ -6,6 +6,7 @@
  */
 import type { LucideIcon } from "lucide-react";
 import type { SystemConfig } from "@/config/system-config";
+import type { SettingsTarget } from "./SettingsNavContext";
 
 /** Valeur d'un champ, lue/écrite par chemin ("branding.topBanner.text"). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,7 +37,11 @@ export type FieldDef =
     })
   | (BaseField & { kind: "textarea"; rows?: number; placeholder?: string })
   | (BaseField & { kind: "number"; suffix?: string; min?: number; max?: number; step?: number })
-  | (BaseField & { kind: "toggle" })
+  | (BaseField & {
+      kind: "toggle";
+      /** Bouton « Personnaliser » à côté de l'interrupteur : ouvre les réglages de ce service */
+      customize?: SettingsTarget;
+    })
   | (BaseField & { kind: "select"; options: { value: string; label: string }[] })
   | (BaseField & { kind: "datetime" })
   | (BaseField & {
@@ -103,6 +108,8 @@ export interface GroupDef {
   toggle?: FieldDef & { kind: "toggle" };
   fields?: FieldDef[];
   collection?: CollectionDef;
+  /** Liens vers d'autres réglages du même sujet (ex. contenus de l'accueil, catalogue) */
+  links?: (SettingsTarget & { label: string })[];
 }
 
 export interface SectionTab {

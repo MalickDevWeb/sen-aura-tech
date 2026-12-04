@@ -14,6 +14,8 @@ interface MaintenanceCardProps {
   saveMessage: (e: React.FormEvent) => void;
   setMaintenance: (on: boolean) => Promise<void>;
   setConfirmMaintenance: (open: boolean) => void;
+  /** Membre de l'équipe sans contenu.site × modifier : boutons masqués, message en lecture seule */
+  readOnly?: boolean;
 }
 
 export const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
@@ -26,6 +28,7 @@ export const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
   saveMessage,
   setMaintenance,
   setConfirmMaintenance,
+  readOnly,
 }) => (
   <Card className={maintenance ? "border-2 border-gold-500" : ""}>
     <div className="flex flex-wrap items-center gap-4">
@@ -44,7 +47,7 @@ export const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
             : "Tous les visiteurs ont accès au site."}
         </p>
       </div>
-      {maintenance ? (
+      {readOnly ? null : maintenance ? (
         <Button variant="secondary" icon={<Power className="h-4 w-4" />} onClick={() => void setMaintenance(false)}>
           Remettre en ligne
         </Button>
@@ -69,15 +72,18 @@ export const MaintenanceCard: React.FC<MaintenanceCardProps> = ({
         rows={2}
         maxLength={400}
         value={message}
+        disabled={readOnly}
         error={errors.message}
         onChange={(e) => {
           setMessage(e.target.value);
           clearError("message");
         }}
       />
-      <Button type="submit" variant="outline" disabled={message.trim() === savedMessage.trim()}>
-        Enregistrer le message
-      </Button>
+      {!readOnly && (
+        <Button type="submit" variant="outline" disabled={message.trim() === savedMessage.trim()}>
+          Enregistrer le message
+        </Button>
+      )}
     </form>
   </Card>
 );

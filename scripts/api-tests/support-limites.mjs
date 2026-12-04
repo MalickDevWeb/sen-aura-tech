@@ -11,7 +11,8 @@ const ANON = "Ce ticket est clos : son demandeur a supprimé son compte.";
 export default async function ({ call, login, check, jiti }) {
   console.log("Support : ticket plein, compte supprimé");
   const { db } = await jiti.import("@/services/api/transport/mock/db.ts");
-  const { getAuthToken, setAuthToken } = await jiti.import("@/services/api/transport/token.ts");
+  // Autre appareil : pot à cookies du faux serveur gardé puis remis.
+  const { exportCookieJar, importCookieJar } = await jiti.import("@/services/api/transport/mock/cookie-jar.ts");
 
   // Ticket plein : 100 messages au plus (le 101e est refusé, pour le client comme pour le support).
   await login("771000001", "4826");
@@ -52,7 +53,7 @@ export default async function ({ call, login, check, jiti }) {
   await login("771239876", acc.data?.initialPin);
   const own = await call("POST", T, { subject: "Question livraison", description: "Livrez-vous à Ziguinchor ?" });
   const ownId = own.data?.ticket?.id;
-  const oldToken = getAuthToken();
+  const oldDevice = exportCookieJar();
   await login("771000009", "9999");
   const del = await call("DELETE", `/api/admin/users/${userId}`);
   check(del.ok, "suppression du compte", del.error);
@@ -72,8 +73,9 @@ export default async function ({ call, login, check, jiti }) {
   check(edit.status === 404, "compte anonymisé : plus modifiable (404)", `${edit.status}`);
   const relog = await call("POST", "/api/auth/verify-pin", { phone: "771239876", pin: acc.data?.initialPin });
   check(!relog.ok, "compte anonymisé : plus de connexion");
-  setAuthToken(oldToken);
-  check((await call("GET", T)).status === 401, "ancien jeton du compte supprimé refusé (401)");
+  importCookieJar(oldDevice);
+  check((await call("GET", T)).status === 401, "ancienne session du compte supprimé refusée (401)");
+  check((await call("GET", "/api/auth/session")).status === 401, "compte supprimé : aucune session active (401)");
 
   await login("771000009", "9999");
   const all = (await call("GET", T)).data?.tickets ?? [];

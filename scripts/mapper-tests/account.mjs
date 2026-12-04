@@ -112,35 +112,40 @@ check(
   "liste : ligne d'un type de profil inconnu écartée (n'écrase pas un vrai profil)",
 );
 
-/* ---------------- Session : jeton intact, « Voir comme » conservé ---------------- */
-const token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.c2lnbg";
+/* ---------------- Session « httpOnly pur » : aucun jeton, « Voir comme » conservé ---------------- */
 const viewAs = account.toSession({
   account: rustAccount,
-  token,
+  token: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.c2lnbg", // un ancien serveur qui en renverrait un : ignoré
   active_profile: "vendeur",
   read_only: true,
   impersonated_by: "USR-ADMIN-1",
   expires_at: "2026-12-03T12:00:00Z",
 });
-check(viewAs.token === token, "session : jeton transmis tel quel");
+check(!("token" in viewAs), "session : aucun jeton conservé (même si le serveur en renvoyait un)");
 check(
-  viewAs.readOnly === true && viewAs.impersonatedBy === "USR-ADMIN-1" && viewAs.activeProfile === "VENDEUR",
-  "« Voir comme » : readOnly / impersonatedBy conservés à l'identique",
+  viewAs.readOnly === true &&
+    viewAs.impersonatedBy === "USR-ADMIN-1" &&
+    viewAs.activeProfile === "VENDEUR" &&
+    viewAs.expiresAt === "2026-12-03T12:00:00Z",
+  "« Voir comme » : readOnly / impersonatedBy / expiresAt conservés à l'identique",
+  JSON.stringify(viewAs),
 );
 const normal = account.toSession({
   account: rustAccount,
-  token,
   activeProfile: null,
   readOnly: false,
   impersonatedBy: null,
+  expiresAt: "2026-12-10T12:00:00Z",
 });
 check(
   normal.readOnly === false && normal.impersonatedBy === null && normal.activeProfile === null,
   "session normale : readOnly false et impersonatedBy null conservés",
 );
+const bare = account.toSession({ account: rustAccount, activeProfile: "ROOT" });
+check(bare.activeProfile === null, "profil actif inconnu → null (espace du rôle principal)");
 check(
-  account.toSession({ account: rustAccount, token, activeProfile: "ROOT" }).activeProfile === null,
-  "profil actif inconnu → null (espace du rôle principal)",
+  bare.readOnly === false && bare.impersonatedBy === null,
+  "readOnly / impersonatedBy absents → session normale (jamais lecture seule inventée)",
 );
 
 /* ---------------- Faux serveur : aucune valeur du contrat perdue ---------------- */
@@ -164,12 +169,14 @@ await login("771000009", "9999");
 const started = await call("POST", "/api/admin/view-as/usr-test-vendeur-1");
 check(started.ok, "faux serveur : « Voir comme » ouvert par l'admin");
 if (started.ok) {
-  const s = account.toSession(started.data);
+  check(!("token" in started.data), "« Voir comme » (faux serveur) : aucun jeton dans la réponse");
+  const raw = (await call("GET", "/api/auth/session")).data;
+  const s = account.toSession(raw);
   check(
-    s.readOnly === true && s.impersonatedBy === started.data.impersonatedBy && s.token === started.data.token,
-    "« Voir comme » (faux serveur) : lecture seule, admin d'origine et jeton conservés",
+    s.readOnly === true && s.impersonatedBy === started.data.impersonatedBy && s.account.id === "usr-test-vendeur-1",
+    "« Voir comme » (faux serveur) : session relue en lecture seule, admin d'origine conservé",
   );
-  keeps(started.data, s, "« Voir comme » : aucune valeur perdue");
+  keeps(raw, s, "« Voir comme » : session relue, aucune valeur perdue");
 }
 logout();
 const pin = (await call("POST", "/api/auth/verify-pin", { phone: "771000001", pin: "1111" })).data;

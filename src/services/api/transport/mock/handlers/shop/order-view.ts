@@ -5,6 +5,7 @@
 import { canClientCancel, type CancelReason, type OrderStatus, type PaymentStatus } from "@/domains/commerce";
 import { DELETED_ACCOUNT_NAME } from "@/shared/domain";
 import type { MockDbData, MockOrder } from "../../db";
+import { lineView } from "./product-view";
 
 /** Commande stockée avec ses champs v1 (facultatifs : les commandes de démo plus anciennes ne les ont pas). */
 export type StoredOrder = MockOrder & {
@@ -43,6 +44,7 @@ export function orderView(order: StoredOrder, db?: MockDbData) {
   const { referrerCode: _c, referrerName: _n, ...rest } = order;
   const view = {
     ...rest,
+    items: (order.items || []).map(lineView),
     canCancel: canClientCancel((order.status || "EN_ATTENTE") as OrderStatus, order.paymentStatus as PaymentStatus),
   };
   if (db && clientAccountDeleted(db, order)) {

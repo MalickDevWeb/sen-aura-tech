@@ -100,7 +100,7 @@ export const adminApi = {
       shape({ provider: f.optObj(toProfessional) }),
     );
   },
-  auditLog(params: { limit?: number; action?: string } = {}) {
+  auditLog(params: { limit?: number; action?: string; actorId?: string } = {}) {
     return mapped(request("GET", "/api/admin/audit-log", { query: params }), shape({ entries: f.list(toAuditEntry) }));
   },
 
@@ -140,13 +140,13 @@ export const adminApi = {
     return mapped(request("GET", "/api/admin/spaces"), shape({ spaces: f.list(toSpaceEntry) }));
   },
   /**
-   * Ouvre une consultation en lecture seule. Ne modifie PAS le jeton courant : c'est le `store`
-   * qui met le jeton admin de côté et installe celui-ci.
+   * Ouvre une consultation en lecture seule : le serveur pose le cookie httpOnly `sat_consultation` (la session
+   * admin `sat_session` reste intacte). Le `store` relit ensuite l'état par `authApi.restoreSession()`.
    */
   startViewAs(userId: string) {
     return mapped(request("POST", `/api/admin/view-as/${id(userId)}`), toViewAsSession);
   },
-  /** À appeler AVEC le jeton de consultation : journalise la fin et rend un jeton admin. */
+  /** Journalise la fin et efface `sat_consultation` (la session admin reprend) ; le `store` relit ensuite l'état. */
   stopViewAs() {
     return mapped(request("POST", "/api/admin/view-as/stop"), toViewAsStop);
   },

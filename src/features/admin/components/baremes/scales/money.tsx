@@ -28,6 +28,7 @@ const ORIGIN_LABELS: Record<PayoutOrigin, string> = {
 
 export const payoutScale: ScaleDefinition<BaremeReversementDTO> = {
   id: "reversement",
+  resource: "paiements.baremes",
   label: "Retraits",
   description:
     "Montants minimum et maximum d'une demande de retrait, par origine. Une demande déjà faite garde les limites de sa version.",
@@ -78,6 +79,7 @@ export const payoutScale: ScaleDefinition<BaremeReversementDTO> = {
 
 export const fiscalScale: ScaleDefinition<BaremeFiscalDTO> = {
   id: "fiscal",
+  resource: "documents.baremes",
   label: "TVA et taux de change",
   description: "TVA et taux de conversion appliqués aux factures. Une facture émise garde les taux de sa version.",
   values: [
@@ -110,6 +112,7 @@ const planLabel = (id: string) => id.replace(/[_-]+/g, " ").replace(/\b\w/g, (c)
 
 export const tariffScale: ScaleDefinition<TarifFormuleDTO> = {
   id: "tarifs",
+  resource: "abonnements.tarifs",
   label: "Prix des formules",
   description:
     "Prix mensuel, prix annuel et jours d'essai de chaque formule d'abonnement. Un abonnement déjà demandé garde son prix.",

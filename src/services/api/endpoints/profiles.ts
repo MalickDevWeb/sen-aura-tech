@@ -4,7 +4,6 @@
  */
 import type { ProfileActivationRequestDTO } from "../contract/types";
 import { request } from "../transport";
-import { setAuthToken } from "../transport/token";
 import { f, mapped, shape } from "../mappers/core";
 import { PROFILE_TYPES, toProfileList, toProfileRow, toProfileSubscriptionRow } from "../mappers/account";
 
@@ -15,7 +14,6 @@ export { toUserProfile } from "../mappers/account";
 const switched = shape({
   activeProfile: f.oneOf(PROFILE_TYPES, "CLIENT"),
   profile: f.nullable(toProfileRow),
-  token: f.str(),
 });
 
 export const profilesApi = {
@@ -33,11 +31,9 @@ export const profilesApi = {
 
   /**
    * Bascule de profil : `idOrBase` = id d'un profil ACTIF, ou "CLIENT" / rôle principal du compte.
-   * Le serveur renvoie un nouveau jeton (profil actif) et met à jour le cookie de session.
+   * Le serveur remplace le cookie `sat_session` (profil actif) ; aucun jeton dans la réponse.
    */
-  async switchTo(idOrBase: string) {
-    const res = await mapped(request("POST", `/api/profiles/${encodeURIComponent(idOrBase)}/switch`), switched);
-    if (res.ok && res.data?.token) setAuthToken(res.data.token);
-    return res;
+  switchTo(idOrBase: string) {
+    return mapped(request("POST", `/api/profiles/${encodeURIComponent(idOrBase)}/switch`), switched);
   },
 };

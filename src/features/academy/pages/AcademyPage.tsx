@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { sessionData } from "@/shared/shell";
 import { ArrowRight, Award, Briefcase, GraduationCap, Rocket } from "lucide-react";
+import { useModulePage } from "@/config/system-config";
 import { Button, Container, CtaBand, PageHero, Tabs } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { useAcademyCourses } from "../hooks/useAcademyCourses";
@@ -57,17 +58,31 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
     });
   };
 
+  const page = useModulePage("academy");
   return (
     <>
       <PageHero
         title={
-          <>
-            SEN AURA <span className="text-gold-500">Academy</span>
-          </>
+          page.title || (
+            <>
+              SEN AURA <span className="text-gold-500">Academy</span>
+            </>
+          )
         }
-        subtitle="Apprenez. Progressez. Construisez votre carrière."
-        image="/images/pages/academy.webp"
+        subtitle={page.subtitle || "Apprenez. Progressez. Construisez votre carrière."}
+        // Photo choisie dans Paramètres → Pages des services : elle remplace la bannière illustrée
+        image={page.image || undefined}
         imageAlt="Apprenante suivant une formation en ligne"
+        banner={
+          page.image
+            ? undefined
+            : {
+                src: "/images/banners/academy-large.webp",
+                alt: "SEN AURA Academy : apprenez, progressez, construisez votre carrière. Formations en ligne et présentielles, certifications reconnues, accompagnement carrière.",
+                width: 2170,
+                height: 725,
+              }
+        }
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Academy" }]}
         onNavigate={navigate}
       >

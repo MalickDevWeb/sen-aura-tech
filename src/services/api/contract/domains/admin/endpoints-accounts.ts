@@ -49,7 +49,8 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     ],
     notes:
       "Passage à un rôle pro (PROFESSIONAL/VENDEUR/FORMATEUR) : compte validé (proApproved, proStatus ACTIF_ABONNE) et profil du rôle " +
-      "créé/activé. Passage à CLIENT : statut pro effacé (les profils restent). Journalisé USER_ROLE_CHANGED / USER_UPDATED_BY_ADMIN.",
+      "créé/activé. Passage à CLIENT : statut pro effacé (les profils restent). Journalisé USER_ROLE_CHANGED / USER_UPDATED_BY_ADMIN. " +
+      "Un changement de rôle incrémente la sessionVersion du compte : ses sessions ouvertes sont fermées (401).",
     status: "done",
     owner: F,
   },
@@ -61,7 +62,8 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     response: "{}",
     errors: [E401, E403, { status: 403, when: "Son propre compte, ou dernier admin" }, E404],
     notes:
-      "Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé.",
+      "Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé. " +
+      "Révoque ses sessions (sessionVersion incrémentée).",
     status: "done",
     owner: F,
   },
@@ -75,7 +77,8 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     errors: [E400V, E401, E403, { status: 403, when: "Son propre compte" }, E404],
     notes:
       "ACTIVE : réactive le compte et, pour un rôle pro, le valide (proApproved, ACTIF_ABONNE, profil + abonnement ACTIVE). " +
-      "PENDING : remet un compte pro en attente. SUSPENDED : plus aucune connexion ni session valide.",
+      "PENDING : remet un compte pro en attente. SUSPENDED : plus aucune connexion ni session valide (sessionVersion " +
+      "incrémentée : une réactivation ne rouvre pas les anciennes sessions).",
     status: "done",
     owner: F,
   },
@@ -87,7 +90,9 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     request: "adminResetPinSchema { phone: n° sénégalais, newPin?: 4 chiffres non triviaux (sinon généré) }",
     response: "{ account: AccountDTO, newPin: string }",
     errors: [E400V, E401, E403, { status: 404, when: "Aucun compte pour ce numéro" }],
-    notes: "Débloque aussi le compte (compteur d'échecs remis à zéro). Journalisé PIN_RESET_BY_ADMIN sans le PIN.",
+    notes:
+      "Débloque aussi le compte (compteur d'échecs remis à zéro). Journalisé PIN_RESET_BY_ADMIN sans le PIN. " +
+      "Révoque les sessions ouvertes du compte (sessionVersion incrémentée).",
     status: "done",
     owner: F,
   },

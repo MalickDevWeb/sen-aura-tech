@@ -38,6 +38,8 @@ export interface ScopeOption {
 
 export interface ScaleDefinition<V extends ScaleVersionDTO> {
   id: string;
+  /** Ressource d'équipe du barème (contrat) : publier une version exige ressource × creer. */
+  resource: string;
   label: string;
   /** Une phrase : ce que règle ce barème et où il s'applique. */
   description: string;

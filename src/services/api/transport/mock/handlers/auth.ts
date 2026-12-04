@@ -1,6 +1,7 @@
 /**
  * Authentification : PIN, session, inscription.
- * Contrat : voir `contract/endpoints.ts` (domaine « auth »).
+ * Contrat : voir `contract/endpoints.ts` (domaine « auth »). Session portée par les cookies httpOnly simulés
+ * (../session.ts) : aucune réponse ne contient de jeton.
  */
 import { registerReferral } from "./identite-referral";
 import { pinUpdateSchema } from "../../../contract/domains/auth.schemas";
@@ -19,7 +20,7 @@ import {
   type MockUser,
 } from "../db";
 import { fail, ok, type MockRoute } from "../router";
-import { readSessionCookie, tokenForUser, verifyMockToken } from "../session";
+import { closeAllSessions, currentSession, openSession, revokeSessions } from "../session";
 import { isObject, PIN_PATTERN, REGISTRATIONS_CLOSED, registrationsOpen, str, toAccount } from "./shared";
 
 /** Verrouillage après échecs de PIN : réglages du pare-feu (admin → Sécurité & pare-feu, défaut 5 essais / 15 min). */
@@ -37,16 +38,12 @@ export const authRoutes: MockRoute[] = [
     path: "/api/auth/session",
     auth: "public",
     handler: (ctx) => {
-      const token = readSessionCookie();
-      const claims = verifyMockToken(token);
+      // `sat_consultation` valable d'abord, sinon `sat_session` ; un cookie révoqué ou expiré est effacé.
+      const claims = currentSession()?.claims;
       const user = claims ? ctx.db.users.find((u) => u.id === claims.sub) : null;
-      if (!claims || !user) {
-        if (token) ctx.setSessionCookie(null);
-        return fail(401, "Aucune session active.");
-      }
+      if (!claims || !user) return fail(401, "Aucune session active.");
       return ok({
         account: toAccount(user),
-        token,
         activeProfile: claims.activeProfile || null,
         readOnly: !!claims.readOnly,
         impersonatedBy: claims.impersonatedBy || null,
@@ -59,8 +56,8 @@ export const authRoutes: MockRoute[] = [
     path: "/api/auth/logout",
     auth: "public",
     allowReadOnly: true,
-    handler: (ctx) => {
-      ctx.setSessionCookie(null);
+    handler: () => {
+      closeAllSessions(); // efface sat_session ET sat_consultation
       return ok();
     },
   },
@@ -68,6 +65,8 @@ export const authRoutes: MockRoute[] = [
     method: "POST",
     path: "/api/auth/verify-pin",
     auth: "public",
+    // Permise pendant une consultation « Voir comme » : la nouvelle session efface sat_consultation (openSession).
+    allowReadOnly: true,
     handler: (ctx) => {
       const phone = cleanPhone(str(ctx.body?.phone, 30));
       const pin = str(ctx.body?.pin, 12);
@@ -103,10 +102,9 @@ export const authRoutes: MockRoute[] = [
       user.failedAttempts = 0;
       user.lockedUntil = null;
       user.lastLoginAt = new Date().toISOString();
-      const token = tokenForUser(user);
-      ctx.setSessionCookie(token);
+      openSession(user);
       commit();
-      return ok({ account: toAccount(user), token });
+      return ok({ account: toAccount(user) });
     },
   },
   {
@@ -125,6 +123,9 @@ export const authRoutes: MockRoute[] = [
       const user = ctx.user!;
       if (user.pinHash !== hashPin(currentPin)) return fail(401, "L'ancien code PIN est incorrect.");
       user.pinHash = hashPin(newPin);
+      // Toutes les sessions du compte sont fermées ; celle de cet appareil est réémise (même profil actif).
+      revokeSessions(user);
+      openSession(user, ctx.session?.activeProfile);
       audit(user.id, "PIN_UPDATED", user.id);
       commit();
       return ok({ message: "Code PIN mis à jour avec succès." });
@@ -192,6 +193,7 @@ export const authRoutes: MockRoute[] = [
           proApproved: isPro ? false : undefined,
           failedAttempts: 0,
           lockedUntil: null,
+          sessionVersion: 0,
           createdAt: now,
           lastLoginAt: now,
         };
@@ -199,10 +201,9 @@ export const authRoutes: MockRoute[] = [
         if (isPro) ctx.db.profiles.push(pendingProfileFor(user, role as MockProfileRow["profile_type"], now));
         audit(user.id, "USER_REGISTERED", user.id, role);
         const referral = registerReferral(ctx.db, ctx.body?.referrerCode, user);
-        const token = tokenForUser(user);
-        ctx.setSessionCookie(token);
+        openSession(user);
         commit();
-        return ok({ user: toAccount(user), account: toAccount(user), token, ...referral }, 201);
+        return ok({ user: toAccount(user), account: toAccount(user), ...referral }, 201);
       }
 
       // --- Mise à jour d'un compte existant ---
@@ -228,6 +229,7 @@ export const authRoutes: MockRoute[] = [
           proApproved: input.proApproved,
           failedAttempts: 0,
           lockedUntil: null,
+          sessionVersion: 0,
           createdAt: now,
         };
         ctx.db.users.push(created);
@@ -242,10 +244,13 @@ export const authRoutes: MockRoute[] = [
       if (str(input.email)) target.email = str(input.email).toLowerCase();
       if (str(input.region, 100)) target.region = str(input.region, 100);
       if (callerIsAdmin) {
+        const roleChanged = !!input.role && input.role !== target.role;
         if (input.role) target.role = input.role as UserRole;
         if (input.proStatus !== undefined) target.proStatus = input.proStatus;
         if (input.proApproved !== undefined) target.proApproved = !!input.proApproved;
         if (PIN_PATTERN.test(pin)) target.pinHash = hashPin(pin);
+        // Rôle changé ou PIN réinitialisé par l'admin : les sessions ouvertes du compte sont fermées.
+        if (roleChanged || PIN_PATTERN.test(pin)) revokeSessions(target);
         audit(caller.id, "USER_UPDATED_BY_ADMIN", target.id);
       }
       commit();

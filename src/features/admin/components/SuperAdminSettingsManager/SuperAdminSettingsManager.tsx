@@ -3,7 +3,8 @@
  * saveSystemConfig. Les sections sont décrites dans settings/schema et rendues par
  * SettingsShell + SettingsSectionView.
  */
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
+import { useCan } from "@/shared/shell";
 import { Download, Info, RotateCcw, Upload } from "lucide-react";
 import type { SystemConfig } from "@/config/system-config";
 import { Badge, Button, ConfirmDialog } from "@/shared/ui";
@@ -12,10 +13,11 @@ import { SettingsShell, SaveBar } from "../settings/SettingsShell";
 import { SettingsSectionView } from "../settings/SettingsSectionView";
 import { SETTINGS_GROUPS, SETTINGS_SECTIONS } from "../settings/schema";
 import { useSettingsDraft } from "./useSettingsDraft";
+import { SettingsNavProvider, type SettingsTarget } from "../settings/SettingsNavContext";
 
 interface SuperAdminSettingsManagerProps {
   onConfigSaved?: (config: SystemConfig) => void;
-  /** Section ouverte au départ (id du schéma) */
+  /** Section ouverte au départ (id du schéma), éventuellement avec un onglet : « modulePages:academy » */
   initialSection?: string;
 }
 
@@ -41,8 +43,17 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
     handleReset,
     handleExport,
     handleImport,
-  } = useSettingsDraft(onConfigSaved, initialSection);
+  } = useSettingsDraft(onConfigSaved, initialSection?.split(":")[0]);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Enregistrer, importer (à enregistrer ensuite), restaurer : PUT /api/admin/config (contenu.site × modifier)
+  const canEdit = useCan("contenu.site", "modifier");
+  // Onglet demandé par un bouton « Personnaliser » (section + onglet)
+  const [tab, setTab] = useState<string | undefined>(() => initialSection?.split(":")[1]);
+  const openTarget = (t: SettingsTarget) => {
+    setTab(t.tab);
+    setActiveId(t.section);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const section = SETTINGS_SECTIONS.find((s) => s.id === activeId) ?? SETTINGS_SECTIONS[0];
   const lastUpdate = new Date(saved.lastUpdated);
@@ -62,22 +73,26 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
             <Button variant="outline" size="sm" icon={<Download className="h-4 w-4" />} onClick={handleExport}>
               Exporter
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<Upload className="h-4 w-4" />}
-              onClick={() => fileRef.current?.click()}
-            >
-              Importer
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<RotateCcw className="h-4 w-4" />}
-              onClick={() => setResetOpen(true)}
-            >
-              Valeurs par défaut
-            </Button>
+            {canEdit && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={<Upload className="h-4 w-4" />}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  Importer
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<RotateCcw className="h-4 w-4" />}
+                  onClick={() => setResetOpen(true)}
+                >
+                  Valeurs par défaut
+                </Button>
+              </>
+            )}
             <input
               ref={fileRef}
               type="file"
@@ -99,7 +114,7 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
         }
         groups={SETTINGS_GROUPS}
         activeId={section.id}
-        onSelect={setActiveId}
+        onSelect={(id) => openTarget({ section: id })}
         dirtyIds={dirtyIds}
         sectionBadge={
           section.id === "security" && draft.security.maintenanceMode ? (
@@ -107,20 +122,30 @@ export const SuperAdminSettingsManager: React.FC<SuperAdminSettingsManagerProps>
           ) : null
         }
         saveBar={
-          <SaveBar
-            dirty={dirty}
-            saving={saving}
-            feedback={feedback}
-            onSave={handleSave}
-            onDiscard={() => {
-              setDraft(saved);
-              setFeedback(null);
-            }}
-            idleText="Toutes les modifications sont enregistrées."
-          />
+          canEdit && (
+            <SaveBar
+              dirty={dirty}
+              saving={saving}
+              feedback={feedback}
+              onSave={handleSave}
+              onDiscard={() => {
+                setDraft(saved);
+                setFeedback(null);
+              }}
+              idleText="Toutes les modifications sont enregistrées."
+            />
+          )
         }
       >
-        <SettingsSectionView key={section.id} section={section} config={draft} onChange={update} />
+        <SettingsNavProvider open={openTarget}>
+          <SettingsSectionView
+            key={`${section.id}:${tab ?? ""}`}
+            section={section}
+            config={draft}
+            onChange={update}
+            initialTab={tab}
+          />
+        </SettingsNavProvider>
       </SettingsShell>
 
       <ConfirmDialog

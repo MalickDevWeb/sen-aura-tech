@@ -16,11 +16,17 @@ Le code pas encore migré utilise `authFetch` (même signature que `fetch`) ; en
 ## Conventions
 
 - Corps JSON. Succès : `{ "success": true, ...données }`. Échec : `{ "success": false, "error": "message en français" }`.
-- Authentification : en-tête `Authorization: Bearer <jeton>` (jeton gardé **en mémoire** côté navigateur) ou cookie de session httpOnly
-  (même origine), relu par `GET /api/auth/session` après un rechargement.
-- Jeton (JWT) : `{ sub, role, activeProfile, readOnly?, impersonatedBy?, exp }`. `role` = profil actif.
+- Authentification « httpOnly pur » : la session est portée **uniquement** par des cookies httpOnly posés par le serveur,
+  `sat_session` (7 jours) et `sat_consultation` (« Voir comme », 15 min, prioritaire s'il est valable), renvoyés par le
+  navigateur (`credentials: "include"`). Le frontend ne reçoit, ne garde et n'envoie **aucun jeton** (pas d'en-tête
+  `Authorization`, pas de `token` dans les réponses) ; il relit l'état par `GET /api/auth/session`.
+- Session : `{ sub, role, activeProfile, sessionVersion, readOnly?, impersonatedBy?, exp }`. `role` = profil actif.
+  Changer ou réinitialiser le PIN, suspendre, supprimer ou changer le rôle d'un compte incrémente sa `sessionVersion` :
+  ses sessions ouvertes deviennent invalides (401) ; après son propre changement de PIN, la session de l'appareil est réémise.
+- CSRF : le serveur réel refuse toute méthode autre que GET dont l'en-tête `Origin` n'est pas autorisé
+  (403 « Origine de la requête non autorisée. ») ; le faux serveur ne le simule pas.
 - Colonne « Accès » : `public`, `connecté` (toute session valide) ou liste de rôles — **l'ADMIN passe toujours**.
-- Jeton « Voir comme » (`readOnly`, 15 min, journalisé) : toute méthode autre que GET → **403** (sauf `POST /api/auth/logout`).
+- Session « Voir comme » (`readOnly`, 15 min, journalisée) : toute méthode autre que GET → **403** (sauf `POST /api/auth/logout`).
 - Codes : 400 invalide · 401 pas de session · 403 rôle / propriétaire / lecture seule · 404 introuvable · 409 doublon · 413 trop lourd · 415 type refusé.
 - Cloisonnement : chacun ne voit que ses données (vendeur → ses produits et les commandes qui les contiennent ; formateur → ses formations ;
   client, prestataire, ambassadeur, partenaire → les leurs). L'admin voit tout. La configuration du site est **globale**.
@@ -31,11 +37,11 @@ Le code pas encore migré utilise `authFetch` (même signature que `fetch`) ; en
 Chaque route appartient à un domaine métier (`src/services/api/contexts.ts`). Aujourd'hui tout est servi par la même adresse ;
 chaque domaine pourra devenir un service indépendant (sa base de données, ses règles) : il suffira de renseigner
 `NEXT_PUBLIC_API_URL_<DOMAINE>` (ex. `NEXT_PUBLIC_API_URL_COMMERCE`), ou de router par préfixe dans une passerelle.
-Un service ne lit jamais la base d'un autre ; le jeton de session émis par « identite » est accepté par tous.
+Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émise par « identite » est acceptée par tous.
 
 | Domaine | Futur service | Préfixes | Routes |
 | --- | --- | --- | --- |
-| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 27 |
+| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 39 |
 | Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 19 |
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 32 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 36 |
@@ -44,7 +50,7 @@ Un service ne lit jamais la base d'un autre ; le jeton de session émis par « i
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 13 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 6 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 14 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
@@ -65,6 +71,7 @@ En mode démo, la fenêtre de connexion (« Espace client ») affiche un bouton 
 | Administrateur (`ADMIN`) | Admin SEN AURA (TEST) | 77 100 00 09 | `9999` | Voit tout : devis, commandes, comptes, config du site ; à valider : 1 pro, 1 vendeur, 2 candidatures ambassadeur, 1 partenaire, retraits en attente. |
 | Pro en attente (`PROFESSIONAL`) | Lamine Faye | 77 100 00 10 | `1010` | Inscription pro non encore validée par l'admin (bandeau « en attente »). |
 | Vendeur en attente (`VENDEUR`) | Rokhaya Sène | 77 100 00 11 | `1212` | Boutique « Sène Mode & Tech » en attente de validation (abonnement non payé). |
+| Membre de l'équipe (`CLIENT`) | TEST Équipe Support | 77 100 00 12 | `1111` | Compte client + délégation « Support client » (tout) : voit l'« Espace Équipe » (onglet Support : tous les tickets, statut modifiable) ; le reste de l'administration lui est refusé (403). |
 
 Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__satMock.reset()` dans la console.
 5 PIN faux de suite bloquent le compte 15 minutes (comme en production).
@@ -76,33 +83,34 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Requête** : { phone: string (9 chiffres ou +221…), pin: string (4–6 chiffres) }
-- **Réponse** : { account: AccountDTO, token: string } + cookie de session
+- **Réponse** : { account: AccountDTO } + cookie httpOnly sat_session (7 jours)
 - **Erreurs** : 400 Téléphone ou PIN manquant ; 401 PIN incorrect ; 403 Compte suspendu, ou bloqué 15 min après 5 échecs ; 404 Numéro sans compte (« Ce numéro n'a pas encore de compte configuré. »)
-- **Notes** : Le jeton porte { sub, role, activeProfile, exp }. Le frontend le garde en mémoire uniquement.
+- **Notes** : Aucun jeton dans la réponse : la session { sub, role, activeProfile, sessionVersion, exp } est portée par le cookie httpOnly sat_session, invisible du JavaScript. Mode http : en-tête Origin autorisé requis (sinon 403 « Origine de la requête non autorisée. », protection CSRF).
 
 ### `GET /api/auth/session`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
-- **Requête** : Cookie de session uniquement
-- **Réponse** : SessionDTO { account, token, activeProfile, readOnly?, impersonatedBy?, expiresAt? }
-- **Erreurs** : 401 Pas de cookie ou cookie invalide/expiré (le cookie est alors effacé)
-- **Notes** : Restauration après rechargement : le serveur relit le cookie httpOnly et rend le jeton.
+- **Requête** : Cookies httpOnly uniquement : sat_consultation s'il existe (et est valable), sinon sat_session
+- **Réponse** : SessionDTO { account, activeProfile, readOnly, impersonatedBy, expiresAt }
+- **Erreurs** : 401 « Aucune session active. » : pas de cookie, cookie expiré ou session révoquée (le cookie est alors effacé)
+- **Notes** : Source de l'état de session du navigateur (rechargement, après « Voir comme » démarrer / terminer). Aucun jeton rendu. Révocation : la sessionVersion du compte (PIN changé ou réinitialisé, suspension, suppression, changement de rôle) invalide les sessions existantes.
 
 ### `POST /api/auth/logout`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Réponse** : {}
-- **Notes** : Efface le cookie de session. Autorisé même en lecture seule.
+- **Notes** : Efface les cookies sat_session ET sat_consultation. Autorisé même en lecture seule.
 
 ### `POST /api/auth/update-pin`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Requête** : pinUpdateSchema : { currentPin: 4 chiffres, newPin: 4 chiffres, pas de suite triviale (1111, 1234…), différent de l'actuel } → 400 + fieldErrors
-- **Réponse** : { message }
+- **Réponse** : { message } + cookie sat_session réémis (nouvelle sessionVersion)
 - **Erreurs** : 400 Champs manquants, format, ou nouveau = ancien ; 401 PIN actuel incorrect ; 401 Pas de session valide
+- **Notes** : Incrémente la sessionVersion du compte : ses sessions sur les autres appareils sont fermées (401) ; celle de cet appareil est réémise (le cookie sat_session est reposé), l'utilisateur reste connecté.
 
 ### `POST /api/auth/check-uniqueness`
 
@@ -116,9 +124,9 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : public
 - **Requête** : { user: { fullName, phone, email?, role, region }, pin, referrerCode? } — visiteur ; { user: { id, …champs } } — connecté
-- **Réponse** : Visiteur : 201 { user: AccountDTO, account: AccountDTO, token, referrerAccepted? } + cookie. Connecté : { user: AccountDTO }
+- **Réponse** : Visiteur : 201 { user: AccountDTO, account: AccountDTO, referrerAccepted? } + cookie httpOnly sat_session. Connecté : { user: AccountDTO }
 - **Erreurs** : 400 Données manquantes / nom absent ; 401 Visiteur sans numéro valide ou PIN ; 403 Utilisateur non admin modifiant un autre compte ; 404 Compte à modifier introuvable ; 409 Numéro ou email déjà utilisé (inscription)
-- **Notes** : Inscription : rôle demandé accepté parmi CLIENT / PROFESSIONAL / VENDEUR / FORMATEUR (jamais ADMIN ni AMBASSADOR) ; un rôle pro démarre EN_ATTENTE (proApproved=false) avec un profil PENDING. Un utilisateur ne modifie que nom / email / région ; l'admin peut tout modifier (rôle, statut pro, PIN). Email jamais inventé : vide si non fourni. Écart avec l'ancien backend Express : 409 (au lieu de 401) pour un numéro déjà inscrit ; rôle pro conservé (au lieu de forcé CLIENT). Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair. Parrainage (M12) : referrerCode = matricule mémorisé depuis un lien ?amb= (rogné, majuscules, 5–30 A-Z 0-9 -, mal formé = ignoré sans erreur), jamais enregistré sur le compte ; ambassadeur actif → prospect « Parrainage inscription » (aucune commission). Écart signalé : `referrerAccepted` n'est pas dans la sortie du contrat v1 (le faux serveur le renvoie si un code est envoyé).
+- **Notes** : Inscription : rôle demandé accepté parmi CLIENT / PROFESSIONAL / VENDEUR / FORMATEUR (jamais ADMIN ni AMBASSADOR) ; un rôle pro démarre EN_ATTENTE (proApproved=false) avec un profil PENDING. Un utilisateur ne modifie que nom / email / région ; l'admin peut tout modifier (rôle, statut pro, PIN ; un changement de rôle ou de PIN révoque les sessions du compte). Email jamais inventé : vide si non fourni. Écart avec l'ancien backend Express : 409 (au lieu de 401) pour un numéro déjà inscrit ; rôle pro conservé (au lieu de forcé CLIENT). Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair. Parrainage (M12) : referrerCode = matricule mémorisé depuis un lien ?amb= (rogné, majuscules, 5–30 A-Z 0-9 -, mal formé = ignoré sans erreur), jamais enregistré sur le compte ; ambassadeur actif → prospect « Parrainage inscription » (aucune commission). Écart signalé : `referrerAccepted` n'est pas dans la sortie du contrat v1 (le faux serveur le renvoie si un code est envoyé).
 
 ### `GET /api/profiles`
 
@@ -141,9 +149,9 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
 - **Requête** : :id = id d'un profil de l'utilisateur, ou "CLIENT", ou le rôle principal du compte
-- **Réponse** : { activeProfile: ProfileType, profile: ProfileRowDTO | null, token } + cookie mis à jour
+- **Réponse** : { activeProfile: ProfileType, profile: ProfileRowDTO | null } + cookie sat_session remplacé
 - **Erreurs** : 403 Profil d'un autre utilisateur, non ACTIVE ou sans abonnement ACTIVE/TRIAL ; 401 Pas de session valide
-- **Notes** : Le nouveau jeton porte role = activeProfile = profil choisi ; la session rechargée garde ce profil.
+- **Notes** : La nouvelle session (cookie) porte role = activeProfile = profil choisi ; la session rechargée garde ce profil.
 
 ### `GET /api/config`
 
@@ -156,6 +164,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.site` : modifier
 - **Requête** : { config: SystemConfig }
 - **Réponse** : { updatedAt: string }
 - **Erreurs** : 400 Config absente ou non objet ; 413 > 1 Mo ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -164,7 +173,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : public
-- **Réponse** : { service, mode?: 'mock'|'http', databaseConfigured: boolean, timestamp }
+- **Réponse** : { service, databaseConfigured: boolean, readDatabase: boolean, outboxLagSeconds: number, timestamp }
 
 ### `GET /api/db/products`
 
@@ -223,6 +232,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `devis.devis` : lire
 - **Réponse** : { quotes: QuoteDTO[], count: number }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 - **Notes** : Lecture admin de tous les devis (tableau de bord admin).
@@ -231,6 +241,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `devis.devis` : modifier
 - **Requête** : QuoteProposalInput { proposalAmountFCFA: entier 1–1 000 000 000, items?: { description 2–200, quantity 1–100 000, unitPriceFCFA, totalFCFA }[] (≤ 50), adminNotes? ≤ 3000, validUntil? (date ISO), assignedExpertName? ≤ 80, assignedExpertPhone? ≤ 30 }
 - **Réponse** : { quote: QuoteDTO } — status PROPOSITION_ENVOYEE, clientDecision PENDING, publishedAt = maintenant
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Devis introuvable ; 409 Devis déjà accepté par le client (VALIDE) : proposition figée
@@ -256,6 +267,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `support.tickets` : lire
 - **Réponse** : { tickets: SupportTicketDTO[], count }
 - **Erreurs** : 401 Pas de session valide
 - **Notes** : Utilisateur : SES tickets ; admin : tous.
@@ -282,18 +294,10 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `support.tickets` : modifier
 - **Requête** : { status: OUVERT | EN_COURS | RESOLU }
 - **Réponse** : { ticket: SupportTicketDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Ticket introuvable
-
-### `POST /api/community/cv-submission`
-
-- **Domaine** : Support, notifications & documents → `support-service`
-- **Accès** : public
-- **Requête** : CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160 }
-- **Réponse** : 201 { submissionId } — 200 { submissionId, updated: true } si un profil existe déjà avec ce même e-mail (mise à jour)
-- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ)
-- **Notes** : Vivier de talents (lecture admin). Ouvert aux visiteurs ; userId rattaché si une session est présente.
 
 ### `POST /api/partners/apply`
 
@@ -315,6 +319,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `partenaires.projets` : lire
 - **Requête** : Admin uniquement : ?partnerId= pour filtrer
 - **Réponse** : { projects: PartnerProjectDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire liée à ce compte
@@ -333,6 +338,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `partenaires.partenaires` : lire
 - **Réponse** : { payouts: PartnerPayoutDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 404 Aucune fiche partenaire
 - **Notes** : Partenaire : ses retraits ; admin : tous.
@@ -358,6 +364,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `partenaires.partenaires` : lire
 - **Réponse** : { partners: PartnerDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
@@ -365,6 +372,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `partenaires.partenaires` : valider
 - **Requête** : { status: EN_ATTENTE | VALIDE | REFUSE | SUSPENDU } (VALIDE enregistre validatedAt la première fois)
 - **Réponse** : { partner: PartnerDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Fiche introuvable ; 409 Fiche anonymisée (compte supprimé) : « Cette fiche a été anonymisée (compte supprimé) et ne peut plus changer. »
@@ -400,6 +408,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `techniques.notifications` : creer
 - **Requête** : WhatsAppTemplateInput { phone sénégalais, templateName ∈ WELCOME_ACTIVATION_PRO | ACCOUNT_PENDING | QUOTE_PROPOSAL_READY | INVOICE_PAYMENT_REMINDER, fullName?, role?, status? }
 - **Réponse** : 202 { messageId, queued: true, message }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -427,6 +436,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
+- **Permission d'équipe** : `commerce.produits` : lire
 - **Réponse** : { count: number, products: VendorProductDTO[] } (plus récents d'abord, tous statuts)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 - **Notes** : Uniquement les produits dont vendorId = utilisateur du jeton. ADMIN : tout le catalogue.
@@ -503,6 +513,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `commerce.commandes` : lire
 - **Réponse** : { count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide
 - **Notes** : Commandes dont userId = sub (toutes lignes, tous vendeurs). ADMIN : toutes. Même forme que GET /api/client/orders. Chaque commande porte cancelledAt / cancelReason (CLIENT | VENDEUR | ADMIN | EXPIREE) / cancelComment et canCancel. Une commande EN_ATTENTE non payée 72 h après sa création passe ANNULEE (cancelReason EXPIREE, stock restitué).
@@ -527,6 +538,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `commerce.commandes` : lire
 - **Réponse** : { count: number, orders: ShopOrderDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
@@ -534,6 +546,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `commerce.commandes` : modifier
 - **Requête** : AdminOrderUpdateDTO { status?: EN_ATTENTE|EN_PREPARATION|EXPEDIEE|LIVREE|ANNULEE, paymentStatus?: EN_ATTENTE|SUCCES|ECHEC } (au moins un)
 - **Réponse** : { order: ShopOrderDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Commande introuvable
@@ -543,6 +556,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `commerce.produits` : creer
 - **Requête** : ProductInputDTO (name, category, priceFCFA, stock obligatoires ; mainMediaUrl facultatif ; featured ; status PUBLIE|BROUILLON|SUSPENDU). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : 201 { product: VendorProductDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -552,6 +566,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `commerce.produits` : modifier
 - **Requête** : ProductInputDTO partiel. Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : { product: VendorProductDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Produit introuvable
@@ -561,6 +576,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `commerce.produits` : supprimer
 - **Réponse** : { id }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Produit introuvable
 
@@ -593,6 +609,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `prestations.reservations` : lire
 - **Réponse** : { count: number, bookings: MarketplaceBookingDTO[] } (plus récentes d'abord)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
@@ -635,6 +652,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
+- **Permission d'équipe** : `academy.formations` : lire
 - **Réponse** : { courses: TrainerCourseDTO[] (avec enrollmentsCount), count }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée)
 - **Notes** : Formateur : ses formations (publiées ET brouillons). Admin : toutes, ou celles d'un formateur avec ?ownerId=.
@@ -668,6 +686,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
+- **Permission d'équipe** : `academy.inscriptions` : lire
 - **Requête** : ?courseId= (facultatif, doit être une formation du formateur)
 - **Réponse** : { enrollments: TrainerEnrollmentDTO[], count }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur
@@ -727,6 +746,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.formations` : creer
 - **Requête** : CourseWriteDTO (+ ownerId facultatif : compte formateur ; sinon formation « SEN AURA Academy »). Média principal facultatif.
 - **Réponse** : { course: TrainerCourseDTO } (201)
 - **Erreurs** : 400 Validation : titre (2–160 car.), durée, frais ≥ 0 (entier), niveau parmi Débutant / Intermédiaire / Avancé / Tous niveaux, ≤ 3 supports, ≤ 40 modules, URL de média http(s) ou /chemin ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 ownerId inconnu
@@ -736,6 +756,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.formations` : modifier
 - **Requête** : CourseWriteDTO partiel (ex. { status: "PUBLIE" } pour publier)
 - **Réponse** : { course: TrainerCourseDTO }
 - **Erreurs** : 400 Validation : titre (2–160 car.), durée, frais ≥ 0 (entier), niveau parmi Débutant / Intermédiaire / Avancé / Tous niveaux, ≤ 3 supports, ≤ 40 modules, URL de média http(s) ou /chemin ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Formation introuvable ; 409 Formation archivée : plus modifiable ni publiable
@@ -744,6 +765,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.formations` : supprimer
 - **Réponse** : { id, archived? } — archived: true si la formation avait des inscrits (archivée, plus de 409)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 404 Formation introuvable
 
@@ -840,6 +862,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
+- **Permission d'équipe** : `prestations.missions` : lire
 - **Réponse** : { missions: ProMissionDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente »)
 - **Notes** : Missions ouvertes (non assignées, statut DISPONIBLE) de SA spécialité + missions qui lui sont adressées ou assignées (tous statuts). Le téléphone du client n'est communiqué qu'au prestataire assigné après acceptation. Admin : toutes les missions.
@@ -908,6 +931,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `prestations.prestataires` : lire
 - **Requête** : ?proId= (facultatif : id de compte ou id de fiche prestataire)
 - **Réponse** : { portfolio: PortfolioItemDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Sans proId : rôle autre que PROFESSIONAL ou profil en attente ; 404 proId inconnu
@@ -950,6 +974,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.candidatures` : lire
 - **Réponse** : { applications: AmbassadorApplicationDTO[] } (plus récentes d'abord ; inclut validatedAt et le matricule des validées)
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
@@ -957,6 +982,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.candidatures` : valider
 - **Requête** : applicationDecisionSchema : { status: 'VALIDE' | 'REFUSE' | 'COMPLEMENT_DEMANDE' | 'SUSPENDU', ambassadorCode? (A-Z 0-9 -, 4–24, majuscules), tier?: BRONZE|SILVER|GOLD|ELITE, commissionRatePercent? (entier 1–100), feedbackNotes? (≤1000 ; ≥5 obligatoire pour REFUSE / SUSPENDU) }
 - **Réponse** : { application: AmbassadorApplicationDTO, message }
 - **Erreurs** : 400 Statut inconnu, matricule mal formé (lettres, chiffres, tirets ; 4–24), taux hors 1–100, motif de refus/suspension manquant ; 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable ; 409 Matricule déjà attribué à un autre ambassadeur, ou transition interdite (ex. refuser un ambassadeur validé : utiliser SUSPENDU) ; 409 AmbassadeurArchive — VALIDE sur un ambassadeur archivé (compte supprimé) : « Cet ambassadeur a supprimé son compte : il ne peut plus être réactivé. »
@@ -1007,6 +1033,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.prospects` : lire
 - **Requête** : query ?ambassadorCode= (facultatif)
 - **Réponse** : { prospects: AmbassadorProspectDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
@@ -1058,6 +1085,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.commissions` : lire
 - **Réponse** : { commissions: AmbassadorCommissionDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
@@ -1074,6 +1102,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.retraits` : lire
 - **Réponse** : { payouts: AmbassadorPayoutDTO[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
@@ -1081,6 +1110,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.retraits` : valider
 - **Requête** : payoutProcessSchema : { decision?: 'PAYE' (défaut) | 'REJETE', transactionRef (obligatoire si PAYE : 4–60, lettres/chiffres . _ / -, unique), notes? (≤1000 ; ≥5 obligatoire si REJETE) }
 - **Réponse** : { payout: AmbassadorPayoutDTO, message }
 - **Erreurs** : 400 Référence de transaction manquante (PAYE) ou motif manquant (REJETE) ; 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture) ; 404 Demande de retrait introuvable ; 409 Demande déjà traitée, ou référence de transaction déjà utilisée pour un autre versement ; 409 Demande pas encore reçue par paiements (DemandeNonTransmise)
@@ -1098,6 +1128,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.commissions` : lire
 - **Réponse** : { stats: AmbassadorStatsDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture)
 
@@ -1105,6 +1136,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : lire
 - **Requête** : ?role=<UserRole>&q=<texte ≤ 60> (facultatifs)
 - **Réponse** : { users: AdminUserDTO[] } — du plus récent au plus ancien, sans empreinte de PIN
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
@@ -1113,6 +1145,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : creer
 - **Requête** : adminUserCreateSchema { fullName: lettres/espaces/'/- 2–80, phone: n° sénégalais 9 chiffres (70/71/75/76/77/78/33), email?: e-mail ≤ 160, role: CLIENT|PROFESSIONAL|FORMATEUR|VENDEUR|AMBASSADOR|ADMIN, region?: texte 2–60 sans HTML/SQL }
 - **Réponse** : 201 { user: AdminUserDTO, initialPin: string } — PIN initial (4 chiffres non triviaux) généré par le serveur, affiché une seule fois
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 409 Téléphone ou e-mail déjà utilisé
@@ -1122,41 +1155,46 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : modifier
 - **Requête** : adminUserUpdateSchema { role?, fullName?, email?, region? } (au moins un champ ; mêmes formats qu'à la création)
 - **Réponse** : { user: AdminUserDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Changement de rôle de son propre compte, ou retrait du dernier admin ; 404 Cible introuvable ; 409 E-mail déjà utilisé
-- **Notes** : Passage à un rôle pro (PROFESSIONAL/VENDEUR/FORMATEUR) : compte validé (proApproved, proStatus ACTIF_ABONNE) et profil du rôle créé/activé. Passage à CLIENT : statut pro effacé (les profils restent). Journalisé USER_ROLE_CHANGED / USER_UPDATED_BY_ADMIN.
+- **Notes** : Passage à un rôle pro (PROFESSIONAL/VENDEUR/FORMATEUR) : compte validé (proApproved, proStatus ACTIF_ABONNE) et profil du rôle créé/activé. Passage à CLIENT : statut pro effacé (les profils restent). Journalisé USER_ROLE_CHANGED / USER_UPDATED_BY_ADMIN. Un changement de rôle incrémente la sessionVersion du compte : ses sessions ouvertes sont fermées (401).
 
 ### `DELETE /api/admin/users/:id`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : supprimer
 - **Réponse** : {}
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte, ou dernier admin ; 404 Cible introuvable
-- **Notes** : Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé.
+- **Notes** : Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé. Révoque ses sessions (sessionVersion incrémentée).
 
 ### `PUT /api/admin/users/:phone/status`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : modifier
 - **Requête** : :phone = 9 chiffres ; adminUserStatusSchema { status: ACTIVE|PENDING|SUSPENDED }
 - **Réponse** : { user: AdminUserDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte ; 404 Cible introuvable
-- **Notes** : ACTIVE : réactive le compte et, pour un rôle pro, le valide (proApproved, ACTIF_ABONNE, profil + abonnement ACTIVE). PENDING : remet un compte pro en attente. SUSPENDED : plus aucune connexion ni session valide.
+- **Notes** : ACTIVE : réactive le compte et, pour un rôle pro, le valide (proApproved, ACTIF_ABONNE, profil + abonnement ACTIVE). PENDING : remet un compte pro en attente. SUSPENDED : plus aucune connexion ni session valide (sessionVersion incrémentée : une réactivation ne rouvre pas les anciennes sessions).
 
 ### `POST /api/admin/users/reset-pin`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : modifier
 - **Requête** : adminResetPinSchema { phone: n° sénégalais, newPin?: 4 chiffres non triviaux (sinon généré) }
 - **Réponse** : { account: AccountDTO, newPin: string }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Aucun compte pour ce numéro
-- **Notes** : Débloque aussi le compte (compteur d'échecs remis à zéro). Journalisé PIN_RESET_BY_ADMIN sans le PIN.
+- **Notes** : Débloque aussi le compte (compteur d'échecs remis à zéro). Journalisé PIN_RESET_BY_ADMIN sans le PIN. Révoque les sessions ouvertes du compte (sessionVersion incrémentée).
 
 ### `GET /api/admin/profiles`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.profils` : lire
 - **Réponse** : { profiles: AdminProfileDTO[] } — en attente d'abord, puis du plus récent au plus ancien
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
@@ -1164,6 +1202,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.profils` : valider
 - **Requête** : adminProfileStatusSchema { status: ACTIVE|PENDING|SUSPENDED }
 - **Réponse** : { profile: AdminProfileDTO, user: AdminUserDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Profil archivé (supprimé par l'admin ou compte anonymisé)
@@ -1173,6 +1212,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.profils` : supprimer
 - **Réponse** : {}
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 - **Notes** : Archive le profil (il sort des listes et de la bascule, ses abonnements sont clos) ; le compte est conservé. Un profil archivé ne se réactive plus par l'admin (409) : seul le titulaire le redemande (→ PENDING).
@@ -1181,6 +1221,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `plateforme.securite` : lire
 - **Réponse** : { settings: SecuritySettingsDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
@@ -1188,6 +1229,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `plateforme.securite` : modifier
 - **Requête** : securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }
 - **Réponse** : { settings: SecuritySettingsDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
@@ -1197,6 +1239,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `plateforme.securite` : lire
 - **Réponse** : { blockedIps: BlockedIpDTO[] } — entrées expirées exclues
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
@@ -1204,6 +1247,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `plateforme.securite` : modifier
 - **Requête** : unblockIpSchema { ip: IPv4 ou IPv6 }
 - **Réponse** : {}
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Adresse absente de la liste
@@ -1212,6 +1256,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `prestations.prestataires` : valider
 - **Requête** : providerVerifySchema { verified: boolean }
 - **Réponse** : { provider: ProfessionalDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
@@ -1221,6 +1266,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.inscriptions` : lire
 - **Requête** : ?status=EN_ATTENTE|PAYE|GRATUIT|ALL (EN_ATTENTE par défaut) — academyListQuerySchema
 - **Réponse** : { enrollments: AdminEnrollmentDTO[] } — avec formation, formateur, montant (prix de la formation)
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
@@ -1229,6 +1275,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.inscriptions` : valider
 - **Requête** : enrollmentDecisionSchema { decision: VALIDER|REFUSER }
 - **Réponse** : { enrollment: AdminEnrollmentDTO | null } (null si refusée : l'inscription est supprimée)
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Inscription déjà payée ou gratuite
@@ -1238,6 +1285,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.reversements` : lire
 - **Requête** : ?status=EN_ATTENTE|PAYE|REJETE|ALL (EN_ATTENTE par défaut) — academyListQuerySchema
 - **Réponse** : { payouts: AdminTrainerPayoutDTO[] } — demandes de retrait des formateurs (collection trainerPayouts)
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
@@ -1246,6 +1294,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.reversements` : valider
 - **Requête** : trainerPayoutProcessSchema { decision: PAYE|REJETE, transactionRef (obligatoire si PAYE : 4–60, unique), note? (≤ 200 ; ≥ 5 si REJETE) }
 - **Réponse** : { payout: AdminTrainerPayoutDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Demande déjà traitée (par cette route ou par paiements), ou référence déjà utilisée ; 409 Demande pas encore arrivée dans la file des paiements (DemandeNonTransmise)
@@ -1255,14 +1304,16 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
-- **Requête** : auditQuerySchema ?limit=1–500 (100 par défaut)&action=CODE_ACTION
-- **Réponse** : { entries: AuditEntryDTO[] } — du plus récent au plus ancien
+- **Permission d'équipe** : `plateforme.journal` : lire
+- **Requête** : auditQuerySchema ?limit=1–500 (100 par défaut)&action=CODE_ACTION&actorId=<compte> (activité d'une personne)
+- **Réponse** : { entries: AuditEntryDTO[] } — du plus récent au plus ancien ; `teamRole` = rôle d'équipe au titre duquel un membre a agi
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 
 ### `GET /api/admin/spaces`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `plateforme.espaces` : lire
 - **Réponse** : { spaces: SpaceEntryDTO[] } — Client, Prestataire Pro, Vendeur, Formateur, Ambassadeur, Partenaire ; pour chacun les comptes qui l'ouvrent (comptes TEST d'abord, puis comptes réels ; jamais un admin)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 - **Notes** : Alimente « Parcourir les espaces » : chaque entrée s'ouvre via POST /api/admin/view-as/:userId.
@@ -1271,19 +1322,20 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `identite.consultations` : creer
 - **Requête** : :userId = id du compte à consulter (pathIdSchema)
-- **Réponse** : ViewAsSessionDTO { token (lecture seule, 15 min), account, activeProfile, readOnly: true, impersonatedBy, expiresAt }
+- **Réponse** : ViewAsSessionDTO { account, activeProfile, readOnly: true, impersonatedBy, expiresAt } + cookie httpOnly sat_consultation (lecture seule, 15 min)
 - **Erreurs** : 400 Son propre compte ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Compte cible administrateur ; 404 Cible introuvable ; 409 Compte cible suspendu
-- **Notes** : Ne touche PAS au cookie de session de l'admin. Journalisé VIEW_AS_START (cible, rôle). Le jeton ne donne accès qu'aux lectures de l'espace de la cible ; toute écriture → 403 « Mode consultation ».
+- **Notes** : Ne touche PAS au cookie sat_session de l'admin ; aucun jeton dans la réponse. Journalisé VIEW_AS_START (cible, rôle). Tant qu'il est valable, sat_consultation est prioritaire : il ne donne accès qu'aux lectures de l'espace de la cible ; toute écriture → 403 « Mode consultation ». Le navigateur relit ensuite l'état par GET /api/auth/session.
 
 ### `POST /api/admin/view-as/stop`
 
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : connecté
-- **Requête** : Jeton « Voir comme » en Authorization: Bearer
-- **Réponse** : ViewAsStopDTO { account (admin), token (admin, neuf) }
-- **Erreurs** : 400 Le jeton n'est pas un jeton « Voir comme » ; 401 Pas de session valide ; 403 L'admin d'origine n'est plus admin ou est suspendu
-- **Notes** : Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Si le jeton a expiré (401), le navigateur restaure la session admin via le cookie.
+- **Requête** : Cookie httpOnly sat_consultation (envoyé par le navigateur)
+- **Réponse** : ViewAsStopDTO { account (admin) } + cookie sat_consultation effacé (sat_session inchangé)
+- **Erreurs** : 400 Aucune consultation « Voir comme » en cours (« Aucune consultation en cours. ») ; 401 Pas de session valide ; 403 L'admin d'origine n'est plus admin ou est suspendu
+- **Notes** : Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Le navigateur relit ensuite l'état par GET /api/auth/session (session admin) ; si la consultation avait déjà expiré, il fait de même.
 
 ### `GET /api/reviews/pending`
 
@@ -1319,6 +1371,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Avis clients & fiabilité → `reviews-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `avis.fiabilite` : lire
 - **Réponse** : { rows: ReliabilityRowDTO[] } — du moins fiable au plus fiable
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
@@ -1326,6 +1379,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Avis clients & fiabilité → `reviews-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `avis.avis` : lire
 - **Requête** : ?userId= (professionnel noté)
 - **Réponse** : { reviews: ReviewDTO[] } — avis masqués compris
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -1334,6 +1388,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Avis clients & fiabilité → `reviews-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `avis.avis` : valider
 - **Requête** : adminReviewStatusSchema { status: PUBLIE | MASQUE }
 - **Réponse** : { review: ReviewDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Avis introuvable
@@ -1453,6 +1508,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `devis.devis` : modifier
 - **Requête** : Aucun corps (numéro du devis DEV-AAAA-NNNN dans le chemin)
 - **Réponse** : { quote: QuoteDTO } (status EN_ETUDE)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN ou jeton « Voir comme » (écriture) ; 404 Devis introuvable ; 409 Devis pas EN_ATTENTE (« Seule une demande en attente peut être mise à l'étude. »)
@@ -1462,6 +1518,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `devis.devis` : supprimer
 - **Requête** : cancelReasonSchema { reason: texte 5–1000 (HTML refusé) } ; Idempotency-Key facultatif
 - **Réponse** : { quote: QuoteDTO } (status ANNULE, cancelledAt, cancelReason ; paymentStatus inchangé)
 - **Erreurs** : 400 Indiquez le motif de l'annulation (5 caractères minimum). ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN ou jeton « Voir comme » (écriture) ; 404 Devis introuvable ; 409 Devis pas VALIDE (« Seul un devis accepté peut être annulé de cette façon. »)
@@ -1477,6 +1534,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.moyens` : lire
 - **Réponse** : { methods: PaymentMethodAdminDTO[] } — + enabled, keysConfigured (booléen, jamais la clé)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 
@@ -1484,6 +1542,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.moyens` : modifier
 - **Requête** : paymentMethodUpdateSchema { enabled, mode: MANUEL | AUTOMATIQUE, merchantNumber? (obligatoire en MANUEL activé) }
 - **Réponse** : { method: PaymentMethodAdminDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Moyen de paiement inconnu. ; 422 AUTOMATIQUE sans clés configurées (fieldErrors.mode)
@@ -1516,6 +1575,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.paiements` : lire
 - **Requête** : ?status= (défaut EN_ATTENTE, ALL) &purpose= &method= &refundRequired=
 - **Réponse** : { count, payments: PaymentDTO[] }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -1524,6 +1584,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.paiements` : valider
 - **Requête** : paymentConfirmSchema { operatorReference?, note? } + Idempotency-Key
 - **Réponse** : { payment: PaymentDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Paiement annulé, ou référence opérateur déjà utilisée
@@ -1533,6 +1594,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.paiements` : modifier
 - **Requête** : paymentFailSchema { reason? }
 - **Réponse** : { payment: PaymentDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Déjà confirmé, annulé ou déjà en échec
@@ -1541,6 +1603,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.paiements` : supprimer
 - **Requête** : cancelReasonSchema { reason 5–1000 } + Idempotency-Key
 - **Réponse** : { payment: PaymentDTO } — EN_ATTENTE / ECHOUE → ANNULE ; déjà ANNULE : même réponse
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Paiement confirmé ou remboursé
@@ -1550,6 +1613,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.paiements` : valider
 - **Requête** : paymentRefundSchema { amountFCFA ≥ 1, reason 5–1000, operatorReference (unique) } + Idempotency-Key
 - **Réponse** : 201 { payment: PaymentDTO, refund: RefundDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Paiement introuvable ; 409 Paiement non confirmé, ou référence déjà utilisée ; 422 Montant supérieur au reste remboursable
@@ -1566,6 +1630,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.reversements` : lire
 - **Requête** : ?status= (défaut EN_ATTENTE, ALL) &origin= ACADEMY | PRESTATIONS | AMBASSADEURS | PARTENAIRES
 - **Réponse** : { count, payouts: PayoutDTO[] }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
@@ -1574,6 +1639,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.reversements` : valider
 - **Requête** : payoutDecisionSchema { decision: PAYE | REJETE, transactionRef (si PAYE, unique), notes (si REJETE, ≥ 5) } + Idempotency-Key
 - **Réponse** : { payout: PayoutDTO, message }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Demande de retrait introuvable. ; 409 Déjà traitée, ou référence déjà utilisée
@@ -1582,6 +1648,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `documents.factures` : lire
 - **Requête** : ?type= certificate | invoice | quote (facultatif)
 - **Réponse** : { count, documents: MyDocumentDTO[] } — factures émises, PDF archivés, certificats ; plus récents d'abord ; ADMIN : tous
 - **Erreurs** : 400 Type inconnu : `{ error, fieldErrors }` ; 401 Pas de session valide
@@ -1591,6 +1658,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
+- **Permission d'équipe** : `documents.factures` : lire
 - **Réponse** : { invoice: InvoiceDocumentDTO } — reprise de la facture enregistrée, sans la régénérer
 - **Erreurs** : 401 Pas de session valide ; 404 Facture introuvable (ou d'un autre compte : pas de distinction)
 - **Notes** : Propriétaire de la facture ou ADMIN.
@@ -1599,6 +1667,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `documents.factures` : supprimer
 - **Requête** : invoiceCancelSchema { reason 5–500 }
 - **Réponse** : { invoice: InvoiceDocumentDTO } — EN_ATTENTE → ANNULEE ; déjà ANNULEE : même réponse
 - **Erreurs** : 400 Motif absent ou trop court → { error, fieldErrors: { reason } } ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN ou jeton « Voir comme » ; 404 Facture introuvable ; 409 Cette facture est payée : elle ne s'annule que par un remboursement intégral.
@@ -1616,6 +1685,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `prestations.missions` : creer
 - **Requête** : missionPublishSchema { devisId?, category, title 2–150, description 10–3000, clientId?, clientName, clientPhone, region 2–60, address 5–200, rewardFCFA 0–100 000 000, clientPriceFCFA? 0–100 000 000 (forcé à 0 avec devisId), scheduledDate (aujourd'hui ou plus tard), proId? }
 - **Réponse** : 201 { mission: MissionDTO } — statut DISPONIBLE (ouverte, ou directe si proId)
 - **Erreurs** : 400 Champ invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Devis introuvable (devisId inconnu ou non accepté) / Ce professionnel est introuvable. ; 409 Ce devis a été annulé : aucune mission ne peut plus en être publiée. ; 422 Mission hors de la spécialité de ce prestataire.
@@ -1625,6 +1695,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `prestations.missions` : supprimer
 - **Requête** : cancelReasonSchema { reason: texte 5–1000 (HTML refusé) } ; Idempotency-Key facultatif
 - **Réponse** : { mission: MissionDTO } — statut ANNULEE, cancelledAt, cancelReason
 - **Erreurs** : 400 Indiquez le motif de l'annulation (5 caractères minimum). ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Mission introuvable. ; 409 Mission en route, sur site, en travaux ou terminée : « Cette mission a déjà commencé ou est close : elle ne peut plus être annulée. »
@@ -1634,6 +1705,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `prestations.missions` : modifier
 - **Requête** : cancelReasonSchema { reason: texte 5–1000 (HTML refusé) } ; Idempotency-Key facultatif
 - **Réponse** : { mission: MissionDTO } — statut ANNULEE, interrupted vrai, cancelledAt, cancelReason
 - **Erreurs** : 400 Indiquez le motif de l'annulation (5 caractères minimum). ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Mission introuvable. ; 409 Mission DISPONIBLE, ACCEPTEE ou TERMINEE : « Seule une mission en route, sur site ou en travaux peut être interrompue (…) »
@@ -1652,6 +1724,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `partenaires.projets` : creer
 - **Requête** : partnerProjectCreateSchema { partnerId, title 2–120, clientName 2–120, amountFCFA 1–5 000 000 000, commissionFCFA? ≤ amountFCFA (absent = barème partenaire) }
 - **Réponse** : 201 { project: PartnerProjectDTO } — statut EN_COURS, référence PPRJ-AAAA-NNNN
 - **Erreurs** : 400 Champ invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Fiche partenaire introuvable. ; 409 Ce partenaire n'est pas validé : impossible de lui rattacher un projet.
@@ -1661,6 +1734,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `partenaires.projets` : modifier
 - **Requête** : partnerProjectStatusSchema { status: LIVRE | PAYE | ANNULE }
 - **Réponse** : { project: PartnerProjectDTO }
 - **Erreurs** : 400 Le statut n'est pas valide. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Projet introuvable. ; 409 Ce changement de statut n'est pas permis pour ce projet. (EN_COURS → LIVRE → PAYE ; EN_COURS → ANNULE)
@@ -1695,6 +1769,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.baremes` : lire
 - **Requête** : ?origin= ACADEMY | PRESTATIONS | AMBASSADEURS | PARTENAIRES (absent = toutes)
 - **Réponse** : { baremes: BaremeReversementDTO[] } — versions en vigueur, futures et passées, plus récentes d'abord
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte.
@@ -1703,6 +1778,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `paiements.baremes` : creer
 - **Requête** : baremeReversementSchema { origin, minimumFCFA ≥ 1, maximumFCFA ≥ minimum, singlePending? (faux par défaut), validFrom? }
 - **Réponse** : 201 { bareme: BaremeReversementDTO }
 - **Erreurs** : 400 Barème invalide : le minimum doit être ≥ 1 et le maximum ≥ au minimum. (+ fieldErrors) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte. ; 409 Le barème a été modifié entre-temps. Rechargez la page. ; 422 validFrom dans le passé : Un barème ne peut pas prendre effet dans le passé.
@@ -1712,6 +1788,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.baremes` : lire
 - **Réponse** : { baremes: BaremeAcademyDTO[] } — versions en vigueur, futures et passées, plus récentes d'abord
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte.
 
@@ -1719,6 +1796,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `academy.baremes` : creer
 - **Requête** : baremeAcademySchema { trainerPercent 0–100 (part formateur des inscriptions payées), validFrom? }
 - **Réponse** : 201 { bareme: BaremeAcademyDTO }
 - **Erreurs** : 400 Données invalides. (+ fieldErrors) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte. ; 409 Le barème a été modifié entre-temps. Rechargez la page. ; 422 validFrom dans le passé : Un barème ne peut pas prendre effet dans le passé.
@@ -1728,6 +1806,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.baremes` : lire
 - **Réponse** : { baremes: BaremeCommissionDTO[] } — versions en vigueur, futures et passées, plus récentes d'abord
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte.
 
@@ -1735,6 +1814,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `ambassadeurs.baremes` : creer
 - **Requête** : baremeCommissionSchema { tiers: 1–10 × { minFCFA, ratePercent 1–100 } (premier seuil 0, seuils croissants), defaultAmbassadorRate 1–100, validFrom? }
 - **Réponse** : 201 { bareme: BaremeCommissionDTO }
 - **Erreurs** : 400 Données invalides. (+ fieldErrors) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte. ; 409 Le barème a été modifié entre-temps. Rechargez la page. ; 422 validFrom dans le passé : Un barème ne peut pas prendre effet dans le passé.
@@ -1744,6 +1824,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `partenaires.baremes` : lire
 - **Réponse** : { baremes: BaremePartenaireDTO[] } — versions en vigueur, futures et passées, plus récentes d'abord
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte.
 
@@ -1751,6 +1832,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `partenaires.baremes` : creer
 - **Requête** : baremePartenaireSchema { tiers: 1–10 × { minFCFA, ratePercent 1–100 } (premier seuil 0), validFrom? }
 - **Réponse** : 201 { bareme: BaremePartenaireDTO }
 - **Erreurs** : 400 Données invalides. (+ fieldErrors) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte. ; 409 Le barème a été modifié entre-temps. Rechargez la page. ; 422 validFrom dans le passé : Un barème ne peut pas prendre effet dans le passé.
@@ -1760,6 +1842,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `documents.baremes` : lire
 - **Réponse** : { baremes: BaremeFiscalDTO[] } — versions en vigueur, futures et passées, plus récentes d'abord
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte.
 
@@ -1767,6 +1850,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `documents.baremes` : creer
 - **Requête** : baremeFiscalSchema { validFrom (obligatoire), vatRate 0–100, eurRateFCFA > 0, usdRateFCFA > 0 (6 décimales au plus) }
 - **Réponse** : 201 { bareme: BaremeFiscalDTO }
 - **Erreurs** : 400 Barème invalide : TVA entre 0 et 100 %, taux de change positifs. (+ fieldErrors) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte. ; 409 Le barème a changé entre-temps. Rechargez puis réessayez. ; 422 validFrom dans le passé : Un barème ne peut pas s'appliquer à une date passée.
@@ -1776,6 +1860,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Abonnements des profils pro → `subscriptions-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `abonnements.tarifs` : lire
 - **Requête** : ?planId= (absent = toutes les formules)
 - **Réponse** : { tariffs: TarifFormuleDTO[] } — versions en vigueur, futures et passées, plus récentes d'abord
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte.
@@ -1784,10 +1869,205 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Abonnements des profils pro → `subscriptions-service`
 - **Accès** : ADMIN
+- **Permission d'équipe** : `abonnements.tarifs` : creer
 - **Requête** : tarifFormuleSchema { planId (formule du catalogue), priceMonthlyFCFA ≥ 0, priceYearlyFCFA ≥ 0, trialDays 0–365, validFrom? }
 - **Réponse** : 201 { tariff: TarifFormuleDTO }
 - **Erreurs** : 400 Tarif invalide : prix entiers en FCFA ≥ 0 et jours d'essai entre 0 et 365. (+ fieldErrors) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » : Accès réservé à ce type de compte. ; 404 Formule introuvable. ; 409 Le tarif a été modifié entre-temps. Rechargez puis réessayez. ; 422 validFrom dans le passé : Un nouveau tarif ne peut pas commencer dans le passé.
 - **Notes** : Ajout seul : la version précédente est fermée (validTo = validFrom de la nouvelle) ; jamais rétroactif (validFrom absent = maintenant) ; une version qui commence avant la dernière publiée est refusée (409). Les éléments déjà créés gardent la valeur figée de leur version.
+
+### `GET /api/v1/identite/admin/equipe/permissions`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : lire
+- **Réponse** : { actions: TeamAction[] (6), resources: TeamResourceDTO[] } — par module puis libellé, réservées comprises
+- **Erreurs** : 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs.
+
+### `GET /api/v1/identite/admin/equipe/roles`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : lire
+- **Requête** : ?includeArchived=true pour voir aussi les rôles ARCHIVE
+- **Réponse** : { roles: TeamRoleDTO[] } — modèles d'abord, puis par nom
+- **Erreurs** : 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs.
+
+### `POST /api/v1/identite/admin/equipe/roles`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : creer
+- **Requête** : TeamRoleInput { name (2–60), description? (≤ 300), permissions: TeamPermissionDTO[], copyOf? }
+- **Réponse** : 201 { role: TeamRoleDTO } — « lire » ajouté d'office, doublons fusionnés
+- **Erreurs** : 400 Corps invalide : Vérifiez les informations du rôle. (+ fieldErrors) ; 400 Aucune permission : Cochez au moins une permission. ; 400 Ressource ou action inconnue : « Permission inconnue : {ressource} : {action}. » ; 400 Ressource réservée : « Cette permission est réservée au super-administrateur : {ressource}. » ; 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 409 Un rôle porte déjà ce nom.
+- **Notes** : Journalisé TEAM_ROLE_CREATED (copie de… si copyOf).
+
+### `PUT /api/v1/identite/admin/equipe/roles/:roleId`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : modifier
+- **Requête** : TeamRoleInput (liste complète des permissions, qui remplace l'ancienne)
+- **Réponse** : { role: TeamRoleDTO, affectedMembers: number } — droits des titulaires changés immédiatement
+- **Erreurs** : 400 Corps invalide : Vérifiez les informations du rôle. (+ fieldErrors) ; 400 Aucune permission : Cochez au moins une permission. ; 400 Ressource ou action inconnue : « Permission inconnue : {ressource} : {action}. » ; 400 Ressource réservée : « Cette permission est réservée au super-administrateur : {ressource}. » ; 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 404 Rôle introuvable. ; 409 Rôle modèle : Un rôle modèle ne se modifie pas : faites-en une copie. ; 409 Rôle archivé : Ce rôle a été archivé. ; 409 Un rôle porte déjà ce nom.
+- **Notes** : Journalisé TEAM_ROLE_UPDATED (avant → après).
+
+### `POST /api/v1/identite/admin/equipe/roles/:roleId/archivage`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : supprimer
+- **Réponse** : { role: TeamRoleDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 404 Rôle introuvable. ; 409 Rôle modèle : Un rôle modèle ne se modifie pas : faites-en une copie. ; 409 Déjà archivé : Ce rôle a été archivé. ; 409 Encore attribué : « Ce rôle est encore attribué à {nombre} personne(s) : retirez d'abord ces délégations. »
+- **Notes** : Journalisé TEAM_ROLE_ARCHIVED.
+
+### `GET /api/v1/identite/admin/equipe/membres`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : lire
+- **Requête** : ?includeEnded=true pour voir aussi les délégations RETIREE et EXPIREE
+- **Réponse** : { members: TeamMemberDTO[] } — par nom ; comptes avec une délégation (ouverte, sauf includeEnded)
+- **Erreurs** : 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs.
+- **Notes** : Lecture = expiration : une délégation ouverte dont la date de fin est passée est rendue EXPIREE.
+
+### `POST /api/v1/identite/admin/equipe/delegations`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : creer
+- **Requête** : DelegationGrantInput { userId, roleId, scope? ({ type: ALL } par défaut), startsAt?, endsAt? }
+- **Réponse** : 201 { delegation: DelegationDTO }
+- **Erreurs** : 400 Corps invalide : Vérifiez les informations de la délégation. (+ fieldErrors) ; 400 Dates incohérentes : La date de fin doit être postérieure au début et dans le futur. ; 400 Périmètre non accepté par une permission du rôle : Ce périmètre ne s'applique pas à toutes les permissions du rôle. ; 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 403 Son propre compte : Vous ne pouvez pas vous attribuer un rôle. ; 404 Compte introuvable. / Rôle introuvable. ; 409 Compte ADMIN : Ce compte est administrateur : il a déjà tous les droits. ; 409 Compte suspendu ou anonymisé : Ce compte est suspendu ou supprimé : il ne peut pas recevoir de rôle. ; 409 Rôle archivé : Ce rôle a été archivé. ; 409 Même rôle, même périmètre, délégation ouverte : Cette personne a déjà ce rôle sur ce périmètre.
+- **Notes** : Journalisé TEAM_DELEGATION_GRANTED. Périmètre REGION accepté seulement si toutes les ressources du rôle filtrent par région (comptes, profils, missions).
+
+### `PUT /api/v1/identite/admin/equipe/delegations/:delegationId`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : modifier
+- **Requête** : DelegationUpdateInput { scope?, endsAt? (null = sans limite) } — au moins un champ
+- **Réponse** : { delegation: DelegationDTO }
+- **Erreurs** : 400 Corps invalide : Vérifiez les informations de la délégation. (+ fieldErrors) ; 400 Dates incohérentes : La date de fin doit être postérieure au début et dans le futur. ; 400 Périmètre non accepté par une permission du rôle : Ce périmètre ne s'applique pas à toutes les permissions du rôle. ; 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 404 Délégation introuvable. ; 409 RETIREE ou EXPIREE : Cette délégation est terminée (retirée ou expirée). ; 409 Cette personne a déjà ce rôle sur ce périmètre.
+- **Notes** : Journalisé TEAM_DELEGATION_UPDATED (avant → après).
+
+### `POST /api/v1/identite/admin/equipe/delegations/:delegationId/suspension`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : modifier
+- **Requête** : { reason? (≤ 300) }
+- **Réponse** : { delegation: DelegationDTO }
+- **Erreurs** : 400 Le motif ne doit pas dépasser 300 caractères. ; 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 404 Délégation introuvable. ; 409 Cette délégation n'est pas active.
+- **Notes** : Droits coupés immédiatement. Journalisé TEAM_DELEGATION_SUSPENDED.
+
+### `POST /api/v1/identite/admin/equipe/delegations/:delegationId/retrait`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : supprimer
+- **Requête** : { reason? (≤ 300) }
+- **Réponse** : { delegation: DelegationDTO }
+- **Erreurs** : 400 Le motif ne doit pas dépasser 300 caractères. ; 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 404 Délégation introuvable. ; 409 Cette délégation est terminée (retirée ou expirée).
+- **Notes** : Droits coupés immédiatement. Journalisé TEAM_DELEGATION_REVOKED.
+
+### `POST /api/v1/identite/admin/equipe/delegations/:delegationId/reprise`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.equipe` : modifier
+- **Réponse** : { delegation: DelegationDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Pas ADMIN (membre d'équipe compris) : Accès réservé aux administrateurs. ; 404 Délégation introuvable. ; 409 Pas SUSPENDUE : Cette délégation n'est pas suspendue. ; 409 Date de fin passée : Cette délégation est terminée (retirée ou expirée). ; 409 Rôle archivé : Ce rôle a été archivé.
+- **Notes** : Journalisé TEAM_DELEGATION_RESUMED.
+
+### `GET /api/v1/identite/moi/droits`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : connecté
+- **Réponse** : MyTeamRightsDTO { superAdmin, permissions: TeamRightDTO[] (vide pour un ADMIN), delegations: DelegationDTO[] (ACTIVE et SUSPENDUE) }
+- **Erreurs** : 401 Pas de session valide
+- **Notes** : Lu après la connexion : affiche l'espace « Équipe » et ses onglets. Le serveur revérifie chaque route (garde centrale : permission déclarée par la route, sinon 403 « Votre rôle ne permet pas cette action. » ; hors périmètre : 403 « Cet élément est hors du périmètre de votre rôle. »).
+
+### `POST /api/community/cv-submission`
+
+- **Domaine** : Support, notifications & documents → `support-service`
+- **Accès** : public
+- **Requête** : CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160, purpose? CANDIDATURE_SPONTANEE | OFFRE | BENEVOLAT | PARTICIPATION, offerId? (obligatoire si purpose = OFFRE) }
+- **Réponse** : 201 { submissionId } — 201 { submissionId, updated: true } si une candidature existe déjà avec ce même e-mail et la même cible (offre, ou objet sans offre)
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 404 Offre introuvable. ; 409 Cette offre n'accepte plus de candidatures.
+- **Notes** : Ouvert aux visiteurs ; userId rattaché si une session est présente. Unicité : e-mail + cible ; une mise à jour garde statut et note.
+
+### `GET /api/v1/contenu/offres-recrutement`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : public
+- **Requête** : ?type= EMPLOI | STAGE | FREELANCE | BENEVOLAT (facultatif)
+- **Réponse** : { offers: PublicOfferDTO[] } — PUBLIEE et dans leur délai, plus récemment publiées d'abord
+- **Erreurs** : 400 Le filtre « {filtre} » n'est pas valide.
+
+### `GET /api/v1/contenu/admin/offres-recrutement`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.recrutement` : lire
+- **Requête** : ?status= BROUILLON | PUBLIEE | POURVUE | FERMEE (facultatif)
+- **Réponse** : { offers: RecruitmentOfferDTO[] } — toutes, plus récentes d'abord, avec applicationsCount
+- **Erreurs** : 400 Le filtre « {filtre} » n'est pas valide. ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `POST /api/v1/contenu/admin/offres-recrutement`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.recrutement` : creer
+- **Requête** : recruitmentOfferSchema { title 5–120, type, location 2–80, workMode, description 20–5000, profile 10–3000, deadline? AAAA-MM-JJ ≥ aujourd'hui }
+- **Réponse** : 201 { offer: RecruitmentOfferDTO } — BROUILLON
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `PUT /api/v1/contenu/admin/offres-recrutement/:id`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.recrutement` : modifier
+- **Requête** : recruitmentOfferSchema (mêmes règles que la création)
+- **Réponse** : { offer: RecruitmentOfferDTO } — statut inchangé
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Offre introuvable.
+
+### `PUT /api/v1/contenu/admin/offres-recrutement/:id/statut`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.recrutement` : modifier
+- **Requête** : offerStatusSchema { status: PUBLIEE | POURVUE | FERMEE }
+- **Réponse** : { offer: RecruitmentOfferDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Offre introuvable. ; 409 Passage impossible de « {de} » à « {vers} ». ; 422 La date limite de cette offre est dépassée : modifiez-la avant de la publier.
+- **Notes** : Cycle : offerLifecycle (@/domains/contenu). PUBLIEE renseigne publishedAt.
+
+### `GET /api/v1/contenu/admin/candidatures-cv`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.talents` : lire
+- **Requête** : ?q= (≤ 60) &purpose= &status= &offerId= &page= (≥ 1)
+- **Réponse** : { submissions: CvSubmissionDTO[], total, page, pageSize (20) } — plus récentes d'abord
+- **Erreurs** : 400 Le filtre « {filtre} » n'est pas valide. ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `GET /api/v1/contenu/admin/candidatures-cv/:id`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.talents` : lire
+- **Réponse** : { submission: CvSubmissionDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable.
+
+### `PUT /api/v1/contenu/admin/candidatures-cv/:id/statut`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.talents` : modifier
+- **Requête** : cvDecisionSchema { status: EN_ETUDE | ENTRETIEN | RETENUE | REFUSEE, internalNote? ≤ 2000 (vide = effacée) }
+- **Réponse** : { submission: CvSubmissionDTO }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable. ; 409 Passage impossible de « {de} » à « {vers} ».
+- **Notes** : Cycle : cvLifecycle (@/domains/contenu). Statut identique : seule la note change.
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.
