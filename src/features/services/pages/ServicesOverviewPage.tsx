@@ -38,13 +38,15 @@ const SERVICES: { tab: string; title: string; text: string; image: string; anima
     tab: "marketplace",
     title: "Marketplace des Pros",
     text: "Trouvez un professionnel vérifié près de chez vous.",
-    image: "/images/pages/marketplace.webp",
+    image: "/images/cards/marketplace.webp",
+    animated: true,
   },
   {
     tab: "boutique",
     title: "Boutique",
     text: "Matériel informatique, caméras, solaire, paiement Wave / OM.",
-    image: "/images/pages/boutique.webp",
+    image: "/images/cards/boutique.webp",
+    animated: true,
   },
 ];
 
