@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { useCan } from "@/shared/shell";
-import { Award, BookOpen, Eye, EyeOff, GraduationCap, Plus, Trash2, Users } from "lucide-react";
+import { useRights } from "@/shared/shell";
+import { Award, EyeOff, GraduationCap, Plus, Trash2, Users } from "lucide-react";
 import { adminCoursesApi } from "@/services/api/endpoints/academy";
 import { adminCourseCreateSchema, courseUpdateSchema } from "@/services/api/contract/domains/academy.schemas";
 import { validate } from "@/shared/validation";
-import { Button, Card, CardHeader, StatCard, DataTable, useNotice } from "@/shared/ui";
+import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { AdminAcademyPayments } from "../../AdminAcademyPayments";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
+import { AcademyStats } from "./AcademyStats";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
 
 export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
@@ -22,14 +23,19 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
-  const canCreate = useCan("academy.formations", "creer");
-  const canEdit = useCan("academy.formations", "modifier");
-  const canDelete = useCan("academy.formations", "supprimer");
+  const can = useRights({
+    courses: ["academy.formations", "lire"],
+    create: ["academy.formations", "creer"],
+    edit: ["academy.formations", "modifier"],
+    remove: ["academy.formations", "supprimer"],
+    students: ["academy.inscriptions", "lire"],
+  });
   // Copie locale : le parent ne fournit pas toujours de setter (les mises à jour restent visibles ici).
   const [courses, setCourses] = useState<any[]>(formateurCourses);
   useEffect(() => setCourses(formateurCourses), [formateurCourses]);
   // Catalogue complet (brouillons compris) depuis le serveur.
   useEffect(() => {
+    if (!can.courses) return;
     let alive = true;
     void adminCoursesApi.list().then((res) => {
       if (alive && res.ok && Array.isArray(res.data?.courses)) setCourses(res.data.courses);
@@ -37,7 +43,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [can.courses]);
   const commit = (next: any[]) => {
     setCourses(next);
     setFormateurCourses?.(next);
@@ -83,107 +89,91 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard icon={<BookOpen className="h-5 w-5" />} value={courses.length} label="Formations" />
-        <StatCard
-          icon={<Eye className="h-5 w-5" />}
-          value={courses.filter(isPublished).length}
-          label="Publiées"
-          tone="success"
-        />
-        <StatCard
-          icon={<Users className="h-5 w-5" />}
-          value={formateurStudents.length}
-          label="Apprenants"
-          tone="info"
-        />
-        <StatCard
-          icon={<Award className="h-5 w-5" />}
-          value={formateurStudents.filter((s) => s.progress === 100).length}
-          label="Formations terminées"
-          tone="gold"
-        />
-      </div>
+      <AcademyStats courses={courses} students={formateurStudents} show={can} />
 
       {noticeEl}
 
-      <Card padding="lg">
-        <CardHeader title={`Formations (${courses.length})`} />
-        <DataTable
-          pageSize={10}
-          label="Formations"
-          rows={courses}
-          rowKey={(c) => String(c.id)}
-          columns={courseColumns}
-          searchText={(c) => `${c.title ?? c.name ?? ""} ${c.category ?? ""} ${c.instructorName ?? ""}`}
-          searchPlaceholder="Rechercher une formation…"
-          filters={[
-            { id: "ALL", label: "Toutes" },
-            { id: "PUB", label: "Publiées", match: isPublished },
-            { id: "DRAFT", label: "Brouillons", match: (c) => !isPublished(c) },
-          ]}
-          toolbar={
-            canCreate && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Plus className="h-4 w-4" />}
-                onClick={() => setCreating(true)}
-              >
-                Nouvelle formation
-              </Button>
-            )
-          }
-          actions={[
-            allowIf(canEdit, {
-              label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
-              icon: <EyeOff className="h-4 w-4" />,
-              onClick: togglePublish,
-            }),
-            allowIf(canDelete, {
-              label: "Supprimer",
-              icon: <Trash2 className="h-4 w-4" />,
-              tone: "danger",
-              onClick: deleteCourse,
-            }),
-          ]}
-          empty={{
-            icon: <GraduationCap className="h-5 w-5" />,
-            title: "Aucune formation",
-            text: "Créez une formation ou attendez les publications des formateurs.",
-          }}
-        />
-      </Card>
+      {can.courses && (
+        <Card padding="lg">
+          <CardHeader title={`Formations (${courses.length})`} />
+          <DataTable
+            pageSize={10}
+            label="Formations"
+            rows={courses}
+            rowKey={(c) => String(c.id)}
+            columns={courseColumns}
+            searchText={(c) => `${c.title ?? c.name ?? ""} ${c.category ?? ""} ${c.instructorName ?? ""}`}
+            searchPlaceholder="Rechercher une formation…"
+            filters={[
+              { id: "ALL", label: "Toutes" },
+              { id: "PUB", label: "Publiées", match: isPublished },
+              { id: "DRAFT", label: "Brouillons", match: (c) => !isPublished(c) },
+            ]}
+            toolbar={
+              can.create && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Plus className="h-4 w-4" />}
+                  onClick={() => setCreating(true)}
+                >
+                  Nouvelle formation
+                </Button>
+              )
+            }
+            actions={[
+              allowIf(can.edit, {
+                label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
+                icon: <EyeOff className="h-4 w-4" />,
+                onClick: togglePublish,
+              }),
+              allowIf(can.remove, {
+                label: "Supprimer",
+                icon: <Trash2 className="h-4 w-4" />,
+                tone: "danger",
+                onClick: deleteCourse,
+              }),
+            ]}
+            empty={{
+              icon: <GraduationCap className="h-5 w-5" />,
+              title: "Aucune formation",
+              text: "Créez une formation ou attendez les publications des formateurs.",
+            }}
+          />
+        </Card>
+      )}
 
-      <Card padding="lg">
-        <CardHeader title={`Apprenants (${formateurStudents.length})`} />
-        <DataTable
-          pageSize={10}
-          label="Apprenants"
-          rows={formateurStudents}
-          rowKey={(s) => String(s.id)}
-          columns={studentColumns}
-          searchText={(s) => `${s.name ?? s.fullName ?? ""} ${s.phone ?? ""} ${s.course ?? ""}`}
-          searchPlaceholder="Rechercher un apprenant…"
-          actions={
-            setSelectedCertStudent
-              ? [
-                  {
-                    label: "Aperçu du certificat",
-                    icon: <Award className="h-4 w-4" />,
-                    hidden: (s) => s.progress !== 100,
-                    onClick: (s) => setSelectedCertStudent(s),
-                  },
-                ]
-              : []
-          }
-          empty={{
-            icon: <Users className="h-5 w-5" />,
-            title: "Aucun apprenant inscrit",
-            text: "Les clients inscrits à une formation apparaîtront ici.",
-          }}
-        />
-      </Card>
+      {can.students && (
+        <Card padding="lg">
+          <CardHeader title={`Apprenants (${formateurStudents.length})`} />
+          <DataTable
+            pageSize={10}
+            label="Apprenants"
+            rows={formateurStudents}
+            rowKey={(s) => String(s.id)}
+            columns={studentColumns}
+            searchText={(s) => `${s.name ?? s.fullName ?? ""} ${s.phone ?? ""} ${s.course ?? ""}`}
+            searchPlaceholder="Rechercher un apprenant…"
+            actions={
+              setSelectedCertStudent
+                ? [
+                    {
+                      label: "Aperçu du certificat",
+                      icon: <Award className="h-4 w-4" />,
+                      hidden: (s) => s.progress !== 100,
+                      onClick: (s) => setSelectedCertStudent(s),
+                    },
+                  ]
+                : []
+            }
+            empty={{
+              icon: <Users className="h-5 w-5" />,
+              title: "Aucun apprenant inscrit",
+              text: "Les clients inscrits à une formation apparaîtront ici.",
+            }}
+          />
+        </Card>
+      )}
 
       <AdminFormDialog
         open={creating}

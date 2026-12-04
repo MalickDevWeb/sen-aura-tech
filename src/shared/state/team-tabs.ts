@@ -5,6 +5,7 @@
  * Affichage seulement : le serveur revérifie chaque route (garde centrale).
  */
 import type { MyTeamRightsDTO } from "@/services/api/contract/domains/equipe";
+import { useIsSuperAdmin, useTeamRights } from "./team-rights";
 
 export const ADMIN_TAB_RESOURCES: Readonly<Record<string, readonly string[]>> = {
   quotes: ["devis.devis"],
@@ -24,17 +25,37 @@ export const ADMIN_TAB_RESOURCES: Readonly<Record<string, readonly string[]>> = 
   payments: ["paiements.paiements", "paiements.reversements", "documents.factures"],
   academy: ["academy.formations", "academy.inscriptions", "academy.reversements"],
   logs: ["plateforme.journal"],
-  missions: ["prestations.missions", "prestations.prestataires", "prestations.reservations"],
+  missions: ["prestations.missions", "prestations.reservations"],
+  pros: ["prestations.prestataires"],
   support: ["support.tickets"],
   settings: ["contenu.site"],
   visuals: ["contenu.visuels"],
 };
 
-/** Le membre peut-il ouvrir cet onglet ? (super-administrateur : tous) */
+/** Ressources sans action « lire » au catalogue (permissions.json) : leur seule action ouvre l'écran. */
+const WRITE_ONLY_RESOURCES: readonly string[] = ["contenu.site"];
+
+/**
+ * Le membre peut-il ouvrir cet onglet ? Il lui faut « lire » sur l'une de ses ressources (ou l'action d'une ressource
+ * sans lecture, ex. contenu du site). Super-administrateur : tous.
+ */
 export function canOpenAdminTab(rights: MyTeamRightsDTO, tab: string): boolean {
   if (rights.superAdmin) return true;
   const resources = ADMIN_TAB_RESOURCES[tab];
-  return !!resources && rights.permissions.some((p) => resources.includes(p.resource) && p.actions.length > 0);
+  return (
+    !!resources &&
+    rights.permissions.some(
+      (p) =>
+        resources.includes(p.resource) &&
+        (p.actions.includes("lire") || (WRITE_ONLY_RESOURCES.includes(p.resource) && p.actions.length > 0)),
+    )
+  );
+}
+
+/** Lien, bouton ou compteur qui mène à un autre onglet : à afficher ? (même règle que le menu) */
+export function useCanOpenTab(tab: string): boolean {
+  const rights = useTeamRights();
+  return useIsSuperAdmin() || canOpenAdminTab(rights, tab);
 }
 
 /** Onglets ouverts au membre, dans l'ordre donné (ex. l'ordre du menu d'administration). */

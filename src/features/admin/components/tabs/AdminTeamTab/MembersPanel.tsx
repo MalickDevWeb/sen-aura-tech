@@ -138,6 +138,8 @@ export const MembersPanel: React.FC<MembersPanelProps> = ({ data, notify }) => {
         open={adding}
         initialUser={newUser}
         roles={data.roles}
+        resources={data.catalog?.resources ?? []}
+        onRoleCreated={data.reload}
         onClose={() => {
           setAdding(false);
           setNewUser(null);

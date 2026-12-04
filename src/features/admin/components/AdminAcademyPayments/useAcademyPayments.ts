@@ -12,7 +12,12 @@ import type { useNotice } from "@/shared/ui";
 
 type Notify = ReturnType<typeof useNotice>["notify"];
 
-export function useAcademyPayments(currency: "FCFA" | "EUR", notify: Notify) {
+/** `read` : lectures permises à la session (espace « Équipe ») ; seules celles-ci sont demandées au serveur. */
+export function useAcademyPayments(
+  currency: "FCFA" | "EUR",
+  notify: Notify,
+  read: { enrollments: boolean; payouts: boolean },
+) {
   const [enrollments, setEnrollments] = useState<AdminEnrollmentDTO[]>([]);
   const [payouts, setPayouts] = useState<AdminTrainerPayoutDTO[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,14 +27,15 @@ export function useAcademyPayments(currency: "FCFA" | "EUR", notify: Notify) {
   const reload = useCallback(async () => {
     setLoading(true);
     const [e, p] = await Promise.all([
-      adminApi.listAcademyEnrollments("EN_ATTENTE"),
-      adminApi.listTrainerPayouts("EN_ATTENTE"),
+      read.enrollments ? adminApi.listAcademyEnrollments("EN_ATTENTE") : null,
+      read.payouts ? adminApi.listTrainerPayouts("EN_ATTENTE") : null,
     ]);
-    if (e.ok) setEnrollments(e.data?.enrollments ?? []);
-    if (p.ok) setPayouts(p.data?.payouts ?? []);
-    setError(e.ok && p.ok ? null : e.error || p.error || "Données indisponibles.");
+    if (e?.ok) setEnrollments(e.data?.enrollments ?? []);
+    if (p?.ok) setPayouts(p.data?.payouts ?? []);
+    const failed = [e, p].find((r) => r && !r.ok);
+    setError(failed ? failed.error || "Données indisponibles." : null);
     setLoading(false);
-  }, []);
+  }, [read.enrollments, read.payouts]);
 
   useEffect(() => {
     void reload();

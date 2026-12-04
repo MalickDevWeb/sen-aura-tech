@@ -66,6 +66,7 @@ export const ADMIN_MENU: RoleMenuConfig = {
     { id: "logs", label: "Logs & métriques", icon: Server, section: "Suivi" },
     { id: "quotes", label: "Devis & projets", icon: FileText, section: "Activité" },
     { id: "missions", label: "Interventions & missions", icon: Wrench, section: "Activité" },
+    { id: "pros", label: "Prestataires & certification", icon: UserCheck, section: "Activité" },
     { id: "store", label: "Boutique & ventes", icon: ShoppingBag, match: ["shop"], section: "Activité" },
     { id: "academy", label: "Academy & cours", icon: GraduationCap, section: "Activité" },
     { id: "payments", label: "Paiements", icon: Wallet, section: "Activité" },

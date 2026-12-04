@@ -234,6 +234,28 @@ check(
   shell.allowedAdminTabs(member, ["overview", "quotes", "support", "team"]).join() === "support",
   "liste des onglets permis, dans l'ordre",
 );
+const perm = (resource, actions) => ({ resource, actions, scopes: [{ type: "ALL" }] });
+check(
+  !shell.canOpenAdminTab({ ...member, permissions: [perm("devis.devis", ["modifier"])] }, "quotes"),
+  "onglet sans « lire » : absent du menu",
+);
+check(
+  shell.canOpenAdminTab({ ...member, permissions: [perm("contenu.site", ["modifier"])] }, "settings"),
+  "ressource sans lecture au catalogue (contenu du site) : son action ouvre l'onglet",
+);
+const rights = shell.rightsOf(member, false, {
+  read: ["support.tickets", "lire"],
+  edit: ["support.tickets", "modifier"],
+  quotes: ["devis.devis", "lire"],
+  viewAs: "superAdmin",
+});
+check(rights.read && rights.edit && !rights.quotes && !rights.viewAs, "rightsOf : droits d'un écran en un appel");
+check(
+  Object.values(shell.rightsOf(none, true, { a: ["devis.devis", "supprimer"], b: "superAdmin" })).every(Boolean),
+  "rightsOf : super-administrateur, tout est affiché",
+);
+const hiddenAction = shell.allowIf(false, { label: "Modifier", onClick: () => undefined });
+check(hiddenAction.hidden?.({}) === true, "allowIf : action non permise masquée");
 shell.setTeamSpace(true);
 check(sessionStorage.getItem("sat-team-space") === "1", "choix de l'espace Équipe mémorisé pour l'onglet");
 shell.setTeamSpace(false);

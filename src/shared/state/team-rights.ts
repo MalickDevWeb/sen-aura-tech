@@ -85,8 +85,48 @@ export function useCan(resource: string, action: TeamAction): boolean {
 
 const isSuperAdminSession = () => store.isLoggedIn && store.currentUser.role === "ADMIN" && !store.readOnlySession;
 
+/**
+ * Un droit à tester : `[ressource, action]` (permission d'équipe du contrat) ou `"superAdmin"` (route sans permission
+ * d'équipe, ou ressource réservée : seul le super-administrateur l'exerce).
+ */
+export type RightSpec = readonly [resource: string, action: TeamAction] | "superAdmin";
+
+/** Évalue un droit (super-administrateur : toujours vrai). */
+export const hasRight = (rights: MyTeamRightsDTO, superAdmin: boolean, spec: RightSpec): boolean =>
+  superAdmin || (spec !== "superAdmin" && canDo(rights, spec[0], spec[1]));
+
+/** Évalue une table de droits `{ clé: droit }` → `{ clé: booléen }`. */
+export function rightsOf<K extends string>(
+  rights: MyTeamRightsDTO,
+  superAdmin: boolean,
+  spec: Readonly<Record<K, RightSpec>>,
+): Record<K, boolean> {
+  const out = {} as Record<K, boolean>;
+  for (const key of Object.keys(spec) as K[]) out[key] = hasRight(rights, superAdmin, spec[key]);
+  return out;
+}
+
+/**
+ * Tous les droits d'un écran en un appel : `const can = useRights({ edit: ["devis.devis", "modifier"], viewAs:
+ * "superAdmin" })`, puis `{can.edit && <Button…/>}` ou `allowIf(can.edit, action)` pour une action de tableau.
+ */
+export function useRights<K extends string>(spec: Readonly<Record<K, RightSpec>>): Record<K, boolean> {
+  const rights = useTeamRights();
+  return rightsOf(rights, isSuperAdminSession(), spec);
+}
+
 /** Action sans permission d'équipe (réservée au super-administrateur) : à afficher ? */
 export function useIsSuperAdmin(): boolean {
   useTeamRights();
   return isSuperAdminSession();
+}
+
+/**
+ * Onglets, sections ou entrées de menu d'un écran : seuls ceux dont le droit `need` est accordé sont gardés
+ * (sans `need` : toujours). Ex. `useAllowed([{ id: "payments", label: "Encaissements", need: ["paiements.paiements", "lire"] }, …])`.
+ */
+export function useAllowed<T extends { need?: RightSpec }>(items: readonly T[]): T[] {
+  const rights = useTeamRights();
+  const superAdmin = isSuperAdminSession();
+  return items.filter((item) => !item.need || hasRight(rights, superAdmin, item.need));
 }

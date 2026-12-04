@@ -23,7 +23,8 @@ interface RoleEditorDialogProps {
   mode: RoleEditorMode | null;
   resources: TeamResourceDTO[];
   onClose: () => void;
-  onSaved: (message: string) => void;
+  /** `role` : le rôle renvoyé par le serveur (présent après une création ou une copie). */
+  onSaved: (message: string, role?: TeamRoleDTO) => void;
 }
 
 const TITLES = { create: "Créer un rôle", copy: "Copier un rôle", edit: "Modifier le rôle" };
@@ -73,7 +74,7 @@ export const RoleEditorDialog: React.FC<RoleEditorDialogProps> = ({ mode, resour
       setErrors(fieldErrorsOf(res) ?? {});
       return setError(res.error || "Rôle non enregistré.");
     }
-    onSaved(editing ? `Rôle « ${name} » enregistré.` : `Rôle « ${name} » créé.`);
+    onSaved(editing ? `Rôle « ${name} » enregistré.` : `Rôle « ${name} » créé.`, res.data?.role ?? undefined);
     onClose();
   };
 

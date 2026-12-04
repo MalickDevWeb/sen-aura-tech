@@ -1,16 +1,16 @@
 import React from "react";
 import { Handshake } from "lucide-react";
 import { AmbassadorAdminPage } from "@/features/ambassadors";
-import { useCan } from "@/shared/shell";
+import { useCanOpenTab } from "@/shared/shell";
 import { Button, Card } from "@/shared/ui";
 import type { AdminDashboardProps } from "../../types";
 
 /**
  * Onglet « Ambassadeurs » de l'administration : supervision du programme (module ambassador),
- * et accès à la gestion des partenaires (onglet « partners », si le membre peut lire les partenaires).
+ * et accès à la gestion des partenaires (onglet « partners », si le membre peut l'ouvrir).
  */
 export const AdminAmbassadorsTab: React.FC<AdminDashboardProps> = ({ setAdminTab }) => {
-  const canSeePartners = useCan("partenaires.partenaires", "lire");
+  const canSeePartners = useCanOpenTab("partners");
   return (
     <div className="space-y-5">
       {canSeePartners && (

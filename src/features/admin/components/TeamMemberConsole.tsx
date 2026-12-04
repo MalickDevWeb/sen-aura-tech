@@ -1,12 +1,14 @@
 /**
  * Console d'administration d'un membre de l'équipe (espace « Équipe ») : bandeau « Vous agissez en tant que … »,
- * seulement les onglets couverts par ses droits (table ADMIN_TAB_RESOURCES de la coque), retour au premier onglet
- * permis sinon. Le serveur revérifie chaque route : masquer un onglet ne protège rien à lui seul.
+ * seulement les onglets couverts par ses droits (table ADMIN_TAB_RESOURCES de la coque) : à l'entrée, premier onglet
+ * permis ; ensuite, un écran hors droits affiche « Vous n'avez pas accès à cette page ». Le serveur revérifie chaque
+ * route : masquer un onglet ne protège rien à lui seul.
  */
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { Lock } from "lucide-react";
 import type { DelegationDTO } from "@/services/api/contract/domains/equipe";
 import { ADMIN_TAB_RESOURCES, allowedAdminTabs, useTeamRights } from "@/shared/shell";
-import { Notice } from "@/shared/ui";
+import { Button, Card, EmptyState, Notice } from "@/shared/ui";
 
 const TAB_ORDER = Object.keys(ADMIN_TAB_RESOURCES);
 
@@ -43,21 +45,44 @@ interface TeamMemberConsoleProps {
   children: React.ReactNode;
 }
 
+/** Écran demandé hors des droits du membre (lien, compteur, retour arrière) : message clair, rien d'autre. */
+const NoAccess: React.FC<{ first?: string; onBack: (tab: string) => void }> = ({ first, onBack }) => (
+  <Card padding="lg">
+    <EmptyState
+      icon={<Lock className="h-5 w-5" />}
+      title="Vous n'avez pas accès à cette page"
+      text="Votre rôle d'équipe ne couvre pas cet écran. Rapprochez-vous du super-administrateur si vous en avez besoin."
+    />
+    {first && (
+      <div className="mt-3 flex justify-center">
+        <Button size="sm" variant="outline" onClick={() => onBack(first)}>
+          Revenir à mon espace
+        </Button>
+      </div>
+    )}
+  </Card>
+);
+
 export const TeamMemberConsole: React.FC<TeamMemberConsoleProps> = ({ adminTab, setAdminTab, children }) => {
   const rights = useTeamRights();
   const tabs = allowedAdminTabs(rights, TAB_ORDER);
   const allowed = tabs.includes(adminTab);
   const first = tabs[0];
+  // À l'entrée dans l'espace, l'onglet par défaut de l'administration est remplacé par le premier onglet permis ;
+  // ensuite, un onglet hors droits affiche « Vous n'avez pas accès à cette page ».
+  const [entered, setEntered] = useState(false);
 
   useEffect(() => {
-    if (rights.loaded && !allowed && first) setAdminTab(first);
-  }, [rights.loaded, allowed, first, setAdminTab]);
+    if (!rights.loaded || entered) return;
+    if (!allowed && first) setAdminTab(first);
+    setEntered(true);
+  }, [rights.loaded, entered, allowed, first, setAdminTab]);
 
   return (
     <div className="space-y-5">
       <TeamMemberBanner delegations={rights.delegations} />
       {!rights.loaded && <Notice tone="info">Lecture de vos droits…</Notice>}
-      {rights.loaded && allowed && children}
+      {rights.loaded && entered && (allowed ? children : <NoAccess first={first} onBack={setAdminTab} />)}
     </div>
   );
 };

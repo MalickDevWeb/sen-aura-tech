@@ -1,5 +1,6 @@
 import React from "react";
 import { RefreshCw } from "lucide-react";
+import { useRights } from "@/shared/shell";
 import { Button, Tabs, Notice } from "@/shared/ui";
 import { AdminSubTab, useAmbassadorAdmin } from "../../hooks/useAmbassadorAdmin";
 import { AdminApplicationsTab } from "../../components/tabs/AdminApplicationsTab";
@@ -10,10 +11,16 @@ import { AdminModals } from "./AdminModals";
 import { AdminStatsRow } from "./AdminStatsRow";
 import { useAdminActions } from "./useAdminActions";
 
-/** Supervision du Programme Ambassadeurs (administration). */
+/** Supervision du Programme Ambassadeurs (administration). Espace « Équipe » : seuls les onglets lisibles. */
 export const AmbassadorAdminPage: React.FC = () => {
+  const can = useRights({
+    applications: ["ambassadeurs.candidatures", "lire"],
+    prospects: ["ambassadeurs.prospects", "lire"],
+    commissions: ["ambassadeurs.commissions", "lire"],
+    payouts: ["ambassadeurs.retraits", "lire"],
+  });
   const {
-    adminSubTab,
+    adminSubTab: chosenSubTab,
     setAdminSubTab,
     isLoading,
     loadError,
@@ -23,7 +30,7 @@ export const AmbassadorAdminPage: React.FC = () => {
     commissions,
     payouts,
     stats,
-  } = useAmbassadorAdmin();
+  } = useAmbassadorAdmin(can);
   const actions = useAdminActions(applications, prospects, fetchAllData);
   const {
     notify,
@@ -40,6 +47,20 @@ export const AmbassadorAdminPage: React.FC = () => {
   const pendingApps = applications.filter((a) => a.status === "EN_ATTENTE");
   const activeAmbassadors = applications.filter((a) => a.status === "VALIDE");
   const pendingPayouts = payouts.filter((p) => p.status === "EN_ATTENTE");
+  const subTabs = [
+    can.applications && {
+      id: "applications" as const,
+      label: `Candidatures${pendingApps.length ? ` (${pendingApps.length})` : ""}`,
+    },
+    can.applications && { id: "ambassadors" as const, label: `Ambassadeurs & QR (${activeAmbassadors.length})` },
+    can.prospects && { id: "prospects" as const, label: `Prospects (${prospects.length})` },
+    (can.payouts || can.commissions) && {
+      id: "payouts" as const,
+      label: `Commissions & retraits${pendingPayouts.length ? ` (${pendingPayouts.length})` : ""}`,
+    },
+  ].filter((t): t is { id: AdminSubTab; label: string } => !!t);
+  const allowed = subTabs.map((t) => t.id);
+  const adminSubTab = allowed.includes(chosenSubTab) ? chosenSubTab : allowed[0];
   return (
     <div id="ambassador-admin-dashboard" className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -66,21 +87,10 @@ export const AmbassadorAdminPage: React.FC = () => {
         prospects={prospects}
         pendingPayouts={pendingPayouts}
         setAdminSubTab={setAdminSubTab}
+        allowed={allowed}
       />
 
-      <Tabs<AdminSubTab>
-        items={[
-          { id: "applications", label: `Candidatures${pendingApps.length ? ` (${pendingApps.length})` : ""}` },
-          { id: "ambassadors", label: `Ambassadeurs & QR (${activeAmbassadors.length})` },
-          { id: "prospects", label: `Prospects (${prospects.length})` },
-          {
-            id: "payouts",
-            label: `Commissions & retraits${pendingPayouts.length ? ` (${pendingPayouts.length})` : ""}`,
-          },
-        ]}
-        value={adminSubTab}
-        onChange={setAdminSubTab}
-      />
+      {subTabs.length > 1 && <Tabs<AdminSubTab> items={subTabs} value={adminSubTab} onChange={setAdminSubTab} />}
 
       {adminSubTab === "applications" && (
         <AdminApplicationsTab
@@ -112,6 +122,7 @@ export const AmbassadorAdminPage: React.FC = () => {
         <AdminPayoutsTab
           payouts={payouts}
           commissions={commissions}
+          show={{ payouts: can.payouts, commissions: can.commissions }}
           isLoading={isLoading}
           onProcess={setProcessingPayout}
         />

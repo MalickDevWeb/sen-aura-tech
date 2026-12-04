@@ -4,7 +4,7 @@
  * La décision reste humaine : l'indice et le conseil ne font qu'orienter.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { allowIf, useCan } from "@/shared/shell";
+import { allowIf, useRights } from "@/shared/shell";
 import { AlertTriangle, Ban, MessageSquareQuote, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { Button, Card, CardHeader, DataTable, Notice, StatCard } from "@/shared/ui";
 import type { ReliabilityRowDTO, ReviewDTO } from "@/services/api/contract/domains/reviews";
@@ -23,12 +23,13 @@ export const AdminReliabilityTab: React.FC = () => {
   const [list, setList] = useState<ReviewDTO[]>([]);
   const [confirm, setConfirm] = useState<ReliabilityRowDTO | null>(null);
   const [busy, setBusy] = useState(false);
-  const can = {
-    readReviews: useCan("avis.avis", "lire"),
-    moderate: useCan("avis.avis", "valider"),
+  const can = useRights({
+    readIndex: ["avis.fiabilite", "lire"],
+    readReviews: ["avis.avis", "lire"],
+    moderate: ["avis.avis", "valider"],
     // Suspension / réactivation : route des comptes (PUT /api/admin/users/:phone/status)
-    accountStatus: useCan("identite.comptes", "modifier"),
-  };
+    accountStatus: ["identite.comptes", "modifier"],
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -40,8 +41,8 @@ export const AdminReliabilityTab: React.FC = () => {
     setLoading(false);
   }, []);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (can.readIndex) void load();
+  }, [load, can.readIndex]);
 
   const openReviews = async (row: ReliabilityRowDTO) => {
     setOpen(row);
@@ -102,75 +103,92 @@ export const AdminReliabilityTab: React.FC = () => {
         </Notice>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={<Users className="h-5 w-5" />} value={rows.length} label="Professionnels notés" tone="navy" />
-        <StatCard icon={<ShieldCheck className="h-5 w-5" />} value={count("FIABLE")} label="Fiables" tone="success" />
-        <StatCard
-          icon={<AlertTriangle className="h-5 w-5" />}
-          value={count("A_SURVEILLER")}
-          label="À surveiller"
-          tone="gold"
-        />
-        <StatCard icon={<Ban className="h-5 w-5" />} value={count("RISQUE")} label="Risque élevé" tone="info" />
-      </div>
+      {!can.readIndex && (
+        <Notice tone="info">Votre rôle ne donne pas accès à l'indice de fiabilité des professionnels.</Notice>
+      )}
+      {can.readIndex && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              icon={<Users className="h-5 w-5" />}
+              value={rows.length}
+              label="Professionnels notés"
+              tone="navy"
+            />
+            <StatCard
+              icon={<ShieldCheck className="h-5 w-5" />}
+              value={count("FIABLE")}
+              label="Fiables"
+              tone="success"
+            />
+            <StatCard
+              icon={<AlertTriangle className="h-5 w-5" />}
+              value={count("A_SURVEILLER")}
+              label="À surveiller"
+              tone="gold"
+            />
+            <StatCard icon={<Ban className="h-5 w-5" />} value={count("RISQUE")} label="Risque élevé" tone="info" />
+          </div>
 
-      <Card>
-        <CardHeader
-          title="Indice de fiabilité"
-          action={
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<RefreshCw className="h-4 w-4" />}
-              loading={loading}
-              onClick={() => void load()}
-            >
-              Actualiser
-            </Button>
-          }
-        />
-        {error && (
-          <Notice tone="error" className="mb-4">
-            {error}
-          </Notice>
-        )}
-        <DataTable<ReliabilityRowDTO>
-          frame="inset"
-          label="Fiabilité des professionnels"
-          rows={rows}
-          rowKey={(r) => r.userId}
-          loading={loading && !rows.length}
-          columns={columns}
-          highlight={(r) => r.level === "RISQUE"}
-          searchText={(r) => `${r.name} ${r.phone}`}
-          searchPlaceholder="Nom ou téléphone…"
-          filters={[
-            { id: "ALL", label: "Tous" },
-            { id: "RISQUE", label: "Risque élevé", match: (r) => r.level === "RISQUE" },
-            { id: "A_SURVEILLER", label: "À surveiller", match: (r) => r.level === "A_SURVEILLER" },
-            { id: "FIABLE", label: "Fiables", match: (r) => r.level === "FIABLE" },
-          ]}
-          actions={[
-            allowIf(can.readReviews, {
-              label: "Voir les avis",
-              icon: <MessageSquareQuote className="h-4 w-4" />,
-              onClick: (r) => void openReviews(r),
-            }),
-            allowIf(can.accountStatus, {
-              label: (r) => (r.accountStatus === "SUSPENDED" ? "Réactiver le compte" : "Suspendre le compte"),
-              icon: <Ban className="h-4 w-4" />,
-              tone: "danger",
-              hidden: (r) => !r.hasAccount,
-              onClick: (r) => setConfirm(r),
-            }),
-          ]}
-          empty={{
-            icon: <MessageSquareQuote className="h-5 w-5" />,
-            title: "Aucun avis pour le moment",
-            text: "Les avis des clients apparaîtront ici après les premières prestations.",
-          }}
-        />
-      </Card>
+          <Card>
+            <CardHeader
+              title="Indice de fiabilité"
+              action={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<RefreshCw className="h-4 w-4" />}
+                  loading={loading}
+                  onClick={() => void load()}
+                >
+                  Actualiser
+                </Button>
+              }
+            />
+            {error && (
+              <Notice tone="error" className="mb-4">
+                {error}
+              </Notice>
+            )}
+            <DataTable<ReliabilityRowDTO>
+              frame="inset"
+              label="Fiabilité des professionnels"
+              rows={rows}
+              rowKey={(r) => r.userId}
+              loading={loading && !rows.length}
+              columns={columns}
+              highlight={(r) => r.level === "RISQUE"}
+              searchText={(r) => `${r.name} ${r.phone}`}
+              searchPlaceholder="Nom ou téléphone…"
+              filters={[
+                { id: "ALL", label: "Tous" },
+                { id: "RISQUE", label: "Risque élevé", match: (r) => r.level === "RISQUE" },
+                { id: "A_SURVEILLER", label: "À surveiller", match: (r) => r.level === "A_SURVEILLER" },
+                { id: "FIABLE", label: "Fiables", match: (r) => r.level === "FIABLE" },
+              ]}
+              actions={[
+                allowIf(can.readReviews, {
+                  label: "Voir les avis",
+                  icon: <MessageSquareQuote className="h-4 w-4" />,
+                  onClick: (r) => void openReviews(r),
+                }),
+                allowIf(can.accountStatus, {
+                  label: (r) => (r.accountStatus === "SUSPENDED" ? "Réactiver le compte" : "Suspendre le compte"),
+                  icon: <Ban className="h-4 w-4" />,
+                  tone: "danger",
+                  hidden: (r) => !r.hasAccount,
+                  onClick: (r) => setConfirm(r),
+                }),
+              ]}
+              empty={{
+                icon: <MessageSquareQuote className="h-5 w-5" />,
+                title: "Aucun avis pour le moment",
+                text: "Les avis des clients apparaîtront ici après les premières prestations.",
+              }}
+            />
+          </Card>
+        </>
+      )}
 
       {/* Avis d'un professionnel */}
       <ReviewsDialog

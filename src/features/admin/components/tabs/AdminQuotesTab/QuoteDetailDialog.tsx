@@ -16,6 +16,8 @@ interface QuoteDetailDialogProps {
   recordDecision: (q: QuoteRequestDTO, decision: "ACCEPTE" | "REFUSE") => void;
   startReview: (q: QuoteRequestDTO) => Promise<void>;
   setSelectedQuoteForProposal: (q: QuoteRequestDTO | null) => void;
+  /** Droits affichés : `edit` = devis.devis : modifier ; `admin` = décision du client (super-administrateur seul). */
+  can: { edit: boolean; admin: boolean };
 }
 
 export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
@@ -25,6 +27,7 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
   recordDecision,
   startReview,
   setSelectedQuoteForProposal,
+  can,
 }) => (
   <Dialog
     open={!!detail}
@@ -47,7 +50,7 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
           >
             PDF
           </Button>
-          {canStartReview(detail) && (
+          {can.edit && canStartReview(detail) && (
             <Button
               variant="outline"
               icon={<ClipboardCheck className="h-4 w-4" />}
@@ -59,7 +62,7 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
               Mettre en étude
             </Button>
           )}
-          {detail.status === "PROPOSITION_ENVOYEE" && (
+          {can.admin && detail.status === "PROPOSITION_ENVOYEE" && (
             <>
               <Button
                 variant="outline"
@@ -83,7 +86,7 @@ export const QuoteDetailDialog: React.FC<QuoteDetailDialogProps> = ({
               </Button>
             </>
           )}
-          {detail.status !== "VALIDE" && detail.status !== "ANNULE" && (
+          {can.edit && detail.status !== "VALIDE" && detail.status !== "ANNULE" && (
             <Button
               variant="secondary"
               icon={<Sparkles className="h-4 w-4" />}

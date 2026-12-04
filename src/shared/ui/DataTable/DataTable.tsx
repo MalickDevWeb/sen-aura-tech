@@ -75,7 +75,8 @@ export function DataTable<T>({
     ) : actions?.length ? (
       <RowActions row={row} actions={actions} compact={compact} slots={slots} />
     ) : null;
-  const hasActions = typeof actions === "function" || !!actions?.length;
+  // Colonne « Actions » absente quand aucune action n'est visible sur la page (ex. droits d'équipe : allowIf).
+  const hasActions = typeof actions === "function" || (!!actions?.length && (!visible.length || !!slots?.length));
 
   const filterItems = filters?.map((o) => ({
     id: o.id,

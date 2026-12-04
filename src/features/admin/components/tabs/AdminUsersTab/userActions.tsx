@@ -22,12 +22,13 @@ interface UserActionsArgs {
   can: { edit: boolean; remove: boolean; viewAs: boolean };
 }
 
-/** Compte supprimé (anonymisé), ou compte ADMIN vu par un membre de l'équipe (seul le super-administrateur y
- *  touche) : toutes les actions restent visibles mais désactivées. */
+/** Compte supprimé (anonymisé) : plus aucune action possible (désactivées). Compte ADMIN vu par un membre de l'équipe
+ *  (seul le super-administrateur y touche) : aucune action affichée. */
 const lockActions = (actions: DataTableAction<AdminUserRow>[], superAdmin: boolean): DataTableAction<AdminUserRow>[] =>
   actions.map((a) => ({
     ...a,
-    disabled: (u) => isDeletedAccount(u) || (!superAdmin && u.role === "ADMIN") || !!a.disabled?.(u),
+    hidden: (u) => (!superAdmin && u.role === "ADMIN") || !!a.hidden?.(u),
+    disabled: (u) => isDeletedAccount(u) || !!a.disabled?.(u),
   }));
 
 export const userActions = ({

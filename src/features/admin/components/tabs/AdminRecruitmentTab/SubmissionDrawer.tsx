@@ -91,28 +91,41 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
           <SubmissionDetails cv={cv} />
           <div className="space-y-4 border-t border-ink-100 pt-5">
             <p className="text-[15px] font-bold text-navy-900">Décision de l'équipe</p>
-            <Select
-              label="Statut"
-              name="status"
-              value={status}
-              disabled={!canDecide || busy}
-              error={errors.status}
-              options={choices(cv.status)}
-              onChange={(e) => setStatus(e.target.value as CvStatus)}
-            />
-            <Textarea
-              label="Note interne"
-              name="internalNote"
-              rows={4}
-              maxLength={2000}
-              disabled={!canDecide || busy}
-              error={errors.internalNote}
-              hint="Visible uniquement par l'équipe."
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-            {!canDecide && (
-              <Notice tone="info">Votre rôle permet de consulter les candidatures, pas de décider.</Notice>
+            {canDecide ? (
+              <>
+                <Select
+                  label="Statut"
+                  name="status"
+                  value={status}
+                  disabled={busy}
+                  error={errors.status}
+                  options={choices(cv.status)}
+                  onChange={(e) => setStatus(e.target.value as CvStatus)}
+                />
+                <Textarea
+                  label="Note interne"
+                  name="internalNote"
+                  rows={4}
+                  maxLength={2000}
+                  disabled={busy}
+                  error={errors.internalNote}
+                  hint="Visible uniquement par l'équipe."
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </>
+            ) : (
+              // Lecture seule : le rôle consulte les candidatures sans décider (contenu.talents : modifier absent).
+              <dl className="space-y-2 text-[14px]">
+                <div>
+                  <dt className="font-semibold text-navy-900">Statut</dt>
+                  <dd className="text-ink-700">{CV_STATUS_LABELS[cv.status] ?? cv.status}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-navy-900">Note interne</dt>
+                  <dd className="whitespace-pre-line text-ink-700">{note || "—"}</dd>
+                </div>
+              </dl>
             )}
             {result && <Notice tone={result.tone}>{result.text}</Notice>}
           </div>

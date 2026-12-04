@@ -4,7 +4,7 @@
  * ou sur le compte réel choisi. L'admin vérifie ainsi chaque écran avec de vraies données.
  */
 import React, { useState } from "react";
-import { viewAsActions } from "@/shared/shell";
+import { Can, viewAsActions } from "@/shared/shell";
 import { Briefcase, Eye, GraduationCap, Handshake, LayoutGrid, Megaphone, RefreshCw, Store, User } from "lucide-react";
 import type { SpaceEntryDTO, SpaceType } from "@/services/api/contract/domains/admin";
 import { Badge, Button, Card, EmptyState, useNotice } from "@/shared/ui";
@@ -76,17 +76,20 @@ const SpaceCard: React.FC<{ space: SpaceEntryDTO; busy: boolean; onOpen: (userId
               {current.pending && <Badge tone="warning">Profil en attente</Badge>}
             </div>
           )}
-          <div className="mt-auto pt-1">
-            <Button
-              fullWidth
-              icon={<Eye className="h-4 w-4" />}
-              loading={busy}
-              disabled={!current}
-              onClick={() => current && onOpen(current.userId, current.fullName)}
-            >
-              Ouvrir l'espace {space.label}
-            </Button>
-          </div>
+          {/* « Voir comme » (identite.consultations, réservée) : super-administrateur seul */}
+          <Can superAdmin>
+            <div className="mt-auto pt-1">
+              <Button
+                fullWidth
+                icon={<Eye className="h-4 w-4" />}
+                loading={busy}
+                disabled={!current}
+                onClick={() => current && onOpen(current.userId, current.fullName)}
+              >
+                Ouvrir l'espace {space.label}
+              </Button>
+            </div>
+          </Can>
         </div>
       )}
     </Card>

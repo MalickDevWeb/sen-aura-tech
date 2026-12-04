@@ -7,7 +7,7 @@ import { DELETED_ACCOUNT_NAME, isDeletedAccountName } from "@/shared/domain";
 import { formatDate } from "@/shared/utils/format";
 import type { AdminField } from "../../AdminFormDialog";
 import type { AdminUserRow } from "../../../hooks/useAdminData";
-import { ROLE_OPTIONS } from "../../../types";
+import { ROLE_LABELS, ROLE_OPTIONS } from "../../../types";
 
 export const REGION_HINT = "Facultatif (ex. Dakar, Thiès…)";
 
@@ -78,36 +78,30 @@ export const userColumns = (
   {
     key: "role",
     header: "Rôle",
-    render: (u) => (
-      <select
-        aria-label={`Rôle de ${u.name}`}
-        value={u.role}
-        disabled={u.id === selfId || isDeletedAccount(u) || !rights.edit || (u.role === "ADMIN" && !rights.superAdmin)}
-        title={
-          u.id === selfId
-            ? "Vous ne pouvez pas modifier le rôle de votre propre compte."
-            : isDeletedAccount(u)
-              ? "Compte supprimé : plus aucune modification possible."
-              : !rights.edit
-                ? "Votre rôle ne permet pas de modifier les comptes."
-                : u.role === "ADMIN" && !rights.superAdmin
-                  ? "Seul le super-administrateur peut agir sur un compte administrateur."
-                  : undefined
-        }
-        onChange={(e) => changeRole(u, e.target.value as UserRole)}
-        className="h-9 w-full rounded-xl border border-ink-200 bg-white px-3 text-[13px] text-navy-900 focus:border-navy-900 focus:outline-none disabled:opacity-60 md:w-auto md:min-w-[9rem]"
-      >
-        {ROLE_OPTIONS.filter(
-          (o) =>
-            (ADMIN_ROLES as readonly string[]).includes(o.value) &&
-            (o.value !== "ADMIN" || rights.superAdmin || u.role === "ADMIN"),
-        ).map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    ),
+    render: (u) => {
+      const locked =
+        u.id === selfId || isDeletedAccount(u) || !rights.edit || (u.role === "ADMIN" && !rights.superAdmin);
+      // Rôle non modifiable par cette session : lecture seule (libellé), pas de liste grisée.
+      if (locked) return <Badge tone="navy">{ROLE_LABELS[u.role] ?? u.role}</Badge>;
+      return (
+        <select
+          aria-label={`Rôle de ${u.name}`}
+          value={u.role}
+          onChange={(e) => changeRole(u, e.target.value as UserRole)}
+          className="h-9 w-full rounded-xl border border-ink-200 bg-white px-3 text-[13px] text-navy-900 focus:border-navy-900 focus:outline-none md:w-auto md:min-w-[9rem]"
+        >
+          {ROLE_OPTIONS.filter(
+            (o) =>
+              (ADMIN_ROLES as readonly string[]).includes(o.value) &&
+              (o.value !== "ADMIN" || rights.superAdmin || u.role === "ADMIN"),
+          ).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      );
+    },
   },
   { key: "region", header: "Région", render: (u) => (isDeletedAccount(u) ? "—" : u.region || "—") },
   { key: "status", header: "Statut", render: statusCell },

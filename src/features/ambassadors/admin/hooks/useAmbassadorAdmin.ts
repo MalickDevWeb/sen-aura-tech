@@ -9,8 +9,16 @@ import { ambassadorsApi, type AmbassadorStatsDTO } from "@/services/api/endpoint
 
 export type AdminSubTab = "applications" | "ambassadors" | "prospects" | "payouts";
 
+/** Lectures permises à la session (espace « Équipe ») : seules celles-ci sont demandées au serveur. */
+export interface AmbassadorAdminReads {
+  applications: boolean;
+  prospects: boolean;
+  commissions: boolean;
+  payouts: boolean;
+}
+
 /** Données de supervision du réseau (candidatures, ambassadeurs, prospects, commissions, retraits). */
-export const useAmbassadorAdmin = () => {
+export const useAmbassadorAdmin = (can: AmbassadorAdminReads) => {
   const [adminSubTab, setAdminSubTab] = useState<AdminSubTab>("applications");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -24,21 +32,21 @@ export const useAmbassadorAdmin = () => {
   const fetchAllData = useCallback(async () => {
     setIsLoading(true);
     const [a, p, c, o, s] = await Promise.all([
-      ambassadorsApi.applications(),
-      ambassadorsApi.allProspects(),
-      ambassadorsApi.allCommissions(),
-      ambassadorsApi.allPayouts(),
-      ambassadorsApi.stats(),
+      can.applications ? ambassadorsApi.applications() : null,
+      can.prospects ? ambassadorsApi.allProspects() : null,
+      can.commissions ? ambassadorsApi.allCommissions() : null,
+      can.payouts ? ambassadorsApi.allPayouts() : null,
+      can.commissions ? ambassadorsApi.stats() : null,
     ]);
-    if (a.ok) setApplications(a.data?.applications ?? []);
-    if (p.ok) setProspects(p.data?.prospects ?? []);
-    if (c.ok) setCommissions(c.data?.commissions ?? []);
-    if (o.ok) setPayouts(o.data?.payouts ?? []);
-    if (s.ok) setStats(s.data?.stats ?? null);
-    const failed = [a, p, c, o, s].find((r) => !r.ok);
+    if (a?.ok) setApplications(a.data?.applications ?? []);
+    if (p?.ok) setProspects(p.data?.prospects ?? []);
+    if (c?.ok) setCommissions(c.data?.commissions ?? []);
+    if (o?.ok) setPayouts(o.data?.payouts ?? []);
+    if (s?.ok) setStats(s.data?.stats ?? null);
+    const failed = [a, p, c, o, s].find((r) => r && !r.ok);
     setLoadError(failed ? failed.error || "Une partie des données du réseau n'a pas pu être chargée." : null);
     setIsLoading(false);
-  }, []);
+  }, [can.applications, can.prospects, can.commissions, can.payouts]);
 
   useEffect(() => {
     void fetchAllData();

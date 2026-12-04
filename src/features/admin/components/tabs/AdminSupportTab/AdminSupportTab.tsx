@@ -113,15 +113,18 @@ export const AdminSupportTab: React.FC<AdminDashboardProps> = () => {
             <TicketThread ticket={detail} empty={<p className="text-ink-600">Aucun message dans ce ticket.</p>} />
 
             <div className="space-y-3 border-t border-ink-100 pt-4">
-              <Select
-                name="status"
-                label="Statut du ticket"
-                value={status(detail)}
-                disabled={busy || !!detail.anonymizedAt || !canEdit}
-                hint={detail.anonymizedAt ? "Ticket anonymisé : son statut ne peut plus changer." : undefined}
-                options={TICKET_STATUSES.map((v) => ({ value: v, label: STATUS_LABELS[v] }))}
-                onChange={(e) => void changeStatus(e.target.value)}
-              />
+              {/* Sans « support.tickets : modifier » : statut en lecture seule (badge ci-dessus), pas de liste. */}
+              {canEdit && (
+                <Select
+                  name="status"
+                  label="Statut du ticket"
+                  value={status(detail)}
+                  disabled={busy || !!detail.anonymizedAt}
+                  hint={detail.anonymizedAt ? "Ticket anonymisé : son statut ne peut plus changer." : undefined}
+                  options={TICKET_STATUSES.map((v) => ({ value: v, label: STATUS_LABELS[v] }))}
+                  onChange={(e) => void changeStatus(e.target.value)}
+                />
+              )}
               {canReply && <TicketReplyBox ticket={detail} state={reply} label="Répondre au client" />}
               {actionError && <Notice tone="error">{actionError}</Notice>}
               {actionOk && <Notice tone="success">{actionOk}</Notice>}

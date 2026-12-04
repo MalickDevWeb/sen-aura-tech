@@ -6,12 +6,12 @@
  * avancement EN_COURS → LIVRE → PAYE (usePartnerProjectTools, routes /api/v1/partenaires/admin/projets).
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { useCan, useIsSuperAdmin, viewAsActions } from "@/shared/shell";
+import { useRights, viewAsActions } from "@/shared/shell";
 import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, XCircle } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import { partnerStatusSchema, type PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
-import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
+import { Button, Card, CardHeader, DataTable, Notice, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { allowIf } from "../../../hooks/teamGate";
 import type { AdminDashboardProps } from "../../../types";
@@ -30,12 +30,13 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const projects = usePartnerProjectTools(partners, notify);
-  const can = {
-    decide: useCan("partenaires.partenaires", "valider"),
-    projects: useCan("partenaires.projets", "lire"),
-    createProject: useCan("partenaires.projets", "creer"),
-    viewAs: useIsSuperAdmin(),
-  };
+  const can = useRights({
+    read: ["partenaires.partenaires", "lire"],
+    decide: ["partenaires.partenaires", "valider"],
+    projects: ["partenaires.projets", "lire"],
+    createProject: ["partenaires.projets", "creer"],
+    viewAs: "superAdmin",
+  });
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -48,8 +49,8 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   }, []);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (can.read) void reload();
+  }, [reload, can.read]);
 
   const setStatus = async (p: PartnerDTO, status: PartnerDTO["status"], done: string) => {
     const checked = validate(partnerStatusSchema, { status });
@@ -71,6 +72,8 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
     if (!res.ok) notify("error", `Impossible d'ouvrir l'espace de ${p.contactName} : ${res.error}`);
     else window.scrollTo({ top: 0 });
   };
+  // Sans « partenaires.partenaires : lire », ni liste ni actions (les projets se gèrent depuis une fiche partenaire).
+  if (!can.read) return <Notice tone="info">Votre rôle ne donne pas accès à la liste des partenaires.</Notice>;
   return (
     <div className="space-y-5">
       {noticeEl}

@@ -6,7 +6,7 @@
  * Écritures via `adminApi`, revalidées par le serveur avec enrollmentDecisionSchema / trainerPayoutProcessSchema.
  */
 import React from "react";
-import { useCan } from "@/shared/shell";
+import { useRights } from "@/shared/shell";
 import { Banknote, CheckCircle2, RefreshCw, Wallet, XCircle } from "lucide-react";
 import {
   trainerPayoutProcessSchema,
@@ -30,10 +30,16 @@ import { useAcademyPayments } from "./useAcademyPayments";
 export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ currency }) => {
   const { notify, noticeEl } = useNotice();
   const { confirm, confirmDialog } = useAdminConfirm();
+  const can = useRights({
+    enrollments: ["academy.inscriptions", "lire"],
+    payouts: ["academy.reversements", "lire"],
+    decide: ["academy.inscriptions", "valider"],
+    process: ["academy.reversements", "valider"],
+  });
   const { enrollments, payouts, loading, error, deciding, setDeciding, reload, decideEnrollment, processPayout } =
-    useAcademyPayments(currency, notify);
-  const canDecideEnrollment = useCan("academy.inscriptions", "valider");
-  const canProcessPayout = useCan("academy.reversements", "valider");
+    useAcademyPayments(currency, notify, can);
+  const canDecideEnrollment = can.decide;
+  const canProcessPayout = can.process;
   const enrollmentColumns = buildEnrollmentColumns(currency);
   const payoutColumns = buildPayoutColumns(currency);
 
@@ -51,100 +57,104 @@ export const AdminAcademyPayments: React.FC<{ currency: "FCFA" | "EUR" }> = ({ c
           </Button>
         </div>
       )}
-      <Card padding="lg">
-        <CardHeader
-          title={`Inscriptions à encaisser (${enrollments.length})`}
-          action={
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<RefreshCw className="h-4 w-4" />}
-              loading={loading}
-              onClick={reload}
-            >
-              Actualiser
-            </Button>
-          }
-        />
-        <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
-          Validez une inscription payante seulement après réception du paiement Wave / Orange Money.
-        </p>
-        <DataTable<AdminEnrollmentDTO>
-          pageSize={8}
-          label="Inscriptions à encaisser"
-          rows={enrollments}
-          loading={loading && !enrollments.length}
-          rowKey={(e) => e.id}
-          columns={enrollmentColumns}
-          searchText={(e) => `${e.studentName} ${e.courseTitle} ${e.trainerName ?? ""}`}
-          searchPlaceholder="Apprenant, formation…"
-          actions={[
-            allowIf(canDecideEnrollment, {
-              label: "Paiement reçu",
-              icon: <CheckCircle2 className="h-4 w-4" />,
-              tone: "primary",
-              onClick: (e) =>
-                confirm({
-                  title: "Confirmer le paiement ?",
-                  message: `${e.studentName} a réglé ${formatCurrency(e.amountFCFA, currency)} pour « ${e.courseTitle} ».`,
-                  confirmLabel: "Paiement reçu",
-                  onConfirm: () => decideEnrollment(e, "VALIDER"),
-                }),
-            }),
-            allowIf(canDecideEnrollment, {
-              label: "Refuser",
-              icon: <XCircle className="h-4 w-4" />,
-              tone: "danger",
-              onClick: (e) =>
-                confirm({
-                  title: "Refuser cette inscription ?",
-                  message: `L'inscription de ${e.studentName} à « ${e.courseTitle} » sera annulée (paiement non reçu).`,
-                  confirmLabel: "Refuser",
-                  danger: true,
-                  onConfirm: () => decideEnrollment(e, "REFUSER"),
-                }),
-            }),
-          ]}
-          empty={{
-            icon: <Banknote className="h-5 w-5" />,
-            title: "Aucun paiement en attente",
-            text: "Les inscriptions payantes à confirmer apparaîtront ici.",
-          }}
-        />
-      </Card>
+      {can.enrollments && (
+        <Card padding="lg">
+          <CardHeader
+            title={`Inscriptions à encaisser (${enrollments.length})`}
+            action={
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<RefreshCw className="h-4 w-4" />}
+                loading={loading}
+                onClick={reload}
+              >
+                Actualiser
+              </Button>
+            }
+          />
+          <p className="-mt-2 mb-4 text-[13.5px] text-ink-600">
+            Validez une inscription payante seulement après réception du paiement Wave / Orange Money.
+          </p>
+          <DataTable<AdminEnrollmentDTO>
+            pageSize={8}
+            label="Inscriptions à encaisser"
+            rows={enrollments}
+            loading={loading && !enrollments.length}
+            rowKey={(e) => e.id}
+            columns={enrollmentColumns}
+            searchText={(e) => `${e.studentName} ${e.courseTitle} ${e.trainerName ?? ""}`}
+            searchPlaceholder="Apprenant, formation…"
+            actions={[
+              allowIf(canDecideEnrollment, {
+                label: "Paiement reçu",
+                icon: <CheckCircle2 className="h-4 w-4" />,
+                tone: "primary",
+                onClick: (e) =>
+                  confirm({
+                    title: "Confirmer le paiement ?",
+                    message: `${e.studentName} a réglé ${formatCurrency(e.amountFCFA, currency)} pour « ${e.courseTitle} ».`,
+                    confirmLabel: "Paiement reçu",
+                    onConfirm: () => decideEnrollment(e, "VALIDER"),
+                  }),
+              }),
+              allowIf(canDecideEnrollment, {
+                label: "Refuser",
+                icon: <XCircle className="h-4 w-4" />,
+                tone: "danger",
+                onClick: (e) =>
+                  confirm({
+                    title: "Refuser cette inscription ?",
+                    message: `L'inscription de ${e.studentName} à « ${e.courseTitle} » sera annulée (paiement non reçu).`,
+                    confirmLabel: "Refuser",
+                    danger: true,
+                    onConfirm: () => decideEnrollment(e, "REFUSER"),
+                  }),
+              }),
+            ]}
+            empty={{
+              icon: <Banknote className="h-5 w-5" />,
+              title: "Aucun paiement en attente",
+              text: "Les inscriptions payantes à confirmer apparaîtront ici.",
+            }}
+          />
+        </Card>
+      )}
 
-      <Card padding="lg">
-        <CardHeader title={`Retraits des formateurs (${payouts.length})`} />
-        <DataTable<AdminTrainerPayoutDTO>
-          pageSize={8}
-          label="Retraits des formateurs"
-          rows={payouts}
-          loading={loading && !payouts.length}
-          rowKey={(p) => p.id}
-          columns={payoutColumns}
-          searchText={(p) => `${p.trainerName ?? ""} ${p.phone}`}
-          searchPlaceholder="Formateur, téléphone…"
-          actions={[
-            allowIf(canProcessPayout, {
-              label: "Marquer payé",
-              icon: <CheckCircle2 className="h-4 w-4" />,
-              tone: "primary",
-              onClick: (p) => setDeciding({ payout: p, decision: "PAYE" }),
-            }),
-            allowIf(canProcessPayout, {
-              label: "Refuser",
-              icon: <XCircle className="h-4 w-4" />,
-              tone: "danger",
-              onClick: (p) => setDeciding({ payout: p, decision: "REJETE" }),
-            }),
-          ]}
-          empty={{
-            icon: <Wallet className="h-5 w-5" />,
-            title: "Aucune demande de retrait",
-            text: "Les demandes des formateurs apparaîtront ici.",
-          }}
-        />
-      </Card>
+      {can.payouts && (
+        <Card padding="lg">
+          <CardHeader title={`Retraits des formateurs (${payouts.length})`} />
+          <DataTable<AdminTrainerPayoutDTO>
+            pageSize={8}
+            label="Retraits des formateurs"
+            rows={payouts}
+            loading={loading && !payouts.length}
+            rowKey={(p) => p.id}
+            columns={payoutColumns}
+            searchText={(p) => `${p.trainerName ?? ""} ${p.phone}`}
+            searchPlaceholder="Formateur, téléphone…"
+            actions={[
+              allowIf(canProcessPayout, {
+                label: "Marquer payé",
+                icon: <CheckCircle2 className="h-4 w-4" />,
+                tone: "primary",
+                onClick: (p) => setDeciding({ payout: p, decision: "PAYE" }),
+              }),
+              allowIf(canProcessPayout, {
+                label: "Refuser",
+                icon: <XCircle className="h-4 w-4" />,
+                tone: "danger",
+                onClick: (p) => setDeciding({ payout: p, decision: "REJETE" }),
+              }),
+            ]}
+            empty={{
+              icon: <Wallet className="h-5 w-5" />,
+              title: "Aucune demande de retrait",
+              text: "Les demandes des formateurs apparaîtront ici.",
+            }}
+          />
+        </Card>
+      )}
 
       <AdminFormDialog
         open={!!deciding}

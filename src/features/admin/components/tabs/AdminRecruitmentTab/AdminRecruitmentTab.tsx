@@ -1,12 +1,12 @@
 /**
  * Administration → Recrutement & candidatures : candidatures reçues (vivier, réponses aux offres, bénévolat,
  * participation ; contenu.talents) et offres publiées par l'équipe (contenu.recrutement). Les candidatures
- * partenaires et ambassadeurs gardent leurs écrans (liens en tête). Droits d'équipe : useCan (affichage
- * seulement, le serveur revérifie).
+ * partenaires et ambassadeurs gardent leurs écrans (liens en tête, si le membre peut les ouvrir). Droits d'équipe :
+ * useRights (affichage seulement, le serveur revérifie).
  */
 import React, { useState } from "react";
 import { Handshake, Megaphone } from "lucide-react";
-import { useCan } from "@/shared/shell";
+import { useCanOpenTab, useRights } from "@/shared/shell";
 import { Button, Notice, Tabs } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import type { AdminDashboardProps } from "../../../types";
@@ -17,13 +17,15 @@ type Section = "submissions" | "offers";
 
 export const AdminRecruitmentTab: React.FC<AdminDashboardProps> = ({ setAdminTab }) => {
   const can = {
-    readCvs: useCan("contenu.talents", "lire"),
-    decide: useCan("contenu.talents", "modifier"),
-    readOffers: useCan("contenu.recrutement", "lire"),
-    createOffer: useCan("contenu.recrutement", "creer"),
-    editOffer: useCan("contenu.recrutement", "modifier"),
-    partners: useCan("partenaires.partenaires", "lire"),
-    ambassadors: useCan("ambassadeurs.candidatures", "lire"),
+    ...useRights({
+      readCvs: ["contenu.talents", "lire"],
+      decide: ["contenu.talents", "modifier"],
+      readOffers: ["contenu.recrutement", "lire"],
+      createOffer: ["contenu.recrutement", "creer"],
+      editOffer: ["contenu.recrutement", "modifier"],
+    }),
+    partners: useCanOpenTab("partners"),
+    ambassadors: useCanOpenTab("ambassadors"),
   };
   const sections = [
     ...(can.readCvs ? [{ id: "submissions" as const, label: "Candidatures" }] : []),

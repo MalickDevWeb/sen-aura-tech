@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { quoteActions, sessionData, useCan } from "@/shared/shell";
+import { quoteActions, sessionData, useRights } from "@/shared/shell";
 import { Ban, ClipboardCheck, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
@@ -14,6 +14,7 @@ import { quoteColumns } from "./columns";
 import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, waLink } from "./helpers";
 import { QuoteDetailDialog } from "./QuoteDetailDialog";
 import { canCancelQuote, canDeleteQuote, useQuoteCancellation } from "./useQuoteCancellation";
+import { useMemberQuotes } from "./useMemberQuotes";
 
 export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
   adminQuotes,
@@ -29,8 +30,14 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
   const [detail, setDetail] = useState<QuoteRequestDTO | null>(null);
-  const canEdit = useCan("devis.devis", "modifier");
-  const canDelete = useCan("devis.devis", "supprimer");
+  // devis.devis : modifier (proposition, mise en étude), supprimer (annulation d'un devis accepté) ; les routes sans
+  // permission d'équipe (création pour un client, décision du client, suppression) restent au super-administrateur.
+  const can = useRights({
+    edit: ["devis.devis", "modifier"],
+    cancel: ["devis.devis", "supprimer"],
+    admin: "superAdmin",
+  });
+  useMemberQuotes(!can.admin, setAdminQuotes);
 
   // Doublons d'identifiant possibles entre store et API : on n'affiche chaque devis qu'une fois.
   const quotes = adminQuotes.filter((q, i, all) => all.findIndex((x) => x.id === q.id) === i);
@@ -106,7 +113,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
             { id: "ANNULE", label: "Annulés", match: (q) => q.status === "ANNULE" },
           ]}
           toolbar={
-            canEdit && (
+            can.admin && (
               <Button
                 variant="secondary"
                 size="sm"
@@ -118,14 +125,14 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
             )
           }
           actions={[
-            allowIf(canEdit, {
+            allowIf(can.edit, {
               label: (q) => (isPending(q) ? "Chiffrer" : "Modifier"),
               icon: <Sparkles className="h-4 w-4" />,
               tone: "primary",
               hidden: (q) => q.status === "ANNULE",
               onClick: (q) => setSelectedQuoteForProposal(q),
             }),
-            allowIf(canEdit, {
+            allowIf(can.edit, {
               label: "Mettre en étude",
               icon: <ClipboardCheck className="h-4 w-4" />,
               hidden: (q) => !canStartReview(q),
@@ -139,14 +146,14 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               hidden: (q) => !q.userPhone,
               onClick: () => {},
             },
-            allowIf(canDelete, {
+            allowIf(can.cancel, {
               label: "Annuler ce devis accepté",
               icon: <Ban className="h-4 w-4" />,
               tone: "danger",
               hidden: (q) => !canCancelQuote(q),
               onClick: (q) => cancellation.askCancel(q),
             }),
-            allowIf(canDelete, {
+            allowIf(can.admin, {
               label: "Supprimer",
               icon: <Trash2 className="h-4 w-4" />,
               tone: "danger",
@@ -167,6 +174,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         currency={currency}
         recordDecision={recordDecision}
         startReview={startReview}
+        can={can}
         setSelectedQuoteForProposal={setSelectedQuoteForProposal}
       />
 

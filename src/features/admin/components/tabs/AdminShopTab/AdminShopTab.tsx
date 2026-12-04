@@ -5,7 +5,7 @@
  */
 import React, { useState } from "react";
 import { Boxes, Package, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { useCan } from "@/shared/shell";
+import { useRights } from "@/shared/shell";
 import { shopApi } from "@/services/api/endpoints/shop";
 import {
   adminOrderUpdateSchema,
@@ -41,12 +41,14 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   const [creating, setCreating] = useState(false);
   const [stockTarget, setStockTarget] = useState<any | null>(null);
   const setProducts = (list: any[]) => setAdminProducts?.(list);
-  const can = {
-    create: useCan("commerce.produits", "creer"),
-    edit: useCan("commerce.produits", "modifier"),
-    remove: useCan("commerce.produits", "supprimer"),
-    editOrder: useCan("commerce.commandes", "modifier"),
-  };
+  const can = useRights({
+    readProducts: ["commerce.produits", "lire"],
+    create: ["commerce.produits", "creer"],
+    edit: ["commerce.produits", "modifier"],
+    remove: ["commerce.produits", "supprimer"],
+    readOrders: ["commerce.commandes", "lire"],
+    editOrder: ["commerce.commandes", "modifier"],
+  });
 
   const createProduct = async (_v: Record<string, string>, data: any) => {
     const res = await shopApi.adminCreateProduct(data);
@@ -92,76 +94,84 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   return (
     <div className="space-y-5">
       {noticeEl}
-      <Card padding="lg">
-        <CardHeader title={`Catalogue produits (${adminProducts.length})`} />
-        <DataTable
-          pageSize={10}
-          label="Catalogue produits"
-          rows={adminProducts}
-          rowKey={(p) => String(p.id)}
-          columns={productColumns}
-          searchText={(p) => `${p.name} ${p.category} ${p.brand ?? ""}`}
-          searchPlaceholder="Rechercher un produit…"
-          search={productSearch}
-          onSearchChange={setProductSearch}
-          filters={[
-            { id: "ALL", label: "Tous" },
-            { id: "IN", label: "En stock", match: (p) => p.stock > 0 },
-            { id: "OUT", label: "En rupture", match: (p) => !(p.stock > 0) },
-          ]}
-          toolbar={
-            can.create && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Plus className="h-4 w-4" />}
-                onClick={() => setCreating(true)}
-              >
-                Ajouter un produit
-              </Button>
-            )
-          }
-          actions={[
-            allowIf(can.edit, { label: "Modifier le stock", icon: <Boxes className="h-4 w-4" />, onClick: setStockTarget }),
-            allowIf(can.remove, {
-              label: "Supprimer",
-              icon: <Trash2 className="h-4 w-4" />,
-              tone: "danger",
-              onClick: deleteProduct,
-            }),
-          ]}
-          empty={{
-            icon: <Package className="h-5 w-5" />,
-            title: "Catalogue vide",
-            text: "Ajoutez un premier produit pour l'afficher dans la boutique.",
-          }}
-        />
-      </Card>
+      {can.readProducts && (
+        <Card padding="lg">
+          <CardHeader title={`Catalogue produits (${adminProducts.length})`} />
+          <DataTable
+            pageSize={10}
+            label="Catalogue produits"
+            rows={adminProducts}
+            rowKey={(p) => String(p.id)}
+            columns={productColumns}
+            searchText={(p) => `${p.name} ${p.category} ${p.brand ?? ""}`}
+            searchPlaceholder="Rechercher un produit…"
+            search={productSearch}
+            onSearchChange={setProductSearch}
+            filters={[
+              { id: "ALL", label: "Tous" },
+              { id: "IN", label: "En stock", match: (p) => p.stock > 0 },
+              { id: "OUT", label: "En rupture", match: (p) => !(p.stock > 0) },
+            ]}
+            toolbar={
+              can.create && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Plus className="h-4 w-4" />}
+                  onClick={() => setCreating(true)}
+                >
+                  Ajouter un produit
+                </Button>
+              )
+            }
+            actions={[
+              allowIf(can.edit, {
+                label: "Modifier le stock",
+                icon: <Boxes className="h-4 w-4" />,
+                onClick: setStockTarget,
+              }),
+              allowIf(can.remove, {
+                label: "Supprimer",
+                icon: <Trash2 className="h-4 w-4" />,
+                tone: "danger",
+                onClick: deleteProduct,
+              }),
+            ]}
+            empty={{
+              icon: <Package className="h-5 w-5" />,
+              title: "Catalogue vide",
+              text: "Ajoutez un premier produit pour l'afficher dans la boutique.",
+            }}
+          />
+        </Card>
+      )}
 
-      <Card padding="lg">
-        <CardHeader title={`Commandes clients (${adminOrders.length})`} />
-        <DataTable
-          pageSize={10}
-          label="Commandes clients"
-          rows={adminOrders}
-          rowKey={(o) => String(o.id)}
-          columns={orderColumns}
-          searchText={(o) => `${o.id} ${o.userName ?? ""} ${o.shippingAddress ?? ""}`}
-          searchPlaceholder="N° de commande ou client…"
-          filters={[
-            { id: "ALL", label: "Toutes" },
-            { id: "PAID", label: "Payées", match: (o) => o.paymentStatus === "SUCCES" },
-            { id: "PENDING", label: "En attente", match: (o) => o.paymentStatus === "EN_ATTENTE" },
-            { id: "FAILED", label: "Échouées", match: (o) => o.paymentStatus === "ECHEC" },
-          ]}
-          actions={orderActions({ confirm, updateOrder, currency, canEdit: can.editOrder })}
-          empty={{
-            icon: <ShoppingBag className="h-5 w-5" />,
-            title: "Aucune commande",
-            text: "Les commandes passées dans la boutique apparaîtront ici.",
-          }}
-        />
-      </Card>
+      {can.readOrders && (
+        <Card padding="lg">
+          <CardHeader title={`Commandes clients (${adminOrders.length})`} />
+          <DataTable
+            pageSize={10}
+            label="Commandes clients"
+            rows={adminOrders}
+            rowKey={(o) => String(o.id)}
+            columns={orderColumns}
+            searchText={(o) => `${o.id} ${o.userName ?? ""} ${o.shippingAddress ?? ""}`}
+            searchPlaceholder="N° de commande ou client…"
+            filters={[
+              { id: "ALL", label: "Toutes" },
+              { id: "PAID", label: "Payées", match: (o) => o.paymentStatus === "SUCCES" },
+              { id: "PENDING", label: "En attente", match: (o) => o.paymentStatus === "EN_ATTENTE" },
+              { id: "FAILED", label: "Échouées", match: (o) => o.paymentStatus === "ECHEC" },
+            ]}
+            actions={orderActions({ confirm, updateOrder, currency, canEdit: can.editOrder })}
+            empty={{
+              icon: <ShoppingBag className="h-5 w-5" />,
+              title: "Aucune commande",
+              text: "Les commandes passées dans la boutique apparaîtront ici.",
+            }}
+          />
+        </Card>
+      )}
 
       <AdminFormDialog
         open={creating}
