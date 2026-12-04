@@ -27,6 +27,7 @@ export const ADMIN_TAB_RESOURCES: Readonly<Record<string, readonly string[]>> = 
   missions: ["prestations.missions", "prestations.prestataires", "prestations.reservations"],
   support: ["support.tickets"],
   settings: ["contenu.site"],
+  visuals: ["contenu.visuels"],
 };
 
 /** Le membre peut-il ouvrir cet onglet ? (super-administrateur : tous) */

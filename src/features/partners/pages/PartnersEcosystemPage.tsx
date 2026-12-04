@@ -13,6 +13,7 @@ import { SubmitImpactModal } from "../components/SubmitImpactModal";
 import { PartnerVerification } from "../components/PartnerVerification";
 import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners, EcosystemStats } from "../components/EcosystemSections";
 import { isModuleOn, useModulePage, useSystemConfig } from "@/config/system-config";
+import { useSiteBanner } from "@/shared/shell";
 
 interface PartnersEcosystemPageProps {
   /** Conservé pour compatibilité avec App.tsx ; la devise vient de useSiteNav(). */
@@ -21,6 +22,14 @@ interface PartnersEcosystemPageProps {
 }
 
 type OpenDialog = "register" | "impact" | "cv" | "whatsapp" | null;
+
+/** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
+const BANNER = {
+  src: "/images/banners/partenaires-large.webp",
+  alt: "SEN AURA TECH, Partenaires & Écosystème : grandissons ensemble, réussissons ensemble ! Partenaires rémunérés au résultat, ambassadeurs vérifiés, SEN AURA LAB et communauté tech. Devenez partenaire.",
+  width: 2172,
+  height: 724,
+};
 
 /** Page « Partenaires & Écosystème » (onglet `ecosystem`). */
 export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ onOpenQuoteModal }) => {
@@ -32,6 +41,7 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
   const close = useCallback(() => setDialog(null), []);
 
   const page = useModulePage("partenaires");
+  const banner = useSiteBanner("banniere.partenaires", BANNER);
   return (
     <>
       <PageHero
@@ -42,16 +52,7 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         }
         // Photo choisie dans Paramètres → Pages : elle remplace la bannière de marque
         image={page.image || undefined}
-        banner={
-          page.image
-            ? undefined
-            : {
-                src: "/images/banners/partenaires-large.webp",
-                alt: "SEN AURA TECH, Partenaires & Écosystème : grandissons ensemble, réussissons ensemble ! Partenaires rémunérés au résultat, ambassadeurs vérifiés, SEN AURA LAB et communauté tech. Devenez partenaire.",
-                width: 2172,
-                height: 724,
-              }
-        }
+        banner={page.image ? undefined : banner}
         breadcrumb={[
           { label: "Accueil", tab: "home" },
           { label: "À propos", tab: "a_propos" },

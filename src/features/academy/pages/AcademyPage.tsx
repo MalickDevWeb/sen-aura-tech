@@ -12,6 +12,7 @@ import { FormationsTab } from "../components/tabs/FormationsTab";
 import { BootcampsTab } from "../components/tabs/BootcampsTab";
 import { CertifsTab } from "../components/tabs/CertifsTab";
 import { CarriereTab } from "../components/tabs/CarriereTab";
+import { useSiteBanner } from "@/shared/shell";
 
 interface AcademyViewProps {
   currency: "FCFA" | "EUR";
@@ -26,11 +27,20 @@ const TABS = [
   { id: "carriere" as const, label: "Carrière", icon: <Briefcase className="hidden h-4 w-4 sm:block" /> },
 ];
 
+/** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
+const BANNER = {
+  src: "/images/banners/academy-large.webp",
+  alt: "SEN AURA Academy : apprenez, progressez, construisez votre carrière. Formations en ligne et présentielles, certifications reconnues, accompagnement carrière.",
+  width: 2170,
+  height: 725,
+};
+
 /**
  * Page publique SEN AURA Academy. Les espaces apprenant / formateur
  * (StudentDashTab, InstructorDashTab) relèvent du tableau de bord connecté.
  * La devise vient de useSiteNav() via PriceDisplay ; la prop est gardée pour App.tsx.
  */
+
 export const AcademyPage: React.FC<AcademyViewProps> = () => {
   const { navigate } = useSiteNav();
   const { courses: rawCourses, isLoading } = useAcademyCourses();
@@ -56,6 +66,7 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
   };
 
   const page = useModulePage("academy");
+  const banner = useSiteBanner("banniere.academy", BANNER);
   return (
     <>
       <PageHero
@@ -70,16 +81,7 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
         // Photo choisie dans Paramètres → Pages des services : elle remplace la bannière illustrée
         image={page.image || undefined}
         imageAlt="Apprenante suivant une formation en ligne"
-        banner={
-          page.image
-            ? undefined
-            : {
-                src: "/images/banners/academy-large.webp",
-                alt: "SEN AURA Academy : apprenez, progressez, construisez votre carrière. Formations en ligne et présentielles, certifications reconnues, accompagnement carrière.",
-                width: 2170,
-                height: 725,
-              }
-        }
+        banner={page.image ? undefined : banner}
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Academy" }]}
         onNavigate={navigate}
       >

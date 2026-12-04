@@ -1,6 +1,6 @@
 /**
  * Catalogue des permissions du faux serveur : copie de api/contracts/v1/permissions.json, à régénérer quand les
- * contrats changent (le frontend n'importe jamais ../api). 39 ressources ; `reserved` = jamais délégable.
+ * contrats changent (le frontend n'importe jamais ../api). 41 ressources ; `reserved` = jamais délégable.
  */
 import type { TeamAction, TeamResource } from "@/domains/identite";
 
@@ -32,6 +32,8 @@ export const PERMISSIONS_CATALOG: TeamResource[] = [
   r("contenu.site", "Contenu du site public", ["modifier"]),
   r("contenu.recrutement", "Offres de recrutement", ["lire", "creer", "modifier"]),
   r("contenu.talents", "Candidatures reçues (vivier, offres, bénévolat)", ["lire", "modifier"]),
+  r("contenu.visuels", "Visuels du site (photos, GIF) et brouillons", ["lire", "modifier"]),
+  r("contenu.corbeille", "Suppression définitive des visuels (code PIN)", ["supprimer"], true),
   r("devis.devis", "Devis", ["lire", "modifier", "supprimer"]),
   r("documents.baremes", "Barème fiscal", ["lire", "creer"], true),
   r("documents.factures", "Factures", ["lire", "supprimer"]),

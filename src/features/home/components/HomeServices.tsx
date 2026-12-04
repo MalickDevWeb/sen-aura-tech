@@ -1,8 +1,8 @@
 import React from "react";
-import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import { SERVICE_VISUALS, useOpenServiceLinks } from "@/shared/layouts/public/site-nav";
 import { IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
+import { SiteVisualImage } from "@/shared/components/SiteVisualImage";
 import { SERVICE_DETAILS } from "../content";
 import { useHomeSection } from "../useHomeSection";
 
@@ -46,12 +46,11 @@ export const HomeServices: React.FC<{ onNavigate: (tab: string) => void }> = ({ 
               >
                 {SERVICE_VISUALS[s.tab] && (
                   <span className="relative block aspect-[16/9] w-full overflow-hidden">
-                    <Image
-                      src={SERVICE_VISUALS[s.tab]}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 380px, 50vw"
+                    <SiteVisualImage
+                      slot={`services.carte.${s.tab}`}
+                      fallback={SERVICE_VISUALS[s.tab]}
                       unoptimized
+                      sizes="(min-width: 1024px) 380px, 50vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                     />
                   </span>

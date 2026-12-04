@@ -1,9 +1,17 @@
 import React from "react";
-import Image from "next/image";
 import { ArrowRight, ChevronRight, FileText, Rocket } from "lucide-react";
 import { Container, IconTile, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
 import { SECTION_ICONS, SERVICE_VISUALS } from "@/shared/layouts/public/site-nav";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { SiteVisualImage } from "@/shared/components/SiteVisualImage";
+import { useSiteBanner } from "@/shared/shell";
+
+const BANNER = {
+  src: "/images/banners/services-large.webp",
+  alt: "SEN AURA TECH, Nos Services : des solutions complètes pour votre réussite digitale. Solutions Numériques, Infrastructures Tech, Conseil & Ingénierie, Academy, Marketplace des Pros et Boutique. Demandez votre devis gratuit.",
+  width: 2172,
+  height: 724,
+};
 
 const SERVICES: { tab: string; title: string; text: string }[] = [
   {
@@ -40,17 +48,13 @@ const SERVICES: { tab: string; title: string; text: string }[] = [
 
 export const ServicesOverviewPage: React.FC = () => {
   const { navigate, openQuote } = useSiteNav();
+  const banner = useSiteBanner("banniere.services", BANNER);
   return (
     <>
       <PageHero
         title="Nos Services"
         subtitle="Une gamme complète de solutions pour réussir votre transformation digitale."
-        banner={{
-          src: "/images/banners/services-large.webp",
-          alt: "SEN AURA TECH, Nos Services : des solutions complètes pour votre réussite digitale. Solutions Numériques, Infrastructures Tech, Conseil & Ingénierie, Academy, Marketplace des Pros et Boutique. Demandez votre devis gratuit.",
-          width: 2172,
-          height: 724,
-        }}
+        banner={banner}
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Nos Services" }]}
         onNavigate={navigate}
       />
@@ -67,12 +71,11 @@ export const ServicesOverviewPage: React.FC = () => {
               >
                 {/* Mobile : vignette carrée à gauche (maquettes) ; bureau : grande image en tête de carte */}
                 <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl lg:aspect-[16/9] lg:h-auto lg:w-full lg:rounded-none">
-                  <Image
-                    src={SERVICE_VISUALS[s.tab]}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 380px, 64px"
+                  <SiteVisualImage
+                    slot={`services.carte.${s.tab}`}
+                    fallback={SERVICE_VISUALS[s.tab]}
                     unoptimized
+                    sizes="(min-width: 1024px) 380px, 64px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>

@@ -15,3 +15,4 @@ export * from "./AdminPartnersTab";
 export { AdminRecruitmentTab } from "./AdminRecruitmentTab/AdminRecruitmentTab";
 export * from "./AdminPaymentsTab";
 export * from "./AdminTeamTab/AdminTeamTab";
+export { AdminVisualsTab } from "./AdminVisualsTab/AdminVisualsTab";

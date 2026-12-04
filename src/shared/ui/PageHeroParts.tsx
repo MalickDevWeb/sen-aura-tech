@@ -19,6 +19,8 @@ export interface HeroBanner {
   /** Taille réelle du visuel, pour réserver la place sans saut de page (par défaut 1672 × 941, format 16:9). */
   width?: number;
   height?: number;
+  /** Visuel servi tel quel (image distante, GIF animé) */
+  unoptimized?: boolean;
 }
 
 /** Fil d'Ariane blanc, sur fond marine. */
@@ -65,6 +67,7 @@ export const BannerImage: React.FC<{ banner: HeroBanner }> = ({ banner }) => (
     width={banner.width ?? 1672}
     height={banner.height ?? 941}
     priority
+    unoptimized={banner.unoptimized}
     sizes="100vw"
     className="block h-auto w-full"
   />

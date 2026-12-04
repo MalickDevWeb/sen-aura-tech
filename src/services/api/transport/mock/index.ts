@@ -30,6 +30,7 @@ import { documentsV1Routes } from "./handlers/documents";
 import { abonnementsRoutes } from "./handlers/abonnements";
 import { baremesRoutes } from "./handlers/baremes";
 import { recrutementRoutes } from "./handlers/recrutement";
+import { siteVisualRoutes } from "./handlers/site-visuals";
 
 registerRoutes([...authRoutes, ...profileRoutes, ...configRoutes, ...catalogRoutes, ...mediaRoutes]);
 registerRoutes([...identiteV1Routes, ...equipeRoutes]);
@@ -48,6 +49,7 @@ registerRoutes([
   ...abonnementsRoutes,
   ...baremesRoutes,
   ...recrutementRoutes,
+  ...siteVisualRoutes,
 ]);
 
 function headersToRecord(headers?: HeadersInit): Record<string, string> {

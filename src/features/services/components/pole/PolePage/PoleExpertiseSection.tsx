@@ -1,8 +1,8 @@
 /** Pages de pôle : liste complète des prestations, avec image et liens vers les pages liées. */
 import React from "react";
-import Image from "next/image";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button, Container, SectionHeading, buttonClass } from "@/shared/ui";
+import { SiteVisualImage } from "@/shared/components/SiteVisualImage";
 import type { PoleData } from "../poles";
 
 export const PoleExpertiseSection: React.FC<{
@@ -14,10 +14,9 @@ export const PoleExpertiseSection: React.FC<{
     <Container>
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl shadow-card">
-          <Image
-            src={data.expertise.image}
-            alt=""
-            fill
+          <SiteVisualImage
+            slot={data.expertise.imageSlot}
+            fallback={data.expertise.image}
             sizes="(min-width: 1024px) 600px, 100vw"
             className="object-cover"
           />

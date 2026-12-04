@@ -50,7 +50,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 13 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 15 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 21 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
@@ -2077,6 +2077,56 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Réponse** : { submission: CvSubmissionDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable. ; 409 Passage impossible de « {de} » à « {vers} ».
 - **Notes** : Cycle : cvLifecycle (@/domains/contenu). Statut identique : seule la note change.
+
+### `GET /api/v1/contenu/visuels`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : public
+- **Réponse** : { visuals: SiteVisualDTO[] } — seulement les emplacements remplacés
+
+### `PUT /api/v1/contenu/admin/visuels/:slot`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.visuels` : modifier
+- **Requête** : siteVisualSchema { url https:// (≤ 2 048), alt? ≤ 200 }
+- **Réponse** : { visual: SiteVisualDTO, draft?: VisualDraftDTO (ancien visuel devenu brouillon REMPLACE) }
+- **Erreurs** : 400 Emplacement de visuel inconnu. ; 400 Adresse du visuel invalide (https:// attendu). ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+- **Notes** : L'ancien remplacement (s'il existe) part dans les brouillons de la personne qui agit : jamais perdu.
+
+### `DELETE /api/v1/contenu/admin/visuels/:slot`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.visuels` : modifier
+- **Réponse** : { draft: VisualDraftDTO } — visuel retiré, devenu brouillon RETIRE
+- **Erreurs** : 400 Emplacement de visuel inconnu. ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Aucun visuel remplacé à cet emplacement.
+
+### `GET /api/v1/contenu/admin/visuels/brouillons`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.visuels` : lire
+- **Réponse** : { drafts: VisualDraftDTO[] } — brouillons de la personne connectée, plus récents d'abord
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `POST /api/v1/contenu/admin/visuels/brouillons/:id/restauration`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.visuels` : modifier
+- **Réponse** : { visual: SiteVisualDTO, draft?: VisualDraftDTO (ancien visuel devenu brouillon REMPLACE) }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Brouillon introuvable. (inconnu ou brouillon d'une autre personne)
+
+### `POST /api/v1/contenu/admin/visuels/brouillons/:id/suppression-definitive`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `contenu.corbeille` : supprimer
+- **Requête** : { pin } — code PIN de l'ADMIN connecté
+- **Réponse** : { deleted: true }
+- **Erreurs** : 400 Saisissez votre code PIN pour confirmer la suppression définitive. ; 401 Code PIN incorrect : suppression annulée. (1er au 4e essai) ; 403 Membre de l'équipe : ressource contenu.corbeille réservée au super-administrateur ; 404 Brouillon introuvable. (inconnu ou brouillon d'une autre personne) ; 429 Trop d'essais : réessayez dans 15 minutes. (5e code faux, puis 15 minutes)
+- **Notes** : Le vrai serveur supprime aussi le fichier Cloudinary s'il ne sert plus à aucun emplacement ni brouillon.
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.

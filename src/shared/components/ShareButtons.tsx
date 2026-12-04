@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
+import { whatsappShareLink } from "@/services/notifications";
 import { FacebookIcon, LinkedInIcon, WhatsAppIcon } from "./SocialCommunityPills";
 
 const enc = encodeURIComponent;
@@ -14,7 +15,7 @@ const NETWORKS = [
     label: "WhatsApp",
     Icon: WhatsAppIcon,
     tone: "bg-[#25D366] text-white hover:bg-[#1ebe5b]",
-    href: (url: string, text: string) => `https://wa.me/?text=${enc(`${text}\n${url}`)}`,
+    href: (url: string, text: string) => whatsappShareLink(`${text}\n${url}`),
   },
   {
     id: "facebook",

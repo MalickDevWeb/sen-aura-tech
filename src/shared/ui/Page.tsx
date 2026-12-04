@@ -99,6 +99,7 @@ const HeroLayout: React.FC<PageHeroProps & { visual?: HeroVisual }> = ({
               width={visual.banner.width ?? 1672}
               height={visual.banner.height ?? 941}
               priority
+              unoptimized={visual.banner.unoptimized}
               sizes="(min-width: 1024px) 57vw, 100vw"
               className="h-auto w-full"
               style={FADE_STYLE}

@@ -48,7 +48,8 @@ export interface PoleData {
   hero: { title: string; tagline: string; text: string; image: string; banner?: HeroBanner };
   offers: { title: string; subtitle: string; items: PoleOffer[] };
   /** Liste complète des prestations (section « checklist ») */
-  expertise: { title: string; subtitle: string; image: string; items: string[] };
+  /** `imageSlot` : emplacement remplaçable depuis l'administration (Visuels du site) */
+  expertise: { title: string; subtitle: string; image: string; imageSlot?: string; items: string[] };
   why: { image: string; items: string[] };
   estimators: PoleEstimator[];
   /** `button` : libellé du bouton du bandeau qui fait défiler jusqu'au simulateur */

@@ -67,8 +67,8 @@ export default async function ({ call, login, check, jiti }) {
   check(adminRights.data?.superAdmin === true && adminRights.data.permissions.length === 0, "admin : superAdmin");
   const cat = await call("GET", `${P}/permissions`);
   check(
-    cat.ok && cat.data.resources.length === 39 && cat.data.actions.length === 6,
-    "catalogue : 39 ressources, 6 actions",
+    cat.ok && cat.data.resources.length === 41 && cat.data.actions.length === 6,
+    "catalogue : 41 ressources, 6 actions",
   );
   check(cat.data?.resources.find((r) => r.id === "identite.equipe")?.reserved === true, "catalogue : équipe réservée");
   const roles = (await call("GET", `${P}/roles`)).data?.roles ?? [];

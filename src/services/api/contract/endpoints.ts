@@ -51,6 +51,7 @@ import { ABONNEMENTS_ENDPOINTS } from "./domains/abonnements";
 import { BAREMES_ENDPOINTS } from "./domains/baremes";
 import { EQUIPE_ENDPOINTS } from "./domains/equipe";
 import { RECRUTEMENT_ENDPOINTS } from "./domains/recrutement";
+import { SITE_VISUALS_ENDPOINTS } from "./domains/site-visuals";
 import { ROUTE_PERMISSIONS } from "./route-permissions";
 import type { TeamAction } from "@/domains/identite";
 
@@ -119,6 +120,7 @@ const DOMAINS: EndpointSpec[] = [
   ...BAREMES_ENDPOINTS,
   ...EQUIPE_ENDPOINTS,
   ...RECRUTEMENT_ENDPOINTS,
+  ...SITE_VISUALS_ENDPOINTS,
 ];
 const specified = new Set(DOMAINS.map((e) => `${e.method} ${e.path}`));
 

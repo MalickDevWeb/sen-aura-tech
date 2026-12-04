@@ -9,6 +9,7 @@ import type { PoleType } from "@/services/api/contracts";
 import { hydrateSystemConfigFromServer, isModuleOn, type useSystemConfig } from "@/config/system-config";
 import { useAppEvent } from "@/shared/shell";
 import { captureReferrerFromUrl } from "@/services/api/endpoints/referral";
+import { hydrateSiteVisuals } from "@/shared/state/site-visuals";
 
 /** Navigation (onglet ↔ URL), session, fenêtres globales et accès maintenance de l'application. */
 export function useAppShell(initialTab: string, config: ReturnType<typeof useSystemConfig>) {
@@ -43,6 +44,7 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
   useEffect(() => {
     void store.restoreSession().finally(() => setAuthChecked(true));
     void hydrateSystemConfigFromServer(); // réglages admin (maintenance, textes…) pour tous les visiteurs
+    void hydrateSiteVisuals(); // visuels remplacés depuis l'administration (photos, GIF)
   }, []);
 
   const urlReady = useRef(false); // l'URL initiale doit être lue avant d'être réécrite

@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { ArrowRight, FileText, Headset, Phone } from "lucide-react";
 import { Button, Chips, Container, CtaBand, PageHero, Reveal, RevealItem, SectionHeading } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { useSiteBanner } from "@/shared/shell";
 import { PoleEstimator } from "../PoleEstimator";
 import type { PoleData } from "../poles";
 import { onNavyButton } from "./onNavyButton";
@@ -15,6 +16,7 @@ import { PoleExpertiseSection } from "./PoleExpertiseSection";
 
 export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
   const { navigate, openQuote, currency } = useSiteNav();
+  const banner = useSiteBanner(`banniere.${data.tab}`, data.hero.banner);
   const [estimatorId, setEstimatorId] = useState(data.estimators[0]?.id ?? "");
   const estimator = data.estimators.find((e) => e.id === estimatorId) ?? data.estimators[0];
   const quote = (title?: string) => openQuote(data.pole, title);
@@ -32,7 +34,7 @@ export const PolePage: React.FC<{ data: PoleData }> = ({ data }) => {
           </>
         }
         image={data.hero.image}
-        banner={data.hero.banner}
+        banner={banner}
         breadcrumb={[
           { label: "Accueil", tab: "home" },
           { label: "Nos Services", tab: "services" },

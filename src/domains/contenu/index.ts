@@ -118,3 +118,4 @@ export const isOfferOpen = (o: { status: string; deadline?: string }, today = to
 
 /** Cible d'une candidature (clé d'unicité avec l'e-mail) : l'offre visée, sinon l'objet. */
 export const cvTarget = (purpose: CvPurpose, offerId?: string) => (purpose === "OFFRE" ? `offre:${offerId}` : purpose);
+export * from "./site-visuals";

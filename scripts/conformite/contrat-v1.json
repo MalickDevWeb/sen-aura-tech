@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "1a44f2699552bdc9",
+ "empreinte": "067033f47412191e",
  "routes": [
   {
    "id": "academy.enroll",
@@ -5040,6 +5040,280 @@
     {
      "http": 404,
      "message": "Offre introuvable."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.contenu.visuels.brouillons",
+   "contexte": "contenu",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/contenu/admin/visuels/brouillons"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "contenu.visuels",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "drafts",
+     "type": "[BrouillonVisuelDto]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Votre rôle ne permet pas cette action."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.contenu.visuels.lister",
+   "contexte": "contenu",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/contenu/visuels"
+   ],
+   "acces": "public",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "visuals",
+     "type": "[VisuelSiteDto]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": []
+  },
+  {
+   "id": "nouveau.contenu.visuels.remplacer",
+   "contexte": "contenu",
+   "methode": "PUT",
+   "chemins": [
+    "/api/v1/contenu/admin/visuels/{slot}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "contenu.visuels",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "visual",
+     "type": "VisuelSiteDto",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "draft",
+     "type": "BrouillonVisuelDto",
+     "obligatoire": false,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Emplacement de visuel inconnu."
+    },
+    {
+     "http": 400,
+     "message": "Adresse du visuel invalide (https:// attendu)."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Votre rôle ne permet pas cette action."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.contenu.visuels.restaurer",
+   "contexte": "contenu",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/contenu/admin/visuels/brouillons/{id}/restauration"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "contenu.visuels",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "visual",
+     "type": "VisuelSiteDto",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "draft",
+     "type": "BrouillonVisuelDto",
+     "obligatoire": false,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Votre rôle ne permet pas cette action."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 404,
+     "message": "Brouillon introuvable."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.contenu.visuels.retirer",
+   "contexte": "contenu",
+   "methode": "DELETE",
+   "chemins": [
+    "/api/v1/contenu/admin/visuels/{slot}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "contenu.visuels",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "draft",
+     "type": "BrouillonVisuelDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Emplacement de visuel inconnu."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Votre rôle ne permet pas cette action."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 404,
+     "message": "Aucun visuel remplacé à cet emplacement."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.contenu.visuels.supprimerDefinitivement",
+   "contexte": "contenu",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/contenu/admin/visuels/brouillons/{id}/suppression-definitive"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "contenu.corbeille",
+    "action": "supprimer"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "deleted",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Saisissez votre code PIN pour confirmer la suppression définitive."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 401,
+     "message": "Code PIN incorrect : suppression annulée."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Votre rôle ne permet pas cette action."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 404,
+     "message": "Brouillon introuvable."
+    },
+    {
+     "http": 429,
+     "message": "Trop d'essais : réessayez dans 15 minutes."
     }
    ]
   },
@@ -10888,6 +11162,50 @@
    },
    {
     "champ": "updatedAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "BrouillonVisuelDto": [
+   {
+    "champ": "id",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "slot",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "url",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "alt",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "reason",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "authorId",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "createdAt",
     "type": "date-time",
     "obligatoire": true,
     "nul": false
@@ -16804,6 +17122,38 @@
     "nul": false
    }
   ],
+  "VisuelSiteDto": [
+   {
+    "champ": "slot",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "url",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "alt",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "updatedAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "updatedBy",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   }
+  ],
   "abonnements.AbonnementLigneDto": [
    {
     "champ": "id",
@@ -17284,6 +17634,7 @@
   "BaremePartenaireDto": "partenaires",
   "BaremeReversementDto": "paiements",
   "BoutiqueDto": "commerce",
+  "BrouillonVisuelDto": "contenu",
   "CandidatEspaceDto": "plateforme",
   "CandidatureAmbassadeurDto": "ambassadeurs",
   "CandidatureCvDto": "contenu",
@@ -17385,6 +17736,7 @@
   "TrancheCommissionDto": "ambassadeurs",
   "TranchePartenaireDto": "partenaires",
   "VerificationFactureDto": "documents",
+  "VisuelSiteDto": "contenu",
   "abonnements.AbonnementLigneDto": "abonnements",
   "abonnements.ProfilDto": "abonnements",
   "identite.AbonnementLigneDto": "identite",

@@ -17,12 +17,21 @@ import { AddedToast } from "./AddedToast";
 import { BoutiqueTopBar } from "./BoutiqueTopBar";
 import { CategorySidebar } from "./CategorySidebar";
 import { ProductResults } from "./ProductResults";
+import { useSiteBanner } from "@/shared/shell";
 
 interface BoutiquePageProps {
   /** Conservés pour App.tsx ; le panier et la devise sont lus dans le contexte du site. */
   onOpenCart?: () => void;
   currency?: "FCFA" | "EUR";
 }
+
+/** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
+const BANNER = {
+  src: "/images/banners/boutique-large.webp",
+  alt: "SEN AURA TECH Boutique : achetez malin, vivez connecté ! Produits de qualité, livraison rapide, paiement sécurisé. Shoppez maintenant.",
+  width: 2172,
+  height: 724,
+};
 
 export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   const { products, filteredProducts, loading, categoryCounts, filters, cartState, modals } = useBoutique();
@@ -70,6 +79,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   const requestQuote = () => nav.openQuote("BOUTIQUE", "Demande de matériel");
 
   const page = useModulePage("boutique");
+  const banner = useSiteBanner("banniere.boutique", BANNER);
   return (
     <div className="min-h-screen bg-ink-50 pb-16">
       {/* ===== Bannière de la boutique (visuel de marque), à la taille du bandeau standard ===== */}
@@ -83,16 +93,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
         onNavigate={nav.navigate}
         // Photo choisie dans Paramètres → Pages des services : elle remplace la bannière illustrée
         image={page.image || undefined}
-        banner={
-          page.image
-            ? undefined
-            : {
-                src: "/images/banners/boutique-large.webp",
-                alt: "SEN AURA TECH Boutique : achetez malin, vivez connecté ! Produits de qualité, livraison rapide, paiement sécurisé. Shoppez maintenant.",
-                width: 2172,
-                height: 724,
-              }
-        }
+        banner={page.image ? undefined : banner}
       />
 
       {/* ===== Barre de la boutique : recherche + panier (comme une boutique en ligne) ===== */}

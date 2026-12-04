@@ -88,8 +88,8 @@ const TEMPLATES: [slug: string, name: string, description: string, grid: Grid][]
   [
     "contenu",
     "Contenu du site",
-    "Met à jour le contenu du site public et consulte le vivier de talents.",
-    { "contenu.site": ["modifier"], "contenu.talents": ["lire"] },
+    "Met à jour le contenu et les visuels du site public et consulte le vivier de talents.",
+    { "contenu.site": ["modifier"], "contenu.visuels": ["lire", "modifier"], "contenu.talents": ["lire"] },
   ],
   [
     "recrutement",

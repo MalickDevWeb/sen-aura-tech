@@ -18,5 +18,15 @@ export * from "./pages";
 export * from "./panels";
 export * from "./team";
 export { confirmAction, alertInfo, askText, type ConfirmOptions, type TextOptions } from "./dialogs";
+/** Visuels du site remplaçables depuis l'administration (photo ou GIF) */
+export {
+  useSiteVisual,
+  useSiteBanner,
+  useSiteVisuals,
+  rememberSiteVisual,
+  forgetSiteVisual,
+  hydrateSiteVisuals,
+  type ResolvedVisual,
+} from "@/shared/state/site-visuals";
 /** Actions globales du site public (devise, devis, panier, connexion, navigation) */
 export { useSiteNav, type SiteNav } from "@/shared/state/SiteNavContext";

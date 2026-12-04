@@ -1,5 +1,5 @@
 import React from "react";
-import { getSession } from "@/shared/shell";
+import { getSession, useSiteBanner } from "@/shared/shell";
 import { Briefcase, MapPin, Star, Users } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/constants";
 import { Button, CtaBand } from "@/shared/ui";
@@ -12,10 +12,19 @@ import { METIERS, PRO_SORTS, RATING_FILTERS } from "../../constants/metiers";
 import { MarketplaceQuickFilters } from "./MarketplaceQuickFilters";
 import { useBookingForm } from "./useBookingForm";
 
+/** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
+const BANNER = {
+  src: "/images/banners/marketplace-pros-large.webp",
+  alt: "SEN AURA TECH, une équipe d'experts à votre service : artisans, plombiers, électriciens, techniciens, personnel de santé et consultants. Expertise technique, accompagnement personnalisé, fiabilité et sécurité, performance durable.",
+  width: 2172,
+  height: 724,
+};
+
 /** `currency` reste accepté pour App.tsx ; les prix suivent la devise de l'en-tête via PriceDisplay. */
 export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
   const { pros, filteredPros, loading, metierCounts, regionsInData, filters, booking } = useMarketplace();
   const { openQuote, openAuth } = useSiteNav();
+  const banner = useSiteBanner("banniere.marketplace", BANNER);
   const { submitting, bookingError, loggedIn, errors, clearError, formRef, closeBooking, handleConfirmBooking } =
     useBookingForm(booking, openAuth);
 
@@ -35,12 +44,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
           image: "/images/pages/marketplace.webp",
           imageAlt: "Artisan professionnel vérifié par SEN AURA TECH",
           crumb: "Marketplace",
-          banner: {
-            src: "/images/banners/marketplace-pros-large.webp",
-            alt: "SEN AURA TECH, une équipe d'experts à votre service : artisans, plombiers, électriciens, techniciens, personnel de santé et consultants. Expertise technique, accompagnement personnalisé, fiabilité et sécurité, performance durable.",
-            width: 2172,
-            height: 724,
-          },
+          banner,
         }}
         search={{
           value: filters.searchQuery,
