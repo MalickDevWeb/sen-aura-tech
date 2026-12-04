@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { sessionData } from "@/shared/shell";
 import { ArrowRight, Award, Briefcase, GraduationCap, Rocket } from "lucide-react";
 import { useModulePage } from "@/config/system-config";
-import { Button, Container, CtaBand, PageHero, Tabs } from "@/shared/ui";
+import { Button, Container, PageHero, Tabs } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { useAcademyCourses } from "../hooks/useAcademyCourses";
 import { useMyEnrollments } from "../hooks/useMyEnrollments";
@@ -10,7 +10,7 @@ import { AcademyCourse, normalizeCourse } from "../components/courseUtils";
 import { CourseDialog } from "../components/CourseDialog";
 import { FormationsTab } from "../components/tabs/FormationsTab";
 import { BootcampsTab } from "../components/tabs/BootcampsTab";
-import { CertifsTab, CERTIF_INPUT_ID } from "../components/tabs/CertifsTab";
+import { CertifsTab } from "../components/tabs/CertifsTab";
 import { CarriereTab } from "../components/tabs/CarriereTab";
 
 interface AcademyViewProps {
@@ -50,12 +50,9 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
   }, [enrollments]);
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  const goTo = (next: AcademyTab, focusId?: string) => {
+  const goTo = (next: AcademyTab) => {
     setTab(next);
-    requestAnimationFrame(() => {
-      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (focusId) setTimeout(() => document.getElementById(focusId)?.focus({ preventScroll: true }), 400);
-    });
+    requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   const page = useModulePage("academy");
@@ -115,39 +112,6 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
           {tab === "carriere" && <CarriereTab />}
         </div>
 
-        {tab === "certifications" ? (
-          <CtaBand
-            className="mt-12"
-            icon={<GraduationCap className="h-6 w-6" />}
-            title="Prêt à vous lancer ?"
-            text="Choisissez une formation certifiante et progressez à votre rythme."
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => goTo("formations")}
-                iconRight={<ArrowRight className="h-4 w-4" />}
-              >
-                Voir les formations
-              </Button>
-            }
-          />
-        ) : (
-          <CtaBand
-            className="mt-12"
-            icon={<Award className="h-6 w-6" />}
-            title="Obtenez votre certificat"
-            text="Vérifiez son authenticité par numéro."
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => goTo("certifications", CERTIF_INPUT_ID)}
-                iconRight={<ArrowRight className="h-4 w-4" />}
-              >
-                Vérifier un certificat
-              </Button>
-            }
-          />
-        )}
       </Container>
 
       <CourseDialog
