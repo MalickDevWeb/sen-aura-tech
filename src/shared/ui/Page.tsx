@@ -47,6 +47,9 @@ export const PageHero: React.FC<PageHeroProps> = (props) => {
 const SIDE_FADE = "linear-gradient(to right, transparent 0%, #000 16%, #000 97%, transparent 100%)";
 const FADE_STYLE = { maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE };
 
+/** Hauteur du bandeau avec visuel : celle du visuel (57 % de la largeur, format 3:1) plus ses marges ; texte centré. */
+const HERO_MIN_HEIGHT = "lg:flex lg:min-h-[calc(19vw+3rem)] lg:items-center";
+
 type HeroVisual = { kind: "banner"; banner: HeroBanner } | { kind: "photo"; src: string; alt: string };
 
 /** Photo cadrée au format des bannières (3:1), sans déformation. */
@@ -68,7 +71,8 @@ const HeroLayout: React.FC<PageHeroProps & { visual?: HeroVisual }> = ({
   const textInImage = visual?.kind === "banner";
   const mobileOnly = textInImage ? "sr-only lg:not-sr-only lg:block" : "";
   return (
-    <section className="relative overflow-hidden bg-navy-900">
+    // Sur ordinateur, le visuel occupe la moitié droite sur toute sa largeur (format 3:1) : le bandeau prend sa hauteur.
+    <section className={`relative overflow-hidden bg-navy-900 ${visual ? HERO_MIN_HEIGHT : ""}`}>
       {visual && (
         <div className="lg:hidden">
           {visual.kind === "banner" ? (
@@ -79,7 +83,7 @@ const HeroLayout: React.FC<PageHeroProps & { visual?: HeroVisual }> = ({
         </div>
       )}
       {visual && (
-        <div className="absolute inset-y-0 right-0 hidden w-[60%] items-center justify-end py-6 lg:flex">
+        <div className="absolute inset-y-0 right-0 hidden w-[57%] items-center py-6 lg:flex">
           {visual.kind === "banner" ? (
             <Image
               src={visual.banner.src}
@@ -87,17 +91,17 @@ const HeroLayout: React.FC<PageHeroProps & { visual?: HeroVisual }> = ({
               width={visual.banner.width ?? 1672}
               height={visual.banner.height ?? 941}
               priority
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              className="h-auto max-h-full w-auto max-w-full"
+              sizes="(min-width: 1024px) 57vw, 100vw"
+              className="h-auto w-full"
               style={FADE_STYLE}
             />
           ) : (
-            <PhotoFrame src={visual.src} alt={visual.alt} sizes="(min-width: 1024px) 60vw, 100vw" faded />
+            <PhotoFrame src={visual.src} alt={visual.alt} sizes="(min-width: 1024px) 57vw, 100vw" faded />
           )}
         </div>
       )}
-      <Container className="relative py-6 sm:py-8 lg:py-20">
-        <div className={visual ? "lg:max-w-[38%]" : "max-w-[640px]"}>
+      <Container className={`relative py-6 sm:py-8 ${visual ? "lg:py-12" : "lg:py-20"}`}>
+        <div className={visual ? "lg:max-w-[36%]" : "max-w-[640px]"}>
           <h1
             className={`${mobileOnly} font-display text-[28px] sm:text-[34px] lg:text-[40px] font-extrabold leading-[1.1] tracking-[-0.01em] text-on-strong`}
           >
