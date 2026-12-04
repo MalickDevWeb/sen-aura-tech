@@ -31,7 +31,8 @@ const SERVICES: { tab: string; title: string; text: string; image: string; anima
     tab: "academy",
     title: "Academy",
     text: "Formations, e-learning, bootcamps et certifications.",
-    image: "/images/pages/academy.webp",
+    image: "/images/cards/academy.webp",
+    animated: true,
   },
   {
     tab: "marketplace",
