@@ -21,12 +21,31 @@ export const RECRUTEMENT_ENDPOINTS: EndpointSpec[] = [
     path: "/api/community/cv-submission",
     auth: "public",
     request:
-      "CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160, purpose? CANDIDATURE_SPONTANEE | OFFRE | BENEVOLAT | PARTICIPATION, offerId? (obligatoire si purpose = OFFRE) }",
+      "CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (envoi signé par POST /api/v1/contenu/candidatures-cv/signatures), cvFileName? ≤ 160, purpose? CANDIDATURE_SPONTANEE | OFFRE | BENEVOLAT | PARTICIPATION, offerId? (obligatoire si purpose = OFFRE) }",
     response:
       "201 { submissionId } — 201 { submissionId, updated: true } si une candidature existe déjà avec ce même e-mail et la même cible (offre, ou objet sans offre)",
     errors: [E400, E404_OFFER, { status: 409, when: RECRUITMENT_MSG.offerClosed }],
     notes:
       "Ouvert aux visiteurs ; userId rattaché si une session est présente. Unicité : e-mail + cible ; une mise à jour garde statut et note.",
+  }),
+  spec({
+    id: "nouveau.contenu.candidaturesCv.signer",
+    method: "POST",
+    path: "/api/v1/contenu/candidatures-cv/signatures",
+    auth: "public",
+    request: "CvSignatureInput { size (octets, entier ≥ 1), mimeType: application/pdf, filename? ≤ 255 }",
+    response:
+      "MediaSignatureDTO { cloudName, apiKey, timestamp, signature, folder: community_cv, publicId, resourceType: raw, uploadUrl, maxBytes }",
+    errors: [
+      { status: 400, when: "Taille du fichier invalide." },
+      { status: 413, when: "PDF > 10 Mo" },
+      { status: 415, when: "Le CV doit être un fichier PDF." },
+      { status: 429, when: "Plus de 10 signatures en une heure depuis la même adresse IP" },
+      { status: 503, when: "Clés Cloudinary absentes de la configuration du serveur" },
+    ],
+    notes:
+      "Dépôt de CV sans compte : envoi direct signé comme nouveau.techniques.medias.signer, mais dossier imposé (community_cv, " +
+      "compte principal), PDF seul (10 Mo), signatures limitées par adresse IP. secure_url part ensuite en cvUrl.",
   }),
   spec({
     id: "nouveau.contenu.listerOffresPubliees",

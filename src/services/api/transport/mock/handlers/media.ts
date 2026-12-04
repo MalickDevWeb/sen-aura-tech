@@ -5,9 +5,12 @@
  * gros fichiers → URL d'objet (valable jusqu'au rechargement, pour ne pas saturer le localStorage).
  */
 import {
+  CV_FOLDER,
+  CV_MAX_BYTES,
   MEDIA_FOLDERS,
   MEDIA_LIMITS,
   MEDIA_MIME_TYPES,
+  checkCvUpload,
   checkMediaUpload,
   mediaKindForMime,
   storageForFolder,
@@ -46,6 +49,27 @@ export const mediaRoutes: MockRoute[] = [
         resourceType,
         uploadUrl: `mock://cloudinary/mode-demo/${resourceType}/upload`,
         maxBytes: MEDIA_LIMITS[resourceType],
+      });
+    },
+  },
+  {
+    /** CV d'un visiteur sans compte : dossier imposé, PDF seul (10 Mo). Le vrai serveur limite aussi par adresse IP (429). */
+    method: "POST",
+    path: "/api/v1/contenu/candidatures-cv/signatures",
+    auth: "public",
+    handler: (ctx) => {
+      const check = checkCvUpload({ mimeType: str(ctx.body?.mimeType, 100), size: Number(ctx.body?.size) });
+      if ("error" in check) return fail(check.status, check.error);
+      return ok({
+        cloudName: "mode-demo",
+        apiKey: "mode-demo",
+        timestamp: Math.floor(Date.now() / 1000),
+        signature: newId("SIGNATURE-DEMO"),
+        folder: CV_FOLDER,
+        publicId: newId("MOCK"),
+        resourceType: "raw",
+        uploadUrl: "mock://cloudinary/mode-demo/raw/upload",
+        maxBytes: CV_MAX_BYTES,
       });
     },
   },

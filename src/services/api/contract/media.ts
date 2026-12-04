@@ -88,3 +88,18 @@ export function checkMediaUpload(input: { folder: string; mimeType: string; size
   }
   return { kind };
 }
+
+/**
+ * Dépôt public d'un CV (POST /api/v1/contenu/candidatures-cv/signatures, sans compte) : dossier imposé, PDF seul,
+ * 10 Mo au plus. Mêmes messages dans le formulaire, le faux serveur et le backend.
+ */
+export const CV_FOLDER = "community_cv";
+export const CV_MAX_BYTES = 10 * 1024 * 1024;
+export const CV_PDF_ONLY = "Le CV doit être un fichier PDF.";
+
+export function checkCvUpload(input: { mimeType: string; size: number }): MediaCheck {
+  if (!Number.isInteger(input.size) || input.size < 1) return { status: 400, error: MEDIA_SIZE_INVALID };
+  if (input.mimeType.toLowerCase() !== "application/pdf") return { status: 415, error: CV_PDF_ONLY };
+  if (input.size > CV_MAX_BYTES) return { status: 413, error: `Fichier trop volumineux. Limite : ${mb(CV_MAX_BYTES)} Mo.` };
+  return { kind: "raw" };
+}

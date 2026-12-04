@@ -1,6 +1,9 @@
 import { IS_MOCK_API } from "./config";
-import { checkMediaUpload } from "./contract/media";
+import { CV_FOLDER, checkMediaUpload } from "./contract/media";
+import type { MediaSignatureDTO, MediaSignatureInput } from "./contract/domains/techniques-v1";
+import { communityApi } from "./endpoints/community";
 import { uploadsApi } from "./endpoints/uploads";
+import type { ApiResult } from "./transport/types";
 import { toUploadResult } from "./mappers/platform";
 import { sendToCloudinary } from "./media-upload/cloudinary-direct";
 
@@ -38,12 +41,16 @@ async function sender() {
   return IS_MOCK_API ? (await import("./transport/mock/direct-upload")).simulateDirectUpload : sendToCloudinary;
 }
 
+/** Qui signe l'envoi : la route des comptes connectés par défaut, ou une route publique dédiée (CV). */
+type Signer = (input: MediaSignatureInput) => Promise<ApiResult<MediaSignatureDTO>>;
+
 /** Envoie un fichier (ou une data URL) dans `folder` ; ne lève jamais d'erreur (échec → `success: false`). */
 export async function uploadToCloudinary(
   fileOrBase64: File | Blob | string,
   folder: string = "sen_aura_tech_uploads",
   resourceType?: "image" | "video" | "auto",
   onProgress?: UploadProgressCallback,
+  sign: Signer = uploadsApi.sign,
 ): Promise<CloudinaryUploadResult> {
   const isVideo =
     resourceType === "video" ||
@@ -59,7 +66,7 @@ export async function uploadToCloudinary(
     const check = checkMediaUpload({ folder, mimeType, size: file.size });
     if ("error" in check) throw new Error(check.error);
 
-    const signed = await uploadsApi.sign({
+    const signed = await sign({
       folder,
       resourceType: resourceType || (isVideo ? "video" : "auto"),
       filename,
@@ -111,6 +118,16 @@ export async function uploadToCloudinary(
       message: message || "Le fichier n'a pas été stocké.",
     };
   }
+}
+
+/**
+ * CV d'un visiteur, avec ou sans compte (formulaire « Rejoindre ») : signé par la route publique du recrutement,
+ * toujours dans community_cv, PDF seul (10 Mo).
+ */
+export function uploadCv(file: File, onProgress?: UploadProgressCallback) {
+  return uploadToCloudinary(file, CV_FOLDER, "auto", onProgress, ({ size, mimeType, filename }) =>
+    communityApi.signCv({ size, mimeType, filename }),
+  );
 }
 
 export async function checkCloudinaryStatus(): Promise<{

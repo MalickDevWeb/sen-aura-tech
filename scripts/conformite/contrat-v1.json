@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "ca28bffbee5890c3",
+ "empreinte": "1a44f2699552bdc9",
  "routes": [
   {
    "id": "academy.enroll",
@@ -4574,6 +4574,95 @@
     {
      "http": 409,
      "message": "Cette commande est déjà en préparation ou close : contactez SEN AURA TECH pour l'annuler."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.contenu.candidaturesCv.signer",
+   "contexte": "contenu",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/contenu/candidatures-cv/signatures"
+   ],
+   "acces": "public",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "cloudName",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "apiKey",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "timestamp",
+     "type": "integer",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "signature",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "folder",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "publicId",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "resourceType",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "uploadUrl",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "maxBytes",
+     "type": "integer",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Taille du fichier invalide."
+    },
+    {
+     "http": 415,
+     "message": "Le CV doit être un fichier PDF."
+    },
+    {
+     "http": 413,
+     "message": "Fichier trop volumineux. Limite : 10 Mo."
+    },
+    {
+     "http": 429,
+     "message": "Trop d'envois de CV depuis cette connexion. Réessayez dans une heure."
+    },
+    {
+     "http": 503,
+     "message": "L'envoi de médias n'est pas activé : les clés Cloudinary ne sont pas configurées sur le serveur."
     }
    ]
   },

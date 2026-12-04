@@ -27,6 +27,16 @@ const montserrat = localFont({
   display: "swap",
 });
 
+// Accroches « manuscrites » (italique élégant), chargée seulement quand une page l'utilise.
+const playfairItalic = localFont({
+  src: "../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2",
+  weight: "400 900",
+  style: "italic",
+  variable: "--font-playfair-italic",
+  display: "swap",
+  preload: false,
+});
+
 /**
  * Téléphones : largeur de l'appareil et `viewport-fit=cover`, indispensable pour que les iPhone (encoche, coins arrondis,
  * barre d'accueil) fournissent leurs marges de sécurité `env(safe-area-inset-*)`, utilisées par l'en-tête, la barre du bas
@@ -54,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="fr"
-      className={`${jakarta.variable} ${jakartaExt.variable} ${montserrat.variable}`}
+      className={`${jakarta.variable} ${jakartaExt.variable} ${montserrat.variable} ${playfairItalic.variable}`}
       suppressHydrationWarning
     >
       <head>

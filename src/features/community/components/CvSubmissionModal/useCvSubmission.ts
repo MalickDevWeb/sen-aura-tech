@@ -1,7 +1,6 @@
 import type React from "react";
-import { getSession } from "@/shared/shell";
 import { useState } from "react";
-import { uploadToCloudinary } from "@/services/api/cloudinary";
+import { uploadCv } from "@/services/api/cloudinary";
 import { communityApi } from "@/services/api/endpoints/community";
 import { cvSubmissionSchema } from "@/services/api/contract/domains/recrutement";
 import type { CvPurpose } from "@/domains/contenu";
@@ -31,16 +30,14 @@ export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
   const [fileError, setFileError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [uploadWarning, setUploadWarning] = useState<string | null>(null);
+  /** Progression de l'envoi du CV (0–100), null hors envoi */
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const handleClose = useStableHandler(onClose);
-
-  const loggedIn = Boolean(getSession().isLoggedIn && getSession().user && getSession().user.id !== "guest");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
-    setUploadWarning(null);
     const fileCheck = cvFile ? validate(cvFileSchema, cvFile) : null;
     setFileError(fileCheck && !fileCheck.ok ? Object.values(fileCheck.errors)[0] : undefined);
     if (fileCheck && !fileCheck.ok) return;
@@ -60,20 +57,24 @@ export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
       setIsSubmitting(true);
       try {
         let cvUrl: string | undefined;
-        if (cvFile && loggedIn) {
-          const upload = await uploadToCloudinary(cvFile, "community_cv", "auto");
-          // Mode démo : un petit fichier revient en data URL (gardée dans le navigateur) → seule la référence est transmise.
-          if (upload.success && upload.secure_url)
-            cvUrl = /^(https:\/\/|blob:)/.test(upload.secure_url) ? upload.secure_url : undefined;
-          else
-            setUploadWarning(
-              `Votre CV n'a pas pu être joint (${upload.message || "téléversement refusé"}). Vous pourrez l'envoyer plus tard.`,
+        if (cvFile) {
+          // Envoi direct au stockage (Cloudinary, dossier community_cv), avec ou sans compte.
+          setUploadProgress(0);
+          const upload = await uploadCv(cvFile, (percent) => setUploadProgress(percent));
+          setUploadProgress(null);
+          if (!upload.success || !upload.secure_url) {
+            setSubmitError(
+              `Votre CV n'a pas pu être envoyé (${upload.message || "envoi refusé"}). Réessayez, ou retirez le fichier pour envoyer votre profil sans CV.`,
             );
+            return;
+          }
+          // Mode démo : un petit fichier revient en data URL (gardée dans le navigateur) → seule la référence est transmise.
+          cvUrl = /^(https:\/\/|blob:)/.test(upload.secure_url) ? upload.secure_url : undefined;
         }
         const res = await communityApi.submitCv({
           ...data,
           cvUrl,
-          cvFileName: cvFile && loggedIn ? safeFileName(cvFile.name) : undefined,
+          cvFileName: cvFile ? safeFileName(cvFile.name) : undefined,
         });
         if (!res.ok) {
           setServerErrors((res.data as { fieldErrors?: Record<string, string> } | null)?.fieldErrors);
@@ -86,6 +87,7 @@ export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
         }
         setIsSuccess(true);
       } finally {
+        setUploadProgress(null);
         setIsSubmitting(false);
       }
     });
@@ -101,7 +103,6 @@ export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
     setCvFile(null);
     setServerErrors(null);
     setFileError(undefined);
-    setUploadWarning(null);
     handleClose();
   };
   const onDialogClose = useStableHandler(() => (isSuccess ? handleReset() : handleClose()));
@@ -132,10 +133,9 @@ export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
     setFileError,
     isSubmitting,
     submitError,
-    uploadWarning,
+    uploadProgress,
     isSuccess,
     handleClose,
-    loggedIn,
     handleSubmit,
     handleReset,
     onDialogClose,

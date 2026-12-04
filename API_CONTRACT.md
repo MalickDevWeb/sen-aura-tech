@@ -50,7 +50,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 13 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 14 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 15 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
@@ -1992,10 +1992,19 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : public
-- **Requête** : CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (renvoyé par POST /api/upload), cvFileName? ≤ 160, purpose? CANDIDATURE_SPONTANEE | OFFRE | BENEVOLAT | PARTICIPATION, offerId? (obligatoire si purpose = OFFRE) }
+- **Requête** : CvSubmissionInput { fullName lettres 2–80, email (obligatoire), phone sénégalais, speciality ≤ 80, experienceLevel ≤ 60, linkedinUrl? https://…linkedin.com/…, bioSkills? ≤ 2000, cvUrl? (envoi signé par POST /api/v1/contenu/candidatures-cv/signatures), cvFileName? ≤ 160, purpose? CANDIDATURE_SPONTANEE | OFFRE | BENEVOLAT | PARTICIPATION, offerId? (obligatoire si purpose = OFFRE) }
 - **Réponse** : 201 { submissionId } — 201 { submissionId, updated: true } si une candidature existe déjà avec ce même e-mail et la même cible (offre, ou objet sans offre)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 404 Offre introuvable. ; 409 Cette offre n'accepte plus de candidatures.
 - **Notes** : Ouvert aux visiteurs ; userId rattaché si une session est présente. Unicité : e-mail + cible ; une mise à jour garde statut et note.
+
+### `POST /api/v1/contenu/candidatures-cv/signatures`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : public
+- **Requête** : CvSignatureInput { size (octets, entier ≥ 1), mimeType: application/pdf, filename? ≤ 255 }
+- **Réponse** : MediaSignatureDTO { cloudName, apiKey, timestamp, signature, folder: community_cv, publicId, resourceType: raw, uploadUrl, maxBytes }
+- **Erreurs** : 400 Taille du fichier invalide. ; 413 PDF > 10 Mo ; 415 Le CV doit être un fichier PDF. ; 429 Plus de 10 signatures en une heure depuis la même adresse IP ; 503 Clés Cloudinary absentes de la configuration du serveur
+- **Notes** : Dépôt de CV sans compte : envoi direct signé comme nouveau.techniques.medias.signer, mais dossier imposé (community_cv, compte principal), PDF seul (10 Mo), signatures limitées par adresse IP. secure_url part ensuite en cvUrl.
 
 ### `GET /api/v1/contenu/offres-recrutement`
 

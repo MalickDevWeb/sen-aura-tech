@@ -29,11 +29,11 @@ const TITLES: Record<CvPurpose, string> = {
 /**
  * Dépôt d'une candidature : vivier de talents, réponse à une offre publiée (`offer`), bénévolat ou participation
  * (`purpose`) — communityApi.submitCv (POST /api/community/cv-submission). Fichier PDF téléversé (envoi direct
- * signé, réservé aux comptes connectés). Validation : cvSubmissionSchema (même schéma que le serveur).
+ * signé par la route publique du recrutement, avec ou sans compte : uploadCv). Validation : cvSubmissionSchema (même schéma que le serveur).
  */
 export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, onClose, purpose, offer }) => {
   const cv = useCvSubmission(onClose, { purpose, offer });
-  const { fullName, phone, isSubmitting, submitError, uploadWarning, isSuccess } = cv;
+  const { fullName, phone, isSubmitting, submitError, uploadProgress, isSuccess } = cv;
   const { handleSubmit, handleReset, onDialogClose, errors } = cv;
   const kind: CvPurpose = cv.offer ? "OFFRE" : cv.purpose;
 
@@ -57,7 +57,6 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
               : "Votre profil est transmis à l'équipe SEN AURA TECH"}{" "}
             ; nous vous contacterons au {formatSenegalPhone(phone)} pour la suite.
           </SuccessPanel>
-          {uploadWarning && <FormNotice tone="warning">{uploadWarning}</FormNotice>}
           <div className="rounded-2xl border border-ink-100 bg-ink-50 p-4">
             <p className="mb-3 text-[13px] font-semibold text-navy-900">Suivez nos offres sur nos canaux officiels</p>
             <SocialPillsBar />
@@ -91,7 +90,11 @@ export const CvSubmissionModal: React.FC<CvSubmissionModalProps> = ({ isOpen, on
           <div className="flex flex-col gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12.5px] text-ink-500">Vos données servent uniquement au recrutement SEN AURA TECH.</p>
             <Button type="submit" variant="secondary" loading={isSubmitting} icon={<Send className="h-4 w-4" />}>
-              {isSubmitting ? "Envoi en cours…" : "Envoyer ma candidature"}
+              {uploadProgress !== null
+                ? `Envoi du CV… ${uploadProgress} %`
+                : isSubmitting
+                  ? "Envoi en cours…"
+                  : "Envoyer ma candidature"}
             </Button>
           </div>
         </form>

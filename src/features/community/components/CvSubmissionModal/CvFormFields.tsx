@@ -1,14 +1,12 @@
 import React from "react";
 import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
 import { Input, PhoneInput, Select, Textarea } from "@/shared/ui";
-import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { FileField } from "@/shared/components/forms/FormBlocks";
-import { LEVELS, SPECIALITIES } from "./constants";
+import { LEVELS, MAX_CV_MB, SPECIALITIES } from "./constants";
 import type { CvSubmissionState } from "./useCvSubmission";
 
 /** Champs du dépôt de CV : identité & contact, profil & expérience, fichier. */
 export const CvFormFields: React.FC<{ cv: CvSubmissionState }> = ({ cv }) => {
-  const nav = useSiteNav();
   const {
     fullName,
     setFullName,
@@ -30,8 +28,6 @@ export const CvFormFields: React.FC<{ cv: CvSubmissionState }> = ({ cv }) => {
     clearError,
     fileError,
     setFileError,
-    loggedIn,
-    handleClose,
   } = cv;
   return (
     <>
@@ -128,28 +124,8 @@ export const CvFormFields: React.FC<{ cv: CvSubmissionState }> = ({ cv }) => {
             setFileError(undefined);
           }}
           error={fileError}
-          disabled={!loggedIn}
-          placeholder="Joindre mon CV (PDF, 20 Mo max.)"
-          hint={
-            loggedIn ? (
-              "Facultatif"
-            ) : (
-              <>
-                Le dépôt de fichier nécessite un compte.{" "}
-                <button
-                  type="button"
-                  className="font-semibold text-navy-900 underline underline-offset-2"
-                  onClick={() => {
-                    handleClose();
-                    nav.openAuth();
-                  }}
-                >
-                  Se connecter
-                </button>{" "}
-                (votre saisie est conservée) ou envoyez votre profil sans pièce jointe.
-              </>
-            )
-          }
+          placeholder={`Joindre mon CV (PDF, ${MAX_CV_MB} Mo max.)`}
+          hint="Facultatif. Votre CV est stocké de façon sécurisée et lu uniquement par l'équipe."
         />
       </fieldset>
     </>

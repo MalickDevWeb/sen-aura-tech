@@ -22,7 +22,8 @@ export const LEVELS = [
   label: v,
 }));
 
-const MAX_CV_MB = 20;
+/** Même limite que la signature publique du CV (CV_MAX_BYTES, contract/media.ts). */
+export const MAX_CV_MB = 10;
 export const cvFileSchema = fileRule(["application/pdf"], MAX_CV_MB, "Le CV");
 /** Nom de fichier transmis comme simple libellé (caractères sûrs uniquement). */
 export const safeFileName = (name: string) =>

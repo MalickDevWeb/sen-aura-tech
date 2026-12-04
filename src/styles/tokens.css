@@ -76,6 +76,8 @@
      body    : texte courant */
   --font-display: var(--font-jakarta), var(--font-jakarta-ext), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-brand: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  /* script : accroche manuscrite (« Ensemble, bâtissons… ») */
+  --font-script: var(--font-playfair-italic), "Playfair Display", Georgia, serif;
   --font-body:
     var(--font-jakarta), var(--font-jakarta-ext), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
