@@ -15,8 +15,10 @@ export const SOLUTIONS_POLE: PoleData = {
     text: "Des solutions digitales sur mesure pour votre entreprise, votre projet ou votre carrière.",
     image: "/images/pages/solutions.webp",
     banner: {
-      src: "/images/banners/solutions-numeriques.webp",
-      alt: "Nos Solutions Numériques SEN AURA TECH : développement web et mobile, ERP et CRM, agents IA, cloud et hébergement. Innovons ensemble pour un avenir digital.",
+      src: "/images/banners/solutions-numeriques-large.webp",
+      alt: "SEN AURA TECH Solutions Numériques : des solutions digitales innovantes pour un monde connecté. Développement web et mobile, ERP et CRM, cloud et hébergement, transformation digitale, support et maintenance.",
+      width: 2172,
+      height: 724,
     },
   },
   offers: {

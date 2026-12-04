@@ -47,8 +47,13 @@ export const PageHero: React.FC<PageHeroProps> = (props) => {
 const SIDE_FADE = "linear-gradient(to right, transparent 0%, #000 16%, #000 97%, transparent 100%)";
 const FADE_STYLE = { maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE };
 
-/** Hauteur du bandeau avec visuel : celle du visuel (57 % de la largeur, format 3:1) plus ses marges ; texte centré. */
-const HERO_MIN_HEIGHT = "lg:flex lg:min-h-[calc(19vw+3rem)] lg:items-center";
+/**
+ * Hauteur du bandeau avec visuel : celle du visuel (57 % de la largeur, à son vrai format) plus ses marges ; texte
+ * centré. Le format vient de --hero-ratio (hauteur / largeur), posé sur la section.
+ */
+const HERO_MIN_HEIGHT = "lg:flex lg:min-h-[calc(57vw*var(--hero-ratio)+3rem)] lg:items-center";
+const heroRatio = (v: HeroVisual) =>
+  v.kind === "banner" ? (v.banner.height ?? 941) / (v.banner.width ?? 1672) : 1 / 3;
 
 type HeroVisual = { kind: "banner"; banner: HeroBanner } | { kind: "photo"; src: string; alt: string };
 
@@ -72,7 +77,10 @@ const HeroLayout: React.FC<PageHeroProps & { visual?: HeroVisual }> = ({
   const mobileOnly = textInImage ? "sr-only lg:not-sr-only lg:block" : "";
   return (
     // Sur ordinateur, le visuel occupe la moitié droite sur toute sa largeur (format 3:1) : le bandeau prend sa hauteur.
-    <section className={`relative overflow-hidden bg-navy-900 ${visual ? HERO_MIN_HEIGHT : ""}`}>
+    <section
+      className={`relative overflow-hidden bg-navy-900 ${visual ? HERO_MIN_HEIGHT : ""}`}
+      style={visual ? ({ "--hero-ratio": heroRatio(visual) } as React.CSSProperties) : undefined}
+    >
       {visual && (
         <div className="lg:hidden">
           {visual.kind === "banner" ? (

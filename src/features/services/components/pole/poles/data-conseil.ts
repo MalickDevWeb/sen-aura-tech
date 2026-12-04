@@ -13,8 +13,10 @@ export const CONSEIL_POLE: PoleData = {
     text: "Audit, stratégie digitale et pilotage de projets pour entreprises, administrations, ONG et startups.",
     image: "/images/pages/conseil.webp",
     banner: {
-      src: "/images/banners/conseil-ingenierie.webp",
+      src: "/images/banners/conseil-ingenierie-large.webp",
       alt: "Conseil & Ingénierie SEN AURA TECH : analysez, planifiez, réussissez ! Audit sécurité SI, stratégie digitale et gestion de projet pour entreprises, administrations, ONG et startups.",
+      width: 2172,
+      height: 724,
     },
   },
   offers: {
