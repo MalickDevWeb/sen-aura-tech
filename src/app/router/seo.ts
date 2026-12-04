@@ -50,7 +50,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   academy: {
     title: "SEN AURA Academy — formations et certifications",
     description: "Formations pratiques, bootcamps et certificats au numéro unique vérifiable en ligne.",
-    image: "/images/pages/academy.webp",
+    image: "/images/pages/academy-partage.webp",
   },
   marketplace: {
     title: "Marketplace des Pros — professionnels vérifiés",
