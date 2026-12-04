@@ -1,26 +1,43 @@
-import {
-  Award,
-  ClipboardList,
-  Ear,
-  Eye,
-  FileText,
-  GraduationCap,
-  HeartHandshake,
-  Lightbulb,
-  PenTool,
-  Rocket,
-  Search,
-  Target,
-  TrendingUp,
-  Wrench,
-} from "lucide-react";
+import { Building2, Eye, GraduationCap, Hammer, ShieldCheck, Store, Target, UserRound, Wrench } from "lucide-react";
 
-/* ---------------- Contenu ---------------- */
+/* ---------------- Contenu : qui sommes-nous, pour qui, mission, nos rôles ---------------- */
+
+/** Phrase d'accroche (hero et « Qui sommes-nous ? »). */
+export const PROMISE =
+  "SEN AURA TECH bâtit, depuis le Sénégal et pour l'Afrique, un écosystème où entreprises, professionnels et talents grandissent ensemble : on y trouve un expert, on s'y forme, on y vend, on y gagne sa vie, et chaque transaction est sûre et vérifiable.";
 
 export const KEY_FACTS = [
-  { value: "6", label: "pôles d'expertise" },
+  { value: "4", label: "métiers réunis" },
+  { value: "6", label: "profils : client, pro, vendeur…" },
   { value: "3", label: "cofondateurs" },
-  { value: "6", label: "espaces dédiés (client, pro, vendeur…)" },
+];
+
+/** Ce qui manque aujourd'hui → ce que nous apportons. */
+export const AUDIENCES = [
+  {
+    who: "Entreprises et institutions",
+    need: "Un interlocuteur fiable pour le numérique, les réseaux, la sécurité et l'énergie.",
+    answer: "Un devis clair, un suivi en ligne et une facture officielle vérifiable.",
+    Icon: Building2,
+  },
+  {
+    who: "Particuliers",
+    need: "Un technicien sérieux, au bon prix, et un recours si le travail est mal fait.",
+    answer: "Des professionnels certifiés, des avis réels et un support qui répond.",
+    Icon: UserRound,
+  },
+  {
+    who: "Techniciens et commerçants",
+    need: "Des clients réguliers, une vitrine crédible et un paiement garanti.",
+    answer: "Des missions, une boutique en ligne et des paiements Wave et Orange Money.",
+    Icon: Wrench,
+  },
+  {
+    who: "Jeunes et reconvertis",
+    need: "Une formation pratique qui mène à un vrai travail.",
+    answer: "L'Academy, un certificat au numéro unique et des missions réelles.",
+    Icon: GraduationCap,
+  },
 ];
 
 /** Mission et vision. */
@@ -37,59 +54,34 @@ export const MISSION_VISION = [
   },
 ];
 
-/** Deux activités qui se renforcent l'une l'autre. */
-export const ACTIVITIES = [
+/** Au-delà d'une entreprise tech : quatre rôles qui se renforcent. */
+export const ROLES = [
   {
-    n: "01",
-    title: "Réaliser vos projets",
-    text: "Solutions numériques, infrastructures techniques et conseil : nous concevons, installons et maintenons les outils dont votre organisation a besoin.",
+    title: "Un bâtisseur",
+    text: "Nous concevons, installons et maintenons : logiciels et IA, réseaux, vidéosurveillance, énergie solaire, conseil et audit.",
     cta: "Voir nos services",
     tab: "services",
+    Icon: Hammer,
   },
   {
-    n: "02",
-    title: "Faire grandir l'écosystème numérique",
-    text: "Academy, Marketplace des Pros, Boutique, ambassadeurs et partenaires : une plateforme qui forme les talents et connecte les professionnels à leurs clients.",
+    title: "Une école",
+    text: "L'Academy forme par la pratique, jusqu'au certificat vérifiable et aux premières missions.",
+    cta: "Découvrir l'Academy",
+    tab: "academy",
+    Icon: GraduationCap,
+  },
+  {
+    title: "Une place de marché",
+    text: "Boutique multi-vendeurs, professionnels certifiés, réservations et missions, payés par mobile money.",
+    cta: "Trouver un professionnel",
+    tab: "marketplace",
+    Icon: Store,
+  },
+  {
+    title: "Un tiers de confiance",
+    text: "Nous certifions les professionnels, sécurisons les paiements et rendons chaque document vérifiable.",
     cta: "Découvrir l'écosystème",
     tab: "ecosystem",
+    Icon: ShieldCheck,
   },
-];
-
-/** Notre approche : du besoin à l'impact. */
-export const APPROACH = [
-  { title: "Écouter", text: "Comprendre votre besoin réel et vos contraintes.", Icon: Ear },
-  { title: "Analyser", text: "Étudier le terrain, l'existant et le budget.", Icon: Search },
-  { title: "Concevoir", text: "Proposer une solution claire, chiffrée et adaptée.", Icon: PenTool },
-  { title: "Réaliser", text: "Développer, installer et tester avec soin.", Icon: Wrench },
-  { title: "Former", text: "Rendre vos équipes autonomes sur la solution.", Icon: GraduationCap },
-  { title: "Mesurer l'impact", text: "Suivre, maintenir et améliorer dans la durée.", Icon: TrendingUp },
-];
-
-export const VALUES = [
-  { title: "Innovation", text: "Des solutions modernes, pensées pour le Sénégal.", Icon: Lightbulb },
-  { title: "Excellence", text: "Des pros vérifiés et un travail soigné.", Icon: Award },
-  { title: "Solidarité", text: "Une communauté qui fait grandir chacun.", Icon: HeartHandshake },
-  { title: "Impact", text: "Des résultats concrets pour les entreprises.", Icon: TrendingUp },
-];
-
-export const PROGRAMS = [
-  { tab: "ecosystem", title: "Partenaires & Écosystème", text: "Rejoignez notre réseau d'entreprises et d'experts." },
-  {
-    tab: "ambassadeur",
-    title: "Programme Ambassadeurs",
-    text: "Recommandez nos solutions et touchez des commissions.",
-  },
-  {
-    tab: "une_semaine_une_solution",
-    title: "1 Semaine = 1 Application",
-    text: "Chaque semaine, une solution livrée et opérationnelle.",
-  },
-];
-
-/** « Vous avez un projet ? » */
-export const PROJECT_STEPS = [
-  { title: "Vous nous présentez votre besoin", Icon: ClipboardList },
-  { title: "Nous étudions votre projet", Icon: Search },
-  { title: "Nous vous proposons une offre chiffrée", Icon: FileText },
-  { title: "Nous réalisons et vous accompagnons", Icon: Rocket },
 ];

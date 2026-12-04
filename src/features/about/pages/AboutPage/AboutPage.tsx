@@ -4,6 +4,7 @@ import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { useSystemConfig } from "@/config/system-config";
 import { AboutIntroSections } from "./AboutIntroSections";
 import { AboutLocationBanner } from "./AboutLocationBanner";
+import { AboutRolesSections } from "./AboutRolesSections";
 import { AboutClosingSections } from "./AboutClosingSections";
 
 /* ---------------- Page ---------------- */
@@ -23,7 +24,7 @@ export const AboutPage: React.FC = () => {
             SEN AURA TECH
           </>
         }
-        subtitle="Une entreprise technologique sénégalaise qui conçoit des solutions numériques, installe des infrastructures, forme les talents et connecte les professionnels."
+        subtitle="Plus qu'une entreprise tech : un écosystème où entreprises, professionnels et talents grandissent ensemble, depuis le Sénégal et pour l'Afrique."
         image="/images/hero-dakar.webp"
         imageAlt="Dakar"
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "À propos" }]}
@@ -31,7 +32,8 @@ export const AboutPage: React.FC = () => {
       />
 
       <Container className="space-y-16 py-12 lg:space-y-20 lg:py-16">
-        <AboutIntroSections navigate={navigate} />
+        <AboutIntroSections />
+        <AboutRolesSections navigate={navigate} />
       </Container>
 
       {/* Depuis le Sénégal, pour l'Afrique */}

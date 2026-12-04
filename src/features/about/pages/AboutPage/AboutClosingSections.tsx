@@ -3,14 +3,14 @@ import { ArrowRight, FileText, Users } from "lucide-react";
 import { Button, IconTile, Reveal, RevealItem, SectionHeading, cardClass } from "@/shared/ui";
 import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
 import { PartnersCofounders } from "@/features/partners";
-import { PROGRAMS, PROJECT_STEPS, VALUES } from "./content";
+import { HORIZONS, PROGRAMS, PROJECT_STEPS, VALUES } from "./content-engagements";
 
 interface AboutClosingSectionsProps {
   navigate: (tab: string) => void;
   openQuote: () => void;
 }
 
-/** Valeurs, équipe, programmes et appel « Vous avez un projet ? ». */
+/** Valeurs, équipe, ambitions, programmes et appel « Vous avez un projet ? ». */
 export const AboutClosingSections: React.FC<AboutClosingSectionsProps> = ({ navigate, openQuote }) => (
   <>
     {/* Valeurs */}
@@ -34,6 +34,34 @@ export const AboutClosingSections: React.FC<AboutClosingSectionsProps> = ({ navi
 
     {/* Équipe */}
     <PartnersCofounders />
+
+    {/* Ambitions */}
+    <section aria-labelledby="about-horizons">
+      <Reveal>
+        <SectionHeading
+          title={<span id="about-horizons">Nos ambitions en trois horizons</span>}
+          subtitle="Chaque étape s'appuie sur la précédente : un réseau qui fonctionne avant de nouvelles régions."
+        />
+      </Reveal>
+      <ol className="mt-8 grid gap-4 md:grid-cols-3">
+        {HORIZONS.map(({ n, title, text, Icon }, i) => (
+          <RevealItem key={n} index={i} className={`${cardClass} relative p-6`}>
+            <span
+              className="absolute right-5 top-4 font-display text-[30px] font-extrabold leading-none text-navy-100"
+              aria-hidden="true"
+            >
+              {n}
+            </span>
+            <IconTile icon={Icon} tone={i === 0 ? "strong" : "light"} />
+            <p className="mt-4 text-[17px] font-bold text-navy-900">
+              <span className="sr-only">Horizon {i + 1} : </span>
+              {title}
+            </p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-600">{text}</p>
+          </RevealItem>
+        ))}
+      </ol>
+    </section>
 
     {/* Programmes */}
     <section aria-labelledby="about-programs">

@@ -17,10 +17,10 @@ export const HomeAbout: React.FC<{ onLearnMore: () => void }> = ({ onLearnMore }
       title={sec.title || "À quoi sert SEN AURA TECH ?"}
       subtitle={
         sec.subtitle ||
-        "Une plateforme sénégalaise qui réunit tout ce qu'il faut pour réussir sa transformation numérique : réaliser un projet, s'équiper, trouver un professionnel et se former."
+        "Plus qu'une entreprise tech : un écosystème sénégalais où l'on fait réaliser ses projets, où l'on se forme, où l'on vend et où l'on trouve des professionnels certifiés, avec des paiements sûrs et des preuves vérifiables."
       }
     >
-      <ul className="mt-8 grid gap-4 md:grid-cols-3">
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PROBLEMS.map((p, i) => (
           <RevealItem key={p.need} index={i} className={`${cardClass} p-5 sm:p-6`}>
             <IconTile icon={p.icon} />

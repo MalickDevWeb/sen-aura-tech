@@ -67,6 +67,11 @@ export const PROBLEMS: { icon: LucideIcon; need: string; answer: string }[] = [
     need: "Monter en compétences",
     answer: "Des formations pratiques qui débouchent sur un certificat au numéro unique.",
   },
+  {
+    icon: Store,
+    need: "Vendre et gagner sa vie",
+    answer: "Une boutique en ligne, des missions et des paiements Wave et Orange Money garantis.",
+  },
 ];
 
 export const VALUES = ["Innovation", "Proximité", "Confiance"];
