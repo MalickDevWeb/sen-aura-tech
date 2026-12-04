@@ -32,6 +32,15 @@ export function whatsappLink(phone: string, text = ""): string {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
+/** Message prérempli du bouton WhatsApp du site : le visiteur n'a plus qu'à décrire son besoin. */
+export const WHATSAPP_WELCOME_MESSAGE = "Bonjour SEN AURA TECH, j'aimerais avoir plus d'informations.";
+
+/** Lien du bouton WhatsApp du site : numéro de SEN AURA TECH (ou celui de secours) et message d'accueil. */
+export function welcomeWhatsAppLink(phone = ""): string {
+  const valid = phone.replace(/\D/g, "").length >= 9;
+  return whatsappLink(valid ? phone : DEFAULT_BUSINESS_WHATSAPP, WHATSAPP_WELCOME_MESSAGE);
+}
+
 /** Lien « partager sur WhatsApp » : l'utilisateur choisit lui-même le destinataire. */
 export function whatsappShareLink(text: string): string {
   return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
