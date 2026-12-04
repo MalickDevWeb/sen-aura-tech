@@ -58,7 +58,7 @@ export const CONSEIL_POLE: PoleData = {
   expertise: {
     title: "Notre Accompagnement",
     subtitle: "Pour entreprises, administrations, ONG et startups",
-    image: "/images/pages/academy.webp",
+    image: "/images/pages/conseil-accompagnement.webp",
     items: [
       "Transformation digitale & SDSI",
       "Gestion de projet (PMO)",

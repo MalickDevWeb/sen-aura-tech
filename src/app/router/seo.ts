@@ -45,7 +45,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     title: "Conseil & ingénierie — audit, transformation digitale",
     description:
       "Audit de sécurité, transformation digitale, cahier des charges et gestion de projet pour PME, startups et administrations.",
-    image: "/images/pages/conseil.webp",
+    image: "/images/pages/conseil-partage.webp",
   },
   academy: {
     title: "SEN AURA Academy — formations et certifications",
