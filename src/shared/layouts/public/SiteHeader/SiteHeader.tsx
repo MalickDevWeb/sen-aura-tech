@@ -116,6 +116,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
           account={account}
           accountLabel={accountLabel}
           go={go}
+          contactActive={activeTab === "contact"}
         />
       </div>
 

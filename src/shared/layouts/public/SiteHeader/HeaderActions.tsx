@@ -16,6 +16,8 @@ interface HeaderActionsProps {
   account: () => void;
   accountLabel: string;
   go: (tab: string) => void;
+  /** Sur la page Contact, le bouton « Nous Contacter » est l'entrée active du menu */
+  contactActive?: boolean;
 }
 
 /** Actions de l'en-tête : thème, recherche, panier, devise, espace client, contact. */
@@ -30,6 +32,7 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
   account,
   accountLabel,
   go,
+  contactActive,
 }) => (
         <div className="flex items-center gap-1.5 sm:gap-2.5">
           <ThemeToggle className="hidden sm:inline-flex" />
@@ -80,7 +83,8 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
           <button
             type="button"
             onClick={() => go("contact")}
-            className="hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-gold-500 px-5 text-[13.5px] font-semibold text-navy-950 transition-colors hover:bg-gold-400"
+            aria-current={contactActive ? "page" : undefined}
+            className={`hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-gold-500 px-5 text-[13.5px] font-semibold text-navy-950 transition-colors hover:bg-gold-400 ${contactActive ? "ring-2 ring-navy-900 ring-offset-2" : ""}`}
           >
             Nous Contacter <ArrowRight className="h-4 w-4" />
           </button>

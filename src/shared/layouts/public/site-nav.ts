@@ -77,7 +77,7 @@ export const MAIN_NAV: NavEntry[] = [
   { label: "Accueil", tab: "home" },
   { label: "À propos", children: ABOUT_LINKS },
   { label: "Nos Services", children: [{ tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles", icon: SECTION_ICONS.services }, ...SERVICE_LINKS] },
-  { label: "Contact", tab: "contact" },
+  // Pas de « Contact » ici : le bouton doré « Nous Contacter » de l'en-tête y mène déjà (pas de doublon).
   { label: "Boutique", tab: "boutique", featured: true, icon: SECTION_ICONS.boutique },
 ];
 
