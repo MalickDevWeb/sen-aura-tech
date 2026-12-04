@@ -37,10 +37,10 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
         }
         subtitle="Recommandez les solutions SEN AURA TECH à votre réseau, apportez des projets et touchez jusqu'à 20 % de commission sur chaque contrat signé."
         banner={{
-          src: "/images/banners/ambassadeurs-large.webp",
-          alt: "Programme Ambassadeurs SEN AURA TECH : recommandez, gagnez ensemble ! Jusqu'à 20 % de commission sur chaque contrat signé. QR code personnel, retraits Wave & Orange Money, prospect protégé à votre nom, 6 pôles à recommander. Devenir ambassadeur.",
-          width: 2172,
-          height: 724,
+          src: "/images/banners/ambassadeurs-programme.webp",
+          alt: "Programme Ambassadeurs SEN AURA TECH : recommandez, gagnez ensemble ! Une ambassadrice en polo blanc SEN AURA TECH montre sa carte avec QR code. QR code personnel, retraits Wave & Orange Money, prospect protégé à votre nom, 6 pôles à recommander. Recommander, accompagner, gagner.",
+          width: 1672,
+          height: 941,
         }}
         breadcrumb={[{ label: "Accueil", tab: "home" }, { label: "Programme Ambassadeurs" }]}
         onNavigate={navigate}
