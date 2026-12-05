@@ -5,12 +5,13 @@ import type { AmbassadorCardData, Side } from "./card-utils";
 import { CardFace } from "./CardFace";
 import { PhotoDialog } from "./PhotoDialog";
 import { QrDialog } from "./QrDialog";
-import { useOfficialCard } from "./useOfficialCard";
+import { useOfficialCard, type PhotoSaver } from "./useOfficialCard";
 
 interface OfficialAmbassadorCardProps {
   data: AmbassadorCardData;
   referralLink: string;
-  onUpdatePhoto?: (newPhotoUrl: string) => void;
+  /** Enregistre la photo sur la fiche (sinon elle n'est gardée que dans la page). */
+  onUpdatePhoto?: PhotoSaver;
 }
 
 /**
@@ -31,7 +32,7 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
     busy,
     status,
     copied,
-    setPhotoOpen,
+    openPhoto,
     qrOpen,
     setQrOpen,
     shareNoticeOpen,
@@ -59,8 +60,8 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
           className="pb-0"
         />
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setPhotoOpen(true)} icon={<Camera className="h-4 w-4" />}>
-            Photo
+          <Button size="sm" variant="soft" onClick={openPhoto} icon={<Camera className="h-4 w-4" />}>
+            {photoUrl ? "Changer ma photo" : "Ajouter ma photo"}
           </Button>
           <Button
             size="sm"
@@ -96,6 +97,7 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
           photoUrl={photoUrl}
           referralLink={referralLink}
           onOpenQr={() => setQrOpen(true)}
+          onEditPhoto={openPhoto}
         />
       </div>
 

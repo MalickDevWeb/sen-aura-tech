@@ -8,6 +8,38 @@ import type { AmbassadorCardData, Side } from "./card-utils";
 /** QR code du lien de vérification + parrainage (implémentation unique du feature). */
 const ReferralQr: React.FC<{ value: string }> = ({ value }) => <AmbassadorQr value={value} size={256} />;
 
+/** Photo (ou initiales) du recto ; cliquable pour la changer. « Changer » n'apparaît qu'au survol : absent des exports. */
+const CardPhoto: React.FC<{ photoUrl?: string; initials: string; onEdit?: () => void }> = ({
+  photoUrl,
+  initials,
+  onEdit,
+}) => {
+  const visuel = photoUrl ? (
+    <img src={photoUrl} alt="" className="h-full w-full rounded-2xl object-cover ring-2 ring-gold-500" />
+  ) : (
+    <span className="flex h-full w-full items-center justify-center rounded-2xl bg-navy-700 font-display text-[22px] font-extrabold text-gold-500 ring-2 ring-gold-500 @lg:text-[38px]">
+      {initials}
+    </span>
+  );
+  if (!onEdit) return <div className="aspect-square w-[22%] shrink-0">{visuel}</div>;
+  return (
+    <button
+      type="button"
+      onClick={onEdit}
+      aria-label={photoUrl ? "Changer ma photo" : "Ajouter ma photo"}
+      className="group relative aspect-square w-[22%] shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+    >
+      {visuel}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center rounded-2xl bg-navy-950/60 text-[9px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 @lg:text-[12px]"
+      >
+        {photoUrl ? "Changer" : "Ajouter"}
+      </span>
+    </button>
+  );
+};
+
 interface CardFaceProps {
   cardRef: React.RefObject<HTMLDivElement | null>;
   data: AmbassadorCardData;
@@ -16,10 +48,21 @@ interface CardFaceProps {
   photoUrl?: string;
   referralLink: string;
   onOpenQr: () => void;
+  /** Clic sur la photo (ou les initiales) du recto : ouvre la fenêtre de la photo. */
+  onEditPhoto?: () => void;
 }
 
 /** Recto ou verso de la carte (zone exportée en PNG / PDF). */
-export const CardFace: React.FC<CardFaceProps> = ({ cardRef, data, side, code, photoUrl, referralLink, onOpenQr }) => {
+export const CardFace: React.FC<CardFaceProps> = ({
+  cardRef,
+  data,
+  side,
+  code,
+  photoUrl,
+  referralLink,
+  onOpenQr,
+  onEditPhoto,
+}) => {
   const support = BRAND_CONFIG.contact;
   return (
     <div
@@ -60,17 +103,7 @@ export const CardFace: React.FC<CardFaceProps> = ({ cardRef, data, side, code, p
       {side === "front" ? (
         <>
           <div className="relative flex flex-1 items-center gap-[4%] py-[3%]">
-            {photoUrl ? (
-              <img
-                src={photoUrl}
-                alt=""
-                className="aspect-square w-[22%] shrink-0 rounded-2xl object-cover ring-2 ring-gold-500"
-              />
-            ) : (
-              <span className="flex aspect-square w-[22%] shrink-0 items-center justify-center rounded-2xl bg-navy-700 font-display text-[22px] font-extrabold text-gold-500 ring-2 ring-gold-500 @lg:text-[38px]">
-                {initialsOf(data.fullName)}
-              </span>
-            )}
+            <CardPhoto photoUrl={photoUrl} initials={initialsOf(data.fullName)} onEdit={onEditPhoto} />
             <div className="min-w-0 flex-1 space-y-[2%]">
               <p className="text-[7.5px] font-semibold uppercase tracking-[0.12em] text-on-strong/60 @lg:text-[10px]">
                 Titulaire

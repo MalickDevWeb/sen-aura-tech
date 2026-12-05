@@ -4,13 +4,16 @@ import { downloadElementAsPDF, downloadElementAsPNG, getElementAsPngFile } from 
 import { brandNavy } from "./card-utils";
 import type { AmbassadorCardData, Side } from "./card-utils";
 import { openExternal, whatsappShareLink } from "@/services/notifications";
+import type { PhotoSaveResult } from "../../hooks/saveAmbassadorPhoto";
 
-/** État et actions de la carte : recto/verso, photo, exports PNG / PDF, partage et copie du lien. */
-export function useOfficialCard(
-  data: AmbassadorCardData,
-  referralLink: string,
-  onUpdatePhoto?: (newPhotoUrl: string) => void,
-) {
+/** Enregistre la photo (data URL recadrée, adresse https, ou null pour la retirer). */
+export type PhotoSaver = (source: string | null) => Promise<PhotoSaveResult>;
+
+/**
+ * État et actions de la carte : recto/verso, photo, exports PNG / PDF, partage et copie du lien.
+ * Avec `onUpdatePhoto`, la photo est enregistrée sur le serveur (gardée après rechargement) ; sans, elle reste locale.
+ */
+export function useOfficialCard(data: AmbassadorCardData, referralLink: string, onUpdatePhoto?: PhotoSaver) {
   const cardRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -20,6 +23,8 @@ export function useOfficialCard(
   const [status, setStatus] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   /** Image en cours de recadrage (fichier choisi ou photo actuelle) */
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
@@ -33,9 +38,27 @@ export function useOfficialCard(
     setTimeout(() => setStatus((s) => (s === msg ? "" : s)), 4000);
   };
 
-  const setPhoto = (url?: string) => {
-    setPhotoUrl(url);
-    if (url && onUpdatePhoto) onUpdatePhoto(url);
+  /** Vrai si la photo est enregistrée (ou locale, sans `onUpdatePhoto`) ; sinon l'erreur est dans `photoError`. */
+  const setPhoto = async (url?: string): Promise<boolean> => {
+    setPhotoError(null);
+    if (!onUpdatePhoto) {
+      setPhotoUrl(url);
+      return true;
+    }
+    setPhotoSaving(true);
+    const saved = await onUpdatePhoto(url ?? null);
+    setPhotoSaving(false);
+    if ("error" in saved) {
+      setPhotoError(saved.error);
+      return false;
+    }
+    setPhotoUrl(saved.photoUrl ?? undefined);
+    return true;
+  };
+
+  const openPhoto = () => {
+    setPhotoError(null);
+    setPhotoOpen(true);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,6 +156,9 @@ export function useOfficialCard(
     copied,
     photoOpen,
     setPhotoOpen,
+    openPhoto,
+    photoSaving,
+    photoError,
     cropSrc,
     setCropSrc,
     qrOpen,

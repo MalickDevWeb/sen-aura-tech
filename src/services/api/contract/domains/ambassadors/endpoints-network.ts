@@ -107,6 +107,28 @@ export const AMBASSADORS_NETWORK_ENDPOINTS: EndpointSpec[] = [
     owner: OWNER,
   },
   {
+    id: "nouveau.ambassadeurs.moi.photo",
+    method: "PUT",
+    path: "/api/v1/ambassadeurs/moi/photo",
+    auth: "user",
+    request:
+      "{ photoUrl: string | null } — adresse commençant par https://res.cloudinary.com/ (photo recadrée, déposée dans sen_aura_avatars) ; null ou vide retire la photo",
+    response: "{ ambassador: AmbassadorMeDTO } — même forme que GET /api/ambassadors/me (photoUrl à jour)",
+    errors: [
+      {
+        status: 400,
+        when: "fieldErrors.photoUrl = « La photo doit être envoyée depuis le site (adresse Cloudinary). »",
+      },
+      E401,
+      { status: 403, when: "Jeton « Voir comme » (écriture), ou compte qui n'est pas ambassadeur (NonAmbassadeur)" },
+      { status: 404, when: "Matricule suspendu" },
+    ],
+    notes:
+      "Bouton « Ajouter / Changer ma photo » de la carte (espace ambassadeur → Mon profil) : la photo recadrée est d'abord envoyée sur Cloudinary, puis son adresse est enregistrée ici. Elle s'affiche au recto, sur la fiche (GET /api/ambassadors/me) et sur la carte publique vérifiée.",
+    status: "done",
+    owner: OWNER,
+  },
+  {
     id: "ambassadors.directory",
     method: "GET",
     path: "/api/ambassadors/directory",
