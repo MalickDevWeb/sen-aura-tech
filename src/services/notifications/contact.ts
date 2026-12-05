@@ -34,6 +34,14 @@ export function whatsappLink(phone: string, text = ""): string {
 }
 
 /**
+ * Lien WhatsApp vers une personne (client, ambassadeur, partenaire…) : vide si son numéro est absent ou incomplet,
+ * pour ne jamais retomber sur le numéro de SEN AURA TECH.
+ */
+export function personWhatsAppLink(phone: string | null | undefined, text = ""): string {
+  return (phone || "").replace(/\D/g, "").length >= 9 ? whatsappLink(phone!, text) : "";
+}
+
+/**
  * Message prérempli du bouton WhatsApp du site : le visiteur n'a plus qu'à décrire son besoin.
  * Le lien du site fait apparaître dans WhatsApp une carte d'aperçu (logo, bannière, titre) tirée des balises Open Graph.
  */

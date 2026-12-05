@@ -9,6 +9,7 @@ import {
 import { formatCurrency } from "@/config/constants";
 import { validate } from "@/shared/validation";
 import type { useNotice } from "@/shared/ui";
+import { enrollmentNotifyButton, trainerPayoutNotifyButton } from "./academyNotify";
 
 type Notify = ReturnType<typeof useNotice>["notify"];
 
@@ -52,6 +53,7 @@ export function useAcademyPayments(
       decision === "VALIDER"
         ? `Paiement de ${e.studentName} enregistré pour « ${e.courseTitle} ».`
         : `Inscription de ${e.studentName} annulée.`,
+      enrollmentNotifyButton(e, decision),
     );
   };
 
@@ -75,6 +77,7 @@ export function useAcademyPayments(
       data.decision === "PAYE"
         ? `Retrait de ${formatCurrency(p.amountFCFA, currency)} versé à ${who} (réf. ${data.transactionRef}).`
         : `Demande de retrait de ${who} refusée : le montant redevient disponible.`,
+      trainerPayoutNotifyButton(p, data),
     );
   };
 

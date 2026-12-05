@@ -12,6 +12,7 @@ import { AdminFormDialog } from "../../AdminFormDialog";
 import { allowIf } from "../../../hooks/teamGate";
 import { payoutColumns } from "./columns";
 import { PAYOUT_FIELDS } from "./forms";
+import { payoutNotifyButton, payoutNotifyRowAction } from "./payoutNotify";
 
 const STATUS_OPTIONS = [
   { value: "EN_ATTENTE", label: "À traiter" },
@@ -56,7 +57,7 @@ export const PayoutsSection: React.FC = () => {
     }
     const updated = res.data.payout;
     setRows((list) => list.flatMap((x) => (x.id !== updated.id ? [x] : status === "ALL" ? [updated] : [])));
-    notify("success", res.data.message || "Décision enregistrée.");
+    notify("success", res.data.message || "Décision enregistrée.", payoutNotifyButton(updated));
   };
 
   return (
@@ -91,6 +92,7 @@ export const PayoutsSection: React.FC = () => {
         }
         searchPlaceholder="N° RET-…, bénéficiaire, téléphone, référence…"
         actions={[
+          payoutNotifyRowAction,
           allowIf(canProcess, {
             label: "Traiter",
             icon: <Send className="h-4 w-4" />,

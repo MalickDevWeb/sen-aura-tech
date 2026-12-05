@@ -11,7 +11,7 @@ import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { quoteColumns } from "./columns";
-import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, waLink } from "./helpers";
+import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, quoteNotifyButton, waLink } from "./helpers";
 import { QuoteDetailDialog } from "./QuoteDetailDialog";
 import { canCancelQuote, canDeleteQuote, useQuoteCancellation } from "./useQuoteCancellation";
 import { useMemberQuotes } from "./useMemberQuotes";
@@ -196,7 +196,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
         currency={currency}
         onPublish={(updated) => {
           setAdminQuotes(adminQuotes.map((item) => (item.id === updated.id ? updated : item)));
-          notify("success", `Proposition du devis ${updated.id} publiée : le client peut télécharger son devis PDF.`);
+          notify("success", `Proposition du devis ${updated.id} publiée.`, quoteNotifyButton(updated));
         }}
       />
 

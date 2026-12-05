@@ -1,10 +1,23 @@
 import React, { useMemo, useState } from "react";
 import { useCan } from "@/shared/shell";
-import { Eye, Mail, MessageCircle, Phone, Users } from "lucide-react";
-import { Badge, Button, Card, Chips, EmptyState, SearchBar, buttonClass } from "@/shared/ui";
+import { Eye, Mail, Phone, Users } from "lucide-react";
+import { Badge, Button, Card, Chips, EmptyState, SearchBar } from "@/shared/ui";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
-import { whatsappLink } from "@/services/notifications";
+import {
+  ambassadorRefusedMessage,
+  ambassadorSuspendedMessage,
+  ambassadorValidatedMessage,
+} from "@/services/notifications";
+import { WhatsAppNotifyButton } from "@/shared/components/WhatsAppNotifyButton";
+
+/** Message « Prévenir sur WhatsApp » selon la décision prise ; vide tant que la candidature est à l'étude. */
+function decisionMessage(app: AmbassadorApplicationDTO): string {
+  if (app.status === "VALIDE") return ambassadorValidatedMessage(app.fullName, app.ambassadorCode);
+  if (app.status === "REFUSE") return ambassadorRefusedMessage(app.fullName, app.feedbackNotes);
+  if (app.status === "SUSPENDU") return ambassadorSuspendedMessage(app.fullName, app.ambassadorCode, app.feedbackNotes);
+  return "";
+}
 
 interface AdminApplicationsTabProps {
   applications: AmbassadorApplicationDTO[];
@@ -119,19 +132,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                       </Button>
                     </div>
                   )}
-                  {app.status === "VALIDE" && (
-                    <a
-                      href={whatsappLink(
-                        app.phone,
-                        `Bonjour ${app.fullName}, votre compte ambassadeur SEN AURA TECH est actif. Bienvenue dans le réseau !`,
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonClass("soft", "sm")}
-                    >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
-                    </a>
-                  )}
+                  <WhatsAppNotifyButton phone={app.phone} message={decisionMessage(app)} />
                 </div>
               </div>
             </Card>

@@ -409,5 +409,26 @@ check(com(100_000).rate === 12 && com(100_000).amount === 12_000, "100 000 FCFA 
 check(com(500_000).rate === 15 && com(999_999).rate === 15, "500 000 à 999 999 FCFA : 15 %");
 check(com(1_000_000).rate === 20, "1 000 000 FCFA : 20 %");
 
+/* ---------------- Messages de décision (WhatsApp de l'admin) ---------------- */
+const dm = await jiti.import("@/services/notifications/messages/decisions.ts");
+const df = await jiti.import("@/services/notifications/messages/decisions-followup.ts");
+console.log("Messages de décision");
+const amb = dm.ambassadorValidatedMessage("Awa Diop", "SAT-AMB-0007");
+check(
+  amb.includes("Awa Diop") && amb.includes("SAT-AMB-0007") && amb.includes("/espace") && amb.includes("même numéro"),
+  "ambassadeur validé : nom, matricule, lien de l'espace, compte avec le même numéro",
+);
+check(
+  dm.ambassadorRefusedMessage("Awa", "Dossier incomplet").includes("Dossier incomplet") &&
+    !dm.ambassadorRefusedMessage("Awa", "  ").includes("Motif"),
+  "refus : motif affiché seulement s'il est renseigné",
+);
+check(dm.partnerValidatedMessage("Moussa", "Kane SARL", "PART-0003").includes("PART-0003"), "partenaire : numéro");
+check(dm.ambassadorValidatedMessage("", null).includes("Bonjour *à vous*"), "nom absent : salutation neutre");
+check(
+  df.candidatureMessage("Awa", "EN_ETUDE") === "" && df.candidatureMessage("Awa", "RETENUE", "Dev").includes("« Dev »"),
+  "candidature : rien à annoncer en étude ; poste cité quand elle est retenue",
+);
+
 console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
 process.exit(failed ? 1 : 0);

@@ -1,4 +1,5 @@
 /** Programme Ambassadeurs (admin) : fenêtres ouvertes, exécution des appels API et changement d'étape d'un prospect. */
+import type React from "react";
 import { useMemo, useState } from "react";
 import { useNotice } from "@/shared/ui";
 import type { AmbassadorApplicationDTO, AmbassadorProspectDTO, AmbassadorPayoutDTO } from "@/services/api/contracts";
@@ -29,16 +30,20 @@ export function useAdminActions(
   const [processingPayout, setProcessingPayout] = useState<AmbassadorPayoutDTO | null>(null);
   const suggestedCode = useMemo(() => nextMatricule(applications), [applications]);
 
-  /** Exécute un appel API ; en cas de succès : message, fermeture et rechargement. Jamais de faux succès. */
+  /**
+   * Exécute un appel API ; en cas de succès : message, fermeture et rechargement. Jamais de faux succès.
+   * `okAction` : bouton placé dans le bandeau de succès (ex. « Prévenir sur WhatsApp »).
+   */
   const act = async <D extends { message?: string } | null>(
     call: () => Promise<AdminActionResult & { data: D }>,
     okMsg: (data: D) => string,
     onOk?: () => void,
+    okAction?: (data: D) => React.ReactNode,
   ): Promise<AdminActionResult> => {
     const res = await call();
     if (res.ok) {
       onOk?.();
-      notify("success", okMsg(res.data));
+      notify("success", okMsg(res.data), okAction?.(res.data));
       void fetchAllData();
     }
     return res;
