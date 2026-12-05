@@ -1,7 +1,7 @@
 /**
  * Domaine SUPPORT (futur support-service) : un ticket accepte des réponses tant qu'il n'est ni résolu,
  * ni anonymisé (demandeur supprimé), ni plein (100 messages au plus). Règles pures, partagées par les écrans
- * (client et administration) et le faux serveur. Référence : api/contracts/v1/support.yaml (tickets.reply).
+ * (client et administration). Référence : api/contracts/v1/support.yaml (tickets.reply).
  */
 
 /** Nombre maximum de messages écrits dans un ticket. */

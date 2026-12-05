@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { useCan } from "@/shared/shell";
 import { KeyRound, Save } from "lucide-react";
-import { IS_MOCK_API } from "@/services/api";
 import { paymentsApi } from "@/services/api/endpoints/payments";
 import { fieldErrorsOf } from "@/services/api/endpoints/admin";
 import {
@@ -63,9 +62,7 @@ export const PaymentMethodCard: React.FC<{
         action={
           <Badge tone={method.keysConfigured ? "success" : "neutral"}>
             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-            {method.keysConfigured
-              ? `Clés configurées${IS_MOCK_API ? " (opérateur simulé, démo)" : ""}`
-              : "Clés non configurées"}
+            {method.keysConfigured ? "Clés configurées" : "Clés non configurées"}
           </Badge>
         }
       />

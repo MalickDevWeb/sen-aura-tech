@@ -2,7 +2,7 @@
  * Contrat API — domaine b. Boutique, marketplace multi-vendeurs, panier, espace vendeur, réservations.
  * Fichier propre à ce domaine : chaque route spécifiée ici remplace automatiquement l'entrée « todo »
  * correspondante (même méthode + chemin) dans contract/endpoints.ts.
- * Types : shop.types.ts. Schémas de validation (formulaires + faux serveur) : shop.schemas.ts.
+ * Types : shop.types.ts. Schémas de validation (formulaires + backend) : shop.schemas.ts.
  *
  * Règles multi-vendeurs (obligatoires, backend Rust compris) :
  * - un produit appartient au vendeur du jeton qui l'a créé (`vendorId` = `sub`) ; le corps ne choisit jamais le propriétaire ;

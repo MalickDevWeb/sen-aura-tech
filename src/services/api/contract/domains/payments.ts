@@ -1,6 +1,6 @@
 /**
  * Contrat API — domaine PAIEMENTS (futur paiements-service, routes v1). Référence : api/contracts/v1/paiements.yaml.
- * Types et schémas : payments.schemas.ts. Le faux serveur simule tout, y compris le mode AUTOMATIQUE (opérateur simulé).
+ * Types et schémas : payments.schemas.ts.
  *
  * Règles :
  * - un paiement naît EN_ATTENTE (événement du contexte d'origine) ; seules l'action de l'admin et le rappel SIGNÉ de
@@ -71,8 +71,7 @@ export const PAYMENTS_ENDPOINTS: EndpointSpec[] = [
       { status: 409, when: "Paiement déjà confirmé, remboursé ou annulé" },
       { status: 422, when: "Moyen de paiement désactivé" },
     ],
-    notes:
-      "Depuis ECHOUE : le paiement repasse EN_ATTENTE (nouvel essai). Mode démo : redirection vers /paiement/simulation.",
+    notes: "Depuis ECHOUE : le paiement repasse EN_ATTENTE (nouvel essai).",
   }),
   spec({
     id: "nouveau.paiements.mesPaiements",
@@ -158,8 +157,7 @@ export const PAYMENTS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: `${P}/rappels/:operateur`,
     auth: "public",
-    request:
-      "Corps brut de l'opérateur + en-tête de signature (mode démo : X-Sat-Demo-Signature, voir services/payments/demo-callback.ts)",
+    request: "Corps brut de l'opérateur + en-tête de signature",
     response: "{ received: true }",
     errors: [
       { status: 401, when: "Signature absente ou invalide" },

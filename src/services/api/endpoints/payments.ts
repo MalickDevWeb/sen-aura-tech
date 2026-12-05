@@ -98,13 +98,4 @@ export const paymentsApi = {
       shape({ payout: f.obj(toPayout), message: f.str() }),
     );
   },
-
-  /* ---------------- Mode démo : opérateur simulé ---------------- */
-  /** Rappel de l'opérateur (envoyé par la page de simulation, avec la signature de démonstration). */
-  operatorCallback(operator: string, body: Record<string, unknown>, signature: string) {
-    return mapped(
-      request("POST", `${P}/rappels/${enc(operator)}`, { body, headers: { "X-Sat-Demo-Signature": signature } }),
-      shape({ received: f.bool() }),
-    );
-  },
 };

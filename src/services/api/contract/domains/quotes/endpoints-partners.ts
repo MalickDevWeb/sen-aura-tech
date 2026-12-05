@@ -67,7 +67,8 @@ export const COMMUNITY_PARTNERS_ENDPOINTS: EndpointSpec[] = [
     auth: "user",
     request:
       "PartnerPayoutRequestInput { amountFCFA entier 5 000–50 000 000, method ∈ WAVE | ORANGE_MONEY | VIREMENT, phone sénégalais }",
-    response: "201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais simulé « payé »)",
+    response:
+      "201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais « payé » d'office)",
     errors: [
       E400,
       E401,

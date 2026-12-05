@@ -1,6 +1,6 @@
 /**
  * Domaine ACADEMY (futur academy-service) : formations, inscriptions, progression, certificats, honoraires formateurs.
- * Règles pures, partagées par les écrans (Academy, espace formateur, admin) et le faux serveur.
+ * Règles pures, partagées par les écrans (Academy, espace formateur, admin).
  */
 import { availableBalance, withdrawalError, defineLifecycle, fcfa, shareOf, sumFcfa, type Fcfa } from "@/shared/domain";
 

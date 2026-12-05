@@ -1,6 +1,7 @@
 /**
  * Tests du contrat de la coque et des ports (sans navigateur).  Usage : `npm run test:shell`
- * Session, panier, événements typés, registre des modules, paiement et stockage.
+ * Session locale, panier, événements typés, registre des modules, paiement et stockage. La session httpOnly et
+ * « Voir comme » chez le vrai serveur : scripts/recette/parcours/05-coque-session.mjs.
  */
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
@@ -64,37 +65,6 @@ const s1 = shell.getSession();
 check(s1 !== s0 && s1.isLoggedIn && !!s1.user.id, "connexion : nouvelle session, même sans composant abonné");
 await shell.sessionActions.logout();
 check(shell.getSession().isLoggedIn === false, "déconnexion visible");
-
-/* ---------------- Session httpOnly : état relu chez le serveur, aucun jeton ---------------- */
-console.log("Session httpOnly et « Voir comme »");
-const { authApi } = await jiti.import("@/services/api/endpoints/auth.ts");
-const { getSessionContext } = await jiti.import("@/services/api/transport/session-context.ts");
-const signIn = await authApi.verifyPin("771000009", "9999");
-await store.applyFromAccount(signIn.data.account);
-check(signIn.ok && !("token" in signIn.data), "connexion admin : aucun jeton reçu");
-check(!("getAuthToken" in store) && !("setAuthToken" in store), "le store n'a plus d'accès à un jeton");
-check(getSessionContext().accountId === "usr-test-admin", "transport : compte de la session connu, sans jeton");
-const started = await shell.viewAsActions.start("usr-test-vendeur-1", { tab: "users" });
-check(
-  started.ok && store.viewAs?.targetId === "usr-test-vendeur-1" && store.readOnlySession,
-  "Voir comme : état relu par /api/auth/session (consultation, lecture seule)",
-);
-check(getSessionContext().readOnly === true, "transport : lecture seule connue (bandeau de refus)");
-check(!store.adminAside || !("token" in store.adminAside), "Voir comme : aucun jeton admin gardé de côté");
-store.isLoggedIn = false; // rechargement de la page : seul le cookie du serveur reste
-check(
-  (await store.restoreSession()) && store.viewAs?.targetId === "usr-test-vendeur-1",
-  "rechargement : consultation reprise",
-);
-await shell.viewAsActions.stop();
-check(
-  !store.viewAs && !store.readOnlySession && store.currentUser.id === "usr-test-admin" && store.baseRole() === "ADMIN",
-  "Voir comme terminé : session admin relue chez le serveur",
-);
-check(store.takeAdminReturn()?.tab === "users", "Voir comme terminé : retour à l'onglet admin d'origine");
-store.logout();
-await new Promise((r) => setTimeout(r, 400)); // déconnexion envoyée sans attente par le store (latence simulée ≤ 300 ms)
-check(!(await authApi.restoreSession()).ok && getSessionContext().accountId === null, "déconnexion : plus de session");
 
 /* ---------------- Panier ---------------- */
 console.log("Panier");
@@ -194,6 +164,23 @@ pay.setPaymentGateway({ id: "fake", start: async () => ({ mode: "redirect", url:
 await pay.startPayment({ purpose: "COURSE", reference: "INS-1", amountFCFA: 1, customer: { name: "A" } });
 check(opened.at(-1) === "NAV https://pay.example/x", "adaptateur remplacé : redirection");
 pay.setPaymentGateway(null);
+
+/* ---------------- Idempotence : routes qui portent Idempotency-Key ---------------- */
+console.log("Idempotence");
+const { isIdempotentRoute } = await jiti.import("@/services/api/transport/idempotence.ts");
+const UID = "01a24683-a52d-70a7-83e3-b433b25f847d";
+check(
+  isIdempotentRoute("POST", `/api/ambassadors/payouts/${UID}/process`),
+  "traitement d'un retrait d'ambassadeur : clé",
+);
+check(isIdempotentRoute("POST", "/api/v1/commerce/commandes/CMD-2026-0002/annulation"), "annulation de commande : clé");
+check(isIdempotentRoute("POST", "/api/v1/paiements/paiements?x=1"), "préfixe paiements : clé (paramètres ignorés)");
+check(!isIdempotentRoute("POST", "/api/ambassadors/payouts//process"), "segment vide : pas de correspondance");
+check(!isIdempotentRoute("GET", `/api/ambassadors/payouts/${UID}/process`), "lecture : jamais de clé");
+check(
+  !isIdempotentRoute("POST", "/api/v1/commerce/commandes/CMD-1/annulation/x"),
+  "chemin plus long : pas de correspondance",
+);
 
 /* ---------------- Stockage ---------------- */
 console.log("Stockage");

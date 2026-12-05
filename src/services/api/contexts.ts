@@ -173,7 +173,9 @@ export function contextOfPath(path: string): BoundedContext | null {
 }
 
 /*
- * Adresse de chaque service (mode « http »). Vide = même origine que le site (`/api/...`, passerelle ou backend unique).
+ * Adresse de chaque service. Production : `NEXT_PUBLIC_API_URL=https://api.senauratech.com` (même site que www : le
+ * cookie de session `SameSite=Lax` est envoyé, et le backend voit la vraie adresse IP de chaque visiteur).
+ * Vide = même origine que le site (`/api/...`, relayé par Next : développement et prévisualisations).
  * Next.js n'injecte que les variables écrites en toutes lettres : d'où la liste explicite.
  */
 const DEFAULT_BASE = process.env.NEXT_PUBLIC_API_URL || "";

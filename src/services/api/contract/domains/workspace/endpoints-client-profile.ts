@@ -65,7 +65,7 @@ export const CLIENT_PRO_PROFILE_ENDPOINTS: EndpointSpec[] = [
     request:
       "proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category ∈ PRO_CATEGORIES ; " +
       "region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; " +
-      "avatar URL de média téléversé (https://, /…, ou data:/blob: en démo) ; hourlyRateFCFA entier 500–1 000 000 ; " +
+      "avatar URL de média téléversé (https://, /…, data: ou blob:) ; hourlyRateFCFA entier 500–1 000 000 ; " +
       "skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. " +
       "Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.",
     response: "{ profile: ProProfileDTO }",

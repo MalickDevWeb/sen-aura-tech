@@ -109,6 +109,6 @@ export interface UploadResultDTO {
   bytes: number;
   original_filename: string;
   resource_type: string;
-  /** Mode démo : faux si l'URL n'est valable que jusqu'au rechargement. */
+  /** Faux si l'URL n'est valable que jusqu'au rechargement. */
   persisted?: boolean;
 }

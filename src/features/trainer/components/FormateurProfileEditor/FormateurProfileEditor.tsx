@@ -1,7 +1,8 @@
 /**
  * Profil formateur affiché sur l'Academy.
  * Lecture : GET /api/trainer/profile ; écriture : PUT /api/trainer/profile (via `trainerApi`, voir useFormateurProfileForm).
- * Validation : `trainerProfileSchema` (même schéma que le faux serveur ; erreurs 400 `fieldErrors` affichées sous les champs).
+ * Validation : `trainerProfileSchema`, mêmes règles que le backend ; ses erreurs 400 `fieldErrors` s'affichent
+ * sous les champs.
  * Le nom affiché est repris côté serveur sur les fiches de SES formations.
  */
 import React from "react";

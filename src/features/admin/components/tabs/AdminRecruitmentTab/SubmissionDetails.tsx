@@ -16,8 +16,8 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
   </div>
 );
 
-/** Le CV n'est ouvert que s'il vient du téléversement (https:// ; blob: en mode démo). */
-const openableCv = (url?: string) => !!url && /^(https:\/\/|blob:)/.test(url);
+/** Le CV n'est ouvert que s'il vient du téléversement (https://, seule forme acceptée par le backend). */
+const openableCv = (url?: string) => !!url && url.startsWith("https://");
 
 export const SubmissionDetails: React.FC<{ cv: CvSubmissionDTO }> = ({ cv }) => (
   <div className="space-y-5">

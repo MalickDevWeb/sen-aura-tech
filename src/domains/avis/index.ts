@@ -2,7 +2,7 @@
  * Domaine AVIS (futur reviews-service) : notes laissées par les clients après une intervention, une réservation,
  * une commande livrée ou une formation suivie, et indice de fiabilité de chaque professionnel (prestataire,
  * vendeur, formateur) qui aide l'administration à décider (surveiller, avertir, bloquer).
- * Règles pures, partagées par les écrans et le faux serveur.
+ * Règles pures, partagées par les écrans.
  */
 
 export type ReviewSubjectType = "MISSION" | "BOOKING" | "ORDER" | "COURSE";

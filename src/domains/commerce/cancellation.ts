@@ -1,6 +1,6 @@
 /**
  * Domaine COMMERCE — annulation d'une commande (contrat : api/contracts/v1/commerce.yaml, AnnulerMaCommande, M17).
- * Fonctions pures, partagées par l'espace client et le faux serveur.
+ * Fonctions pures, partagées par l'espace client.
  */
 import type { OrderStatus, PaymentStatus } from "./order";
 

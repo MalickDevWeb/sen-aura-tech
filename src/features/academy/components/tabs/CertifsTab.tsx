@@ -64,7 +64,7 @@ export const CertifsTab: React.FC = () => (
         Entrez le numéro inscrit sur le certificat, au format SAT-CERT-2026-0042.
       </p>
       <div className="mt-5">
-        <CertificateVerifier inputId={CERTIF_INPUT_ID} showExample verifyFromUrl />
+        <CertificateVerifier inputId={CERTIF_INPUT_ID} verifyFromUrl />
       </div>
       <p className="mt-4 flex items-center gap-1.5 text-[12.5px] text-ink-500">
         <BadgeCheck className="h-4 w-4 text-gold-600" /> Vérification gratuite, sans inscription.

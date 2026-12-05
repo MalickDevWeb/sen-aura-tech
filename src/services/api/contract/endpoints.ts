@@ -1,6 +1,6 @@
 /**
- * Registre déclaratif de l'API SEN AURA TECH — LA spécification que le backend Rust implémente
- * et que le faux serveur (mode démo) simule. `API_CONTRACT.md` en est la version lisible.
+ * Registre déclaratif de l'API SEN AURA TECH — LA spécification que le backend Rust implémente.
+ * `API_CONTRACT.md` en est la version lisible.
  *
  * Conventions communes à toutes les routes :
  * - Corps JSON. Réponse `{ success: true, ...données }` ou `{ success: false, error: "message en français" }`.
@@ -11,8 +11,8 @@
  * - Révocation : chaque compte a une `sessionVersion` recopiée dans ses sessions ; changement ou réinitialisation du
  *   PIN, suspension, suppression et changement de rôle l'incrémentent → 401 sur les sessions existantes (après son
  *   propre changement de PIN, la session de l'appareil est réémise).
- * - CSRF (serveur réel) : toute méthode autre que GET dont l'en-tête `Origin` n'est pas autorisé → 403 « Origine de la
- *   requête non autorisée. » (le faux serveur, sans origine, ne le simule pas).
+ * - CSRF : toute méthode autre que GET dont l'en-tête `Origin` n'est pas autorisé → 403 « Origine de la
+ *   requête non autorisée. ».
  * - `auth` : "public" | "user" (toute session valide) | liste de rôles (l'ADMIN passe toujours).
  * - Session « Voir comme » (`readOnly`) : toute méthode autre que GET → 403 (sauf POST /api/auth/logout).
  * - 401 = pas de session valide ; 403 = rôle / propriétaire / lecture seule ; 404 = introuvable ;
@@ -25,8 +25,8 @@
  *   sans refaire l'opération ; même clé + autre corps → 422.
  * - Routes nouvelles du backend Rust : chemins `/api/v1/<contexte>/...` (voir api/contracts/v1/ du dépôt backend).
  *
- * `status` : "done" = contrat figé + simulé ; "todo" = appelé par le frontend, à spécifier/simuler par l'agent
- * du domaine indiqué dans `owner` (puis migrer les appels de ses features vers `endpoints/<domaine>.ts`).
+ * `status` : "done" = contrat figé ; "todo" = appelé par le frontend, à spécifier par l'agent du domaine indiqué
+ * dans `owner` (puis migrer les appels de ses features vers `endpoints/<domaine>.ts`).
  */
 import type { UserRole } from "./types";
 import { FOUNDATION_AUTH } from "./endpoints/foundation-auth";
@@ -94,7 +94,7 @@ export interface EndpointSpec {
 }
 
 /* ================================================================== */
-/* SOCLE — contrat figé et simulé (rangé dans ./endpoints/)            */
+/* SOCLE — contrat figé (rangé dans ./endpoints/)                      */
 /* ================================================================== */
 
 const FOUNDATION: EndpointSpec[] = [...FOUNDATION_AUTH, ...FOUNDATION_PLATFORM];

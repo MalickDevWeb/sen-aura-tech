@@ -8,9 +8,7 @@ import { authLoginSchema, validateWithZod } from "@/shared/utils/validationSchem
 import { forgotPinRequestMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
 import { Button } from "@/shared/ui/Button";
 import { PhoneInput, PinInput } from "@/shared/ui/Form";
-import { IS_MOCK_API } from "@/services/api/config";
 import { AuthErrorAlert } from "./AuthErrorAlert";
-import { DemoAccountsPanel } from "./DemoAccountsPanel";
 import { AUTH_CONFETTI_COLORS, authLinkClass, PhoneHint } from "./authShared";
 
 interface AuthLoginFormProps {
@@ -62,7 +60,7 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({
     void submitCredentials(phone, pin);
   };
 
-  /** Connexion téléphone + PIN (formulaire, ou bouton d'un compte de démonstration : même chemin). */
+  /** Connexion téléphone + PIN : validation zod puis authentification par le backend. */
   const submitCredentials = async (phone: string, pin: string) => {
     setError("");
     setFieldErrors({});
@@ -201,17 +199,6 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({
           Accès protégé par code PIN • Chiffrement SHA-256
         </p>
       </form>
-      {IS_MOCK_API && (
-        <DemoAccountsPanel
-          disabled={isSubmitting}
-          onPick={(account) => {
-            const formatted = formatSenegalPhone(account.phone);
-            setPhone(formatted);
-            setPin(account.pin);
-            void submitCredentials(formatted, account.pin);
-          }}
-        />
-      )}
     </>
   );
 };

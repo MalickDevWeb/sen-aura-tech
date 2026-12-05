@@ -1,6 +1,6 @@
 /**
  * Domaine AMBASSADEURS (futur ambassadors-service) : candidatures, matricules, prospects, commissions, retraits.
- * Règles pures, partagées par les écrans (portail ambassadeur, admin) et le faux serveur.
+ * Règles pures, partagées par les écrans (portail ambassadeur, admin).
  */
 import { availableBalance, withdrawalError, defineLifecycle, fcfa, shareOf, sumFcfa, type Fcfa } from "@/shared/domain";
 

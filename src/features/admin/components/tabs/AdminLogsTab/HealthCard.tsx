@@ -40,17 +40,9 @@ export const HealthCard: React.FC<ApiHealth> = ({ health, check }) => {
         />
         <StatCard
           icon={<Database className="h-5 w-5" />}
-          value={
-            health.state === "up"
-              ? health.databaseConfigured
-                ? "Configurée"
-                : health.mode === "mock"
-                  ? "Mode démo"
-                  : "Absente"
-              : "—"
-          }
+          value={health.state === "up" ? (health.databaseConfigured ? "Configurée" : "Absente") : "—"}
           label="Base de données"
-          tone={health.state === "up" && !health.databaseConfigured && health.mode !== "mock" ? "gold" : "navy"}
+          tone={health.state === "up" && !health.databaseConfigured ? "gold" : "navy"}
         />
         <StatCard
           icon={<RefreshCw className="h-5 w-5" />}

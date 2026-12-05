@@ -11,7 +11,6 @@ Sentry.init({
   tracesSampleRate: isDev ? 1.0 : 0.1,
 
   integrations: [
-    Sentry.replayIntegration(),
     Sentry.feedbackIntegration({
       // Ouvert à la demande sur erreur via SentryReportButton pour ne pas chevaucher le bouton WhatsApp
       autoInject: false,
@@ -44,9 +43,8 @@ Sentry.init({
     }),
   ],
 
-  // Session Replay : 10 % des sessions, 100 % des sessions avec erreur
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 1.0,
+  // Données personnelles : aucun enregistrement des sessions (pas de Session Replay) ; le signalement par
+  // l'utilisateur reste volontaire.
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

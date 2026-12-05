@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SatLogo } from "../SatLogo";
-import { routeSearch, useOpenAboutLinks, useOpenNav } from "../site-nav";
+import { routeSearch, useOpenAboutLinks, useOpenNav, useOpenServiceLinks } from "../site-nav";
 import { MobileMenuSheet } from "../MobileMenuSheet";
 import { CURRENCY_SWITCH_ENABLED, useSiteNav } from "@/shared/state/SiteNavContext";
 import { store } from "@/shared/state/store";
@@ -19,6 +19,7 @@ interface SiteHeaderProps {
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, onOpenAuthModal }) => {
   const nav = useOpenNav();
   const aboutLinks = useOpenAboutLinks();
+  const marketplaceLink = useOpenServiceLinks().find((l) => l.tab === "marketplace");
   const { currency, setCurrency, openCart } = useSiteNav();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
   const [query, setQuery] = useState("");
   const headerRef = useRef<HTMLElement>(null);
   const cartCount = useCartCount();
-  const shopEntry = nav.find((e) => e.featured);
+  const shopEntry = nav.find((e) => e.cart);
   const searchInput = useRef<HTMLInputElement>(null);
 
   // Ferme les menus : clic à l'extérieur, Échap, changement de page
@@ -90,7 +91,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
       {/* Petits téléphones : logo un peu réduit et marges serrées pour que les boutons (recherche, panier, menu) tiennent dans l'écran */}
       <div className="mx-auto flex h-[68px] sm:h-[76px] max-w-[1320px] items-center justify-between gap-3 px-4 sm:gap-5 sm:px-8">
         <button type="button" onClick={() => go("home")} className="min-w-0 shrink cursor-pointer lg:shrink-0" aria-label="Accueil SEN AURA TECH">
-          <SatLogo size="sm" priority className="h-6 w-auto min-[400px]:h-7 sm:h-8" />
+          <SatLogo size="sm" priority className="h-6 w-auto min-[400px]:h-7 sm:h-8 lg:h-7 2xl:h-8" />
         </button>
 
         {/* Navigation bureau */}
@@ -131,6 +132,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
         onOpenChange={setMobileOpen}
         activeTab={activeTab}
         links={aboutLinks}
+        highlight={marketplaceLink}
         onNavigate={go}
         loggedIn={store.isLoggedIn}
         userName={store.currentUser?.fullName}

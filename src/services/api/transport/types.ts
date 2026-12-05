@@ -1,5 +1,5 @@
 /**
- * Types communs aux transports (HTTP réel et faux serveur).
+ * Types du transport HTTP vers le backend.
  * Chaque fonction de `endpoints/` passe par `request()` et reçoit un `ApiResult` normalisé.
  */
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -38,10 +38,7 @@ export interface ApiResult<T = unknown> {
 }
 
 export interface Transport {
-  readonly kind: "http" | "mock";
   request<T = unknown>(req: ApiRequest): Promise<ApiResult<T>>;
-  /** Équivalent de `fetch()` pour le code pas encore migré (renvoie une vraie `Response`). */
-  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
 /** Construit `/api/x?a=1&b=2` à partir d'un chemin et de paramètres. */

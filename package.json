@@ -13,13 +13,12 @@
     "check:arch": "node scripts/check-architecture.mjs",
     "check:arch:strict": "node scripts/check-architecture.mjs --strict",
     "test:domains": "node scripts/test-domains.mjs",
-    "test:api": "node scripts/test-mock-api.mjs",
     "test:shell": "node scripts/test-shell.mjs",
-    "test:mappers": "node scripts/test-mappers.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "contrat:sync": "node scripts/conformite/sync.mjs",
-    "test:conformite": "node scripts/test-conformite.mjs"
+    "test:conformite": "node scripts/test-conformite.mjs",
+    "test:recette": "node scripts/recette/recette.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "^5.3.0",
@@ -44,6 +43,7 @@
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "^16.5.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.18",

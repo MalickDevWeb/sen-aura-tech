@@ -186,7 +186,7 @@ export interface PortfolioInputDTO {
   isActive?: boolean;
 }
 
-/** Limites appliquées par l'API (identiques en mode démo). */
+/** Limites appliquées par l'API (vérifiées aussi par l'écran). */
 export const WORKSPACE_LIMITS = {
   minPayoutFCFA: 5000,
   maxPayoutFCFA: 5_000_000,
@@ -199,7 +199,7 @@ export const WORKSPACE_LIMITS = {
 } as const;
 
 /* ================================================================== */
-/* Schémas de validation (formulaires ET faux serveur, mêmes règles)   */
+/* Schémas de validation (formulaires ET backend, mêmes règles)        */
 /* ================================================================== */
 
 /** Spécialités acceptées pour une fiche prestataire (= ProfessionalDTO["category"]). */
@@ -231,8 +231,8 @@ export const CLIENT_TICKET_CATEGORIES = [
 ] as const;
 
 /**
- * URL d'un média déjà téléversé (POST /api/upload) : https://, chemin du site (/images/…), blob: (mode démo)
- * ou data:image|video;base64 (mode démo, petits fichiers). Tout autre schéma (javascript:, http:…) est refusé.
+ * URL d'un média déjà téléversé (POST /api/upload) : https://, chemin du site (/images/…), blob:
+ * ou data:image|video;base64 (petits fichiers). Tout autre schéma (javascript:, http:…) est refusé.
  */
 const MEDIA_URL =
   /^(https:\/\/[^\s<>"']+|\/(?!\/)[^\s<>"']*|blob:[^\s<>"']+|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+)$/;

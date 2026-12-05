@@ -58,14 +58,17 @@ export function useDashboardData(role: string) {
       void adminApi.listUsers().then((res) => {
         if (res.ok && res.data?.users) set(setAdminUsers)(res.data.users.map((u) => ({ ...u, name: u.fullName })));
       });
+      // Catalogue déjà lu par le store au démarrage : on le reprend au lieu de le redemander au serveur.
       if (sessionData.providers.length) setAdminPros(sessionData.providers);
-      void catalogApi.listProviders().then((res) => {
-        if (res.ok && res.data?.providers) set(setAdminPros)(res.data.providers);
-      });
+      else
+        void catalogApi.listProviders().then((res) => {
+          if (res.ok && res.data?.providers) set(setAdminPros)(res.data.providers);
+        });
       if (sessionData.products.length) setAdminProducts(sessionData.products);
-      void catalogApi.listProducts().then((res) => {
-        if (res.ok && res.data?.products) set(setAdminProducts)(res.data.products);
-      });
+      else
+        void catalogApi.listProducts().then((res) => {
+          if (res.ok && res.data?.products) set(setAdminProducts)(res.data.products);
+        });
       void shopApi.adminListOrders().then((res) => {
         if (res.ok && res.data?.orders) set(setAdminOrders)(res.data.orders);
       });

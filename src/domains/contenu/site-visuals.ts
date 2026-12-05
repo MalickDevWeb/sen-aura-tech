@@ -2,7 +2,7 @@
  * Visuels du site remplaçables depuis l'administration (photo, image animée GIF / WebP) : un emplacement par visuel.
  * Remplacer ou retirer un visuel ne le perd jamais : l'ancien part dans les brouillons de la personne qui agit, d'où
  * il peut être remis en place. Seul un ADMIN supprime définitivement un brouillon, en confirmant avec son code PIN.
- * Source unique des emplacements pour le contrat, le faux serveur, l'administration et les pages publiques.
+ * Source unique des emplacements pour le contrat, l'administration et les pages publiques.
  */
 
 export interface SiteVisualSlotDef {
@@ -80,7 +80,7 @@ export const SITE_VISUAL_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", 
 /** Dossier Cloudinary des visuels du site. */
 export const SITE_VISUAL_FOLDER = "sen_aura_tech_showcase";
 
-/** Messages communs (contrat, faux serveur, écrans). */
+/** Messages communs (contrat, écrans). */
 export const SITE_VISUAL_MSG = {
   slotUnknown: "Emplacement de visuel inconnu.",
   urlInvalid: "Adresse du visuel invalide (https:// attendu).",

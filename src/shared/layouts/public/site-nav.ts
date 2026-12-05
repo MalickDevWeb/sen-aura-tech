@@ -50,8 +50,12 @@ export interface NavEntry {
   tab?: string;
   /** …ou menu déroulant */
   children?: NavLink[];
-  /** Lien mis en avant (pastille or + icône), ex. la Boutique */
+  /** Lien mis en avant (pastille or + icône) : Marketplace, Boutique */
   featured?: boolean;
+  /** Lien du panier (Boutique) : affiche le nombre d'articles et, sur sa page, ouvre le panier */
+  cart?: boolean;
+  /** Affiché seulement à partir de cette largeur d'écran (l'en-tête bureau n'a pas la place en dessous) */
+  showFrom?: "xl" | "2xl";
   icon?: LucideIcon;
 }
 
@@ -74,11 +78,14 @@ export const ABOUT_LINKS: NavLink[] = [
 ];
 
 export const MAIN_NAV: NavEntry[] = [
-  { label: "Accueil", tab: "home" },
+  // Sous 1536 px, « Accueil » se masque : le logo mène déjà à l'accueil.
+  { label: "Accueil", tab: "home", showFrom: "2xl" },
   { label: "À propos", children: ABOUT_LINKS },
   { label: "Nos Services", children: [{ tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles", icon: SECTION_ICONS.services }, ...SERVICE_LINKS] },
   // Pas de « Contact » ici : le bouton doré « Nous Contacter » de l'en-tête y mène déjà (pas de doublon).
-  { label: "Boutique", tab: "boutique", featured: true, icon: SECTION_ICONS.boutique },
+  // Sous 1280 px, la pastille Marketplace se masque : elle reste dans le menu « Nos Services ».
+  { label: "Marketplace", tab: "marketplace", featured: true, showFrom: "xl", icon: SECTION_ICONS.marketplace },
+  { label: "Boutique", tab: "boutique", featured: true, cart: true, icon: SECTION_ICONS.boutique },
 ];
 
 export const FOOTER_LINKS: NavLink[] = [

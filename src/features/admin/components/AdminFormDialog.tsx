@@ -8,11 +8,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Dialog, Input, PhoneInput, Select, Textarea, Notice } from "@/shared/ui";
 import { useValidatedForm, z } from "@/shared/validation";
+import { AdminImageField } from "./AdminImageField";
 
 export interface AdminField {
   name: string;
   label: string;
-  type?: "text" | "email" | "number" | "tel" | "url" | "date" | "select" | "textarea";
+  type?: "text" | "email" | "number" | "tel" | "url" | "date" | "select" | "textarea" | "image";
+  /** Champ « image » : dossier Cloudinary du téléversement. */
+  folder?: string;
   required?: boolean;
   placeholder?: string;
   hint?: string;
@@ -153,6 +156,15 @@ export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({
                 className="sm:col-span-2"
               />
             );
+          if (f.type === "image")
+            return (
+              <AdminImageField
+                key={f.name}
+                {...common}
+                folder={f.folder ?? "sen_aura_tech_uploads"}
+                onChange={(url) => set(f.name, url)}
+              />
+            );
           if (f.type === "tel")
             return <PhoneInput key={f.name} {...common} onChange={(e) => set(f.name, e.target.value)} />;
           return (
@@ -163,6 +175,7 @@ export const AdminFormDialog: React.FC<AdminFormDialogProps> = ({
               min={f.min}
               inputMode={f.type === "number" ? "numeric" : undefined}
               placeholder={f.placeholder}
+              autoComplete="off"
               onChange={(e) => set(f.name, e.target.value)}
             />
           );

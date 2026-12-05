@@ -81,6 +81,12 @@ export const legalSection: SectionDef = {
           label: "E-mail « données personnelles »",
           hint: "Pour les demandes d'accès ou de suppression",
         },
+        {
+          kind: "text",
+          path: "legal.cdpDeclaration",
+          label: "N° de déclaration CDP",
+          hint: "Récépissé de la Commission de Protection des Données Personnelles",
+        },
       ],
     },
     {

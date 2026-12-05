@@ -1,6 +1,6 @@
 /**
- * Contrat API — Recrutement (api/contracts/v1/contenu.yaml) : schémas zod = LA règle de validation, commune aux
- * formulaires (page « Rejoindre », administration) et au faux serveur (400 `{ error, fieldErrors }`).
+ * Contrat API — Recrutement (api/contracts/v1/contenu.yaml) : schémas zod = LA règle de validation des formulaires
+ * (page « Rejoindre », administration) ; le backend applique les mêmes règles (400 `{ error, fieldErrors }`).
  */
 import {
   CV_DECISION_STATUSES,
@@ -36,12 +36,12 @@ export const cvSubmissionSchema = z
         ),
     ),
     bioSkills: optional(longText("La présentation", { min: 0, max: 2000, required: false })),
-    /** URL renvoyée par POST /api/upload (https:// ; le mode démo peut renvoyer blob:). */
+    /** URL renvoyée par POST /api/upload (https://). */
     cvUrl: optional(
       z
         .string()
         .max(2048, "Lien du CV trop long.")
-        .refine((v) => /^(https:\/\/|blob:)/.test(v), "Lien du CV invalide."),
+        .refine((v) => v.startsWith("https://"), "Lien du CV invalide."),
     ),
     cvFileName: optional(shortText("Le nom du fichier", { min: 1, max: 160 })),
     /** Absent = CANDIDATURE_SPONTANEE. */

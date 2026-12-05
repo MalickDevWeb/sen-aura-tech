@@ -1,5 +1,6 @@
 /**
- * Assistant SEN AURA AI (contrat : contract/domains/quotes.ts). En mode démo, réponses simulées marquées `demo: true`.
+ * Assistant SEN AURA AI (contrat : contract/domains/quotes.ts). Sans fournisseur d'IA configuré, le backend renvoie
+ * des réponses préparées marquées `demo: true`.
  * Réponses passées par ../mappers/platform.ts.
  */
 import { request } from "../transport";

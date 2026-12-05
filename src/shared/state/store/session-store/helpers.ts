@@ -77,12 +77,15 @@ export async function mergeServerProfiles(getUser: () => UserDTO): Promise<void>
   }
 }
 
-/** Catalogue public, plus les lectures réservées à l'admin (domaines devis et boutique). */
-export const fetchInitialData = (isAdmin: boolean) =>
+/**
+ * Catalogue public (si `withCatalog`), plus les lectures réservées à l'admin (domaines devis et boutique).
+ * Le catalogue ne dépend pas de la session : il est lu une fois au démarrage, pas à chaque relecture de session.
+ */
+export const fetchInitialData = (isAdmin: boolean, withCatalog: boolean) =>
   Promise.all([
-    catalogApi.listProducts(),
-    catalogApi.listCourses(),
-    catalogApi.listProviders(),
+    withCatalog ? catalogApi.listProducts() : null,
+    withCatalog ? catalogApi.listCourses() : null,
+    withCatalog ? catalogApi.listProviders() : null,
     // Lectures réservées à l'admin (domaines devis et boutique)
     isAdmin ? quotesApi.listAll() : null,
     isAdmin ? shopApi.adminListBookings() : null,

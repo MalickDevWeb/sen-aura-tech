@@ -1,6 +1,6 @@
 /**
  * Types du domaine b — boutique multi-vendeurs, panier / commande, espace vendeur, réservations Marketplace.
- * Formes « fil » : ce que le faux serveur renvoie aujourd'hui et ce que le backend Rust devra renvoyer.
+ * Formes « fil » : ce que le backend Rust renvoie.
  */
 import type { BookingDTO, CartItemDTO, OrderDTO, ProductDTO } from "../types";
 import type { OrderCancellationFields, ShopRatingFields } from "./shop/commerce-v1";
@@ -133,7 +133,7 @@ export interface CheckoutResponseDTO {
   order: ShopOrderDTO;
   payment: {
     method: CheckoutPaymentMethod;
-    /** Toujours EN_ATTENTE : aucun paiement n'est simulé « payé ». */
+    /** Toujours EN_ATTENTE : un paiement n'est jamais « payé » à la création de la commande. */
     status: "EN_ATTENTE";
     amountFCFA: number;
     /** Référence à rappeler lors du paiement Wave / Orange Money (= id de la commande). */

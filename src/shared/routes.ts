@@ -29,7 +29,6 @@ export const TAB_PATHS: Record<string, string> = {
   confidentialite: "/confidentialite",
   conditions_generales: "/conditions-generales",
   paiement_retour: "/paiement/retour",
-  paiement_simulation: "/paiement/simulation",
   verification_facture: "/factures/verification",
 };
 

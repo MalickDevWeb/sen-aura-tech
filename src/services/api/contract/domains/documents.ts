@@ -3,7 +3,7 @@
  * mes documents (factures, PDF archivés, certificats), détail d'une facture et vérification publique d'une facture
  * (cible du QR code / lien `verificationUrl` imprimé sur chaque facture).
  *
- * Les schémas zod ci-dessous sont LA règle de validation : écrans ET faux serveur.
+ * Les schémas zod ci-dessous sont LA règle de validation des écrans ; le backend applique les mêmes règles.
  */
 import type { EndpointSpec } from "../endpoints";
 import type { InvoiceDocumentDTO } from "./quotes";

@@ -1,7 +1,8 @@
 /**
  * Panneau « Menu » du site public — MOBILE ET TABLETTE (< lg), ouvert par l'onglet « Menu » de la barre du bas
  * (événement window « sat:open-mobile-menu »). Il remplace le bouton ☰ de l'en-tête et ne contient que ce que la barre
- * du bas ne propose pas : compte, pages « Découvrir », contact, devise. Sur ordinateur, il n'existe pas.
+ * du bas ne propose pas : compte, Marketplace (mise en avant), pages « Découvrir », contact, devise. Sur ordinateur, il
+ * n'existe pas.
  */
 import React, { useEffect } from "react";
 import { ArrowRight, ChevronRight, Globe, LogIn, UserRound } from "lucide-react";
@@ -19,6 +20,8 @@ interface MobileMenuSheetProps {
   onOpenChange: (open: boolean) => void;
   activeTab: string;
   links: NavLink[];
+  /** Lien mis en avant en tête du panneau (Marketplace), absent si le service est fermé */
+  highlight?: NavLink;
   onNavigate: (tab: string) => void;
   loggedIn: boolean;
   userName?: string;
@@ -26,7 +29,7 @@ interface MobileMenuSheetProps {
   currency?: { value: string; onToggle: () => void };
 }
 
-export const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({ open, onOpenChange, activeTab, links, onNavigate, loggedIn, userName, onAccount, currency }) => {
+export const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({ open, onOpenChange, activeTab, links, highlight, onNavigate, loggedIn, userName, onAccount, currency }) => {
   useEffect(() => {
     const onOpen = () => onOpenChange(true);
     window.addEventListener(MOBILE_MENU_EVENT, onOpen);
@@ -60,6 +63,25 @@ export const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({ open, onOpenCh
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
         </button>
+
+        {/* Lien mis en avant (Marketplace) : même pastille or que dans l'en-tête ordinateur */}
+        {highlight && (
+          <button
+            type="button"
+            onClick={() => onNavigate(highlight.tab)}
+            aria-current={activeTab === highlight.tab ? "page" : undefined}
+            className="flex w-full items-center gap-3 rounded-2xl border-2 border-gold-400 bg-gold-100 p-3 text-left transition-colors hover:bg-gold-500"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-950">
+              {highlight.icon && <highlight.icon className="h-5 w-5" strokeWidth={ICON_STROKE} aria-hidden="true" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15.5px] font-bold text-navy-900">{highlight.label}</span>
+              {highlight.hint && <span className="block text-[12.5px] text-ink-700">{highlight.hint}</span>}
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-navy-900" aria-hidden="true" />
+          </button>
+        )}
 
         {/* Découvrir */}
         <div>

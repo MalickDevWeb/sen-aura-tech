@@ -21,7 +21,13 @@ export const PRODUCT_FIELDS: AdminField[] = [
   { name: "brand", label: "Marque" },
   { name: "priceFCFA", label: "Prix unitaire (FCFA)", type: "number", required: true, min: 0 },
   { name: "stock", label: "Stock", type: "number", required: true, min: 0 },
-  { name: "mainMediaUrl", label: "Image (URL)", type: "url", placeholder: "https://…", hint: "Facultatif" },
+  {
+    name: "mainMediaUrl",
+    label: "Image du produit",
+    type: "image",
+    folder: "sen_aura_vendor_products",
+    hint: "Facultatif · JPG, PNG, WebP ou GIF, 10 Mo au plus",
+  },
   { name: "description", label: "Description", type: "textarea" },
 ];
 

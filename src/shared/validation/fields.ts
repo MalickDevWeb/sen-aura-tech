@@ -1,8 +1,8 @@
 /**
  * Règles de validation réutilisables (zod) — UNE source pour :
  *   1. les formulaires (messages d'erreur sous chaque champ) ;
- *   2. le faux serveur du mode démo (revalidation de chaque requête, 400 si invalide) ;
- *   3. le contrat API (le backend Rust devra appliquer les mêmes règles ET utiliser des requêtes paramétrées).
+ *   2. le contrat API (le backend Rust revalide chaque requête avec les mêmes règles et les mêmes messages,
+ *      400 si invalide, et utilise des requêtes paramétrées).
  *
  * Rappel sécurité : la validation côté navigateur améliore la saisie et filtre l'évident, mais ne protège pas
  * à elle seule d'une injection (SQL, XSS…) : le serveur doit TOUJOURS revalider et ne jamais concaténer

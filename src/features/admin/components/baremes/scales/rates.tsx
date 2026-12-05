@@ -1,6 +1,6 @@
 /**
  * Barèmes datés « taux » : part formateur Academy, commissions des ambassadeurs et des partenaires (tranches).
- * Schémas et messages : contract/domains/baremes.schemas.ts (mêmes règles que le faux serveur et le backend).
+ * Schémas et messages : contract/domains/baremes.schemas.ts (mêmes règles que le backend).
  */
 import React from "react";
 import {

@@ -3,6 +3,8 @@ import { Flame, Heart } from "lucide-react";
 import { useModulePage } from "@/config/system-config";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { openExternal, supportWhatsAppLink } from "@/services/notifications";
+import { SITE_ORIGIN } from "@/shared/routes";
 import { Chips, Container, PageHero } from "@/shared/ui";
 import { FAVORITES_FILTER, useBoutique } from "../../hooks/useBoutique";
 import { BoutiqueProductCard, type ProductCardLayout } from "../../components/BoutiqueProductCard";
@@ -76,7 +78,14 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
       onAddToCart={(p) => cartState.handleAddToCart(p)}
     />
   );
-  const requestQuote = () => nav.openQuote("BOUTIQUE", "Demande de matériel");
+  /**
+   * Produit absent du catalogue : on écrit directement à l'équipe sur WhatsApp (pas de formulaire de devis).
+   * Le lien de la boutique affiche dans WhatsApp la carte d'aperçu de la boutique (bannière de marque).
+   */
+  const askProduct = () =>
+    openExternal(
+      supportWhatsAppLink(`Bonjour SEN AURA TECH, je viens de votre boutique : ${SITE_ORIGIN}/boutique\nJe cherche : `),
+    );
 
   const page = useModulePage("boutique");
   const banner = useSiteBanner("banniere.boutique", BANNER);
@@ -97,10 +106,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
       />
 
       {/* ===== Barre de la boutique : recherche + panier (comme une boutique en ligne) ===== */}
-      <BoutiqueTopBar
-        searchQuery={filters.searchQuery}
-        setSearchQuery={filters.setSearchQuery}
-      />
+      <BoutiqueTopBar searchQuery={filters.searchQuery} setSearchQuery={filters.setSearchQuery} />
 
       <Container className="mt-5 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Catégories (ordinateur) */}
@@ -108,7 +114,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
           filters={filters}
           categoryCounts={categoryCounts}
           productsCount={products.length}
-          onRequestQuote={requestQuote}
+          onAskProduct={askProduct}
         />
 
         <div className="min-w-0 space-y-5">
@@ -143,7 +149,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
             filteredProducts={filteredProducts}
             activeCat={activeCat}
             card={card}
-            onRequestQuote={requestQuote}
+            onAskProduct={askProduct}
           />
         </div>
       </Container>

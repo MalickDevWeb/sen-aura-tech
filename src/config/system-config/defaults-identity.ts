@@ -37,6 +37,7 @@ export const DEFAULT_LEGAL: SystemConfig["legal"] = {
   rccm: "",
   publicationDirector: "",
   dataProtectionEmail: "",
+  cdpDeclaration: "",
   hostName: "Vercel Inc.",
   hostAddress: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
 };

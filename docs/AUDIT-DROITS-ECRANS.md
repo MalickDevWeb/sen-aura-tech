@@ -10,8 +10,8 @@ Le super-administrateur (compte ADMIN) voit tout.
 
 **Sources des droits** : route API appelée par l'élément → permission déclarée dans `api/contracts/v1/permissions.json` et
 `api/docs/PERMISSIONS.md` (copie : `src/services/api/contract/route-permissions.ts`). Une route **sans permission d'équipe**, ou
-une ressource **réservée**, n'est accessible qu'au super-administrateur. Le faux serveur le confirme : sa garde centrale,
-`mock/handlers/equipe/guard.ts`, ne considère un membre comme admin que sur les routes qui déclarent une permission qu'il détient.
+une ressource **réservée**, n'est accessible qu'au super-administrateur. Le backend le confirme : un membre
+n'est traité comme admin que sur les routes qui déclarent une permission qu'il détient.
 
 Légende de la colonne « Avant » :
 - **OK** : l'élément était déjà masqué correctement.

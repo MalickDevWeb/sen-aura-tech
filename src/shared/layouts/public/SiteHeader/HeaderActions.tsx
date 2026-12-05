@@ -76,9 +76,12 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
           <button
             type="button"
             onClick={account}
-            className="hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border-2 border-navy-900 px-4 text-[13.5px] font-semibold text-navy-900 transition-colors hover:bg-ink-100"
+            aria-label={accountLabel}
+            title={accountLabel}
+            /* Sous 1280 px : icône seule (le libellé reste lu par les lecteurs d'écran) */
+            className="hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border-2 border-navy-900 px-2.5 text-[13.5px] font-semibold text-navy-900 transition-colors hover:bg-ink-100 xl:px-4"
           >
-            <UserRound className="h-4 w-4" /> {accountLabel}
+            <UserRound className="h-4 w-4" aria-hidden="true" /> <span className="hidden xl:inline">{accountLabel}</span>
           </button>
           <button
             type="button"
@@ -86,7 +89,7 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
             aria-current={contactActive ? "page" : undefined}
             className={`hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-gold-500 px-5 text-[13.5px] font-semibold text-navy-950 transition-colors hover:bg-gold-400 ${contactActive ? "ring-2 ring-navy-900 ring-offset-2" : ""}`}
           >
-            Nous Contacter <ArrowRight className="h-4 w-4" />
+            Contact <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 );

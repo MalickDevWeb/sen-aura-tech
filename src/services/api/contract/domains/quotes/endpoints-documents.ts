@@ -23,7 +23,7 @@ export const DOCUMENTS_NOTIFICATIONS_AI_ENDPOINTS: EndpointSpec[] = [
     path: "/api/documents/archive",
     auth: "user",
     request:
-      "DocumentArchiveInput { documentType: certificate | invoice | quote, documentId ≤ 80, url (https:// Cloudinary ; le mode démo accepte blob:/data:), publicId? ≤ 200 }",
+      "DocumentArchiveInput { documentType: certificate | invoice | quote, documentId ≤ 80, url (https:// Cloudinary), publicId? ≤ 200 }",
     response: "201 { archiveId }",
     errors: [E400, E401, E403_ROLE],
     notes:
@@ -37,8 +37,7 @@ export const DOCUMENTS_NOTIFICATIONS_AI_ENDPOINTS: EndpointSpec[] = [
     path: "/api/email/send",
     auth: "user",
     request: "EmailSendInput { to (e-mail), subject 2–200, body 2–10 000 (texte brut), invoiceNumber? }",
-    response:
-      "202 { messageId, queued: true, message } — e-mail mis en file d'attente (mode démo : boîte d'envoi simulée, aucun envoi réel)",
+    response: "202 { messageId, queued: true, message } — e-mail mis en file d'attente",
     errors: [
       E400,
       E401,
@@ -86,6 +85,6 @@ export const DOCUMENTS_NOTIFICATIONS_AI_ENDPOINTS: EndpointSpec[] = [
       { status: 503, when: "Service d'IA indisponible" },
     ],
     notes:
-      "Mode démo : réponses simulées en français, clairement marquées « Mode démo », orientées vers les services et la demande de devis. Le vrai backend appelle le modèle côté serveur (jamais de clé dans le navigateur).",
+      "Le backend appelle le modèle côté serveur (jamais de clé dans le navigateur). Sans clé d'IA configurée, il renvoie des réponses préparées en français, marquées `demo: true`, orientées vers les services et la demande de devis.",
   }),
 ];

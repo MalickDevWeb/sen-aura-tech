@@ -1,7 +1,7 @@
 /**
  * Barèmes datés : description d'un barème pour l'écran générique (ScaleVersionsPanel).
  * Chaque barème fournit ses colonnes de valeurs, ses champs de saisie et la construction de l'entrée
- * validée par le schéma zod du contrat (le même que le faux serveur et le backend).
+ * validée par le schéma zod du contrat (mêmes règles et mêmes messages que le backend).
  */
 import type React from "react";
 import type { z } from "zod";

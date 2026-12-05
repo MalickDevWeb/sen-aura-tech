@@ -1,6 +1,6 @@
 /**
- * Page /paiement/retour?paiement=<id> : retour du payeur après la page de l'opérateur (Wave, Orange Money, ou
- * opérateur simulé en démo). Suit le paiement jusqu'à sa confirmation par le rappel signé de l'opérateur.
+ * Page /paiement/retour?paiement=<id> : retour du payeur après la page de l'opérateur (Wave, Orange Money).
+ * Suit le paiement jusqu'à sa confirmation par le rappel signé de l'opérateur.
  */
 import React from "react";
 import { Loader2, RefreshCw, XCircle } from "lucide-react";

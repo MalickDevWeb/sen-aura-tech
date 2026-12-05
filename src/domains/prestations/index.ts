@@ -1,6 +1,6 @@
 /**
  * Domaine PRESTATIONS (futur services-service) : missions des prestataires, réservations depuis la marketplace,
- * portefeuille du prestataire. Règles pures, partagées par les écrans et le faux serveur.
+ * portefeuille du prestataire. Règles pures, partagées par les écrans.
  */
 import { availableBalance, withdrawalError, defineLifecycle, fcfa, sumFcfa, type Fcfa } from "@/shared/domain";
 

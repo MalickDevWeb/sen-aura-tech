@@ -68,8 +68,8 @@ export function useCvSubmission(onClose: () => void, target: CvTarget = {}) {
             );
             return;
           }
-          // Mode démo : un petit fichier revient en data URL (gardée dans le navigateur) → seule la référence est transmise.
-          cvUrl = /^(https:\/\/|blob:)/.test(upload.secure_url) ? upload.secure_url : undefined;
+          // Adresse https du stockage, seule forme acceptée par le backend pour le lien du CV.
+          cvUrl = upload.secure_url.startsWith("https://") ? upload.secure_url : undefined;
         }
         const res = await communityApi.submitCv({
           ...data,

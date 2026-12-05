@@ -1,17 +1,14 @@
 # Contrat de l'API SEN AURA TECH
 
 > Fichier généré par `npm run contract` depuis `src/services/api/contract/endpoints.ts` — ne pas modifier à la main.
-> C'est la spécification que le backend Rust doit respecter, et celle que simule le mode démo du frontend.
+> C'est la spécification que le backend Rust respecte (contrat exécutable : `npm run test:conformite`).
 
-## Modes du frontend
+## Branchement du frontend
 
-| `NEXT_PUBLIC_API_MODE` | Comportement |
-| --- | --- |
-| `mock` (défaut) | Aucun backend. Un faux serveur tourne dans le navigateur (`src/services/api/transport/mock/`) avec des données de démonstration persistées dans le localStorage (`sat_mock_db_v1`). Badge « Mode démo » dans le pied de page et la barre des espaces ; un clic dessus réinitialise les données. |
-| `http` | Les appels partent vers `/api/*` (vrai backend). |
+Le site parle toujours au vrai backend : `/api/*` est relayé par Next vers le serveur Rust (`next.config.ts`,
+`API_BACKEND_URL`, par défaut Render). Il n'existe plus de mode démo ni de données simulées.
 
 Toute communication réseau passe par `src/services/api` : `request(method, path, { body, query, headers })` → `{ ok, status, data, error }`.
-Le code pas encore migré utilise `authFetch` (même signature que `fetch`) ; en mode démo il est servi par le faux serveur.
 
 ## Conventions
 
@@ -24,13 +21,13 @@ Le code pas encore migré utilise `authFetch` (même signature que `fetch`) ; en
   Changer ou réinitialiser le PIN, suspendre, supprimer ou changer le rôle d'un compte incrémente sa `sessionVersion` :
   ses sessions ouvertes deviennent invalides (401) ; après son propre changement de PIN, la session de l'appareil est réémise.
 - CSRF : le serveur réel refuse toute méthode autre que GET dont l'en-tête `Origin` n'est pas autorisé
-  (403 « Origine de la requête non autorisée. ») ; le faux serveur ne le simule pas.
+  (403 « Origine de la requête non autorisée. »).
 - Colonne « Accès » : `public`, `connecté` (toute session valide) ou liste de rôles — **l'ADMIN passe toujours**.
 - Session « Voir comme » (`readOnly`, 15 min, journalisée) : toute méthode autre que GET → **403** (sauf `POST /api/auth/logout`).
 - Codes : 400 invalide · 401 pas de session · 403 rôle / propriétaire / lecture seule · 404 introuvable · 409 doublon · 413 trop lourd · 415 type refusé.
 - Cloisonnement : chacun ne voit que ses données (vendeur → ses produits et les commandes qui les contiennent ; formateur → ses formations ;
   client, prestataire, ambassadeur, partenaire → les leurs). L'admin voit tout. La configuration du site est **globale**.
-- Paiements Wave / Orange Money : jamais de faux « payé » (EN_ATTENTE → PAYÉ par action admin). IA : réponses simulées marquées « mode démo ».
+- Paiements Wave / Orange Money : jamais de faux « payé » (EN_ATTENTE → PAYÉ par action admin).
 
 ## Domaines et futurs microservices
 
@@ -54,29 +51,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
-## Comptes TEST (mode démo uniquement)
-
-En mode démo, la fenêtre de connexion (« Espace client ») affiche un bouton par compte (« Comptes de démonstration ») : un clic passe par la connexion normale téléphone + PIN. On peut aussi saisir le numéro et le PIN à la main. Ces comptes n'existent pas sur le vrai backend.
-
-| Rôle | Nom | Téléphone | PIN | Données |
-| --- | --- | --- | --- | --- |
-| Client (`CLIENT`) | Awa Ndiaye | 77 100 00 01 | `1111` | 2 devis (1 à chiffrer, 1 proposition à accepter), 4 commandes (1 multi-vendeurs, 1 impayée encore annulable, 1 annulée faute de paiement), 2 réservations, 1 formation en cours, 1 ticket. |
-| Prestataire Pro (`PROFESSIONAL`) | Moussa Diop | 77 100 00 02 | `2222` | Électricien validé : 4 missions (nouvelle, acceptée, en cours, terminée) + 2 missions ouvertes, 2 réalisations, 2 retraits (1 payé, 1 en attente). |
-| Vendeur A (`VENDEUR`) | Fatou Sall | 77 100 00 03 | `3333` | « Sall Tech Store » : 4 produits ; 5 commandes les contenant (dont 2 mixtes avec Vendeur B, 1 d'un client au compte supprimé). |
-| Vendeur B (`VENDEUR`) | Ibrahima Fall | 77 100 00 04 | `4444` | « Fall Énergie Solaire » : 4 produits ; 3 commandes les contenant (dont 2 mixtes avec Vendeur A). |
-| Formateur A (`FORMATEUR`) | Aminata Sy | 77 100 00 05 | `5555` | « Aminata Sy Academy » : 2 formations publiées, 5 apprenants inscrits (1 certifié). |
-| Formateur B (`FORMATEUR`) | Cheikh Ba | 77 100 00 06 | `6666` | « Ba Réseaux & Sécurité » : 2 formations publiées + 1 brouillon, 4 apprenants (1 certifié). |
-| Ambassadeur (`AMBASSADOR`) | Ousmane Gueye | 77 100 00 07 | `7777` | Code SAT-AMB-0007 : 3 prospects (1 projet signé), 2 commissions, 1 retrait en attente, 1 commande. |
-| Partenaire (`CLIENT`) | Mariama Diallo | 77 100 00 08 | `8888` | « Teranga Digital SARL » (partenaire validé) : 3 projets partenaires, 1 devis validé, 1 commande, 1 certificat. Compte CLIENT : pas de rôle PARTENAIRE dans le contrat. |
-| Administrateur (`ADMIN`) | Admin SEN AURA (TEST) | 77 100 00 09 | `9999` | Voit tout : devis, commandes, comptes, config du site ; à valider : 1 pro, 1 vendeur, 2 candidatures ambassadeur, 1 partenaire, retraits en attente. |
-| Pro en attente (`PROFESSIONAL`) | Lamine Faye | 77 100 00 10 | `1010` | Inscription pro non encore validée par l'admin (bandeau « en attente »). |
-| Vendeur en attente (`VENDEUR`) | Rokhaya Sène | 77 100 00 11 | `1212` | Boutique « Sène Mode & Tech » en attente de validation (abonnement non payé). |
-| Membre de l'équipe (`CLIENT`) | TEST Équipe Support | 77 100 00 12 | `1111` | Compte client + délégation « Support client » (tout) : voit l'« Espace Équipe » (onglet Support : tous les tickets, statut modifiable) ; le reste de l'administration lui est refusé (403). |
-
-Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__satMock.reset()` dans la console.
-5 PIN faux de suite bloquent le compte 15 minutes (comme en production).
-
-## Socle — contrat figé (simulé en mode démo)
+## Socle — contrat figé
 
 ### `POST /api/auth/verify-pin`
 
@@ -126,7 +101,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : { user: { fullName, phone, email?, role, region }, pin, referrerCode? } — visiteur ; { user: { id, …champs } } — connecté
 - **Réponse** : Visiteur : 201 { user: AccountDTO, account: AccountDTO, referrerAccepted? } + cookie httpOnly sat_session. Connecté : { user: AccountDTO }
 - **Erreurs** : 400 Données manquantes / nom absent ; 401 Visiteur sans numéro valide ou PIN ; 403 Utilisateur non admin modifiant un autre compte ; 404 Compte à modifier introuvable ; 409 Numéro ou email déjà utilisé (inscription)
-- **Notes** : Inscription : rôle demandé accepté parmi CLIENT / PROFESSIONAL / VENDEUR / FORMATEUR (jamais ADMIN ni AMBASSADOR) ; un rôle pro démarre EN_ATTENTE (proApproved=false) avec un profil PENDING. Un utilisateur ne modifie que nom / email / région ; l'admin peut tout modifier (rôle, statut pro, PIN ; un changement de rôle ou de PIN révoque les sessions du compte). Email jamais inventé : vide si non fourni. Écart avec l'ancien backend Express : 409 (au lieu de 401) pour un numéro déjà inscrit ; rôle pro conservé (au lieu de forcé CLIENT). Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair. Parrainage (M12) : referrerCode = matricule mémorisé depuis un lien ?amb= (rogné, majuscules, 5–30 A-Z 0-9 -, mal formé = ignoré sans erreur), jamais enregistré sur le compte ; ambassadeur actif → prospect « Parrainage inscription » (aucune commission). Écart signalé : `referrerAccepted` n'est pas dans la sortie du contrat v1 (le faux serveur le renvoie si un code est envoyé).
+- **Notes** : Inscription : rôle demandé accepté parmi CLIENT / PROFESSIONAL / VENDEUR / FORMATEUR (jamais ADMIN ni AMBASSADOR) ; un rôle pro démarre EN_ATTENTE (proApproved=false) avec un profil PENDING. Un utilisateur ne modifie que nom / email / région ; l'admin peut tout modifier (rôle, statut pro, PIN ; un changement de rôle ou de PIN révoque les sessions du compte). Email jamais inventé : vide si non fourni. Écart avec l'ancien backend Express : 409 (au lieu de 401) pour un numéro déjà inscrit ; rôle pro conservé (au lieu de forcé CLIENT). Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair. Parrainage (M12) : referrerCode = matricule mémorisé depuis un lien ?amb= (rogné, majuscules, 5–30 A-Z 0-9 -, mal formé = ignoré sans erreur), jamais enregistré sur le compte ; ambassadeur actif → prospect « Parrainage inscription » (aucune commission). Réponse : `referrerAccepted` (facultatif), présent seulement si un code a été envoyé ; vrai si le matricule est retenu.
 
 ### `GET /api/profiles`
 
@@ -201,7 +176,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : { file: data URL base64, filename, folder (liste MEDIA_FOLDERS), resourceType: image|video|auto }
 - **Réponse** : UploadResultDTO { secure_url, public_id, format, bytes, original_filename, resource_type }
 - **Erreurs** : 400 Fichier non data URL ou dossier non autorisé ; 413 Image > 10 Mo, vidéo > 50 Mo, PDF > 20 Mo ; 415 Type non accepté (jpeg/png/webp/gif, mp4/webm/quicktime, pdf) ; 401 Pas de session valide
-- **Notes** : Compatibilité : le frontend envoie désormais le fichier directement à Cloudinary après signature (POST /api/v1/techniques/medias/signatures). Règles dans contract/media.ts. Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).
+- **Notes** : Compatibilité : le frontend envoie désormais le fichier directement à Cloudinary après signature (POST /api/v1/techniques/medias/signatures). Règles dans contract/media.ts. Le backend envoie le fichier au stockage (Cloudinary) et renvoie son adresse https.
 
 ### `GET /api/upload/config`
 
@@ -348,7 +323,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Partenaires → `partners-service`
 - **Accès** : connecté
 - **Requête** : PartnerPayoutRequestInput { amountFCFA entier 5 000–50 000 000, method ∈ WAVE | ORANGE_MONEY | VIREMENT, phone sénégalais }
-- **Réponse** : 201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais simulé « payé »)
+- **Réponse** : 201 { payout: PartnerPayoutDTO } — EN_ATTENTE (versement effectué par l'admin, jamais « payé » d'office)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Fiche partenaire non validée ; lecture seule ; 404 Aucune fiche partenaire ; 409 Montant supérieur au disponible, ou une demande est déjà EN_ATTENTE
 
 ### `GET /api/partners/verify/:partnerId`
@@ -391,7 +366,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
-- **Requête** : DocumentArchiveInput { documentType: certificate | invoice | quote, documentId ≤ 80, url (https:// Cloudinary ; le mode démo accepte blob:/data:), publicId? ≤ 200 }
+- **Requête** : DocumentArchiveInput { documentType: certificate | invoice | quote, documentId ≤ 80, url (https:// Cloudinary), publicId? ≤ 200 }
 - **Réponse** : 201 { archiveId }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 - **Notes** : Référence du PDF archivé (après POST /api/upload). Étape facultative : le frontend ne bloque JAMAIS un téléchargement sur cet appel.
@@ -401,7 +376,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Support, notifications & documents → `support-service`
 - **Accès** : connecté
 - **Requête** : EmailSendInput { to (e-mail), subject 2–200, body 2–10 000 (texte brut), invoiceNumber? }
-- **Réponse** : 202 { messageId, queued: true, message } — e-mail mis en file d'attente (mode démo : boîte d'envoi simulée, aucun envoi réel)
+- **Réponse** : 202 { messageId, queued: true, message } — e-mail mis en file d'attente
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Non-admin : destinataire différent de l'e-mail de son propre compte ; lecture seule ; 429 Plus de 10 e-mails en 10 min pour ce compte
 
 ### `POST /api/whatsapp/send-template`
@@ -430,7 +405,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : AiChatInput { message: 2–25 000 caractères (question + document texte joint éventuel), HTML refusé }
 - **Réponse** : AiChatResponseDTO { response: string (Markdown léger : **gras**, puces), demo?: boolean, suggestedPole?, suggestedServiceTitle? }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 429 Trop de questions (20 / 10 min par session ou IP) ; 503 Service d'IA indisponible
-- **Notes** : Mode démo : réponses simulées en français, clairement marquées « Mode démo », orientées vers les services et la demande de devis. Le vrai backend appelle le modèle côté serveur (jamais de clé dans le navigateur).
+- **Notes** : Le backend appelle le modèle côté serveur (jamais de clé dans le navigateur). Sans clé d'IA configurée, il renvoie des réponses préparées en français, marquées `demo: true`, orientées vers les services et la demande de devis.
 
 ### `GET /api/vendor/products`
 
@@ -445,7 +420,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
-- **Requête** : ProductInputDTO (name, category, priceFCFA, stock, mainMediaUrl obligatoires ; status PUBLIE|BROUILLON, défaut PUBLIE). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Requête** : ProductInputDTO (name, category, priceFCFA, stock, mainMediaUrl obligatoires ; status PUBLIE|BROUILLON, défaut PUBLIE). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 ou blob:, ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : 201 { product: VendorProductDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle, lecture seule, ou boutique en attente de validation (« Votre boutique est en attente de validation… »)
 - **Notes** : id généré par le serveur ; vendorId = sub ; vendorName = nom de la fiche boutique. Un produit PUBLIE apparaît aussitôt dans GET /api/db/products (boutique publique).
@@ -454,7 +429,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : VENDEUR
-- **Requête** : ProductInputDTO partiel (ex. { stock }). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Requête** : ProductInputDTO partiel (ex. { stock }). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 ou blob:, ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : { product: VendorProductDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Produit d'un autre vendeur (« Ce produit appartient à une autre boutique. ») ou produit SUSPENDU par l'admin ; 404 Produit introuvable
 
@@ -557,7 +532,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `commerce.produits` : creer
-- **Requête** : ProductInputDTO (name, category, priceFCFA, stock obligatoires ; mainMediaUrl facultatif ; featured ; status PUBLIE|BROUILLON|SUSPENDU). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Requête** : ProductInputDTO (name, category, priceFCFA, stock obligatoires ; mainMediaUrl facultatif ; featured ; status PUBLIE|BROUILLON|SUSPENDU). Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 ou blob:, ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : 201 { product: VendorProductDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
 - **Notes** : Produit officiel : vendorId = "sat-official", vendorName = "SEN AURA TECH".
@@ -567,7 +542,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `commerce.produits` : modifier
-- **Requête** : ProductInputDTO partiel. Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 (démo) ou blob: (démo), ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
+- **Requête** : ProductInputDTO partiel. Règles : name 2–160 car. ; category 2–150 ; brand ≤ 80 ; priceFCFA entier 1–100 000 000 ; stock entier 0–100 000 ; mainMediaUrl = https://…, chemin /…, data:image|video/…;base64 ou blob:, ≤ 1,5 Mo de texte ; mediaType image|video ; galleryImages ≤ 3 médias ; description ≤ 5000 (retours à la ligne permis) ; specs ≤ 20 paires (clé ≤ 60, valeur ≤ 200). Alias acceptés : title→name, price→priceFCFA, image/imageUrl→mainMediaUrl. Clés inconnues ignorées (ownerId, vendorId, id…).
 - **Réponse** : { product: VendorProductDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Produit introuvable
 - **Notes** : L'admin peut modifier tout produit (y compris d'un vendeur) et le SUSPENDRE (masqué de la boutique, non modifiable par le vendeur).
@@ -620,7 +595,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : { reason?: string (motif libre multiligne, 0 à 500 caractères, HTML refusé) } — orderCancelSchema
 - **Réponse** : { order: ShopOrderDTO } — status "ANNULEE", cancelReason "CLIENT", cancelledAt, canCancel false
 - **Erreurs** : 400 Motif trop long (« Le motif : 500 caractères maximum. ») → { error, fieldErrors } ; 401 Pas de session valide ; 403 Jeton « Voir comme » (lecture seule) ; 404 Commande introuvable ou d'un autre client (pas de distinction) ; 409 Paiement déjà confirmé (« Cette commande est déjà payée : contactez SEN AURA TECH pour l'annuler et être remboursé. ») ; commande en préparation, expédiée, livrée ou déjà annulée
-- **Notes** : Seulement la commande du client connecté, EN_ATTENTE et dont le paiement n'est pas confirmé (canCancel). Stock de toutes les lignes restitué une fois ; paiement attendu annulé ; commission d'ambassadeur en attente annulée côté backend (le faux serveur n'en calcule pas sur les commandes). Journalisé ORDER_CANCELLED_BY_CLIENT. Expiration : une commande EN_ATTENTE non payée 72 h après sa création est annulée automatiquement (cancelReason EXPIREE, stock restitué). Écart signalé : le contrat v1 ne prévoit pas encore de corps ; `reason` (comme l'annulation d'une réservation) et `cancelComment` sont proposés pour le motif facultatif du client.
+- **Notes** : Seulement la commande du client connecté, EN_ATTENTE et dont le paiement n'est pas confirmé (canCancel). Stock de toutes les lignes restitué une fois ; paiement attendu annulé ; commission d'ambassadeur en attente annulée. Journalisé ORDER_CANCELLED_BY_CLIENT. Expiration : une commande EN_ATTENTE non payée 72 h après sa création est annulée automatiquement (cancelReason EXPIREE, stock restitué). Écart signalé : le contrat v1 ne prévoit pas encore de corps ; `reason` (comme l'annulation d'une réservation) et `cancelComment` sont proposés pour le motif facultatif du client.
 
 ### `POST /api/courses/enroll`
 
@@ -835,7 +810,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
-- **Requête** : proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category ∈ PRO_CATEGORIES ; region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; avatar URL de média téléversé (https://, /…, ou data:/blob: en démo) ; hourlyRateFCFA entier 500–1 000 000 ; skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.
+- **Requête** : proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category ∈ PRO_CATEGORIES ; region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; avatar URL de média téléversé (https://, /…, data: ou blob:) ; hourlyRateFCFA entier 500–1 000 000 ; skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.
 - **Réponse** : { profile: ProProfileDTO }
 - **Erreurs** : 400 Corps invalide selon le schéma : { error, fieldErrors: { <champ>: message } } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Jeton « Voir comme » (lecture seule)
 - **Notes** : Crée ou met à jour (upsert) la fiche Marketplace du compte connecté. rating, reviewsCount, verified, completedJobs, id et userId sont gérés par la plateforme et ignorés s'ils sont envoyés. La fiche publique (GET /api/catalog…) reflète immédiatement les changements.
@@ -1233,7 +1208,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }
 - **Réponse** : { settings: SecuritySettingsDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
-- **Notes** : À appliquer par le backend au verrouillage après échecs de PIN (le faux serveur d'authentification garde 5 essais / 15 min).
+- **Notes** : Appliqué par le backend au verrouillage du compte après des échecs de PIN.
 
 ### `GET /api/admin/security/blocked-ips`
 
@@ -1493,7 +1468,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : MediaSignatureInput { folder (liste MEDIA_FOLDERS), resourceType?: image|video|auto, filename? ≤ 255, size (octets, entier ≥ 1), mimeType }
 - **Réponse** : MediaSignatureDTO { cloudName, apiKey, timestamp, signature, folder, publicId, resourceType: image|video|raw, uploadUrl, maxBytes }
 - **Erreurs** : 400 Dossier non autorisé ou taille invalide ; 401 Pas de session valide ; 403 Jeton « Voir comme » (écriture) ; 413 Image > 10 Mo, vidéo > 50 Mo, PDF > 20 Mo ; 415 Type non accepté (jpeg/png/webp/gif, mp4/webm/quicktime, pdf) ; 503 Clés Cloudinary absentes de la configuration du serveur
-- **Notes** : signature = SHA-1 hexadécimal de « folder=<folder>&public_id=<publicId>&timestamp=<timestamp> » + secret du compte du dossier (principal, academy ou commerce). Le navigateur envoie ensuite à uploadUrl, en multipart/form-data : file, api_key, timestamp, signature, folder, public_id (XMLHttpRequest, progression réelle) et garde secure_url, public_id, format, bytes, original_filename, resource_type. Clés serveur : CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (api/.env.example). Mode démo : signature simulée (cloudName « mode-demo », uploadUrl « mock://… ») et envoi simulé dans le navigateur, sans réseau.
+- **Notes** : signature = SHA-1 hexadécimal de « folder=<folder>&public_id=<publicId>&timestamp=<timestamp> » + secret du compte du dossier (principal, academy ou commerce). Le navigateur envoie ensuite à uploadUrl, en multipart/form-data : file, api_key, timestamp, signature, folder, public_id (XMLHttpRequest, progression réelle) et garde secure_url, public_id, format, bytes, original_filename, resource_type. Clés serveur : CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (api/.env.example).
 
 ### `PATCH /api/v1/identite/comptes/moi`
 
@@ -1554,7 +1529,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : paymentInitiateSchema { purpose, reference (id de l'objet), method: wave | orange_money, phone? (invité) } + Idempotency-Key
 - **Réponse** : 201 { payment: PaymentDTO, next: PaymentStartDTO { mode: redirect | manual, url, instructions?, merchantNumber? } }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 400 En-tête Idempotency-Key absent ou mal formé (8 à 128 caractères) ; 403 Paiement d'un autre compte, ou téléphone différent (invité), ou lecture seule ; 404 Aucun paiement en attente pour cette référence. ; 409 Paiement déjà confirmé, remboursé ou annulé ; 422 Moyen de paiement désactivé
-- **Notes** : Depuis ECHOUE : le paiement repasse EN_ATTENTE (nouvel essai). Mode démo : redirection vers /paiement/simulation.
+- **Notes** : Depuis ECHOUE : le paiement repasse EN_ATTENTE (nouvel essai).
 
 ### `GET /api/v1/paiements/paiements`
 
@@ -1622,7 +1597,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 
 - **Domaine** : Paiements (Wave, Orange Money, reversements) → `payments-service`
 - **Accès** : public
-- **Requête** : Corps brut de l'opérateur + en-tête de signature (mode démo : X-Sat-Demo-Signature, voir services/payments/demo-callback.ts)
+- **Requête** : Corps brut de l'opérateur + en-tête de signature
 - **Réponse** : { received: true }
 - **Erreurs** : 401 Signature absente ou invalide ; 404 Opérateur inconnu
 
@@ -1728,7 +1703,7 @@ Réinitialiser les données : clic sur le badge « Mode démo », ou `window.__s
 - **Requête** : partnerProjectCreateSchema { partnerId, title 2–120, clientName 2–120, amountFCFA 1–5 000 000 000, commissionFCFA? ≤ amountFCFA (absent = barème partenaire) }
 - **Réponse** : 201 { project: PartnerProjectDTO } — statut EN_COURS, référence PPRJ-AAAA-NNNN
 - **Erreurs** : 400 Champ invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Fiche partenaire introuvable. ; 409 Ce partenaire n'est pas validé : impossible de lui rattacher un projet.
-- **Notes** : Journalisé (PARTNER_PROJECT_CREATED). Barème : 10 % ≤ 100 000, 12 % ≤ 500 000, 15 % ≤ 1 000 000, 20 % au-delà.
+- **Notes** : Journalisé (PARTNER_PROJECT_CREATED). Barème : 10 % < 100 000, 12 % < 500 000, 15 % < 1 000 000, 20 % à partir de 1 000 000 (arrondi inférieur).
 
 ### `PUT /api/v1/partenaires/admin/projets/:id/statut`
 
@@ -2133,8 +2108,7 @@ Règles des médias : `src/services/api/contract/media.ts`.
 
 ## À spécifier par domaine (appelés aujourd'hui par le frontend)
 
-Chaque agent de domaine : compléter l'entrée (requête, réponse, erreurs) dans `endpoints.ts`, ajouter le handler simulé dans
-`transport/mock/handlers/`, créer `endpoints/<domaine>.ts`, migrer les fichiers listés, puis relancer `npm run contract`.
+Chaque agent de domaine : compléter l'entrée (requête, réponse, erreurs) dans `endpoints.ts`, créer `endpoints/<domaine>.ts`, migrer les fichiers listés, puis relancer `npm run contract`.
 
 ### a. Devis, contact, communauté, partenaires, documents, IA, notifications (0)
 

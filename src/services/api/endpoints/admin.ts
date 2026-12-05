@@ -1,7 +1,7 @@
 /**
  * Administration : comptes, profils métier, sécurité, commandes, prestataires, journal d'audit,
  * « Parcourir les espaces » et « Voir comme ». Contrat : contract/domains/admin.ts.
- * Les fonctions renvoient un `ApiResult` : `ok` seulement si le serveur (réel ou simulé) a confirmé.
+ * Les fonctions renvoient un `ApiResult` : `ok` seulement si le backend a confirmé.
  * Réponses passées par ../mappers/admin.ts. Les objets renvoyés après une écriture sont optionnels
  * (`f.optObj`) : un écran qui vérifie `res.data?.user` ne voit jamais un objet vide inventé.
  */

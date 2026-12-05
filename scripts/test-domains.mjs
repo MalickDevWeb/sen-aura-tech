@@ -400,5 +400,14 @@ check(
   "dates : fin après le début et dans le futur",
 );
 
+/* ---------------- Partenaires : barème (mêmes seuils et arrondi que le serveur) ---------------- */
+const pa = await jiti.import("@/domains/partenaires/index.ts");
+console.log("Partenaires : barème");
+const com = (m) => pa.partnerCommissionFor(m);
+check(com(99_999).rate === 10 && com(99_999).amount === 9_999, "99 999 FCFA : 10 %, arrondi inférieur (9 999)");
+check(com(100_000).rate === 12 && com(100_000).amount === 12_000, "100 000 FCFA : seuil atteint → 12 %");
+check(com(500_000).rate === 15 && com(999_999).rate === 15, "500 000 à 999 999 FCFA : 15 %");
+check(com(1_000_000).rate === 20, "1 000 000 FCFA : 20 %");
+
 console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
 process.exit(failed ? 1 : 0);

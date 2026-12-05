@@ -48,6 +48,7 @@ export const toPayment = mapper<PaymentDTO>({
   reference: f.str(),
   purpose: f.oneOf(PURPOSES, "ORDER"),
   objectReference: f.str(),
+  objectLabel: f.optStr(),
   payerId: f.optStr(),
   payerName: f.str(),
   payerPhone: f.optStr(),

@@ -1,4 +1,4 @@
-/** Socle du contrat (figé et simulé) : authentification et profils. */
+/** Socle du contrat (figé) : authentification et profils. */
 import type { EndpointSpec } from "../endpoints";
 import { E401 } from "./foundation-errors";
 
@@ -107,7 +107,7 @@ export const FOUNDATION_AUTH: EndpointSpec[] = [
       "Nom de route hérité : un futur `POST /api/auth/register` + `PATCH /api/users/:id` serait plus clair. " +
       "Parrainage (M12) : referrerCode = matricule mémorisé depuis un lien ?amb= (rogné, majuscules, 5–30 A-Z 0-9 -, mal formé = ignoré " +
       "sans erreur), jamais enregistré sur le compte ; ambassadeur actif → prospect « Parrainage inscription » (aucune commission). " +
-      "Écart signalé : `referrerAccepted` n'est pas dans la sortie du contrat v1 (le faux serveur le renvoie si un code est envoyé).",
+      "Réponse : `referrerAccepted` (facultatif), présent seulement si un code a été envoyé ; vrai si le matricule est retenu.",
     status: "done",
     owner: "socle",
   },

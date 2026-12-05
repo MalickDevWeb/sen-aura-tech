@@ -113,7 +113,6 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
           {tab === "certifications" && <CertifsTab />}
           {tab === "carriere" && <CarriereTab />}
         </div>
-
       </Container>
 
       <CourseDialog

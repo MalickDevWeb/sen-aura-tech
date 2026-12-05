@@ -105,7 +105,7 @@ export function drawInvoiceHeader(pdf: jsPDF, invoice: PDFInvoiceData, contextCo
   pdf.setFont("helvetica", "normal");
   pdf.setTextColor(51, 65, 85);
   pdf.text(invoice.clientInfo.address || "Dakar, Sénégal", 109, 60);
-  pdf.text(`Tél. : ${invoice.clientInfo.phone || "+221 77 000 00 00"}`, 109, 64.5);
+  pdf.text(`Tél. : ${invoice.clientInfo.phone || "—"}`, 109, 64.5);
   if (invoice.clientInfo.email) {
     pdf.text(invoice.clientInfo.email, 109, 69);
   }

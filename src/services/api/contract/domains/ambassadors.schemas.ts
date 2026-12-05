@@ -2,8 +2,7 @@
  * Schémas de validation du domaine e (Ambassadeurs) — UNE source pour :
  *   - les formulaires (candidature, déclaration / modification de prospect, validation de candidature, suspension,
  *     signature d'un contrat, demande de retrait, versement d'un retrait, vérification d'un matricule) ;
- *   - le faux serveur (handlers/ambassadors.ts revalide chaque corps → 400 { error, fieldErrors }) ;
- *   - le contrat (ambassadors.ts décrit les mêmes règles pour le backend Rust, qui utilisera des requêtes paramétrées).
+ *   - le contrat (ambassadors.ts décrit les mêmes règles, que le backend Rust revalide : 400 { error, fieldErrors }).
  *
  * Fichier séparé de `ambassadors.ts` : le générateur `npm run contract` (Node, sans alias `@/`) importe le registre
  * des routes, il ne doit donc pas charger zod / `@/shared/validation`.

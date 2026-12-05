@@ -36,7 +36,7 @@ export interface SiteVisualInput {
   alt?: string;
 }
 
-/** https:// (2 048 caractères au plus) ; le mode démo garde les fichiers dans le navigateur (data:image/…, blob:). */
+/** https:// (2 048 caractères au plus). */
 const VISUAL_URL = /^(https:\/\/[^\s]+|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+|blob:[^\s]+)$/;
 
 export const siteVisualSchema = z.object({
@@ -58,7 +58,10 @@ export const siteVisualSchema = z.object({
 const BASE = "/api/v1/contenu/admin/visuels";
 const DRAFTS = `${BASE}/brouillons`;
 const E400_SLOT = { status: 400, when: SITE_VISUAL_MSG.slotUnknown };
-const E404_DRAFT = { status: 404, when: `${SITE_VISUAL_MSG.draftNotFound} (inconnu ou brouillon d'une autre personne)` };
+const E404_DRAFT = {
+  status: 404,
+  when: `${SITE_VISUAL_MSG.draftNotFound} (inconnu ou brouillon d'une autre personne)`,
+};
 const VISUAL_AND_DRAFT = "{ visual: SiteVisualDTO, draft?: VisualDraftDTO (ancien visuel devenu brouillon REMPLACE) }";
 
 export const SITE_VISUALS_ENDPOINTS: EndpointSpec[] = [

@@ -69,28 +69,31 @@ export abstract class SessionStore {
     if (typeof window === "undefined") return;
 
     if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(() => void this.initDatabaseSync(), { timeout: 1500 });
+      window.requestIdleCallback(() => void this.initDatabaseSync(true), { timeout: 1500 });
     } else {
-      setTimeout(() => void this.initDatabaseSync(), 0);
+      setTimeout(() => void this.initDatabaseSync(true), 0);
     }
   }
 
-  protected async initDatabaseSync() {
+  /** `withCatalog` : relire aussi le catalogue public (au démarrage seulement ; une session n'y change rien). */
+  protected async initDatabaseSync(withCatalog = false) {
     const epoch = this.sessionEpoch;
     try {
       // Lectures réservées à l'admin : profil actif ADMIN hors consultation (le serveur contrôle de toute façon).
       const isAdmin = this.isLoggedIn && !this.readOnlySession && this.currentUser.role === "ADMIN";
 
-      const [productsRes, coursesRes, providersRes, quotesRes, bookingsRes, ordersRes] =
-        await fetchInitialData(isAdmin);
+      const [productsRes, coursesRes, providersRes, quotesRes, bookingsRes, ordersRes] = await fetchInitialData(
+        isAdmin,
+        withCatalog,
+      );
 
       if (epoch !== this.sessionEpoch) return; // session changée entre-temps (ex. « Voir comme »)
       if (quotesRes?.data?.quotes?.length) this.quotes = quotesRes.data.quotes;
       if (bookingsRes?.data?.bookings?.length) this.bookings = bookingsRes.data.bookings;
       if (ordersRes?.data?.orders?.length) this.orders = ordersRes.data.orders;
-      if (productsRes.data?.products?.length) this.products = productsRes.data.products;
-      if (coursesRes.data?.courses?.length) this.courses = coursesRes.data.courses;
-      if (providersRes.data?.providers?.length) this.providers = providersRes.data.providers;
+      if (productsRes?.data?.products?.length) this.products = productsRes.data.products;
+      if (coursesRes?.data?.courses?.length) this.courses = coursesRes.data.courses;
+      if (providersRes?.data?.providers?.length) this.providers = providersRes.data.providers;
     } catch {
       console.info("Chargement initial du catalogue indisponible.");
     }

@@ -1,6 +1,6 @@
 /**
  * Domaine CONTENU — recrutement (futur contenu-service) : offres publiées par l'équipe et candidatures reçues.
- * Règles pures, partagées par la page « Rejoindre », l'administration et le faux serveur.
+ * Règles pures, partagées par la page « Rejoindre » et l'administration.
  * Référence : api/specs/contenu.yaml (OffreRecrutement, CandidatureCv) et api/contracts/v1/contenu.yaml.
  */
 import { defineLifecycle } from "@/shared/domain";
