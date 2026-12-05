@@ -67,6 +67,7 @@ export const ROUTE_PERMISSIONS: Record<string, [resource: string, action: TeamAc
   "admin.users.delete": ["identite.comptes", "supprimer"],
   "admin.users.status": ["identite.comptes", "modifier"],
   "admin.users.resetPin": ["identite.comptes", "modifier"],
+  "nouveau.identite.admin.comptes.rattachements": ["identite.comptes", "modifier"],
   "admin.profiles.list": ["identite.profils", "lire"],
   "admin.profiles.status": ["identite.profils", "valider"],
   "admin.profiles.delete": ["identite.profils", "supprimer"],

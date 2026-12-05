@@ -47,6 +47,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
     changeRole,
     setStatus,
     deleteUser,
+    linkRecords,
     viewSpace,
     createUser,
   } = useUserAccounts(setAdminUsers);
@@ -149,6 +150,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
               setPinTarget,
               confirm,
               deleteUser,
+              linkRecords,
               can,
             })}
             empty={{

@@ -65,6 +65,14 @@ export const adminApi = {
     );
   },
 
+  /** Relie au compte les dossiers déposés sans compte avec son téléphone ou son e-mail (ambassadeur, partenaire, devis). */
+  linkRecords(userId: string) {
+    return mapped(
+      request("POST", `/api/v1/identite/admin/comptes/${id(userId)}/rattachements`),
+      shape({ user: f.optObj(toAdminUser), message: f.str() }),
+    );
+  },
+
   /* ---------- Profils métier ---------- */
   listProfiles() {
     return mapped(request("GET", "/api/admin/profiles"), shape({ profiles: f.list(toAdminProfile) }));

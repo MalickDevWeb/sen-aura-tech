@@ -97,6 +97,26 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     owner: F,
   },
   {
+    id: "nouveau.identite.admin.comptes.rattachements",
+    method: "POST",
+    path: "/api/v1/identite/admin/comptes/:id/rattachements",
+    auth: ADMIN,
+    response:
+      "{ user: AdminUserDTO, message: string } — compte inchangé ; message « Dossiers en cours de rattachement … »",
+    errors: [
+      E401,
+      E403,
+      { status: 403, when: "Membre de l'équipe (non ADMIN) visant un compte ADMIN" },
+      { status: 404, when: "Compte introuvable ou anonymisé" },
+    ],
+    notes:
+      "Bouton « Relier ses dossiers » (Comptes & rôles) : candidature et ambassadeur, fiche partenaire et devis déposés sans " +
+      "compte avec ce téléphone ou cet e-mail sont reliés au compte en quelques secondes. Jamais automatique à l'inscription " +
+      "(le numéro n'y est pas vérifié) : l'admin le fait après avoir vérifié l'identité.",
+    status: "done",
+    owner: F,
+  },
+  {
     id: "admin.profiles.list",
     method: "GET",
     path: "/api/admin/profiles",
