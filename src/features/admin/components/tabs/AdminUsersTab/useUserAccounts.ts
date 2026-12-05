@@ -59,6 +59,19 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
       },
     });
 
+  const linkRecords = (u: AdminUserRow) =>
+    confirm({
+      title: "Relier ses dossiers ?",
+      message: `Candidature d'ambassadeur, fiche partenaire et devis déposés sans compte avec le numéro ${u.phone}${u.email ? ` ou l'e-mail ${u.email}` : ""} seront reliés au compte de ${u.name}. Vérifiez d'abord que ce numéro est bien le sien.`,
+      confirmLabel: "Relier",
+      onConfirm: async () => {
+        const res = await adminApi.linkRecords(u.id);
+        if (!res.ok) return notify("error", `${u.name} : ${res.error}`);
+        void profilesApi.reload();
+        notify("success", res.data?.message || `Dossiers de ${u.name} en cours de rattachement.`);
+      },
+    });
+
   const viewSpace = async (u: AdminUserRow) => {
     setOpeningSpace(u.id);
     const res = await viewAsActions.start(u.id, { tab: "users" });
@@ -97,6 +110,7 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
     changeRole,
     setStatus,
     deleteUser,
+    linkRecords,
     viewSpace,
     createUser,
   };
