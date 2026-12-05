@@ -39,4 +39,12 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  release: {
+    setCommits: {
+      auto: true,
+      ignoreMissing: true,
+      ignoreEmpty: true,
+    },
+    deploy: process.env.VERCEL_ENV ? { env: process.env.VERCEL_ENV } : undefined,
+  },
 });
