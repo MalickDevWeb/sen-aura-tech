@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getSession, quoteDraft } from "@/shared/shell";
+import { getSession, guestContact, quoteDraft } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contracts";
 import { Dialog } from "@/shared/overlays/Dialog";
 import { AuthLoginForm } from "../AuthLoginForm";
@@ -39,11 +39,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       return;
     }
     const draft = quoteDraft.get();
+    // Visiteur qui vient d'envoyer une demande sans compte : création du compte, nom et numéro repris.
+    const invite = draft ? null : guestContact.get();
     setPrefill({
-      fullName: draft?.userName || undefined,
-      phone: draft?.userPhone ? toLocalPhone(draft.userPhone) : undefined,
+      fullName: draft?.userName || invite?.fullName || undefined,
+      phone: draft?.userPhone || invite?.phone ? toLocalPhone(draft?.userPhone || invite?.phone) : undefined,
       email: draft?.userEmail || undefined,
     });
+    if (invite) setIsRegisterMode(true);
   }, [isOpen]);
   const goRegister = (phone: string, pin?: string) => {
     setPrefill((p) => ({

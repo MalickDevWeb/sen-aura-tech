@@ -1,16 +1,16 @@
 import React from "react";
-import { getSession, useSiteBanner } from "@/shared/shell";
+import { useSiteBanner } from "@/shared/shell";
 import { Briefcase, MapPin, Star, Users } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/constants";
 import { Button, CtaBand } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { CatalogLayout, CatalogNotice, InlineSelect } from "@/shared/components/catalog";
 import { useMarketplace } from "../../hooks/useMarketplace";
+import { useBookingForm } from "../../hooks/useBookingForm";
 import { MarketplaceProCard } from "../../components/MarketplaceProCard";
 import { MarketplaceBookingModal } from "../../components/MarketplaceBookingModal";
 import { METIERS, PRO_SORTS, RATING_FILTERS } from "../../constants/metiers";
 import { MarketplaceQuickFilters } from "./MarketplaceQuickFilters";
-import { useBookingForm } from "./useBookingForm";
 
 /** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
 const BANNER = {
@@ -25,8 +25,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
   const { pros, filteredPros, loading, metierCounts, regionsInData, filters, booking } = useMarketplace();
   const { openQuote, openAuth } = useSiteNav();
   const banner = useSiteBanner("banniere.marketplace", BANNER);
-  const { submitting, bookingError, loggedIn, errors, clearError, formRef, closeBooking, handleConfirmBooking } =
-    useBookingForm(booking, openAuth);
+  const bookingForm = useBookingForm(booking, openAuth);
 
   const regions = Array.from(new Set([...(BRAND_CONFIG.regions || []), ...regionsInData]));
   // Panneau latéral : villes où des pros sont inscrits + grandes villes (la liste complète reste dans la recherche).
@@ -174,26 +173,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
         ))}
       </CatalogLayout>
 
-      <MarketplaceBookingModal
-        activePro={booking.activePro}
-        bookingDate={booking.bookingDate}
-        setBookingDate={booking.setBookingDate}
-        bookingTime={booking.bookingTime}
-        setBookingTime={booking.setBookingTime}
-        bookingAddress={booking.bookingAddress}
-        setBookingAddress={booking.setBookingAddress}
-        bookingDescription={booking.bookingDescription}
-        setBookingDescription={booking.setBookingDescription}
-        loggedIn={loggedIn || getSession().isLoggedIn}
-        errors={errors}
-        clearError={clearError}
-        formRef={formRef}
-        submitting={submitting}
-        error={bookingError}
-        onConfirm={handleConfirmBooking}
-        onCancel={closeBooking}
-        onLogin={() => openAuth()}
-      />
+      <MarketplaceBookingModal booking={booking} form={bookingForm} />
     </>
   );
 };

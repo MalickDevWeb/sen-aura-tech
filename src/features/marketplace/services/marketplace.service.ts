@@ -3,6 +3,7 @@ import { emit, sessionData } from "@/shared/shell";
 import type { ProfessionalDTO } from "@/services/api/contract/types";
 import type { BookingRequestDTO, MarketplaceBookingDTO } from "@/services/api/contract/domains/shop.types";
 import type { FieldErrors } from "@/shared/validation";
+import { forgetClaim, pendingClaims, rememberClaim } from "./pendingClaims";
 
 /**
  * L'API renvoie parfois `name` / `location` au lieu de `fullName` / `region`
@@ -11,6 +12,8 @@ import type { FieldErrors } from "@/shared/validation";
 export interface BookingResult {
   ok: boolean;
   booking?: MarketplaceBookingDTO;
+  /** Réservation sans compte : à rattacher au compte après connexion (gardé par rememberClaim). */
+  claimToken?: string;
   error?: string;
   fieldErrors?: FieldErrors;
 }
@@ -36,8 +39,24 @@ export const marketplaceService = {
       };
     }
     const booking = res.data.booking;
-    sessionData.bookings.unshift(booking as any);
+    const claimToken = res.data.claimToken;
+    if (claimToken) rememberClaim(res.data.bookingId || booking.id, claimToken);
+    else sessionData.bookings.unshift(booking as any);
     emit("PRO_BOOKED", booking);
-    return { ok: true, booking };
+    return { ok: true, booking, claimToken };
+  },
+
+  /**
+   * Rattache au compte connecté les réservations faites sans compte dans ce navigateur. Rend le nombre
+   * rattachées. Un refus définitif (404 : jeton expiré ou déjà utilisé) oublie la réservation ; une panne la garde.
+   */
+  async claimPendingBookings(): Promise<number> {
+    let rattachees = 0;
+    for (const claim of pendingClaims()) {
+      const res = await marketplaceApi.claimBooking(claim.bookingId, claim.token);
+      if (res.ok) rattachees += 1;
+      if (res.ok || res.status === 404 || res.status === 403) forgetClaim(claim.bookingId);
+    }
+    return rattachees;
   },
 };

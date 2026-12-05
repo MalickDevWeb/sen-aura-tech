@@ -45,19 +45,21 @@ export const SHOP_CATALOG_BOOKINGS_ENDPOINTS: EndpointSpec[] = [
     id: "marketplace.book",
     method: "POST",
     path: "/api/marketplace/book",
-    auth: "user",
+    auth: "public",
     request:
-      "BookingRequestDTO { proId (A-Z a-z 0-9 _ -, ≤ 80), date AAAA-MM-JJ (aujourd'hui ou après), time HH:MM entre 07:00 et 20:00, address 5–200, description? ≤ 1000 }",
-    response: "201 { booking: MarketplaceBookingDTO, bookingId }",
+      "BookingRequestDTO { proId (A-Z a-z 0-9 _ -, ≤ 80), date AAAA-MM-JJ (aujourd'hui ou après), time HH:MM entre 07:00 et 20:00, address 5–200, description? ≤ 1000, guestName? / guestPhone? (obligatoires sans session) }",
+    response: "201 { booking: MarketplaceBookingDTO, bookingId, claimToken? (réservation invitée seulement) }",
     errors: [
       E400_FIELDS,
-      E401,
       { status: 403, when: "Lecture seule, ou réservation de sa propre fiche" },
       { status: 404, when: "Professionnel introuvable" },
       { status: 409, when: "Professionnel indisponible, ou même créneau déjà demandé par ce client" },
+      { status: 429, when: "Sans session : 3 réservations invitées déjà envoyées avec ce téléphone en 24 h" },
     ],
     notes:
-      "Client = utilisateur du jeton (nom, téléphone relus côté serveur) ; proName / proCategory / region / estimatedFCFA (= taux horaire × 2) relus depuis la fiche. " +
+      "Avec session : client = compte (nom, téléphone relus côté serveur). Sans session : réservation invitée (guestName, guestPhone) " +
+      "et claimToken à présenter après connexion (POST /api/v1/prestations/reservations/:id/rattachement, 24 h). " +
+      "proName / proCategory / region / estimatedFCFA (= taux horaire × 2) relus depuis la fiche. " +
       "Statut EN_ATTENTE (confirmation par le pro). Visible du client (GET /api/client/bookings, GET /api/marketplace/bookings) et du pro (GET /api/pro/bookings).",
     status: "done",
     owner: B,

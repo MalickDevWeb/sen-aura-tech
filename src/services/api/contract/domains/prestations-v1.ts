@@ -152,6 +152,26 @@ export const PRESTATIONS_V1_ENDPOINTS: EndpointSpec[] = [
     owner: OWNER,
   },
   {
+    id: "nouveau.prestations.reservations.rattacher",
+    method: "POST",
+    path: "/api/v1/prestations/reservations/:id/rattachement",
+    auth: "user",
+    request: "{ token } — claimToken rendu par POST /api/marketplace/book sans session",
+    response: "{ booking: MarketplaceBookingDTO } — la réservation invitée passe dans l'espace du client",
+    errors: [
+      { status: 400, when: "Jeton absent : « Le jeton de la réservation est obligatoire. »" },
+      { status: 401, when: "Pas de session valide" },
+      { status: 403, when: "Jeton « Voir comme », ou le prestataire réservé lui-même" },
+      {
+        status: 404,
+        when: "Inconnue, déjà rattachée à un autre compte, jeton faux ou 24 h passées : « Réservation introuvable. »",
+      },
+    ],
+    notes: "Une seule fois, sous 24 h ; déjà rattachée à ce compte → 200 sans changement. Audit BOOKING_CLAIMED.",
+    status: "done",
+    owner: OWNER,
+  },
+  {
     id: "nouveau.prestations.client.reservations.annuler",
     method: "POST",
     path: "/api/v1/prestations/client/reservations/:id/annulation",

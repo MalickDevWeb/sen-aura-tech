@@ -3,6 +3,7 @@
  *   - session : useSession(), getSession(), sessionActions
  *   - panier  : useCart(), getCart(), cartActions
  *   - événements typés : emit(), on(), useAppEvent()
+ *   - visiteur sans compte : guestContact (nom et téléphone repris à la création du compte)
  *   - modules : defineModule() et le type AppModule (registre des pages, des espaces et des panneaux prêtés)
  *   - panneaux : <ModulePanel id="…" /> affiche le panneau prêté par un autre module
  *   - équipe : useTeamRights(), useCan(ressource, action), espace « Équipe » (useTeamSpace, setTeamSpace)
@@ -13,6 +14,7 @@ export * from "./events";
 export * from "./session";
 export * from "./cart";
 export * from "./session-data";
+export * from "./guest-contact";
 export * from "./modules";
 export * from "./pages";
 export * from "./panels";
