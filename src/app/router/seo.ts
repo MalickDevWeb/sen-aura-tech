@@ -7,7 +7,8 @@ import { TAB_PATHS, tabForPath } from "@/shared/routes";
 
 export const SITE_URL = "https://www.senauratech.com";
 const SITE_NAME = "SEN AURA TECH";
-const DEFAULT_IMAGE = "/images/hero-dakar.webp";
+/** Image d'aperçu par défaut (partage WhatsApp, Facebook…) : bannière de marque au format 1200 × 630. */
+const DEFAULT_IMAGE = "/images/pages/accueil-partage.jpg";
 
 interface PageSeo {
   title: string;
@@ -55,13 +56,13 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   marketplace: {
     title: "Marketplace des Pros — professionnels vérifiés",
     description: "Trouvez et réservez un électricien, un technicien ou un développeur vérifié près de chez vous.",
-    image: "/images/pages/marketplace.webp",
+    image: "/images/pages/marketplace-partage.jpg",
   },
   boutique: {
     title: "Boutique — matériel informatique, caméras, solaire",
     description:
       "Matériel tech vendu par SEN AURA TECH et des boutiques partenaires, paiement Wave et Orange Money, suivi de commande.",
-    image: "/images/pages/boutique.webp",
+    image: "/images/pages/boutique-partage.jpg",
   },
   a_propos: {
     title: "À propos — qui sommes-nous",

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SatLogo } from "../SatLogo";
-import { routeSearch, useOpenAboutLinks, useOpenNav } from "../site-nav";
+import { routeSearch, useOpenAboutLinks, useOpenNav, useOpenServiceLinks } from "../site-nav";
 import { MobileMenuSheet } from "../MobileMenuSheet";
 import { CURRENCY_SWITCH_ENABLED, useSiteNav } from "@/shared/state/SiteNavContext";
 import { store } from "@/shared/state/store";
@@ -19,6 +19,7 @@ interface SiteHeaderProps {
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, onOpenAuthModal }) => {
   const nav = useOpenNav();
   const aboutLinks = useOpenAboutLinks();
+  const marketplaceLink = useOpenServiceLinks().find((l) => l.tab === "marketplace");
   const { currency, setCurrency, openCart } = useSiteNav();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -131,6 +132,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
         onOpenChange={setMobileOpen}
         activeTab={activeTab}
         links={aboutLinks}
+        highlight={marketplaceLink}
         onNavigate={go}
         loggedIn={store.isLoggedIn}
         userName={store.currentUser?.fullName}

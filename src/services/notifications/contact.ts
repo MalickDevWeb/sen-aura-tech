@@ -4,6 +4,7 @@
  * changer de canal (WhatsApp Business API, SMS, centre d'appel) se fera ici, sans toucher aux écrans.
  */
 import { getActiveSystemConfig } from "@/config/system-config";
+import { PORTAL_URL } from "./messages/account";
 
 /** Numéro WhatsApp de secours si l'administration n'en a pas renseigné. */
 export const DEFAULT_BUSINESS_WHATSAPP = "221705334611";
@@ -32,8 +33,11 @@ export function whatsappLink(phone: string, text = ""): string {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
-/** Message prérempli du bouton WhatsApp du site : le visiteur n'a plus qu'à décrire son besoin. */
-export const WHATSAPP_WELCOME_MESSAGE = "Bonjour SEN AURA TECH, j'aimerais avoir plus d'informations.";
+/**
+ * Message prérempli du bouton WhatsApp du site : le visiteur n'a plus qu'à décrire son besoin.
+ * Le lien du site fait apparaître dans WhatsApp une carte d'aperçu (logo, bannière, titre) tirée des balises Open Graph.
+ */
+export const WHATSAPP_WELCOME_MESSAGE = `Bonjour SEN AURA TECH, j'aimerais avoir plus d'informations.\n${PORTAL_URL}`;
 
 /** Lien du bouton WhatsApp du site : numéro de SEN AURA TECH (ou celui de secours) et message d'accueil. */
 export function welcomeWhatsAppLink(phone = ""): string {

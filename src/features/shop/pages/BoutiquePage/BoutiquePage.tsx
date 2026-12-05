@@ -4,6 +4,7 @@ import { useModulePage } from "@/config/system-config";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { openExternal, supportWhatsAppLink } from "@/services/notifications";
+import { SITE_ORIGIN } from "@/shared/routes";
 import { Chips, Container, PageHero } from "@/shared/ui";
 import { FAVORITES_FILTER, useBoutique } from "../../hooks/useBoutique";
 import { BoutiqueProductCard, type ProductCardLayout } from "../../components/BoutiqueProductCard";
@@ -77,9 +78,14 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
       onAddToCart={(p) => cartState.handleAddToCart(p)}
     />
   );
-  /** Produit absent du catalogue : on écrit directement à l'équipe sur WhatsApp (pas de formulaire de devis). */
+  /**
+   * Produit absent du catalogue : on écrit directement à l'équipe sur WhatsApp (pas de formulaire de devis).
+   * Le lien de la boutique affiche dans WhatsApp la carte d'aperçu de la boutique (bannière de marque).
+   */
   const askProduct = () =>
-    openExternal(supportWhatsAppLink("Bonjour SEN AURA TECH, je cherche un équipement dans votre boutique : "));
+    openExternal(
+      supportWhatsAppLink(`Bonjour SEN AURA TECH, je viens de votre boutique : ${SITE_ORIGIN}/boutique\nJe cherche : `),
+    );
 
   const page = useModulePage("boutique");
   const banner = useSiteBanner("banniere.boutique", BANNER);
