@@ -45,6 +45,8 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  // Erreurs envoyées via le site (/monitoring) : les bloqueurs de publicité ne les arrêtent plus en chemin.
+  tunnelRoute: "/monitoring",
   release: {
     setCommits: {
       auto: true,
