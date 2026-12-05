@@ -14,6 +14,7 @@ import { request } from "../transport";
 import type { ApiResult } from "../transport/types";
 import { mapped } from "../mappers/core";
 import {
+  toCvSubmissionDetail,
   toCvSubmissionPage,
   toOneCvSubmission,
   toOneOffer,
@@ -56,9 +57,9 @@ export const recrutementApi = {
   submissions(filters: CvSubmissionFilters = {}) {
     return mapped(request("GET", CVS, { query: { ...filters } }), toCvSubmissionPage);
   },
-  /** GET …/admin/candidatures-cv/:id — candidature complète. */
+  /** GET …/admin/candidatures-cv/:id — candidature complète, et `cvDownloadUrl` (lien signé, 10 min) s'il y a un CV. */
   submission(id: string) {
-    return mapped(request("GET", `${CVS}/${enc(id)}`), toOneCvSubmission);
+    return mapped(request("GET", `${CVS}/${enc(id)}`), toCvSubmissionDetail);
   },
   /** PUT …/admin/candidatures-cv/:id/statut — décision (statut + note interne). */
   decide(id: string, input: CvDecisionInput) {

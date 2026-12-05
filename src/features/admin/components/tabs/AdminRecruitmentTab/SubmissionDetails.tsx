@@ -16,10 +16,11 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
   </div>
 );
 
-/** Le CV n'est ouvert que s'il vient du téléversement (https://, seule forme acceptée par le backend). */
-const openableCv = (url?: string) => !!url && url.startsWith("https://");
-
-export const SubmissionDetails: React.FC<{ cv: CvSubmissionDTO }> = ({ cv }) => (
+/**
+ * `cvLink` : lien signé rendu par le serveur (10 min) — le stockage refuse le lien public des PDF.
+ * Le lien expiré se renouvelle en rouvrant la fiche.
+ */
+export const SubmissionDetails: React.FC<{ cv: CvSubmissionDTO; cvLink?: string }> = ({ cv, cvLink }) => (
   <div className="space-y-5">
     <div className="flex flex-wrap gap-2">
       <CvStatusBadge status={cv.status} />
@@ -55,12 +56,14 @@ export const SubmissionDetails: React.FC<{ cv: CvSubmissionDTO }> = ({ cv }) => 
         )}
       </Row>
       <Row label="CV">
-        {openableCv(cv.cvUrl) ? (
-          <a className={link} href={cv.cvUrl} target="_blank" rel="noopener noreferrer">
+        {cvLink?.startsWith("https://") ? (
+          <a className={link} href={cvLink} target="_blank" rel="noopener noreferrer">
             <FileText className="h-3.5 w-3.5" aria-hidden="true" /> {cv.cvFileName || "Ouvrir le CV"}
           </a>
         ) : (
-          <span className="text-ink-500">{cv.cvUrl ? "CV indisponible (fichier local)" : "Aucun fichier joint"}</span>
+          <span className="text-ink-500">
+            {cv.cvUrl ? "CV joint, mais impossible à ouvrir pour le moment" : "Aucun fichier joint"}
+          </span>
         )}
       </Row>
       <Row label="Reçue le">{formatDate(cv.createdAt, { withTime: true })}</Row>
