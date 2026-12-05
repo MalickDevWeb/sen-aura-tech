@@ -45,8 +45,8 @@ export const ProductResults: React.FC<{
   filteredProducts: ProductDTO[];
   activeCat: (typeof PRODUCT_CATEGORIES)[number] | undefined;
   card: (prod: ProductDTO, layout: ProductCardLayout) => React.ReactNode;
-  onRequestQuote: () => void;
-}> = ({ filters, loading, products, filteredProducts, activeCat, card, onRequestQuote }) => {
+  onAskProduct: () => void;
+}> = ({ filters, loading, products, filteredProducts, activeCat, card, onAskProduct }) => {
   const [layout, setLayout] = useState<ProductCardLayout>("grid");
   const favorites = filters.selectedCat === FAVORITES_FILTER;
   return (
@@ -95,7 +95,7 @@ export const ProductResults: React.FC<{
           </p>
           <p className="mt-1 max-w-md text-[14px] text-ink-600">
             {products.length === 0
-              ? "Besoin d'un équipement précis ? Demandez-nous un devis."
+              ? "Vous cherchez un équipement précis ? Écrivez-nous, nous vous le trouvons."
               : favorites && !filters.searchQuery.trim()
                 ? "Touchez le cœur d'un produit pour le retrouver ici."
                 : "Essayez un autre mot ou une autre catégorie."}
@@ -106,8 +106,8 @@ export const ProductResults: React.FC<{
                 Voir tous les produits
               </Button>
             )}
-            <Button variant="secondary" size="sm" onClick={onRequestQuote}>
-              Demander un devis
+            <Button variant="secondary" size="sm" onClick={onAskProduct}>
+              Nous écrire sur WhatsApp
             </Button>
           </div>
         </div>

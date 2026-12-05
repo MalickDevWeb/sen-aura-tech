@@ -3,6 +3,7 @@ import { Flame, Heart } from "lucide-react";
 import { useModulePage } from "@/config/system-config";
 import { CelebrationOverlay } from "@/shared/components/CelebrationOverlay";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
+import { openExternal, supportWhatsAppLink } from "@/services/notifications";
 import { Chips, Container, PageHero } from "@/shared/ui";
 import { FAVORITES_FILTER, useBoutique } from "../../hooks/useBoutique";
 import { BoutiqueProductCard, type ProductCardLayout } from "../../components/BoutiqueProductCard";
@@ -76,7 +77,9 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
       onAddToCart={(p) => cartState.handleAddToCart(p)}
     />
   );
-  const requestQuote = () => nav.openQuote("BOUTIQUE", "Demande de matériel");
+  /** Produit absent du catalogue : on écrit directement à l'équipe sur WhatsApp (pas de formulaire de devis). */
+  const askProduct = () =>
+    openExternal(supportWhatsAppLink("Bonjour SEN AURA TECH, je cherche un équipement dans votre boutique : "));
 
   const page = useModulePage("boutique");
   const banner = useSiteBanner("banniere.boutique", BANNER);
@@ -105,7 +108,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
           filters={filters}
           categoryCounts={categoryCounts}
           productsCount={products.length}
-          onRequestQuote={requestQuote}
+          onAskProduct={askProduct}
         />
 
         <div className="min-w-0 space-y-5">
@@ -140,7 +143,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
             filteredProducts={filteredProducts}
             activeCat={activeCat}
             card={card}
-            onRequestQuote={requestQuote}
+            onAskProduct={askProduct}
           />
         </div>
       </Container>

@@ -3,6 +3,14 @@ import { ChevronDown } from "lucide-react";
 import { ICON_STROKE, IconTile } from "@/shared/ui/IconTile";
 import { isEntryActive, type NavEntry } from "../site-nav";
 
+/** Affichage d'un lien selon la largeur d'écran (classes écrites en entier pour Tailwind). */
+const DISPLAY: Record<NonNullable<NavEntry["showFrom"]> | "always", string> = {
+  always: "inline-flex",
+  xl: "hidden xl:inline-flex",
+  "2xl": "hidden 2xl:inline-flex",
+};
+const display = (entry: NavEntry) => DISPLAY[entry.showFrom ?? "always"];
+
 interface DesktopNavProps {
   nav: NavEntry[];
   activeTab: string;
@@ -14,7 +22,7 @@ interface DesktopNavProps {
   openCart: () => void;
 }
 
-/** Navigation bureau : liens, menus déroulants et lien mis en avant (Boutique). */
+/** Navigation bureau : liens, menus déroulants et liens mis en avant (Marketplace, Boutique). */
 export const DesktopNav: React.FC<DesktopNavProps> = ({
   nav,
   activeTab,
@@ -24,34 +32,35 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
   cartCount,
   openCart,
 }) => {
-  const linkClass = (active: boolean) =>
-    `relative inline-flex items-center gap-1 whitespace-nowrap py-2 text-[14.5px] transition-colors ${
+  const linkClass = (active: boolean, entry?: NavEntry) =>
+    `relative ${entry ? display(entry) : "inline-flex"} items-center gap-1 whitespace-nowrap py-2 text-[14.5px] transition-colors ${
       active
         ? "font-semibold text-navy-900 after:absolute after:-bottom-0.5 after:left-0 after:right-0 after:h-[3px] after:rounded-full after:bg-gold-500"
         : "font-medium text-navy-900/80 hover:text-navy-900"
     }`;
 
   /**
-   * Lien mis en avant (Boutique) : pastille or, icône et nombre d'articles du panier. Sur la page Boutique, il devient
-   * « Panier » et ouvre le panier : l'en-tête reste visible au défilement, le panier aussi.
+   * Lien mis en avant (Marketplace, Boutique) : pastille or et icône. Le lien du panier (Boutique) montre en plus le
+   * nombre d'articles ; sur sa page, il devient « Panier » et ouvre le panier (l'en-tête reste visible au défilement).
    */
   const featuredLink = (entry: NavEntry, mobile = false) => {
     const Icon = entry.icon;
     const active = activeTab === entry.tab;
+    const cartHere = !!entry.cart && active;
     const items = `${cartCount} article${cartCount > 1 ? "s" : ""}`;
     return (
       <button
         key={entry.label}
         type="button"
-        onClick={() => (active ? openCart() : go(entry.tab!))}
-        aria-label={active ? `Ouvrir le panier (${items})` : undefined}
-        className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded-full border-2 font-semibold text-navy-900 transition-colors ${
+        onClick={() => (cartHere ? openCart() : go(entry.tab!))}
+        aria-label={cartHere ? `Ouvrir le panier (${items})` : undefined}
+        className={`relative ${display(entry)} items-center gap-1.5 whitespace-nowrap rounded-full border-2 font-semibold text-navy-900 transition-colors ${
           active ? "border-gold-500 bg-gold-500 text-navy-950" : "border-gold-400 bg-gold-100 hover:bg-gold-500 hover:text-navy-950"
-        } ${mobile ? "mt-1 flex h-12 w-full justify-center text-[16px]" : "h-10 px-4 text-[14.5px]"}`}
+        } ${mobile ? "mt-1 flex h-12 w-full justify-center text-[16px]" : "h-10 px-3.5 text-[14px]"}`}
       >
         {Icon && <Icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />}
-        {active ? "Panier" : entry.label}
-        {cartCount > 0 && (
+        {cartHere ? "Panier" : entry.label}
+        {entry.cart && cartCount > 0 && (
           <span
             className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-navy-900 px-1.5 text-[11px] font-bold text-on-strong"
             aria-label={`${items} dans le panier`}
@@ -64,7 +73,7 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
   };
 
   return (
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Navigation principale">
+        <nav className="hidden lg:flex items-center gap-5" aria-label="Navigation principale">
           {nav.map((entry) =>
             entry.children ? (
               <div
@@ -109,7 +118,7 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
             ) : entry.featured ? (
               featuredLink(entry)
             ) : (
-              <button key={entry.label} type="button" onClick={() => go(entry.tab!)} className={linkClass(activeTab === entry.tab)}>
+              <button key={entry.label} type="button" onClick={() => go(entry.tab!)} className={linkClass(activeTab === entry.tab, entry)}>
                 {entry.label}
               </button>
             )

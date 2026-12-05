@@ -5,13 +5,13 @@ import { PRODUCT_CATEGORIES } from "../../constants/categories";
 import { FAVORITES_FILTER } from "../../hooks/useBoutique";
 import type { BoutiqueFilters, BoutiqueState } from "./types";
 
-/** Catégories (ordinateur) avec compteurs et appel à devis. */
+/** Catégories (ordinateur) avec compteurs, et contact WhatsApp pour un produit introuvable. */
 export const CategorySidebar: React.FC<{
   filters: BoutiqueFilters;
   categoryCounts: BoutiqueState["categoryCounts"];
   productsCount: number;
-  onRequestQuote: () => void;
-}> = ({ filters, categoryCounts, productsCount, onRequestQuote }) => (
+  onAskProduct: () => void;
+}> = ({ filters, categoryCounts, productsCount, onAskProduct }) => (
   <aside aria-labelledby="shop-categories" className="hidden self-start lg:sticky lg:top-24 lg:block">
     <div className="rounded-2xl border border-ink-100 bg-white p-3">
       <h2
@@ -78,10 +78,10 @@ export const CategorySidebar: React.FC<{
         size="sm"
         fullWidth
         className="mt-3"
-        onClick={onRequestQuote}
+        onClick={onAskProduct}
         iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
       >
-        Demander un devis
+        Nous écrire sur WhatsApp
       </Button>
     </div>
   </aside>
