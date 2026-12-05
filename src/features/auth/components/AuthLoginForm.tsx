@@ -99,7 +99,8 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({
 
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
 
-      sessionActions.loginWithPhone(
+      // Attendre la session (et l'annonce du rôle) avant `onSuccess` : on reste sur la page d'où vient la connexion.
+      await sessionActions.loginWithPhone(
         phone,
         cleanName,
         finalRole,

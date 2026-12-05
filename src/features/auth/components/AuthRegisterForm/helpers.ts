@@ -6,7 +6,10 @@ import { AUTH_CONFETTI_COLORS } from "../authShared";
 
 type ExistingAccount = NonNullable<Awaited<ReturnType<typeof SecurityPinService.authenticate>>["account"]>;
 
-/** Numéro déjà inscrit et code PIN correct : connexion directe au compte existant. */
+/**
+ * Numéro déjà inscrit et code PIN correct : connexion directe au compte existant.
+ * À attendre (`await`) avant `onSuccess` : la connexion annonce le nouveau rôle de façon asynchrone.
+ */
 export function loginExistingAccount(
   account: ExistingAccount,
   phone: string,
@@ -14,7 +17,7 @@ export function loginExistingAccount(
   fallback: { fullName: string; role: UserRole; region: string },
 ) {
   confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-  sessionActions.loginWithPhone(
+  return sessionActions.loginWithPhone(
     phone,
     account.fullName || fallback.fullName,
     account.role || fallback.role,

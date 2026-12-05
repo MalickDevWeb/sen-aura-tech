@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { CalendarCheck, LogIn, MapPin } from "lucide-react";
 import type { ProfessionalDTO } from "@/services/api/contract/types";
 import type { FieldErrors } from "@/shared/validation";
@@ -27,6 +27,17 @@ interface MarketplaceBookingModalProps {
 
 const FORM_ID = "marketplace-booking-form";
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** Erreur affichée en haut du formulaire et ramenée à l'écran : sinon, sous les champs, on ne la voit pas. */
+const BookingError: React.FC<{ message: string }> = ({ message }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [message]);
+  return (
+    <div ref={ref}>
+      <Notice tone="error">{message}</Notice>
+    </div>
+  );
+};
 
 /** Réservation d'un pro : contenu métier placé dans le Dialog partagé. */
 export const MarketplaceBookingModal: React.FC<MarketplaceBookingModalProps> = ({
@@ -86,6 +97,8 @@ export const MarketplaceBookingModal: React.FC<MarketplaceBookingModalProps> = (
             <Rating value={activePro.rating} count={activePro.reviewsCount} className="mt-0.5 text-[12px]" />
           </div>
         </div>
+
+        {(error || errors.proId) && <BookingError message={(error || errors.proId)!} />}
 
         {!loggedIn && (
           <Notice tone="info">
@@ -155,8 +168,6 @@ export const MarketplaceBookingModal: React.FC<MarketplaceBookingModalProps> = (
             className="text-[16px]"
           />
         </div>
-
-        {(error || errors.proId) && <Notice tone="error">{error || errors.proId}</Notice>}
       </form>
     )}
   </Dialog>
