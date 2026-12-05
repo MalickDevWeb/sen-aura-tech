@@ -108,7 +108,7 @@ export const RECRUTEMENT_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: `${CVS}/:id`,
     auth: ["ADMIN"],
-    response: "{ submission: CvSubmissionDTO }",
+    response: "{ submission: CvSubmissionDTO, cvDownloadUrl?: string (lien signé du CV, 10 min) }",
     errors: [E401, E403_ROLE, E404_CV],
   }),
   spec({

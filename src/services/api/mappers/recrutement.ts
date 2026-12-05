@@ -62,3 +62,5 @@ export const toCvSubmissionPage = shape({
   pageSize: f.num(20),
 });
 export const toOneCvSubmission = shape({ submission: f.obj(toCvSubmission) });
+/** Fiche complète : + lien signé (10 min) pour ouvrir le CV — le lien public du PDF est refusé par le stockage. */
+export const toCvSubmissionDetail = shape({ submission: f.obj(toCvSubmission), cvDownloadUrl: f.optStr() });

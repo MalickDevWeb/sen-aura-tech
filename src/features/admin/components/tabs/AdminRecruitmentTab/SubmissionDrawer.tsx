@@ -26,6 +26,7 @@ const choices = (current: CvStatus) =>
 
 export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDecided }) => {
   const [cv, setCv] = useState<CvSubmissionDTO | null>(null);
+  const [cvLink, setCvLink] = useState<string | undefined>();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<CvStatus>("EN_ETUDE");
   const [note, setNote] = useState("");
@@ -44,12 +45,15 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
     let alive = true;
     void recrutementApi.submission(id).then((res) => {
       if (!alive) return;
-      if (res.ok && res.data) show(res.data.submission);
-      else setLoadError(res.error || "Candidature indisponible.");
+      if (res.ok && res.data) {
+        show(res.data.submission);
+        setCvLink(res.data.cvDownloadUrl);
+      } else setLoadError(res.error || "Candidature indisponible.");
     });
     return () => {
       alive = false;
       setCv(null);
+      setCvLink(undefined);
       setLoadError(null);
       setResult(null);
     };
@@ -88,7 +92,7 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
       {!cv && !loadError && <p className="text-[14px] text-ink-600">Chargement…</p>}
       {cv && (
         <div className="space-y-6">
-          <SubmissionDetails cv={cv} />
+          <SubmissionDetails cv={cv} cvLink={cvLink} />
           <div className="space-y-4 border-t border-ink-100 pt-5">
             <p className="text-[15px] font-bold text-navy-900">Décision de l'équipe</p>
             {canDecide ? (
