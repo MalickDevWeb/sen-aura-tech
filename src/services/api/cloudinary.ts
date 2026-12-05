@@ -54,9 +54,9 @@ export async function uploadToCloudinary(
 ): Promise<CloudinaryUploadResult> {
   const isVideo =
     resourceType === "video" ||
-    (fileOrBase64 instanceof Blob && fileOrBase64.type.startsWith("video/")) ||
+    (typeof Blob !== "undefined" && fileOrBase64 instanceof Blob && fileOrBase64.type.startsWith("video/")) ||
     (typeof fileOrBase64 === "string" && fileOrBase64.startsWith("data:video/"));
-  const filename = fileOrBase64 instanceof File ? fileOrBase64.name : "upload";
+  const filename = typeof File !== "undefined" && fileOrBase64 instanceof File ? fileOrBase64.name : "upload";
 
   onProgress?.(5, "Préparation du fichier...");
 
