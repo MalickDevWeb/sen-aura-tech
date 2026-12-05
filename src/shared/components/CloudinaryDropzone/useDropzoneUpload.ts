@@ -5,10 +5,17 @@ import type { CloudinaryDropzoneProps } from "./types";
 import { formatSize, looksPdf, looksVideo } from "./helpers";
 
 type UploadOptions = Required<Pick<CloudinaryDropzoneProps, "folder" | "acceptedTypes" | "maxSizeMB">> &
-  Pick<CloudinaryDropzoneProps, "value" | "onChange">;
+  Pick<CloudinaryDropzoneProps, "value" | "onChange" | "maxImageSizeMB">;
 
 /** Téléversement : contrôles du fichier, progression réelle, aperçu local, glisser-déposer. */
-export function useDropzoneUpload({ value, onChange, folder, acceptedTypes, maxSizeMB }: UploadOptions) {
+export function useDropzoneUpload({
+  value,
+  onChange,
+  folder,
+  acceptedTypes,
+  maxSizeMB,
+  maxImageSizeMB,
+}: UploadOptions) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -32,13 +39,14 @@ export function useDropzoneUpload({ value, onChange, folder, acceptedTypes, maxS
 
   const processFile = async (file: File) => {
     setError(null);
-    const sizeMB = file.size / 1024 / 1024;
-    if (sizeMB > maxSizeMB) {
-      setError(`Fichier trop volumineux (${sizeMB.toFixed(1)} Mo) — limite ${maxSizeMB} Mo.`);
-      return;
-    }
     const video = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
     const image = file.type.startsWith("image/");
+    const sizeMB = file.size / 1024 / 1024;
+    const limit = image && maxImageSizeMB ? Math.min(maxImageSizeMB, maxSizeMB) : maxSizeMB;
+    if (sizeMB > limit) {
+      setError(`Fichier trop volumineux (${sizeMB.toFixed(1)} Mo) — limite ${limit} Mo.`);
+      return;
+    }
     const doc = /\.(pdf|docx?|pptx?)$/i.test(file.name);
     if (acceptedTypes === "image" && !image) return setError("Choisissez une image (JPG, PNG ou WEBP).");
     if (acceptedTypes === "video" && !video) return setError("Choisissez une vidéo (MP4, WebM ou MOV).");

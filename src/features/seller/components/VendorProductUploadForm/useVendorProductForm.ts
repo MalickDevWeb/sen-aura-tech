@@ -10,7 +10,8 @@ import { vendorApi } from "@/services/api/endpoints/vendor";
 import { vendorProductCreateSchema, vendorProductUpdateSchema } from "@/services/api/contract/domains/shop.schemas";
 import type { ProductInputDTO } from "@/services/api/contract/domains/shop.types";
 import { useValidatedForm } from "@/shared/validation";
-import { productMedia, productPrice } from "../../hooks/useVendorSpace";
+import { productPrice } from "../../hooks/useVendorSpace";
+import { useProductMedia } from "./useProductMedia";
 
 const CATEGORIES = [
   "Solaire & Énergie Hybride",
@@ -31,13 +32,8 @@ const specOf = (p: any, key: string) => (p?.specs && typeof p.specs[key] === "st
 
 export function useVendorProductForm(product: any, onProductCreated: (product: any) => void) {
   const editing = !!product?.id;
-  const initialMedia = productMedia(product) || "";
-
-  const [mediaType, setMediaType] = useState<"image" | "video">(product?.mediaType === "video" ? "video" : "image");
-  const [mainMediaUrl, setMainMediaUrl] = useState(initialMedia);
-  const [gallery, setGallery] = useState<string[]>(
-    Array.isArray(product?.galleryImages) ? product.galleryImages.slice(0, 3) : [],
-  );
+  const media = useProductMedia(product);
+  const { mainMediaUrl } = media;
   const [title, setTitle] = useState<string>(product?.name || product?.title || "");
   const [category, setCategory] = useState<string>(product?.category || CATEGORIES[0]);
   const [brand, setBrand] = useState<string>(product?.brand || "");
@@ -66,8 +62,7 @@ export function useVendorProductForm(product: any, onProductCreated: (product: a
   }));
 
   const reset = () => {
-    setMainMediaUrl("");
-    setGallery([]);
+    media.resetMedia();
     setTitle("");
     setBrand("");
     setPrice("");
@@ -94,9 +89,7 @@ export function useVendorProductForm(product: any, onProductCreated: (product: a
       priceFCFA: price,
       stock,
       mainMediaUrl: mainMediaUrl || (editing ? undefined : ""),
-      mediaType,
-      galleryImages: gallery.filter(Boolean).slice(0, 3),
-      ...(mediaType === "video" && mainMediaUrl ? { videoUrl: mainMediaUrl } : {}),
+      ...media.mediaPayload(),
       description: description.trim() || undefined,
       specs,
       ...(product?.status === "SUSPENDU" ? {} : { status }),
@@ -123,12 +116,7 @@ export function useVendorProductForm(product: any, onProductCreated: (product: a
 
   return {
     editing,
-    mediaType,
-    setMediaType,
-    mainMediaUrl,
-    setMainMediaUrl,
-    gallery,
-    setGallery,
+    ...media,
     title,
     setTitle,
     category,

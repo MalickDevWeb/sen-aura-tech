@@ -7,6 +7,8 @@ export interface CloudinaryDropzoneProps {
   folder?: string;
   acceptedTypes?: "all" | "image" | "video" | "document" | "image_or_video";
   maxSizeMB?: number;
+  /** Limite plus basse pour une photo quand photo et vidéo sont acceptées (ex. 10 Mo, contre 50 Mo pour une vidéo) */
+  maxImageSizeMB?: number;
   label?: string;
   subLabel?: string;
   compact?: boolean;

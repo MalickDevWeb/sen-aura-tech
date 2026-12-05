@@ -1,10 +1,10 @@
 /** Morceaux communs aux deux présentations de la carte produit (grille et liste). */
 import React from "react";
-import { Heart, PlayCircle, ShieldCheck, Star } from "lucide-react";
+import { Heart, Play, PlayCircle, ShieldCheck, Star } from "lucide-react";
 import type { ProductDTO } from "@/services/api/contract/types";
 import { Badge } from "@/shared/ui";
 import { useFavorites } from "../hooks/useFavorites";
-import { ProductThumb } from "./ProductThumb";
+import { ProductThumb, coverIsVideo } from "./ProductThumb";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500";
 
@@ -36,7 +36,9 @@ export const CardMedia: React.FC<{
   onQuickView: (p: ProductDTO) => void;
   className?: string;
 }> = ({ prod, outOfStock, onQuickView, className = "" }) => {
-  const hasVideo = prod.mediaType === "video" || !!prod.videoUrl;
+  // Couverture vidéo : grand ▶ au centre de sa miniature (comme sur YouTube) ; vidéo en plus des photos : pastille.
+  const videoCover = coverIsVideo(prod);
+  const hasVideo = videoCover || !!prod.videoUrl;
   return (
     <div className={`relative ${className}`}>
       <button
@@ -61,7 +63,14 @@ export const CardMedia: React.FC<{
         {outOfStock && <Badge tone="danger">Rupture</Badge>}
       </span>
       <FavoriteButton prod={prod} className="absolute right-2 top-2" />
-      {hasVideo && (
+      {videoCover && (
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center" title="Vidéo">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-navy-950/70 text-on-strong shadow-raised">
+            <Play className="ml-0.5 h-5 w-5 fill-current" aria-label="Vidéo" />
+          </span>
+        </span>
+      )}
+      {hasVideo && !videoCover && (
         <span
           className="pointer-events-none absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-navy-900/85 text-on-strong"
           title="Vidéo disponible"

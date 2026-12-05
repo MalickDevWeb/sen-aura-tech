@@ -4,24 +4,15 @@ import type { ProductDTO } from "@/services/api/contract/types";
 import { Badge, Button, Dialog, PriceDisplay } from "@/shared/ui";
 import { QuantityStepper } from "@/shared/components/catalog";
 import { ProductThumb } from "./ProductThumb";
+import { videoPoster } from "@/shared/utils/media";
+import { mediaOf } from "./productMediaList";
+import { MediaThumb } from "@/shared/components/workspace/MediaThumb";
 
 interface BoutiqueProductDetailProps {
   product: ProductDTO | null;
   onClose: () => void;
   onAddToCart: (p: ProductDTO, quantity: number) => void;
   onExpressOrder: (p: ProductDTO) => void;
-}
-
-type Media = { url: string; type: "image" | "video" };
-
-function mediaOf(p: ProductDTO): Media[] {
-  const isVideo = (u?: string) => !!u && (p.mediaType === "video" || /\.mp4|video\//.test(u));
-  const list: Media[] = [];
-  if (p.mainMediaUrl) list.push({ url: p.mainMediaUrl, type: isVideo(p.mainMediaUrl) ? "video" : "image" });
-  if (p.image && p.image !== p.mainMediaUrl) list.push({ url: p.image, type: "image" });
-  (p.galleryImages || []).filter(Boolean).forEach((url) => list.push({ url, type: "image" }));
-  if (p.videoUrl && p.videoUrl !== p.mainMediaUrl) list.push({ url: p.videoUrl, type: "video" });
-  return list;
 }
 
 /** Fiche produit : galerie photo/vidéo, description, caractéristiques, quantité, ajout au panier. */
@@ -51,7 +42,13 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
           <div className="bg-ink-50 p-4 sm:p-6">
             <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-white">
               {active?.type === "video" ? (
-                <video src={active.url} controls playsInline className="h-full w-full bg-navy-950 object-contain" />
+                <video
+                  src={active.url}
+                  poster={videoPoster(active.url) || undefined}
+                  controls
+                  playsInline
+                  className="h-full w-full bg-navy-950 object-contain"
+                />
               ) : active ? (
                 <img
                   src={active.url}
@@ -97,7 +94,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
                     }`}
                   >
                     {m.type === "video" ? (
-                      <span className="text-[11px] font-bold text-navy-900">Vidéo</span>
+                      <MediaThumb url={m.url} type="video" alt="Vidéo" size={64} />
                     ) : (
                       <img
                         src={m.url}

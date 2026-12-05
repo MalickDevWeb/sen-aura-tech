@@ -20,6 +20,7 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
   folder = "sen_aura_uploads",
   acceptedTypes = "image_or_video",
   maxSizeMB = 50,
+  maxImageSizeMB,
   label,
   subLabel,
   compact = false,
@@ -27,7 +28,7 @@ export const CloudinaryDropzone: React.FC<CloudinaryDropzoneProps> = ({
   className = "",
   showPreview = true,
 }) => {
-  const u = useDropzoneUpload({ value, onChange, folder, acceptedTypes, maxSizeMB });
+  const u = useDropzoneUpload({ value, onChange, folder, acceptedTypes, maxSizeMB, maxImageSizeMB });
   const { dragOver, error } = u;
 
   const zoneTone = dragOver
