@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import React from "react";
 import { SentryReportButton } from "./SentryReportButton";
+import { isStaleChunkError, reloadOnceForNewVersion } from "./staleChunk";
 
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
@@ -19,6 +20,8 @@ export class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, App
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    // Onglet ouvert avant une mise en ligne : la page demandée n'existe plus dans cette version, on recharge.
+    if (isStaleChunkError(error) && reloadOnceForNewVersion()) return;
     console.error("Application module error:", error);
     const eventId = Sentry.captureException(error, {
       extra: { componentStack: errorInfo.componentStack },
