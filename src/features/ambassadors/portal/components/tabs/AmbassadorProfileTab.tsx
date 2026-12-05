@@ -4,6 +4,7 @@ import { Card, CardHeader } from "@/shared/ui";
 import type { UserDTO } from "@/services/api/contracts";
 import type { AmbassadorMeDTO } from "@/services/api/endpoints/ambassadors";
 import { OfficialAmbassadorCard } from "../OfficialAmbassadorCard";
+import { saveAmbassadorPhoto } from "../../hooks/saveAmbassadorPhoto";
 
 interface AmbassadorProfileTabProps {
   ambassadorCode: string;
@@ -77,6 +78,7 @@ export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({
             validUntil: `${new Date().getFullYear()} – ${new Date().getFullYear() + 1}`,
           }}
           referralLink={referralLink}
+          onUpdatePhoto={saveAmbassadorPhoto}
         />
       </Card>
     </div>
