@@ -8,7 +8,8 @@ import type { ProductDTO } from "@/services/api/contract/types";
 import { formatCurrency } from "@/config/constants";
 import { Badge, Dialog } from "@/shared/ui";
 import { productMedia, productPrice } from "../hooks/useVendorSpace";
-import { MediaThumb, isVideoUrl } from "@/shared/components/workspace/SpaceKit";
+import { MediaThumb, isVideoUrl } from "@/shared/components/workspace/MediaThumb";
+import { videoPoster } from "@/shared/utils/media";
 
 interface VendorProductMediaModalProps {
   product: ProductDTO | null;
@@ -33,13 +34,14 @@ export const VendorProductMediaModal: React.FC<VendorProductMediaModalProps> = (
           {
             url: main,
             video: isVideoUrl(main, p.mediaType),
-            label: p.mediaType === "video" ? "Vidéo principale" : "Photo principale",
+            label: isVideoUrl(main, p.mediaType) ? "Vidéo principale" : "Photo principale",
           },
         ]
       : []),
     ...((p.galleryImages || []) as string[])
       .filter(Boolean)
       .map((url, i) => ({ url, video: false, label: `Photo ${i + 1}` })),
+    ...(p.videoUrl && p.videoUrl !== main ? [{ url: p.videoUrl as string, video: true, label: "Vidéo" }] : []),
   ];
   const active = media[idx] ?? media[0];
   const go = (d: number) => setIdx((i) => (i + d + media.length) % media.length);
@@ -64,6 +66,7 @@ export const VendorProductMediaModal: React.FC<VendorProductMediaModalProps> = (
               <MediaThumb alt="Aucun média" size={64} />
             ) : active.video ? (
               <video
+                poster={videoPoster(active.url) || undefined}
                 key={active.url}
                 src={active.url}
                 controls

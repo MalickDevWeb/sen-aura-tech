@@ -9,7 +9,7 @@
  *   - MediaThumb   : vignette photo/vidéo d'un produit ou d'une formation
  */
 import React, { useId, useState } from "react";
-import { ImageOff, Play, Plus, Sparkles, X } from "lucide-react";
+import { Plus, Sparkles, X } from "lucide-react";
 import { Button, Card, inputClass } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 
@@ -162,40 +162,5 @@ export const TrialNotice: React.FC<{ expiresAt?: string; spaceLabel: string; onS
   </div>
 );
 
-/* ---------------- MediaThumb ---------------- */
-export const isVideoUrl = (url?: string, type?: string) =>
-  type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url || "") || (url || "").includes("/video/");
-
-export const MediaThumb: React.FC<{
-  url?: string;
-  type?: string;
-  alt: string;
-  size?: number;
-  onClick?: () => void;
-}> = ({ url, type, alt, size = 48, onClick }) => {
-  const video = isVideoUrl(url, type);
-  const inner = !url ? (
-    <ImageOff className="h-4 w-4 text-ink-400" aria-hidden="true" />
-  ) : video ? (
-    <Play className="h-4 w-4 text-navy-900" aria-hidden="true" />
-  ) : (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={alt} className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
-  );
-  const cls = "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-ink-100 bg-ink-50";
-  return onClick ? (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Voir les médias de ${alt}`}
-      className={`${cls} hover:border-gold-500`}
-      style={{ width: size, height: size }}
-    >
-      {inner}
-    </button>
-  ) : (
-    <span className={cls} style={{ width: size, height: size }}>
-      {inner}
-    </span>
-  );
-};
+/* ---------------- MediaThumb (fichier à part) ---------------- */
+export { MediaThumb, isVideoUrl } from "./MediaThumb";

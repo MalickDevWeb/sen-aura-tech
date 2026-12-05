@@ -2,6 +2,7 @@ import React from "react";
 import { FileText } from "lucide-react";
 import type { CloudinaryDropzoneProps } from "./types";
 import { ACCEPT } from "./helpers";
+import { videoPoster } from "@/shared/utils/media";
 import type { DropzoneUpload } from "./useDropzoneUpload";
 
 /** Champ fichier masqué, ouvert par la zone de dépôt. */
@@ -48,6 +49,7 @@ export const renderMedia = (
   isVideo ? (
     <video
       src={value}
+      poster={videoPoster(value) || undefined}
       className={`${cls} bg-navy-950 object-cover`}
       controls={controls}
       playsInline

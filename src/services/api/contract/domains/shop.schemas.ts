@@ -78,7 +78,7 @@ const productFields = {
     .array(mediaUrl("La photo complémentaire"))
     .max(PRODUCT_LIMITS.galleryMax, "3 photos complémentaires maximum.")
     .optional(),
-  videoUrl: mediaUrl("La vidéo").optional(),
+  videoUrl: z.union([z.literal(""), mediaUrl("La vidéo")]).optional(), // vide = pas de vidéo (retirée)
   description: optionalLong("La description", 5000),
   specs: specsSchema.optional(),
 };

@@ -1,10 +1,17 @@
 import React, { useState } from "react";
 import { Package } from "lucide-react";
 import type { ProductDTO } from "@/services/api/contract/types";
+import { isVideoUrl, videoPoster } from "@/shared/utils/media";
 
-/** Image principale d'un produit (jamais une vidéo), sinon la première photo de la galerie. */
+/** Vrai si la couverture du produit (média principal) est une vidéo. */
+export const coverIsVideo = (p: ProductDTO) => !!p.mainMediaUrl && isVideoUrl(p.mainMediaUrl, p.mediaType);
+
+/**
+ * Image de couverture d'un produit : sa photo principale ; pour une vidéo, sa miniature (comme sur YouTube) ;
+ * sinon la première photo de la galerie.
+ */
 export const productImage = (p: ProductDTO) => {
-  const main = p.mainMediaUrl && p.mediaType !== "video" && !/\.mp4|video\//.test(p.mainMediaUrl) ? p.mainMediaUrl : "";
+  const main = coverIsVideo(p) ? videoPoster(p.mainMediaUrl) : p.mainMediaUrl || "";
   return main || p.image || p.galleryImages?.[0] || "";
 };
 
