@@ -106,7 +106,11 @@ export function useAuthRegisterForm({
             setIsSubmitting(false);
             return;
           }
-          loginExistingAccount(authRes.account!, phone, pin, { fullName: fullName.trim(), role: selectedRole, region });
+          await loginExistingAccount(authRes.account!, phone, pin, {
+            fullName: fullName.trim(),
+            role: selectedRole,
+            region,
+          });
           setIsSubmitting(false);
           if (onSuccess) onSuccess();
           onClose();
@@ -150,7 +154,9 @@ export function useAuthRegisterForm({
       }
 
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-      sessionActions.loginWithPhone(
+      // Attendre la session (et l'annonce du rôle) avant `onSuccess` : sinon l'annonce, arrivée après, ramenait
+      // au tableau de bord une inscription demandée depuis une page (réservation, devis…).
+      await sessionActions.loginWithPhone(
         phone,
         cleanName,
         selectedRole,
