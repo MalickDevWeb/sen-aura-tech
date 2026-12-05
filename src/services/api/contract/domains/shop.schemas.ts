@@ -215,6 +215,12 @@ export const bookingSchema = z.object({
   description: optionalLong("La description du besoin", 1000),
 });
 
+/** Réservation sans compte : nom et téléphone en plus (POST /api/marketplace/book sans session). */
+export const guestBookingSchema = bookingSchema.extend({
+  guestName: personName("Votre nom"),
+  guestPhone: phoneSN("Le téléphone"),
+});
+
 export type VendorProductInput = z.output<typeof vendorProductCreateSchema>;
 export type CheckoutInput = z.output<typeof checkoutSchema>;
 export type BookingInput = z.output<typeof bookingSchema>;

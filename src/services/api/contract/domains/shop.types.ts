@@ -183,7 +183,10 @@ export interface MarketplaceBookingDTO extends Omit<BookingDTO, "status"> {
   proUserId?: string | null;
 }
 
-/** Corps de POST /api/marketplace/book. Identité du client = session (jamais le corps). */
+/**
+ * Corps de POST /api/marketplace/book. Avec une session, le client est le compte (guestName / guestPhone ignorés) ;
+ * sans session, réservation invitée : guestName et guestPhone obligatoires.
+ */
 export interface BookingRequestDTO {
   proId: string;
   /** AAAA-MM-JJ, aujourd'hui ou plus tard. */
@@ -192,6 +195,8 @@ export interface BookingRequestDTO {
   time: string;
   address: string;
   description?: string;
+  guestName?: string;
+  guestPhone?: string;
 }
 
 /** Ligne de GET /api/marketplace/bookings : `as` indique si l'utilisateur est le client ou le pro réservé. */
