@@ -4,7 +4,7 @@ import { checkQuoteReview } from "@/domains/devis";
 import { openQuoteDocument } from "@/features/documents";
 import { POLE_LABELS } from "@/shared/utils/format";
 import type { AdminField } from "../../AdminFormDialog";
-import { whatsappLink } from "@/services/notifications";
+import { quoteProposalMessage, whatsappLink } from "@/services/notifications";
 
 /** Noms de champs = ceux de `quoteSubmitSchema` (validation identique au serveur). */
 export const NEW_QUOTE_FIELDS: AdminField[] = [
@@ -39,10 +39,13 @@ export const isPending = (q: QuoteRequestDTO) => q.status === "EN_ATTENTE" || q.
 export const canStartReview = (q: QuoteRequestDTO) => checkQuoteReview(q.status) === null;
 export const isValidated = (q: QuoteRequestDTO) => q.status === "VALIDE" || (q.status as string) === "Validé";
 
+/** WhatsApp du client : « votre devis est prêt » quand la proposition attend sa réponse, sinon un simple contact. */
 export const waLink = (q: QuoteRequestDTO) =>
   whatsappLink(
     String(q.userPhone || ""),
-    `Bonjour ${q.userName}, SEN AURA TECH vous contacte à propos de votre devis ${q.id} (${q.serviceTitle}).`,
+    q.status === "PROPOSITION_ENVOYEE"
+      ? quoteProposalMessage(q.userName, q.id)
+      : `Bonjour ${q.userName}, SEN AURA TECH vous contacte à propos de votre devis ${q.id} (${q.serviceTitle}).`,
   );
 
 export const downloadPdf = (q: QuoteRequestDTO) =>
@@ -62,3 +65,6 @@ export const downloadPdf = (q: QuoteRequestDTO) =>
     validUntil: q.validUntil,
     items: q.items?.map((it) => ({ description: it.description, totalFCFA: it.totalFCFA })),
   });
+
+/** Bouton « Prévenir sur WhatsApp » après la publication d'une proposition (JSX : fichier voisin). */
+export { quoteNotifyButton } from "./quoteNotify";

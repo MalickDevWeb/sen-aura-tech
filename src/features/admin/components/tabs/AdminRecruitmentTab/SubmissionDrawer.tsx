@@ -10,6 +10,8 @@ import { cvDecisionSchema, type CvSubmissionDTO } from "@/services/api/contract/
 import { Button, Drawer, Notice, Select, Textarea } from "@/shared/ui";
 import { useValidatedForm } from "@/shared/validation";
 import { SubmissionDetails } from "./SubmissionDetails";
+import { candidatureMessage } from "@/services/notifications";
+import { WhatsAppNotifyButton } from "@/shared/components/WhatsAppNotifyButton";
 
 interface Props {
   id: string | null;
@@ -132,6 +134,10 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
               </dl>
             )}
             {result && <Notice tone={result.tone}>{result.text}</Notice>}
+            <WhatsAppNotifyButton
+              phone={cv.phone}
+              message={candidatureMessage(cv.fullName, cv.status, cv.offerTitle)}
+            />
           </div>
         </div>
       )}

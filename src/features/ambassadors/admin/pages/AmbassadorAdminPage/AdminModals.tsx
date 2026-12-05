@@ -9,6 +9,20 @@ import { AdminSignDealModal } from "../../components/modals/AdminSignDealModal";
 import { AdminCreateProspectModal } from "../../components/modals/AdminCreateProspectModal";
 import { AdminProcessPayoutModal } from "../../components/modals/AdminProcessPayoutModal";
 import type { useAdminActions } from "./useAdminActions";
+import { formatCurrency } from "@/config/constants";
+import { WhatsAppNotifyButton } from "@/shared/components/WhatsAppNotifyButton";
+import { PAYOUT_METHOD_LABELS } from "@/shared/components/payment";
+import {
+  ambassadorRefusedMessage,
+  ambassadorSuspendedMessage,
+  ambassadorValidatedMessage,
+  payoutPaidMessage,
+  payoutRejectedMessage,
+} from "@/services/notifications";
+
+/** Libellé du moyen de versement (« Wave », « Orange Money »…), jamais le code brut. */
+const methodLabel = (m: string) =>
+  (PAYOUT_METHOD_LABELS as Record<string, string>)[m] ?? (m === "VIREMENT_BANCAIRE" ? "virement bancaire" : m);
 
 interface AdminModalsProps {
   actions: ReturnType<typeof useAdminActions>;
@@ -60,6 +74,15 @@ export const AdminModals: React.FC<AdminModalsProps> = ({ actions, applications 
             (d) =>
               `${validatingApp!.fullName} est ambassadeur actif (matricule ${d?.application?.ambassadorCode ?? body.ambassadorCode}).`,
             () => setValidatingApp(null),
+            (d) => (
+              <WhatsAppNotifyButton
+                phone={validatingApp!.phone}
+                message={ambassadorValidatedMessage(
+                  validatingApp!.fullName,
+                  d?.application?.ambassadorCode ?? body.ambassadorCode,
+                )}
+              />
+            ),
           )
         }
       />
@@ -72,6 +95,12 @@ export const AdminModals: React.FC<AdminModalsProps> = ({ actions, applications 
             () => ambassadorsApi.decideApplication(rejectingApp!.id, body),
             () => `Candidature de ${rejectingApp!.fullName} refusée.`,
             () => setRejectingApp(null),
+            () => (
+              <WhatsAppNotifyButton
+                phone={rejectingApp!.phone}
+                message={ambassadorRefusedMessage(rejectingApp!.fullName, body.feedbackNotes)}
+              />
+            ),
           )
         }
       />
@@ -84,6 +113,16 @@ export const AdminModals: React.FC<AdminModalsProps> = ({ actions, applications 
             () => ambassadorsApi.decideApplication(suspendingApp!.id, body),
             () => `Matricule ${suspendingApp!.ambassadorCode} suspendu : carte et QR code affichés « inactif ».`,
             () => setSuspendingApp(null),
+            () => (
+              <WhatsAppNotifyButton
+                phone={suspendingApp!.phone}
+                message={ambassadorSuspendedMessage(
+                  suspendingApp!.fullName,
+                  suspendingApp!.ambassadorCode,
+                  body.feedbackNotes,
+                )}
+              />
+            ),
           )
         }
       />
@@ -129,6 +168,15 @@ export const AdminModals: React.FC<AdminModalsProps> = ({ actions, applications 
               d?.message ||
               (body.decision === "REJETE" ? "Demande rejetée." : `Versement enregistré (réf. ${body.transactionRef}).`),
             () => setProcessingPayout(null),
+            () => {
+              const p = processingPayout!;
+              const amount = formatCurrency(p.amountFCFA);
+              const message =
+                body.decision === "REJETE"
+                  ? payoutRejectedMessage(p.ambassadorName, amount, body.notes)
+                  : payoutPaidMessage(p.ambassadorName, amount, methodLabel(p.payoutMethod), body.transactionRef);
+              return <WhatsAppNotifyButton phone={p.payoutPhone} message={message} />;
+            },
           )
         }
       />

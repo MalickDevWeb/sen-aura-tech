@@ -1,9 +1,7 @@
 /**
- * Partenaires (admin) : liste des fiches (partnersApi.list), validation / refus / suspension / remise en attente
- * (partnersApi.setStatus, revalidé avec `partnerStatusSchema`) selon le cycle de la fiche (`partnerLifecycle` : seuls
- * les changements permis sont proposés ; 409 sinon), et consultation de l'espace du partenaire
- * (« Voir comme », lecture seule) quand la fiche est reliée à un compte. Projets apportés : création et
- * avancement EN_COURS → LIVRE → PAYE (usePartnerProjectTools, routes /api/v1/partenaires/admin/projets).
+ * Partenaires (admin) : liste, validation / refus / suspension / remise en attente selon le cycle de la fiche
+ * (partnerLifecycle, 409 sinon), « Prévenir sur WhatsApp » après une décision, « Voir comme » quand la fiche est
+ * reliée à un compte, et projets apportés EN_COURS → LIVRE → PAYE (usePartnerProjectTools).
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { useRights, viewAsActions } from "@/shared/shell";
@@ -17,11 +15,8 @@ import { allowIf } from "../../../hooks/teamGate";
 import type { AdminDashboardProps } from "../../../types";
 import { partnerColumns as columns } from "./columns";
 import { usePartnerProjectTools } from "./usePartnerProjectTools";
-import { isAnonymizedPartner, partnerLifecycle } from "@/domains/partenaires";
-
-/** Action de statut proposée seulement si le cycle la permet (fiche non anonymisée). */
-const canMove = (p: PartnerDTO, to: PartnerDTO["status"]) =>
-  !isAnonymizedPartner(p) && partnerLifecycle.can(p.status, to);
+import { isAnonymizedPartner } from "@/domains/partenaires";
+import { canMove, partnerNotifyButton, partnerNotifyRowAction } from "./partnerDecisions";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -63,7 +58,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
     }
     const updated = res.data.partner;
     setPartners((list) => list.map((x) => (x.id === p.id ? updated : x)));
-    notify("success", done);
+    notify("success", done, partnerNotifyButton(updated));
   };
 
   const viewSpace = async (p: PartnerDTO) => {
@@ -130,6 +125,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "ANONYME", label: "Comptes supprimés", match: isAnonymizedPartner },
           ]}
           actions={[
+            partnerNotifyRowAction,
             allowIf(can.projects, {
               label: "Projets & commissions",
               icon: <FolderKanban className="h-4 w-4" />,

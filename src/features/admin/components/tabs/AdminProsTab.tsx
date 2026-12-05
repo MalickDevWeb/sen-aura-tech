@@ -15,7 +15,8 @@ import {
 } from "@/shared/ui";
 import { type AdminDashboardProps } from "../../types";
 import { allowIf } from "../../hooks/teamGate";
-import { whatsappLink } from "@/services/notifications";
+import { proCertifiedMessage, whatsappLink } from "@/services/notifications";
+import { WhatsAppNotifyButton, whatsAppNotifyAction } from "@/shared/components/WhatsAppNotifyButton";
 
 /**
  * Annuaire des prestataires : certification (badge « Certifié ») via PUT /api/admin/providers/:id/verify.
@@ -32,7 +33,11 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
     setBusy(null);
     if (!res.ok || !res.data?.provider) return notify("error", `${p.fullName} : ${res.error}`);
     setAdminPros(adminPros.map((item) => (item.id === p.id ? { ...item, verified } : item)));
-    notify("success", verified ? `${p.fullName} est désormais certifié.` : `Certification retirée pour ${p.fullName}.`);
+    notify(
+      "success",
+      verified ? `${p.fullName} est désormais certifié.` : `Certification retirée pour ${p.fullName}.`,
+      verified ? <WhatsAppNotifyButton phone={p.phone} message={proCertifiedMessage(p.fullName)} /> : undefined,
+    );
   };
 
   const columns: DataTableColumn<any>[] = [
@@ -110,6 +115,10 @@ export const AdminProsTab: React.FC<AdminDashboardProps> = ({ adminPros, setAdmi
             disabled: () => !!busy,
             onClick: (p) => setVerified(p, false),
           }),
+          whatsAppNotifyAction<any>(
+            (p) => p.phone,
+            (p) => (p.verified ? proCertifiedMessage(p.fullName) : ""),
+          ),
           {
             label: "WhatsApp",
             icon: <MessageCircle className="h-4 w-4" />,

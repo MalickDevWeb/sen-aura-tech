@@ -17,16 +17,7 @@ import { PROFILE_ARCHIVED } from "@/services/api/contract/domains/admin";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 import { allowIf } from "../../../hooks/teamGate";
 import { useCan } from "@/shared/shell";
-
-const PROFILE_STATUS: Record<string, string> = { ACTIVE: "ACTIVE", PENDING: "EN_ATTENTE", SUSPENDED: "SUSPENDED" };
-/** Libellés français des statuts d'abonnement (jamais le code brut). */
-const SUBSCRIPTION_STATUS: Record<string, string> = {
-  ACTIVE: "actif",
-  TRIAL: "essai",
-  EXPIRED: "expiré",
-  PENDING_PAYMENT: "paiement à confirmer",
-  SUSPENDED: "suspendu",
-};
+import { PROFILE_STATUS, SUBSCRIPTION_STATUS, profileNotifyButton, profileNotifyRowAction } from "./profileHelpers";
 
 interface ProProfilesCardProps {
   profilesApi: ReturnType<typeof useAdminProfiles>;
@@ -59,6 +50,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
     notify(
       error ? "error" : "success",
       error ?? `Profil ${ROLE_LABELS[p.profile_type] ?? p.profile_type} de ${p.full_name || "l'utilisateur"} ${label}.`,
+      error ? undefined : profileNotifyButton(p, status),
     );
   };
 
@@ -145,6 +137,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
             { id: "SUSPENDED", label: "Suspendus", match: (p) => p.status === "SUSPENDED" },
           ]}
           actions={[
+            profileNotifyRowAction,
             allowIf(canValidate, {
               label: "Activer",
               icon: <CheckCircle2 className="h-4 w-4" />,

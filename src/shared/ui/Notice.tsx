@@ -67,11 +67,14 @@ export const Notice: React.FC<NoticeProps> = ({ tone = "info", title, children, 
 export interface NoticeState {
   tone: NoticeTone;
   text: React.ReactNode;
+  /** Bouton à droite du message (ex. « Prévenir sur WhatsApp ») : le bandeau reste alors affiché. */
+  action?: React.ReactNode;
 }
 
 /**
  * Retour d'action en ligne. `autoHideMs` (optionnel) efface le message après ce délai.
- * Renvoie `noticeEl` (le bandeau prêt à placer, ou null) et `notify(tone, texte)`.
+ * Renvoie `noticeEl` (le bandeau prêt à placer, ou null) et `notify(tone, texte, action?)` ; avec une action, le
+ * bandeau ne s'efface pas tout seul (l'admin a le temps de cliquer).
  */
 export function useNotice(autoHideMs?: number) {
   const [notice, setNotice] = useState<NoticeState | null>(null);
@@ -83,10 +86,10 @@ export function useNotice(autoHideMs?: number) {
   }, []);
 
   const notify = useCallback(
-    (tone: NoticeTone, text: React.ReactNode) => {
-      setNotice({ tone, text });
+    (tone: NoticeTone, text: React.ReactNode, action?: React.ReactNode) => {
+      setNotice({ tone, text, action });
       if (timer.current) clearTimeout(timer.current);
-      if (autoHideMs) timer.current = setTimeout(() => setNotice(null), autoHideMs);
+      if (autoHideMs && !action) timer.current = setTimeout(() => setNotice(null), autoHideMs);
     },
     [autoHideMs],
   );
@@ -99,7 +102,7 @@ export function useNotice(autoHideMs?: number) {
   );
 
   const noticeEl = notice ? (
-    <Notice tone={notice.tone} onClose={clear}>
+    <Notice tone={notice.tone} onClose={clear} action={notice.action}>
       {notice.text}
     </Notice>
   ) : null;
