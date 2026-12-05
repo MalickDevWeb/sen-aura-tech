@@ -33,9 +33,9 @@ src/
 │   └── account  client  provider  seller  trainer  admin
 ├── services/            Tout ce qui sort du navigateur
 │   ├── api/             couche API unique (voir ci-dessous et API_CONTRACT.md)
-│   │   ├── config.ts        API_MODE ("mock" par défaut | "http") ← NEXT_PUBLIC_API_MODE
-│   │   ├── transport/       request() → { ok, status, data, error } ; http.ts (fetch + jeton en mémoire + cookie) ;
-│   │   │                    mock/ (faux serveur : db, seed, session, router, handlers/, comptes TEST) ; authFetch (compat.)
+│   │   ├── config.ts        réglages (délai des requêtes)
+│   │   ├── transport/       request() → { ok, status, data, error } ; http.ts (fetch + cookies httpOnly) ;
+│   │   │                    authFetch (compat.)
 │   │   ├── contract/        types.ts (DTO), endpoints.ts (registre des routes), media.ts (règles d'upload)
 │   │   ├── endpoints/       fonctions typées par domaine : auth, profiles, config (+ health), catalog, uploads
 │   │   └── http.ts, apiJson.ts, contracts.ts, cloudinary.ts   (chemins historiques conservés)
@@ -62,9 +62,9 @@ src/
    (ou d'un même sous-dossier de `shared/` / `services/`).
 6. **`services/api` est le seul endroit qui parle au backend.** Les features appellent `@/services/api/endpoints/<domaine>`
    (fonctions typées qui passent par `request()`), jamais `fetch`. Types : `services/api/contract/types.ts` ; routes :
-   `services/api/contract/endpoints.ts` → `API_CONTRACT.md` (`npm run contract`). En mode démo (`NEXT_PUBLIC_API_MODE=mock`,
-   défaut) le faux serveur `transport/mock` répond à la place du backend. *Migration en cours : les appels `authFetch`
-   restants (marqués « todo » dans endpoints.ts) passent par la cale de compatibilité, qui les envoie au faux serveur en mode démo.*
+   `services/api/contract/endpoints.ts` → `API_CONTRACT.md` (`npm run contract`). Les appels partent toujours vers le vrai
+   backend (`/api/*`, relayé par Next vers le serveur Rust : `next.config.ts`). *Migration en cours : les appels `authFetch`
+   restants (marqués « todo » dans endpoints.ts) passent par la cale de compatibilité.*
 7. **Couleurs : tokens uniquement** (`navy-*`, `gold-*`, `ink-*`, `surface`, `line`, `fg`, `on-strong`, `success-*`…).
    Pas de `slate-*`, `amber-*`, ni `text-white` (utiliser `text-on-strong`). Le mode sombre en dépend.
 
@@ -125,16 +125,15 @@ Le reste du site ne change pas. Tests : `npm run test:shell`.
   Popup d'un seul métier → `features/<metier>/components/` ; utilisée par plusieurs → `shared/components/`.
 - **Nouveau composant visuel générique** : `shared/ui/` (et l'exporter dans `shared/ui/index.ts`).
 - **Nouvel appel au backend** : 1) l'entrée dans `services/api/contract/endpoints.ts` (méthode, chemin, accès, requête,
-  réponse, erreurs) ; 2) le handler simulé dans `services/api/transport/mock/handlers/<domaine>.ts` (enregistré dans
-  `mock/index.ts`) avec les mêmes règles (propriétaire, rôle, 401/403/404/409) ; 3) la fonction typée dans
-  `services/api/endpoints/<domaine>.ts` (via `request()`) ; 4) `npm run contract`.
+  réponse, erreurs) ; 2) la fonction typée dans `services/api/endpoints/<domaine>.ts` (via `request()`) ;
+  3) `npm run contract` ; 4) un parcours dans `scripts/recette/parcours/` (vrai backend, `npm run test:recette`).
 - **Nouvel onglet d'un espace connecté** : `features/<role>/components/tabs/`, menu dans `features/account/config/menus.ts`.
 
 ## Validation des formulaires (obligatoire)
 - Toutes les saisies passent par `@/shared/validation` (briques zod : `shortText`, `longText`, `personName`, `email`, `phoneSN`, `pin`,
   `amountFCFA`, `httpsUrl`, `oneOf`, `code`, `fileRule`… ; helpers `validate()` et `useValidatedForm()`).
 - Un schéma par formulaire, déclaré dans `services/api/contract/domains/<domaine>.ts`, utilisé **par le formulaire et par le serveur**
-  (le faux serveur du mode démo revalide avec le même schéma → 400 + `fieldErrors`).
+  (le serveur Rust revalide les mêmes règles → 400 + `fieldErrors`).
 - Les briques refusent : balises HTML / scripts, séquences d'injection SQL dans les champs courts, caractères de contrôle ; elles bornent
   les longueurs et normalisent (espaces, téléphone `+221 …`, e-mail en minuscules).
 - La validation navigateur ne suffit jamais : le backend (Rust) revalide chaque requête et n'utilise que des requêtes SQL paramétrées.
@@ -165,20 +164,20 @@ indépendant (sa base, ses règles, son déploiement) sans réécrire les écran
 
 ```
 src/domains/<domaine>/     RÈGLES MÉTIER PURES : types, cycle de vie des statuts, calculs (FCFA), vérifications
-                           sans React, réseau ni stockage — utilisées par les écrans ET par le faux serveur
+                           sans React, réseau ni stockage — utilisées par les écrans
 src/features/<feature>/    interface du domaine
 ├── hooks/                 cas d'usage (« application ») : vérifient la règle du domaine puis appellent services/api/endpoints
 ├── components/ pages/     affichage uniquement, sans règle métier
 └── index.ts               API publique
-src/services/api/          infrastructure : contrat, endpoints typés, transport (http ou faux serveur)
+src/services/api/          infrastructure : contrat, endpoints typés, transport http
 ```
 
-- `src/domains/` est séparé de `features/` parce que le faux serveur (`services/`) doit appliquer les mêmes règles et
-  n'a pas le droit d'importer `features/` (règle R1). Chaque dossier de `src/domains/` deviendra le cœur d'un microservice.
+- `src/domains/` est séparé de `features/` parce que ses règles sont partagées par plusieurs features et que
+  `services/` n'a pas le droit d'importer `features/` (règle R1). Chaque dossier de `src/domains/` deviendra le cœur d'un microservice.
 - Le noyau commun (`src/shared/domain/`) fournit les briques pures : montants FCFA (`fcfa`, `shareOf`, `availableBalance`,
   `withdrawalError`, `splitVat`) et `defineLifecycle` (machine à états des statuts).
-- Une règle est écrite **une seule fois** : l'écran l'utilise pour n'afficher que les actions permises, le faux serveur
-  (`transport/mock/handlers/<domaine>.ts`) pour refuser le reste. Le service Rust la reprend telle quelle.
+- Une règle est écrite **une seule fois** côté interface : l'écran l'utilise pour n'afficher que les actions permises ;
+  le service Rust applique la même règle et refuse le reste.
 - `npm run check:arch` vérifie les frontières : R1 (shared/services/config ne connaissent pas les features),
   R2 (un feature ne s'utilise que par son index.ts), R3 (une règle métier reste pure),
   R4 (un domaine ne dépend pas d'un autre domaine).
@@ -202,9 +201,9 @@ src/services/api/          infrastructure : contrat, endpoints typés, transport
 
 1. ✅ Carte des domaines, adresse par service, noyau `shared/domain`, contrôle `check:arch`.
 2. ✅ Domaine pilote **commerce** : `src/domains/commerce/` (cycle de commande, commande multi-vendeurs, panier) utilisé par
-   l'écran vendeur, l'admin et le faux serveur.
-3. ✅ **prestations**, **ambassadeurs**, **academy** et **devis** : règles écrites dans `src/domains/` et appliquées par le
-   faux serveur. Vérifications : `npm run test:domains` (règles pures) et `npm run test:api` (règles appliquées par l'API simulée).
+   l'écran vendeur et l'admin.
+3. ✅ **prestations**, **ambassadeurs**, **academy** et **devis** : règles écrites dans `src/domains/`. Vérifications :
+   `npm run test:domains` (règles pures) et `npm run test:recette` (règles appliquées par le vrai backend).
 4. 🔄 Découper `shared/state/store.ts` par domaine, sans changer son interface : déjà sortis `shared/state/view-as.ts`
    (session « Voir comme ») et les règles du panier (`domains/commerce`). Reste : session / profils, devis.
 

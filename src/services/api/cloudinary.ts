@@ -1,4 +1,3 @@
-import { IS_MOCK_API } from "./config";
 import { CV_FOLDER, checkMediaUpload } from "./contract/media";
 import type { MediaSignatureDTO, MediaSignatureInput } from "./contract/domains/techniques-v1";
 import { communityApi } from "./endpoints/community";
@@ -11,7 +10,7 @@ import { sendToCloudinary } from "./media-upload/cloudinary-direct";
  * Téléversement de médias SEN AURA TECH : envoi direct signé.
  *  1. le serveur vérifie dossier, type et taille puis signe l'envoi (POST /api/v1/techniques/medias/signatures) ;
  *  2. le navigateur envoie le fichier en multipart DIRECTEMENT à Cloudinary, avec la progression réelle.
- * Le secret Cloudinary reste sur le serveur. Mode démo : signature et envoi simulés dans le navigateur (aucun réseau).
+ * Le secret Cloudinary reste sur le serveur.
  */
 
 export interface CloudinaryUploadResult {
@@ -35,10 +34,6 @@ const SIGNED_AT = 10;
 async function toBlob(fileOrBase64: File | Blob | string): Promise<Blob> {
   if (typeof fileOrBase64 !== "string") return fileOrBase64;
   return (await fetch(fileOrBase64)).blob();
-}
-
-async function sender() {
-  return IS_MOCK_API ? (await import("./transport/mock/direct-upload")).simulateDirectUpload : sendToCloudinary;
 }
 
 /** Qui signe l'envoi : la route des comptes connectés par défaut, ou une route publique dédiée (CV). */
@@ -76,7 +71,7 @@ export async function uploadToCloudinary(
     if (!signed.ok || !signed.data) throw new Error(signed.error || `Envoi refusé (${signed.status})`);
     onProgress?.(SIGNED_AT, "Envoi sécurisé du fichier...");
 
-    const send = await sender();
+    const send = sendToCloudinary;
     const raw = await send(file, filename, signed.data, (fraction) =>
       onProgress?.(SIGNED_AT + Math.round(fraction * (99 - SIGNED_AT)), "Envoi sécurisé du fichier..."),
     );
@@ -95,9 +90,7 @@ export async function uploadToCloudinary(
       resource_type: uploaded.resource_type || (isVideo ? "video" : "image"),
       createdAt: new Date().toISOString(),
       provider: "cloudinary",
-      message: IS_MOCK_API
-        ? "Média enregistré dans le navigateur (mode démo)."
-        : "Média envoyé sur Cloudinary CDN avec succès !",
+      message: "Média envoyé sur Cloudinary CDN avec succès !",
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

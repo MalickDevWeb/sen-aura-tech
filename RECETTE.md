@@ -1,8 +1,8 @@
-# Recette par profil — SEN AURA TECH (mode démo)
+# Recette par profil — SEN AURA TECH
 
 Objectif : vérifier, profil par profil, ce que chaque utilisateur peut **réellement** faire.
-Connexion : bouton **Espace client** → section **Comptes de démonstration** (un clic par profil).
-Les identifiants (téléphone + PIN) de chaque compte sont aussi indiqués dans `API_CONTRACT.md`.
+Connexion : bouton **Espace client**, avec un compte de recette par profil (fichier `COMPTES_RECETTE`, gardé hors du
+dépôt). Les parcours automatiques correspondants : `npm run test:recette` (scripts/recette/parcours/).
 Astuce : recharger la page (F5) après chaque action importante — la donnée doit être conservée.
 
 Légende : ☐ à tester · ✅ OK · ❌ problème (noter la page et l'action)

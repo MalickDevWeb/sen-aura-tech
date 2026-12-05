@@ -22,8 +22,7 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
     request: "securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }",
     response: "{ settings: SecuritySettingsDTO }",
     errors: [E400V, E401, E403],
-    notes:
-      "À appliquer par le backend au verrouillage après échecs de PIN (le faux serveur d'authentification garde 5 essais / 15 min).",
+    notes: "Appliqué par le backend au verrouillage du compte après des échecs de PIN.",
     status: "done",
     owner: F,
   },

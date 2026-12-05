@@ -112,11 +112,6 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     description: "Confirmation de votre paiement Wave ou Orange Money.",
     noindex: true,
   },
-  paiement_simulation: {
-    title: "Paiement (démonstration)",
-    description: "Opérateur de paiement simulé du mode démonstration.",
-    noindex: true,
-  },
   verification_facture: {
     title: "Vérifier une facture",
     description: "Vérifiez l'authenticité d'une facture SEN AURA TECH à partir de son numéro ou de son QR code.",

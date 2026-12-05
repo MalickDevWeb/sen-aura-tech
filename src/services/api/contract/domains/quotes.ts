@@ -3,7 +3,7 @@
  * Fichier propre à ce domaine : chaque route spécifiée ici remplace automatiquement l'entrée « todo »
  * correspondante (même méthode + chemin) dans contract/endpoints.ts.
  *
- * Les schémas zod ci-dessous sont LA règle de validation : utilisés par les formulaires ET par le faux serveur
+ * Les schémas zod ci-dessous sont LA règle de validation : utilisés par les formulaires
  * (400 `{ success:false, error, fieldErrors }`). Le backend Rust applique les mêmes règles (requêtes SQL paramétrées).
  */
 // Point d'entrée : schémas, DTO et routes rangés dans ./quotes/

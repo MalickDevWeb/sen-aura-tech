@@ -11,7 +11,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sessionData } from "@/shared/shell";
 import { adminApi } from "@/services/api/endpoints/admin";
 import { healthApi } from "@/services/api/endpoints/config";
-import { IS_MOCK_API } from "@/services/api";
 import { ticketsApi } from "@/services/api/endpoints/tickets";
 import type {
   AdminProfileDTO,
@@ -145,8 +144,6 @@ export interface ApiHealth {
   state: "loading" | "up" | "down";
   latencyMs?: number;
   databaseConfigured?: boolean;
-  /** « mock » : faux serveur du mode démo (données dans le navigateur, pas de base). */
-  mode?: "mock" | "http";
   serverTime?: string;
   checkedAt?: number;
 }
@@ -165,8 +162,6 @@ export function useApiHealth() {
             state: "up",
             latencyMs,
             databaseConfigured: !!res.data?.databaseConfigured,
-            // Mode connu du site lui-même (le serveur ne le renvoie pas)
-            mode: IS_MOCK_API ? "mock" : "http",
             serverTime: res.data?.timestamp,
             checkedAt: Date.now(),
           }

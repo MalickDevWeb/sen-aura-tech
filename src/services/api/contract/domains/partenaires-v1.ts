@@ -64,7 +64,7 @@ export const PARTENAIRES_V1_ENDPOINTS: EndpointSpec[] = [
       { status: 409, when: "Ce partenaire n'est pas validé : impossible de lui rattacher un projet." },
     ],
     notes:
-      "Journalisé (PARTNER_PROJECT_CREATED). Barème : 10 % ≤ 100 000, 12 % ≤ 500 000, 15 % ≤ 1 000 000, 20 % au-delà.",
+      "Journalisé (PARTNER_PROJECT_CREATED). Barème : 10 % < 100 000, 12 % < 500 000, 15 % < 1 000 000, 20 % à partir de 1 000 000 (arrondi inférieur).",
   }),
   spec({
     id: "nouveau.partenaires.projets.statut",

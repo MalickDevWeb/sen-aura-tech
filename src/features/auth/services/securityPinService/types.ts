@@ -6,7 +6,6 @@ export interface UserAccountSecurity {
   phone: string;
   cleanPhone: string;
   email?: string;
-  pinHash: string; // SHA-256 du code PIN secret
   fullName: string;
   role: UserRole;
   region: string;

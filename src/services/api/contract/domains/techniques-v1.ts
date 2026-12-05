@@ -2,7 +2,7 @@
  * Contrat API — services TECHNIQUES (futur techniques-service) : envoi direct signé des médias vers Cloudinary.
  * Le navigateur demande une signature au serveur, puis envoie le fichier en multipart DIRECTEMENT à Cloudinary
  * (progression réelle) : plus de fichier en base64 dans un corps JSON. Le secret Cloudinary reste sur le serveur.
- * Règles (dossier, type, taille) : ../media.ts (checkMediaUpload), identiques au faux serveur et au backend.
+ * Règles (dossier, type, taille) : ../media.ts (checkMediaUpload), mêmes messages que le backend.
  */
 import type { EndpointSpec } from "../endpoints";
 import type { MediaKind } from "../media";
@@ -30,7 +30,7 @@ export interface MediaSignatureDTO {
   /** Identifiant sans le dossier ; Cloudinary renvoie public_id = « <folder>/<publicId> ». */
   publicId: string;
   resourceType: MediaKind;
-  /** https://api.cloudinary.com/v1_1/<cloudName>/<resourceType>/upload (« mock://… » en mode démo). */
+  /** https://api.cloudinary.com/v1_1/<cloudName>/<resourceType>/upload. */
   uploadUrl: string;
   maxBytes: number;
 }
@@ -57,8 +57,7 @@ export const TECHNIQUES_V1_ENDPOINTS: EndpointSpec[] = [
       "signature = SHA-1 hexadécimal de « folder=<folder>&public_id=<publicId>&timestamp=<timestamp> » + secret du compte du dossier " +
       "(principal, academy ou commerce). Le navigateur envoie ensuite à uploadUrl, en multipart/form-data : file, api_key, timestamp, " +
       "signature, folder, public_id (XMLHttpRequest, progression réelle) et garde secure_url, public_id, format, bytes, original_filename, " +
-      "resource_type. Clés serveur : CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (api/.env.example). " +
-      "Mode démo : signature simulée (cloudName « mode-demo », uploadUrl « mock://… ») et envoi simulé dans le navigateur, sans réseau.",
+      "resource_type. Clés serveur : CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (api/.env.example).",
     status: "done",
     owner: "socle",
   },

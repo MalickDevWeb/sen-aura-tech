@@ -50,7 +50,7 @@ const emptyToUndef = (v: unknown) => (v === "" || v === null ? undefined : v);
 const optional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(emptyToUndef, schema.optional());
 
 /* ================================================================== */
-/* Schémas (formulaires + faux serveur + backend)                       */
+/* Schémas (formulaires + backend)                                     */
 /* ================================================================== */
 
 /** Étape « Projet » du formulaire de devis. */

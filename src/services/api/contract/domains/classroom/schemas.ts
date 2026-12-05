@@ -9,11 +9,10 @@ const optionalId = z
   .optional();
 
 /**
- * Lien d'un média de cours : https (Cloudinary, YouTube, site), ou fichier téléversé en mode démo
- * (data: image / vidéo / PDF, blob: local). Tout autre schéma (javascript:, http:…) est refusé.
+ * Lien d'un média de cours : https:// seulement (Cloudinary, YouTube, site), sans espace — même règle et même message
+ * que le backend (academy, UrlContenu). Un fichier téléversé est une adresse https du stockage des médias.
  */
-const SAFE_MEDIA =
-  /^(https:\/\/[^\s]+|data:(image\/(png|jpeg|webp|gif)|video\/(mp4|webm|quicktime)|application\/pdf);base64,[A-Za-z0-9+/=]+|blob:https?:\/\/[^\s]+)$/;
+const SAFE_MEDIA = /^https:\/\/\S+$/;
 const mediaUrl = (label: string, required = false) => {
   const u = z
     .string()

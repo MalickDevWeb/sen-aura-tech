@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "067033f47412191e",
+ "empreinte": "a94c550cf3ed50aa",
  "routes": [
   {
    "id": "academy.enroll",
@@ -40,7 +40,11 @@
     },
     {
      "http": 400,
-     "message": "La formation est obligatoire. / Formation invalide."
+     "message": "La formation est obligatoire."
+    },
+    {
+     "http": 400,
+     "message": "Formation invalide."
     },
     {
      "http": 401,
@@ -3144,7 +3148,11 @@
    "erreurs": [
     {
      "http": 400,
-     "message": "La note doit être un nombre. / La note ne peut pas être négative."
+     "message": "La note doit être un nombre."
+    },
+    {
+     "http": 400,
+     "message": "La note ne peut pas être négative."
     },
     {
      "http": 400,
@@ -4553,7 +4561,11 @@
     },
     {
      "http": 400,
-     "message": "Le motif : 500 caractères maximum. / Le motif : le code HTML ou les scripts ne sont pas autorisés."
+     "message": "Le motif : 500 caractères maximum."
+    },
+    {
+     "http": 400,
+     "message": "Le motif : le code HTML ou les scripts ne sont pas autorisés."
     },
     {
      "http": 401,
@@ -7412,6 +7424,32 @@
    ]
   },
   {
+   "id": "nouveau.sante.vivant",
+   "contexte": "gateway",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/sante/vivant"
+   ],
+   "acces": "public",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "service",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "status",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": []
+  },
+  {
    "id": "nouveau.techniques.medias.signer",
    "contexte": "techniques",
    "methode": "POST",
@@ -7596,7 +7634,19 @@
     },
     {
      "http": 409,
-     "message": "Une commande déjà expédiée ne peut plus être annulée. / Cette commande est déjà livrée : son statut ne peut plus changer. / Passage impossible de « X » à « Y »."
+     "message": "Une commande déjà expédiée ne peut plus être annulée."
+    },
+    {
+     "http": 409,
+     "message": "Cette commande est déjà livrée : son statut ne peut plus changer."
+    },
+    {
+     "http": 409,
+     "message": "Cette commande est déjà annulée : son statut ne peut plus changer."
+    },
+    {
+     "http": 409,
+     "message": "Passage impossible de « {actuel} » à « {demande} »."
     },
     {
      "http": 409,
@@ -10049,7 +10099,15 @@
    "erreurs": [
     {
      "http": 400,
-     "message": "La progression : minimum 0. / La progression : maximum 100. / La progression doit être un nombre entier."
+     "message": "La progression : minimum 0."
+    },
+    {
+     "http": 400,
+     "message": "La progression : maximum 100."
+    },
+    {
+     "http": 400,
+     "message": "La progression doit être un nombre entier."
     },
     {
      "http": 401,
@@ -10352,11 +10410,15 @@
     },
     {
      "http": 409,
-     "message": "Cette commande est déjà livrée : son statut ne peut plus changer. (ou « annulée »)"
+     "message": "Cette commande est déjà livrée : son statut ne peut plus changer."
     },
     {
      "http": 409,
-     "message": "Passage impossible de « X » à « Y »."
+     "message": "Cette commande est déjà annulée : son statut ne peut plus changer."
+    },
+    {
+     "http": 409,
+     "message": "Passage impossible de « {actuel} » à « {demande} »."
     }
    ]
   },
@@ -14415,6 +14477,12 @@
     "champ": "objectReference",
     "type": "string",
     "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "objectLabel",
+    "type": "string",
+    "obligatoire": false,
     "nul": false
    },
    {

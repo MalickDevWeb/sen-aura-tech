@@ -127,7 +127,7 @@ export interface InvoiceDocumentDTO {
 
 export interface AiChatResponseDTO {
   response: string;
-  /** true en mode démo : réponse simulée (aucun modèle d'IA appelé). */
+  /** true si le backend n'a pas de fournisseur d'IA configuré : réponse préparée, aucun modèle appelé. */
   demo?: boolean;
   /** Pôle recommandé pour pré-remplir la demande de devis. */
   suggestedPole?: PoleType;

@@ -1,6 +1,6 @@
 /**
  * Envoi d'une demande de devis (formulaire connecté, ou brouillon d'un visiteur finalisé après connexion).
- * Le devis n'est ajouté à la session QUE si le serveur (réel ou simulé) l'a enregistré : jamais de faux succès.
+ * Le devis n'est ajouté à la session QUE si le backend l'a enregistré : jamais de faux succès.
  * Le matricule d'un ambassadeur mémorisé (lien / QR de parrainage) et le code du partenaire apporteur mémorisé
  * (lien ?partenaire=) sont joints pour l'attribution.
  */

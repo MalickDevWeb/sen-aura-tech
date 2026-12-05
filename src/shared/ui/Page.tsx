@@ -39,7 +39,8 @@ interface PageHeroProps {
  */
 export const PageHero: React.FC<PageHeroProps> = (props) => {
   if (props.banner) return <HeroLayout {...props} visual={{ kind: "banner", banner: props.banner }} />;
-  if (props.image) return <HeroLayout {...props} visual={{ kind: "photo", src: props.image, alt: props.imageAlt ?? "" }} />;
+  if (props.image)
+    return <HeroLayout {...props} visual={{ kind: "photo", src: props.image, alt: props.imageAlt ?? "" }} />;
   return <HeroLayout {...props} />;
 };
 
@@ -58,7 +59,12 @@ const heroRatio = (v: HeroVisual) =>
 type HeroVisual = { kind: "banner"; banner: HeroBanner } | { kind: "photo"; src: string; alt: string };
 
 /** Photo cadrée au format des bannières (3:1), sans déformation. */
-const PhotoFrame: React.FC<{ src: string; alt: string; sizes: string; faded?: boolean }> = ({ src, alt, sizes, faded }) => (
+const PhotoFrame: React.FC<{ src: string; alt: string; sizes: string; faded?: boolean }> = ({
+  src,
+  alt,
+  sizes,
+  faded,
+}) => (
   <div className="relative aspect-[3/1] w-full" style={faded ? FADE_STYLE : undefined}>
     <Image src={src} alt={alt} fill priority sizes={sizes} className="object-cover" />
   </div>

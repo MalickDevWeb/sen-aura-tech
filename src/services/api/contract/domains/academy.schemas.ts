@@ -2,8 +2,7 @@
  * Schémas de validation du domaine c (Academy, formateur, certificats) — UNE source pour :
  *   - les formulaires (FormateurCourseUploadForm, FormateurProfileEditor, demande de versement, progression,
  *     délivrance de certificat, vérification de certificat) ;
- *   - le faux serveur (handlers/academy.ts revalide chaque corps → 400 { error, fieldErrors }) ;
- *   - le contrat (academy.ts décrit les mêmes règles pour le backend Rust, qui utilisera des requêtes paramétrées).
+ *   - le contrat (academy.ts décrit les mêmes règles, que le backend Rust revalide : 400 { error, fieldErrors }).
  *
  * Fichier séparé de `academy.ts` : le générateur `npm run contract` (Node, sans alias `@/`) importe le registre
  * des routes, il ne doit donc pas charger zod / `@/shared/validation`.
@@ -14,7 +13,7 @@ export const COURSE_LEVELS = ["Débutant", "Intermédiaire", "Avancé", "Tous ni
 export const COURSE_STATUSES = ["PUBLIE", "BROUILLON"] as const;
 export const PAYOUT_METHODS = ["WAVE", "ORANGE_MONEY", "VIREMENT"] as const;
 
-/** Média : https/http, chemin du site, data URL image/vidéo (mode démo) ou URL d'objet (mode démo, gros fichier). */
+/** Média : https/http, chemin du site, data URL image/vidéo ou URL d'objet (gros fichier). */
 const MEDIA_URL =
   /^(https?:\/\/[^\s<>"']+|\/[^\s<>"']*|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^\s<>"']+)$/;
 export const mediaUrl = (label: string) =>

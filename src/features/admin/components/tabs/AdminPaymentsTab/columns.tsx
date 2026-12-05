@@ -30,7 +30,7 @@ export const paymentColumns: DataTableColumn<PaymentDTO>[] = [
   {
     key: "object",
     header: "Objet",
-    render: (p) => twoLines(`${PAYMENT_PURPOSE_LABELS[p.purpose]} ${p.objectReference}`, p.reference),
+    render: (p) => twoLines(`${PAYMENT_PURPOSE_LABELS[p.purpose]} ${p.objectLabel ?? p.objectReference}`, p.reference),
   },
   {
     key: "amount",

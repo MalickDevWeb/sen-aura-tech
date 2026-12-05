@@ -1,6 +1,6 @@
 /**
  * Cycle de vie (machine à états) : la liste des passages de statut autorisés, écrite une seule fois par domaine.
- * L'écran s'en sert pour n'afficher que les actions possibles ; le faux serveur (puis le service Rust) pour refuser les autres.
+ * L'écran s'en sert pour n'afficher que les actions possibles ; le backend Rust refuse les autres.
  *
  *   const ORDER = defineLifecycle({ EN_ATTENTE: ["EN_PREPARATION", "ANNULEE"], EN_PREPARATION: ["EXPEDIEE", "ANNULEE"], … });
  *   ORDER.can("EXPEDIEE", "ANNULEE")   // false

@@ -3,7 +3,7 @@
  * Fichier propre à ce domaine : chaque route spécifiée ici remplace automatiquement l'entrée « todo »
  * correspondante (même méthode + chemin) dans contract/endpoints.ts. Types du domaine : déclarés ici (export).
  *
- * Règles du domaine (mêmes pour le faux serveur et le futur backend Rust) :
+ * Règles du domaine (appliquées par le backend Rust) :
  * - Un ambassadeur = une candidature au statut VALIDE, rattachée à un compte (userId), avec un matricule UNIQUE
  *   (`ambassadorCode`, ex. "SAT-AMB-0007"). Le rôle du compte n'est pas déterminant : c'est la candidature validée
  *   rattachée au compte qui ouvre l'espace ambassadeur (sinon 403 « Accès réservé aux ambassadeurs validés »).

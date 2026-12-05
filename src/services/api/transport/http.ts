@@ -12,7 +12,7 @@ import { serviceBaseUrl } from "../contexts";
 import { buildUrl, toApiResult, type ApiRequest, type ApiResult, type Transport } from "./types";
 
 /** `fetch` avec les cookies de session (`credentials: "include"`), sans cache pour les GET, délai max 15 s. */
-export async function httpFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+async function httpFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const timeoutController = init?.signal ? undefined : new AbortController();
   const timeoutId = timeoutController ? setTimeout(() => timeoutController.abort(), HTTP_TIMEOUT_MS) : undefined;
   const method = (init?.method || "GET").toUpperCase();
@@ -40,8 +40,6 @@ async function readBody(response: Response): Promise<any> {
 }
 
 export const httpTransport: Transport = {
-  kind: "http",
-
   async request<T>(req: ApiRequest): Promise<ApiResult<T>> {
     const headers: Record<string, string> = { ...(req.headers || {}) };
     if (req.body !== undefined) headers["Content-Type"] = "application/json";
@@ -66,6 +64,4 @@ export const httpTransport: Transport = {
       };
     }
   },
-
-  fetch: httpFetch,
 };

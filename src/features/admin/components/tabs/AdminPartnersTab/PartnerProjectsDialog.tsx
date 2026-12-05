@@ -117,7 +117,9 @@ export const PartnerProjectsDialog: React.FC<Props> = ({ partner, onClose, onCre
           <Button variant="ghost" onClick={onClose}>
             Fermer
           </Button>
-          {canCreate && partner?.status === "VALIDE" && <Button onClick={() => onCreate(partner)}>Nouveau projet</Button>}
+          {canCreate && partner?.status === "VALIDE" && (
+            <Button onClick={() => onCreate(partner)}>Nouveau projet</Button>
+          )}
         </>
       }
     >

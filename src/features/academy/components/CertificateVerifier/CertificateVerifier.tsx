@@ -5,26 +5,16 @@ import { certificateVerifySchema } from "@/services/api/contract/domains/academy
 import { useValidatedForm } from "@/shared/validation";
 import { CertificateResultDialog, type VerificationResult } from "./CertificateResultDialog";
 
-/** Certificat de démonstration (présent dans les données d'exemple) pour essayer la vérification. */
-export const EXAMPLE_CERTIFICATE_NUMBER = "SAT-CERT-2026-0042";
-
 interface CertificateVerifierProps {
   inputId?: string;
   /** Champ + bouton côte à côte même sur mobile */
   inline?: boolean;
-  /** Affiche le lien « Essayer avec un exemple » */
-  showExample?: boolean;
   /** Vérifie automatiquement le numéro passé dans l'adresse (?certificat=…, lien du QR code) */
   verifyFromUrl?: boolean;
 }
 
 /** Formulaire de vérification d'un certificat (GET /api/certificates/verify/:id) + résultat en fenêtre. */
-export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({
-  inputId,
-  inline,
-  showExample,
-  verifyFromUrl,
-}) => {
+export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({ inputId, inline, verifyFromUrl }) => {
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VerificationResult | null>(null);
@@ -69,12 +59,6 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({
     run(value, e.currentTarget);
   };
 
-  const tryExample = () => {
-    setValue(EXAMPLE_CERTIFICATE_NUMBER);
-    clearError("certificateId");
-    run(EXAMPLE_CERTIFICATE_NUMBER);
-  };
-
   // Lien du QR code : le numéro de l'adresse est vérifié dès l'ouverture (même validation que la saisie).
   useEffect(() => {
     if (!verifyFromUrl) return;
@@ -114,18 +98,6 @@ export const CertificateVerifier: React.FC<CertificateVerifierProps> = ({
       {errors.certificateId && (
         <p id={`${inputId || "cert"}-error`} className="mt-1.5 text-[12.5px] text-danger-500">
           {errors.certificateId}
-        </p>
-      )}
-      {showExample && (
-        <p className="mt-2 text-[13px] text-ink-600">
-          Pas de certificat sous la main ?{" "}
-          <button
-            type="button"
-            onClick={tryExample}
-            className="font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-4 hover:text-gold-700"
-          >
-            Essayer avec un exemple
-          </button>
         </p>
       )}
 

@@ -1,9 +1,8 @@
 /**
- * Environnement des tests d'API, sans navigateur.
- * - Par défaut : faux serveur (mode démo), cookies simulés dans son pot.
- * - `API_URL=http://127.0.0.1:8080` : vrai backend. Le transport HTTP du site est utilisé tel quel ; ce fichier
- *   joue le rôle du navigateur : il garde les cookies httpOnly reçus (Set-Cookie), les renvoie, et pose l'en-tête
- *   `Origin` (protection CSRF du serveur, `ORIGIN` sinon http://localhost:3000).
+ * Environnement des tests d'API, sans navigateur, contre le vrai backend (`API_URL`, par défaut Render).
+ * Le transport HTTP du site est utilisé tel quel ; ce fichier joue le rôle du navigateur : il garde les cookies
+ * httpOnly reçus (Set-Cookie), les renvoie, et pose l'en-tête `Origin` (protection CSRF du serveur, `ORIGIN` sinon
+ * http://localhost:3000).
  */
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
@@ -46,31 +45,24 @@ function installerNavigateurHttp(origine) {
   };
 }
 
+/** Backend interrogé par défaut (variable API_URL pour en changer). */
+export const API_PAR_DEFAUT = "https://api-sat-rust.onrender.com";
+
 /**
- * Prépare l'environnement et rend { mode, jiti, transport, call, viderCookies }.
- * `call(method, path, body)` passe par le transport (faux serveur ou vrai backend).
+ * Prépare l'environnement et rend { apiUrl, jiti, transport, call, viderCookies }.
+ * `call(method, path, body)` passe par le transport HTTP, vers le vrai backend.
  */
 export async function preparer() {
   globalThis.window = globalThis;
   globalThis.localStorage = memoire();
   globalThis.sessionStorage = memoire();
-  const apiUrl = process.env.API_URL?.replace(/\/+$/, "");
-  if (apiUrl) {
-    process.env.NEXT_PUBLIC_API_MODE = "http";
-    process.env.NEXT_PUBLIC_API_URL = apiUrl;
-    installerNavigateurHttp(process.env.ORIGIN || "http://localhost:3000");
-  }
+  const apiUrl = (process.env.API_URL || API_PAR_DEFAUT).replace(/\/+$/, "");
+  process.env.NEXT_PUBLIC_API_URL = apiUrl;
+  installerNavigateurHttp(process.env.ORIGIN || "http://localhost:3000");
   const SRC = fileURLToPath(new URL("../../src/", import.meta.url));
   const jiti = createJiti(import.meta.url, { alias: { "@/": SRC, "@": SRC } });
-  let transport;
-  let viderCookies;
-  if (apiUrl) {
-    transport = (await jiti.import("@/services/api/transport/http.ts")).httpTransport;
-    viderCookies = () => pot.clear();
-  } else {
-    transport = (await jiti.import("@/services/api/transport/mock/index.ts")).mockTransport;
-    viderCookies = (await jiti.import("@/services/api/transport/mock/cookie-jar.ts")).clearCookieJar;
-  }
+  const transport = (await jiti.import("@/services/api/transport/http.ts")).httpTransport;
+  const viderCookies = () => pot.clear();
   const call = (method, path, body) => transport.request({ method, path, body });
-  return { mode: apiUrl ? "http" : "mock", apiUrl, jiti, transport, call, viderCookies };
+  return { apiUrl, jiti, transport, call, viderCookies };
 }

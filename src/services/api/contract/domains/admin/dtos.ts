@@ -12,7 +12,7 @@ export type AdminAccountStatus = "ACTIVE" | "SUSPENDED";
 /** Compte tel que listé par l'admin (jamais d'empreinte de PIN). */
 export interface AdminUserDTO extends AccountDTO {
   status: AdminAccountStatus;
-  /** Compte de démonstration (mode démo uniquement). */
+  /** Compte de test (marqué par le backend) : signalé « TEST » dans l'administration. */
   isTestAccount?: boolean;
   lastLoginAt?: string | null;
   /** Bloqué temporairement après trop d'échecs de PIN (ISO), sinon null. */
@@ -126,7 +126,7 @@ export interface AdminTrainerPayoutDTO {
 }
 
 /* ================================================================== */
-/* Schémas (formulaires ET faux serveur)                               */
+/* Schémas (formulaires ET backend)                                    */
 /* ================================================================== */
 
 export const ADMIN_ROLES = ["CLIENT", "PROFESSIONAL", "FORMATEUR", "VENDEUR", "AMBASSADOR", "ADMIN"] as const;

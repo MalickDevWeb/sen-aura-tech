@@ -1,8 +1,8 @@
 /**
  * Publier / modifier un module de formation.
  *   - création : POST /api/trainer/courses ; modification : PUT /api/trainer/courses/:id (via `trainerApi`)
- *   - validation : `courseCreateSchema` (contract/domains/academy.schemas.ts), le même schéma que le faux serveur ;
- *     les erreurs 400 du serveur (`fieldErrors`) s'affichent sous les champs.
+ *   - validation : `courseCreateSchema` (contract/domains/academy.schemas.ts), mêmes règles que le backend ;
+ *     les erreurs 400 du backend (`fieldErrors`) s'affichent sous les champs.
  *   - médias : CloudinaryDropzone partagé (bannière ou vidéo démo + 3 supports)
  *   - même structure que le formulaire produit vendeur (FormSection, PublishingProcessModal).
  */

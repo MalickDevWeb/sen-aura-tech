@@ -1,7 +1,7 @@
 /**
  * Permission (ressource × action) exigée par chaque route de gestion, tirée des contrats du backend
  * (champ `permission:` de api/contracts/v1/*.yaml ; résumé dans api/docs/PERMISSIONS.md), par identifiant de route.
- * Rattachée à chaque EndpointSpec par endpoints.ts (champ `permission`) ; lue par la garde centrale du faux serveur.
+ * Rattachée à chaque EndpointSpec par endpoints.ts (champ `permission`), donc reprise dans API_CONTRACT.md.
  * À régénérer quand les contrats changent. Les routes Équipe déclarent la leur dans domains/equipe/endpoints.ts.
  */
 import type { TeamAction } from "@/domains/identite";

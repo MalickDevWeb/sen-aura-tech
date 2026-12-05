@@ -108,6 +108,6 @@ export function drawQuoteHeader(pdf: jsPDF, quote: PDFQuoteData, quoteRef: strin
   pdf.setFont("helvetica", "normal");
   pdf.setTextColor(51, 65, 85);
   pdf.text(`${quote.region || "Dakar"}, Sénégal`, 109, 60);
-  pdf.text(`Tél. : ${quote.userPhone || "+221 77 000 00 00"}`, 109, 64.5);
+  pdf.text(`Tél. : ${quote.userPhone || "—"}`, 109, 64.5);
   pdf.text(quote.userEmail || "contact@client.sn", 109, 69);
 }

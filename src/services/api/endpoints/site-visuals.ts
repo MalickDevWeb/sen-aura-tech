@@ -6,13 +6,7 @@
 import type { SiteVisualInput } from "../contract/domains/site-visuals";
 import { request } from "../transport";
 import { mapped } from "../mappers/core";
-import {
-  toPurgedDraft,
-  toRemovedVisual,
-  toSiteVisuals,
-  toVisualChange,
-  toVisualDrafts,
-} from "../mappers/site-visuals";
+import { toPurgedDraft, toRemovedVisual, toSiteVisuals, toVisualChange, toVisualDrafts } from "../mappers/site-visuals";
 
 const ADMIN = "/api/v1/contenu/admin/visuels";
 const slotPath = (slot: string) => `${ADMIN}/${encodeURIComponent(slot)}`;

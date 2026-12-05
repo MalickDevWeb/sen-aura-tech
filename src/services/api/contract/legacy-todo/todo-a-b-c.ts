@@ -50,7 +50,7 @@ export const TODO_A_B_C: EndpointSpec[] = [
     "/api/ai/chat",
     "public",
     ["features/ai-assistant/components/AIAssistantDrawer.tsx"],
-    "Mode démo : réponses simulées clairement marquées « mode démo ».",
+    "Sans fournisseur d'IA configuré, le backend renvoie des réponses préparées marquées `demo: true`.",
   ),
   todo(A, "GET", "/api/tickets", "user", [
     "features/client/hooks/useClientRemoteSync.ts",
@@ -65,7 +65,7 @@ export const TODO_A_B_C: EndpointSpec[] = [
     "/api/checkout/process",
     "user",
     ["features/shop/components/CartDrawer.tsx"],
-    "Paiement Wave/OM simulé : EN_ATTENTE → PAYÉ par action admin, jamais de faux « payé ».",
+    "Paiement Wave/OM : EN_ATTENTE → PAYÉ par action admin ou rappel signé de l'opérateur, jamais de faux « payé ».",
   ),
   todo(B, "POST", "/api/db/orders", "user", ["shared/state/store.ts"]),
   todo(B, "GET", "/api/db/orders", ["ADMIN"], ["shared/state/store.ts", "features/account/hooks/useDashboardData.ts"]),

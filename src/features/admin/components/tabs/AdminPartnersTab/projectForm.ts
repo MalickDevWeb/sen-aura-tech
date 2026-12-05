@@ -8,11 +8,11 @@ import type { AdminField } from "../../AdminFormDialog";
 
 const fcfa = (n: number) => n.toLocaleString("fr-FR");
 
-/** « 10 % jusqu'à 100 000 FCFA, 12 % jusqu'à 500 000 FCFA, … 20 % au-delà de 1 000 000 FCFA » */
+/** « 10 % sous 100 000 FCFA, 12 % sous 500 000 FCFA, … 20 % à partir de 1 000 000 FCFA » */
 export const PARTNER_SCALE_TEXT = PARTNER_COMMISSION_TIERS.map((t, i) =>
   t.upTo === Infinity
-    ? `${t.rate} % au-delà de ${fcfa(PARTNER_COMMISSION_TIERS[i - 1].upTo)} FCFA`
-    : `${t.rate} % jusqu'à ${fcfa(t.upTo)} FCFA`,
+    ? `${t.rate} % à partir de ${fcfa(PARTNER_COMMISSION_TIERS[i - 1].upTo)} FCFA`
+    : `${t.rate} % sous ${fcfa(t.upTo)} FCFA`,
 ).join(", ");
 
 /** Seuls les partenaires VALIDE peuvent recevoir un projet. */

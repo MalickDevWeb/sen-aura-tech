@@ -1,7 +1,7 @@
 /**
  * Contrat API, domaine b — nouveautés du backend Rust (api/contracts/v1/commerce.yaml) :
  * annulation d'une commande par le client (M17), expiration des commandes impayées, parrainage (M11),
- * note publique du vendeur (M23). Le schéma zod est LA règle : formulaire « Annuler ma commande » ET faux serveur.
+ * note publique du vendeur (M23). Le schéma zod est LA règle : formulaire « Annuler ma commande » ET backend.
  */
 import type { CancelReason } from "@/domains/commerce";
 import { longText, z } from "@/shared/validation";
@@ -63,7 +63,7 @@ export const SHOP_V1_ENDPOINTS: EndpointSpec[] = [
     ],
     notes:
       "Seulement la commande du client connecté, EN_ATTENTE et dont le paiement n'est pas confirmé (canCancel). Stock de toutes les lignes " +
-      "restitué une fois ; paiement attendu annulé ; commission d'ambassadeur en attente annulée côté backend (le faux serveur n'en calcule pas sur les commandes). Journalisé ORDER_CANCELLED_BY_CLIENT. " +
+      "restitué une fois ; paiement attendu annulé ; commission d'ambassadeur en attente annulée. Journalisé ORDER_CANCELLED_BY_CLIENT. " +
       "Expiration : une commande EN_ATTENTE non payée 72 h après sa création est annulée automatiquement (cancelReason EXPIREE, stock restitué). " +
       "Écart signalé : le contrat v1 ne prévoit pas encore de corps ; `reason` (comme l'annulation d'une réservation) et `cancelComment` " +
       "sont proposés pour le motif facultatif du client.",

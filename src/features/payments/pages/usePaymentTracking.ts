@@ -9,8 +9,7 @@ import type { PaymentDTO } from "@/services/api/contract/domains/payments.schema
 const POLL_MS = 3000;
 const MAX_WAIT_MS = 90_000;
 
-/** `poll` faux : une seule lecture (page de l'opérateur simulé). */
-export function usePaymentTracking(id: string, phone?: string, poll = true) {
+export function usePaymentTracking(id: string, phone?: string) {
   const [payment, setPayment] = useState<PaymentDTO | null>(null);
   const [error, setError] = useState<{ status: number; message: string } | null>(null);
   const [timedOut, setTimedOut] = useState(false);
@@ -36,7 +35,7 @@ export function usePaymentTracking(id: string, phone?: string, poll = true) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
       const status = await check();
-      if (!alive || !poll || status !== "EN_ATTENTE") return; // statut final, ou erreur : on s'arrête
+      if (!alive || status !== "EN_ATTENTE") return; // statut final, ou erreur : on s'arrête
       if (Date.now() - started >= MAX_WAIT_MS) return setTimedOut(true);
       timer = setTimeout(tick, POLL_MS);
     };
@@ -45,7 +44,7 @@ export function usePaymentTracking(id: string, phone?: string, poll = true) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [id, check, poll]);
+  }, [id, check]);
 
   return { payment, error, timedOut, checking, check };
 }

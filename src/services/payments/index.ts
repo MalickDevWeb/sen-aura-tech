@@ -30,21 +30,18 @@ export function getPaymentGateway(): PaymentGateway {
   return override ?? whatsappManualGateway;
 }
 
-/** Remplace l'adaptateur (tests, démonstration d'un nouveau prestataire). */
+/** Remplace l'adaptateur (tests, essai d'un nouveau prestataire). */
 export function setPaymentGateway(gateway: PaymentGateway | null): void {
   override = gateway;
 }
 
 /**
- * Effectue l'étape suivante : redirection vers la page de paiement (opérateur, ou page simulée du site en démo),
- * ou ouverture de la conversation WhatsApp préremplie.
+ * Effectue l'étape suivante : redirection, dans le même onglet, vers la page https de l'opérateur, ou ouverture
+ * de la conversation WhatsApp préremplie.
  */
 export function followPaymentStart(start: PaymentStart | { mode: string; url: string }): void {
-  if (start.mode === "redirect") {
-    // Adresse du site (opérateur simulé du mode démo) : même onglet ; sinon page https de l'opérateur.
-    if (start.url.startsWith("/") && typeof window !== "undefined") window.location.assign(start.url);
-    else navigateExternal(start.url);
-  } else openExternal(start.url);
+  if (start.mode === "redirect") navigateExternal(start.url);
+  else openExternal(start.url);
 }
 
 /** Lance le paiement local (WhatsApp prérempli) et effectue l'étape suivante. */

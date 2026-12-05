@@ -1,6 +1,6 @@
 /**
  * Équipe (identite) : messages EXACTS du contrat (api/contracts/v1/identite.yaml, routes nouveau.identite.equipe.*)
- * et schémas zod partagés par les écrans (éditeur de rôle, attribution) et le faux serveur.
+ * et schémas zod partagés par les écrans (éditeur de rôle, attribution).
  */
 import { longText, oneOf, shortText, z } from "@/shared/validation";
 

@@ -3,7 +3,8 @@ import { Container, PageHero } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { useSystemConfig } from "@/config/system-config";
 import { TITLES, type LegalKind } from "./titles";
-import { Confidentialite, MentionsLegales } from "./PrivacyAndNotice";
+import { Confidentialite } from "./Confidentialite";
+import { MentionsLegales } from "./PrivacyAndNotice";
 import { ConditionsGenerales } from "./ConditionsGenerales";
 
 export const LegalPage: React.FC<{ kind: LegalKind }> = ({ kind }) => {

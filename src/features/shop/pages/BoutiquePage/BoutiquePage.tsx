@@ -97,10 +97,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
       />
 
       {/* ===== Barre de la boutique : recherche + panier (comme une boutique en ligne) ===== */}
-      <BoutiqueTopBar
-        searchQuery={filters.searchQuery}
-        setSearchQuery={filters.setSearchQuery}
-      />
+      <BoutiqueTopBar searchQuery={filters.searchQuery} setSearchQuery={filters.setSearchQuery} />
 
       <Container className="mt-5 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Catégories (ordinateur) */}

@@ -1,10 +1,15 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { securityHeaders } from "./src/config/securityHeaders";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: {
     optimizePackageImports: ["lucide-react"],
+  },
+  // En-têtes de sécurité de toutes les pages (CSP, anti-clickjacking…) : voir src/config/securityHeaders.ts
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders() }];
   },
   // Anciens liens imprimés sur les factures (/verify-invoice?ref=FAC-…) → page de vérification actuelle
   async redirects() {
@@ -17,17 +22,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Mode « http » : /api/* est relayé vers le backend en même origine (cookies SameSite=Lax + vérification Origin) :
-  // local en développement, `API_BACKEND_URL` (ou Render par défaut) en production. En mode démo, aucun relais.
+  // Développement et prévisualisations (NEXT_PUBLIC_API_URL vide) : /api/* est relayé vers le backend Rust, en même
+  // origine (cookie de session SameSite=Lax + vérification Origin). En production le navigateur appelle directement
+  // https://api.senauratech.com (NEXT_PUBLIC_API_URL), pour que le backend voie la vraie IP de chaque visiteur.
+  // Par défaut le vrai backend (Render) ; `API_BACKEND_URL` le remplace (ex. http://127.0.0.1:3001 pour un backend
+  // local). Variable serveur : jamais envoyée au navigateur.
   async rewrites() {
-    const backend =
-      process.env.NODE_ENV === "development"
-        ? `http://127.0.0.1:${process.env.API_PORT || "3001"}`
-        : process.env.API_BACKEND_URL ||
-          (process.env.NEXT_PUBLIC_API_MODE === "http" ? "https://api-sat-rust.onrender.com" : "");
-    if (!backend) {
-      return [];
-    }
+    const backend = process.env.API_BACKEND_URL || "https://api-sat-rust.onrender.com";
 
     return [
       {

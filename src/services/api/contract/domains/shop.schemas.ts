@@ -2,8 +2,7 @@
  * Schémas de validation du domaine b (boutique, panier / commande, espace vendeur, réservations Marketplace).
  * UNE source pour :
  *   - les formulaires (VendorProductUploadForm, VendeurProfileEditor, CartDrawer, commande express, réservation) ;
- *   - le faux serveur (handlers/shop.ts revalide chaque corps → 400 { error, fieldErrors }) ;
- *   - le contrat (shop.ts décrit les mêmes règles pour le backend Rust, qui utilisera des requêtes paramétrées).
+ *   - le contrat (shop.ts décrit les mêmes règles, que le backend Rust revalide : 400 { error, fieldErrors }).
  *
  * Fichier séparé de `shop.ts` : le générateur `npm run contract` (Node, sans alias `@/`) importe le registre
  * des routes, il ne doit donc pas charger zod / `@/shared/validation`.
@@ -35,7 +34,7 @@ export const PRODUCT_LIMITS = {
   linesMax: 50,
 } as const;
 
-/** Média : https/http, chemin du site, data URL image/vidéo (mode démo) ou URL d'objet (mode démo, gros fichier). */
+/** Média : https/http, chemin du site, data URL image/vidéo ou URL d'objet (gros fichier). */
 const MEDIA_URL =
   /^(https?:\/\/[^\s<>"']+|\/[^\s<>"']*|data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^\s<>"']+)$/;
 export const mediaUrl = (label: string) =>

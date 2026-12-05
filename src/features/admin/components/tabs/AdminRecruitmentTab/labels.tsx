@@ -97,6 +97,12 @@ export const offerColumns: DataTableColumn<RecruitmentOfferDTO>[] = [
     className: "whitespace-nowrap",
     render: (o) => (o.deadline ? formatDate(o.deadline) : "Sans limite"),
   },
-  { key: "count", header: "Reçues", align: "right", className: "whitespace-nowrap", render: (o) => o.applicationsCount },
+  {
+    key: "count",
+    header: "Reçues",
+    align: "right",
+    className: "whitespace-nowrap",
+    render: (o) => o.applicationsCount,
+  },
   { key: "status", header: "Statut", aside: true, render: (o) => <OfferStatusBadge status={o.status} /> },
 ];

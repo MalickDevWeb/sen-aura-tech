@@ -52,6 +52,8 @@ export interface LegalConfig {
   rccm: string;
   publicationDirector: string;
   dataProtectionEmail: string;
+  /** Numéro du récépissé de déclaration à la CDP (loi n° 2008-12), affiché dans la politique de confidentialité. */
+  cdpDeclaration: string;
   hostName: string;
   hostAddress: string;
 }

@@ -3,7 +3,7 @@
  * Les écrans appellent `getNotifier().send(...)` ; l'adaptateur décide comment le message part.
  *
  * Adaptateur actuel (frontend seul) :
- *   - e-mail   → POST /api/email/send (le serveur l'envoie ; en démonstration il est mis en file d'attente) ;
+ *   - e-mail   → POST /api/email/send (le serveur l'envoie) ;
  *   - WhatsApp → lien prérempli à ouvrir par l'utilisateur (« manual ») ;
  *   - SMS      → pas encore disponible.
  * Demain : un adaptateur « serveur » (WhatsApp Business API, SMS) remplace celui-ci sans changer les écrans.

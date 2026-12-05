@@ -1,6 +1,6 @@
 /**
  * Montants en francs CFA (XOF) : toujours des entiers (le FCFA n'a pas de centimes).
- * Fonctions pures — utilisables par les écrans, le faux serveur et à traduire telles quelles dans les services Rust.
+ * Fonctions pures, utilisées par les écrans ; le backend Rust applique les mêmes règles.
  */
 
 /** Montant FCFA entier, positif ou nul. */

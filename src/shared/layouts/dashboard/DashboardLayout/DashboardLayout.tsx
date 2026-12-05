@@ -4,7 +4,6 @@ import { Bell, Globe, Menu } from "lucide-react";
 import { UserAvatar, ActivityList, EmptyState } from "@/shared/ui";
 import { Drawer } from "@/shared/overlays/Dialog";
 import { ThemeToggle } from "@/shared/components/ThemeToggle";
-import { DemoModeBadge } from "@/shared/components/DemoModeBadge";
 import { MobileBottomBar, isActive } from "./navigation";
 import { DashboardLayoutProps } from "./types";
 import { ViewAsBanner, useViewAsBanner } from "./view-as";
@@ -107,7 +106,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                     {spaceLabel}
                   </p>
                 )}
-                <DemoModeBadge size="sm" />
               </div>
               <h1 className="truncate text-[17px] font-extrabold leading-tight text-navy-900 sm:text-[19px]">
                 {pageTitle}

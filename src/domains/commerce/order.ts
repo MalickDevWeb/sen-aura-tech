@@ -1,7 +1,6 @@
 /**
  * Domaine COMMERCE — règles d'une commande (boutique multi-vendeurs).
- * Fonctions pures : utilisées par les écrans (vendeur, admin, client), par le faux serveur du mode démo,
- * et à reprendre telles quelles dans le futur commerce-service.
+ * Fonctions pures : utilisées par les écrans (vendeur, admin, client), et à reprendre telles quelles dans le futur commerce-service.
  */
 import { defineLifecycle, fcfa, sumFcfa, type Fcfa } from "@/shared/domain";
 

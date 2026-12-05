@@ -4,7 +4,7 @@
  * Le renouvellement crée un abonnement EN ATTENTE DE PAIEMENT (jamais de faux « payé ») ; il porte un
  * `Idempotency-Key` ajouté automatiquement par le transport (transport/idempotence.ts).
  *
- * Les schémas zod ci-dessous sont LA règle de validation : écrans ET faux serveur.
+ * Les schémas zod ci-dessous sont LA règle de validation des écrans ; le backend applique les mêmes règles.
  */
 import type { EndpointSpec } from "../endpoints";
 import type { ProfileSubscriptionRowDTO } from "../types";

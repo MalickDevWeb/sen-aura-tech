@@ -14,7 +14,12 @@ interface RegistrationsCardProps {
   readOnly?: boolean;
 }
 
-export const RegistrationsCard: React.FC<RegistrationsCardProps> = ({ config, setRegistration, openSettings, readOnly }) => (
+export const RegistrationsCard: React.FC<RegistrationsCardProps> = ({
+  config,
+  setRegistration,
+  openSettings,
+  readOnly,
+}) => (
   <Card>
     <CardHeader title="Inscriptions" />
     <p className="mb-2 text-[13px] text-ink-600">

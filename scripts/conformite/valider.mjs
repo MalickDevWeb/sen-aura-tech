@@ -125,7 +125,9 @@ function verifierChamps(contrat, champs, objet, ou, pb, options, ctx) {
 export function valider(contrat, route, status, corps, options = {}) {
   const pb = [];
   if (status >= 200 && status < 300 && corps?.success !== false) {
-    if (status !== route.statut) pb.push(`statut ${status}, attendu ${route.statut}`);
+    // Renvoi idempotent documenté au contrat (« 200 { …, duplicate: true } » d'une création en 201) : conforme.
+    const renvoi = route.statut === 201 && status === 200 && corps?.duplicate === true;
+    if (status !== route.statut && !renvoi) pb.push(`statut ${status}, attendu ${route.statut}`);
     if (corps === null || typeof corps !== "object") return [...pb, "corps JSON attendu"];
     if (corps.success !== true) pb.push("« success: true » absent");
     verifierChamps(contrat, route.sortie, corps, "réponse", pb, options, route.contexte);

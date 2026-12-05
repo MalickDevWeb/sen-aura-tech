@@ -1,6 +1,6 @@
 /**
  * Domaine e (Ambassadeurs) : complément d'une candidature (POST /api/v1/ambassadeurs/moi/candidature/complement).
- * Même schéma pour le formulaire « Envoyer le complément » et le faux serveur ; réexporté par ambassadors.schemas.ts.
+ * Même schéma pour le formulaire « Envoyer le complément » ; réexporté par ambassadors.schemas.ts.
  */
 import { httpsUrl, longText, tagList, z } from "@/shared/validation";
 

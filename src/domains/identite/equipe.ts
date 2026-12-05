@@ -1,7 +1,7 @@
 /**
  * Domaine IDENTITÉ — équipe : rôles sur mesure (ressource × action), délégations et droits effectifs.
  * Règles pures (api/specs/identite.yaml, agrégats RoleEquipe et Delegation), utilisées par la grille des rôles
- * (écran) ET par le faux serveur, qui refuse le reste.
+ * (écran) ; le serveur refuse le reste.
  */
 
 /** Ordre des colonnes de la grille (toujours ces six actions). */

@@ -4,7 +4,7 @@
  * (validTo = validFrom de la nouvelle) ; ce qui a déjà été créé garde la valeur figée de sa version.
  *
  * Références : api/contracts/v1/{paiements,academy,ambassadeurs,partenaires,documents,abonnements}.yaml.
- * Les schémas zod ci-dessous valident le formulaire de publication ET le faux serveur.
+ * Les schémas zod ci-dessous valident le formulaire de publication.
  */
 import { intRange, oneOf, z } from "@/shared/validation";
 import { PAYOUT_ORIGINS } from "./payments.schemas";

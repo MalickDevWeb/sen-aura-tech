@@ -1,6 +1,6 @@
 /**
  * Domaine DEVIS (futur quotes-service) : demandes de devis, propositions chiffrées, décision du client.
- * Règles pures, partagées par les écrans (formulaire, espace client, admin) et le faux serveur.
+ * Règles pures, partagées par les écrans (formulaire, espace client, admin).
  */
 import { defineLifecycle } from "@/shared/domain";
 

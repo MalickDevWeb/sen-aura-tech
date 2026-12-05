@@ -189,7 +189,7 @@ export interface TeamMemberItem {
 }
 
 export interface LeadershipConfig {
-  /** Révision des valeurs par défaut : une révision plus récente remplace une ancienne copie (cache, mode démo). */
+  /** Révision des valeurs par défaut : une révision plus récente remplace une ancienne copie (cache, serveur). */
   revision?: number;
   enabled: boolean;
   eyebrow: string;

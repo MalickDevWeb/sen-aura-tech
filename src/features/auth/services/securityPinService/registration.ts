@@ -1,14 +1,13 @@
 /** Service PIN : unicité du numéro / de l'e-mail et création de compte. */
-import type { ProAccountStatus, UserRole } from "@/services/api/contract/types";
+import type { UserRole } from "@/services/api/contract/types";
 import { authApi } from "@/services/api/endpoints/auth";
 import { notificationsApi } from "@/services/api/endpoints/notifications";
 import { readAmbassadorReferrer } from "@/services/api/endpoints/referral";
-import { fromServerAccount, hashPin, sanitizePhone } from "./helpers";
+import { fromServerAccount, sanitizePhone } from "./helpers";
 import type { UserAccountSecurity } from "./types";
 
 /**
- * Vérifie rigoureusement l'unicité du numéro de téléphone et de l'email
- * à travers 3 couches : Cache Local, Base Cloud Firestore et Base Neon PostgreSQL.
+ * Vérifie auprès du serveur que le numéro de téléphone et l'e-mail ne sont pas déjà utilisés.
  */
 export async function checkUniqueness(params: { phone: string; email?: string; excludePhone?: string }): Promise<{
   available: boolean;
@@ -98,62 +97,22 @@ export async function registerAccount(params: {
     };
   }
 
-  const pinHash = await hashPin(params.pin);
-  const now = new Date().toISOString();
-
-  // Gestion du statut pour les comptes professionnels
-  let proStatus: ProAccountStatus | undefined = undefined;
-  let proApproved = false;
-  let trialExpiresAt: string | undefined = undefined;
-  let proFreeTrialActive = false;
-
-  if (params.role === "PROFESSIONAL" || params.role === "FORMATEUR" || params.role === "VENDEUR") {
-    // Always set newly registered Pro accounts to PENDING by default
-    proStatus = "EN_ATTENTE";
-    proApproved = false;
-    proFreeTrialActive = false;
-
-    // Log mock receipt notification to console as requested
-    console.log(
-      `%c[NOTIFICATION: APPLICATION RECEIVED]%c Confirmation of receipt sent to Pro: Application received for ${params.fullName.trim() || cleanPhone} (+221 ${cleanPhone}) - Role: ${params.role}. Status: 'PENDING'. Under review by SEN AURA TECH Admin.`,
-      "background: #f59e0b; color: #000; font-weight: bold; padding: 2px 6px; border-radius: 4px;",
-      "color: #f59e0b; font-weight: bold;",
-    );
-  }
-
-  const account: UserAccountSecurity = {
-    phone: `+221 ${cleanPhone}`,
-    cleanPhone,
-    email: cleanEmail || undefined,
-    pinHash,
-    fullName: params.fullName.trim() || `Utilisateur ${cleanPhone}`,
-    role: params.role || "CLIENT",
-    region: params.region || "Dakar",
-    createdAt: now,
-    lastLoginAt: now,
-    failedAttempts: 0,
-    lockedUntil: null,
-    proStatus,
-    proApproved,
-    trialExpiresAt,
-    proFreeTrialActive,
-  };
-
   // Création du compte côté serveur : ouvre aussi la session (cookie httpOnly posé par le serveur, aucun jeton).
   // Parrain mémorisé depuis un lien ?amb= : un code non retenu est ignoré sans erreur par le serveur.
+  // Le PIN n'est envoyé qu'au serveur (HTTPS), qui le hache ; le navigateur n'en garde rien.
   const created = await authApi.register({
-    fullName: account.fullName,
+    fullName: params.fullName.trim() || `Utilisateur ${cleanPhone}`,
     phone: cleanPhone,
-    email: account.email,
+    email: cleanEmail || undefined,
     pin: params.pin,
-    role: account.role,
-    region: account.region,
+    role: params.role || "CLIENT",
+    region: params.region || "Dakar",
     referrerCode: readAmbassadorReferrer()?.code,
   });
   if (!created.ok || !created.data?.account) {
     return { success: false, error: created.error || "Impossible de créer le compte pour le moment." };
   }
-  Object.assign(account, fromServerAccount(created.data.account));
+  const account = fromServerAccount(created.data.account);
 
   // Accusé de réception pro (uniquement une fois le compte réellement créé).
   if (account.role === "PROFESSIONAL" || account.role === "FORMATEUR" || account.role === "VENDEUR") {

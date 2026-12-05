@@ -13,24 +13,43 @@ import type { HttpMethod } from "./types";
 /** Délai pendant lequel un envoi identique réutilise la même clé. */
 const REUSE_MS = 10 * 60 * 1000;
 
-/** Routes protégées (méthode + chemin exact, ou préfixe terminé par « / »). */
+/**
+ * Routes protégées : méthode + chemin exact (`*` = un segment quelconque, ex. un identifiant), ou préfixe terminé par
+ * « / ». Ce sont les routes du backend qui lisent `Idempotency-Key` (création, paiement, retrait, annulation, décision
+ * sur de l'argent) ; le traitement d'un retrait d'ambassadeur l'exige (400 sans clé).
+ */
 const IDEMPOTENT_ROUTES: { method: HttpMethod; path: string }[] = [
   { method: "POST", path: "/api/checkout/process" },
   { method: "POST", path: "/api/courses/enroll" },
   { method: "POST", path: "/api/profiles" },
+  { method: "POST", path: "/api/quotes/submit" },
   { method: "POST", path: "/api/pro/payouts/request" },
   { method: "POST", path: "/api/trainer/payouts/request" },
   { method: "POST", path: "/api/ambassadors/payouts/request" },
+  { method: "POST", path: "/api/ambassadors/payouts/*/process" },
+  { method: "POST", path: "/api/admin/academy/payouts/*/process" },
   { method: "POST", path: "/api/partners/payouts/request" },
+  { method: "POST", path: "/api/v1/commerce/commandes/*/annulation" },
+  { method: "POST", path: "/api/v1/devis/admin/devis/*/annulation" },
+  { method: "POST", path: "/api/v1/prestations/admin/missions/*/annulation" },
+  { method: "POST", path: "/api/v1/prestations/admin/missions/*/interruption" },
+  { method: "POST", path: "/api/v1/prestations/client/reservations/*/annulation" },
   { method: "POST", path: "/api/v1/paiements/" },
   { method: "POST", path: "/api/v1/abonnements/" },
 ];
+
+/** Chemin réel ↔ modèle (`*` vaut un segment non vide). */
+function samePath(pattern: string, path: string): boolean {
+  const a = pattern.split("/");
+  const b = path.split("/");
+  return a.length === b.length && a.every((seg, i) => (seg === "*" ? b[i] !== "" : seg === b[i]));
+}
 
 /** Vrai si la route doit porter une clé d'idempotence. */
 export function isIdempotentRoute(method: HttpMethod, path: string): boolean {
   const clean = path.split("?")[0];
   return IDEMPOTENT_ROUTES.some(
-    (r) => r.method === method && (r.path.endsWith("/") ? clean.startsWith(r.path) : clean === r.path),
+    (r) => r.method === method && (r.path.endsWith("/") ? clean.startsWith(r.path) : samePath(r.path, clean)),
   );
 }
 

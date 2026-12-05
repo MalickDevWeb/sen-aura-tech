@@ -1,6 +1,5 @@
 /**
- * Contrat API — domaine PAIEMENTS : données échangées et règles de validation (formulaires ET faux serveur).
- * Référence backend : api/contracts/v1/paiements.yaml (mêmes noms de champs JSON, mêmes messages).
+ * Contrat API — PAIEMENTS : données échangées et validation, mêmes champs et messages que le backend (paiements.yaml).
  * Les clés API des opérateurs ne transitent JAMAIS par ces données : seul le booléen `keysConfigured` est exposé.
  */
 import { amountFCFA, longText, oneOf, phoneSN, z } from "@/shared/validation";
@@ -67,6 +66,8 @@ export interface PaymentDTO {
   purpose: Exclude<PaymentPurposeCode, "EXPRESS_ORDER">;
   /** Référence de l'objet payé (CMD-…, inscription, FAC-…) */
   objectReference: string;
+  /** Libellé lisible de l'objet (formule, formation, prestation) ; absent sur les paiements anciens. */
+  objectLabel?: string;
   payerId?: string;
   payerName: string;
   payerPhone?: string;

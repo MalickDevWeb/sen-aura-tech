@@ -1,4 +1,4 @@
-/** Socle du contrat (figé et simulé) : configuration, santé, catalogue public et médias. */
+/** Socle du contrat (figé) : configuration, santé, catalogue public et médias. */
 import type { EndpointSpec } from "../endpoints";
 import { E401, E403_ROLE } from "./foundation-errors";
 
@@ -85,7 +85,7 @@ export const FOUNDATION_PLATFORM: EndpointSpec[] = [
     notes:
       "Compatibilité : le frontend envoie désormais le fichier directement à Cloudinary après signature " +
       "(POST /api/v1/techniques/medias/signatures). Règles dans contract/media.ts. " +
-      "Mode démo : data URL (≤ 600 Ko, persistée) ou URL d'objet (jusqu'au rechargement).",
+      "Le backend envoie le fichier au stockage (Cloudinary) et renvoie son adresse https.",
     status: "done",
     owner: "socle",
   },
