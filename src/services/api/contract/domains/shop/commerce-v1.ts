@@ -70,4 +70,25 @@ export const SHOP_V1_ENDPOINTS: EndpointSpec[] = [
     status: "done",
     owner: B,
   },
+  {
+    id: "nouveau.commerce.commandes.rattacher",
+    method: "POST",
+    path: "/api/v1/commerce/commandes/:id/rattachement",
+    auth: "user",
+    request: "{ token: string } — claimToken rendu par POST /api/checkout/process à une commande sans compte",
+    response: "{ order: ShopOrderDTO } — la commande est désormais dans « Mes commandes » du compte connecté",
+    errors: [
+      E401,
+      { status: 403, when: "Jeton « Voir comme » (lecture seule)" },
+      {
+        status: 404,
+        when: "Commande introuvable, déjà rattachée, jeton faux ou expiré (24 h) — pas de distinction",
+      },
+    ],
+    notes:
+      "Appelée à la connexion (ou création de compte) pour chaque commande passée sans compte dans ce navigateur " +
+      "(jetons gardés 24 h dans localStorage, clé sat_commandes_a_rattacher). Le jeton n'est utilisable qu'une fois.",
+    status: "done",
+    owner: B,
+  },
 ];

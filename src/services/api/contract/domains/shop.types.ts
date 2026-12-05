@@ -140,6 +140,8 @@ export interface CheckoutResponseDTO {
     reference: string;
   };
   referrerAccepted?: boolean; // vrai si le code de parrainage a été retenu ; absent si aucun code
+  /** Commande sans compte : jeton (24 h) pour la rattacher au compte ouvert ensuite ; absent si connecté. */
+  claimToken?: string;
 }
 
 /** Corps de PUT /api/db/orders/:id (admin). */

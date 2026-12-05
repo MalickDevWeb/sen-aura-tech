@@ -15,4 +15,11 @@ export const ordersApi = {
       shape({ order: f.obj(toShopOrder) }),
     );
   },
+  /** POST /api/v1/commerce/commandes/:id/rattachement — commande passée sans compte → espace du client. */
+  claim(orderId: string, token: string) {
+    return mapped(
+      request("POST", `/api/v1/commerce/commandes/${encodeURIComponent(orderId)}/rattachement`, { body: { token } }),
+      shape({ order: f.obj(toShopOrder) }),
+    );
+  },
 };
