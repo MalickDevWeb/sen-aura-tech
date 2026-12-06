@@ -19,12 +19,10 @@ export interface BookingResult {
 }
 
 export const marketplaceService = {
+  /** Annuaire des pros. Serveur injoignable ou trop lent : erreur levée (l'écran affiche « Connexion lente »). */
   async fetchProviders(): Promise<ProfessionalDTO[]> {
     const res = await marketplaceApi.listProviders();
-    if (!res.ok) {
-      console.warn("Marketplace : annuaire indisponible :", res.error);
-      return [];
-    }
+    if (!res.ok) throw new Error(res.error || "Annuaire indisponible.");
     return res.data?.providers || []; // déjà au format du contrat (mappers/shop.ts)
   },
 

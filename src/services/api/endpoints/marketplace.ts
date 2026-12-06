@@ -10,7 +10,10 @@ import { toMarketplaceBooking, toMyBooking, toProfessional } from "../mappers/sh
 
 export const marketplaceApi = {
   listProviders() {
-    return mapped(request("GET", "/api/db/providers"), shape({ providers: f.list(toProfessional) }));
+    return mapped(
+      request("GET", "/api/db/providers", { slowRetry: true }),
+      shape({ providers: f.list(toProfessional) }),
+    );
   },
   book(body: BookingRequestDTO) {
     return mapped(

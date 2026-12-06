@@ -15,6 +15,13 @@ export interface ApiRequestOptions {
   signal?: AbortSignal;
   /** Clé `Idempotency-Key` imposée ; sinon calculée automatiquement sur les routes protégées (voir idempotence.ts). */
   idempotencyKey?: string;
+  /** Délai maximal de cet appel (ms) ; par défaut `HTTP_TIMEOUT_MS`. */
+  timeoutMs?: number;
+  /**
+   * Lecture publique (catalogue) : si le serveur ne répond pas (délai, injoignable, 502-504), un second et dernier
+   * essai part avec un délai plus long (`SLOW_RETRY_TIMEOUT_MS`) — le temps qu'un serveur en veille se réveille.
+   */
+  slowRetry?: boolean;
 }
 
 export interface ApiRequest extends ApiRequestOptions {

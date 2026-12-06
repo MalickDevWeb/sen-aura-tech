@@ -2,11 +2,13 @@
  * Point d'entrée unique vers le réseau : le backend Rust (`/api/*`, relayé par Next vers le serveur).
  *
  * - `request(method, path, { body, query, headers })` : utilisé par toutes les fonctions de `endpoints/`.
+ * - `slowRetry` (lectures publiques du catalogue) : un second essai plus patient si le serveur n'a pas répondu.
  */
+import { SLOW_RETRY_TIMEOUT_MS } from "../config";
 import { httpTransport } from "./http";
 import type { ApiRequestOptions, ApiResult, HttpMethod } from "./types";
 import { getSessionContext, sessionScope } from "./session-context";
-import { forgetIdempotencyKey, idempotencyKeyFor, isIdempotentRoute } from "./idempotence";
+import { forgetIdempotencyKey, idempotencyKeyFor, isIdempotentRoute, shouldForgetKey } from "./idempotence";
 import { sharedGet } from "./single-flight";
 
 export async function request<T = any>(
@@ -14,6 +16,18 @@ export async function request<T = any>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiResult<T>> {
+  const res = await send<T>(method, path, options);
+  // Lecture publique restée sans réponse : un seul nouvel essai, plus patient (serveur en train de se réveiller)
+  if (options.slowRetry && method === "GET" && isUnanswered(res.status)) {
+    return send<T>(method, path, { ...options, slowRetry: false, timeoutMs: SLOW_RETRY_TIMEOUT_MS });
+  }
+  return res;
+}
+
+/** Délai dépassé, serveur injoignable, ou passerelle sans réponse du serveur. */
+const isUnanswered = (status: number) => status === 0 || status === 502 || status === 503 || status === 504;
+
+async function send<T>(method: HttpMethod, path: string, options: ApiRequestOptions): Promise<ApiResult<T>> {
   let res: ApiResult<T>;
   try {
     const req = { method, path, ...options, headers: withIdempotencyKey(method, path, options) };
@@ -25,7 +39,7 @@ export async function request<T = any>(
     return { ok: false, status: 0, data: null, error: "Le service ne répond pas. Réessayez dans un instant." };
   }
   if (res.status === 403) notifyReadOnlyBlocked(res.error);
-  if (res.status >= 400 && res.status < 500 && !options.idempotencyKey && isIdempotentRoute(method, path)) {
+  if (shouldForgetKey(res.status) && !options.idempotencyKey && isIdempotentRoute(method, path)) {
     forgetIdempotencyKey(method, path, options.body, sessionScope());
   }
   return res;

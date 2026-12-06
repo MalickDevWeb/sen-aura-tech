@@ -4,10 +4,15 @@
  * Sur les routes qui créent une commande, lancent un paiement, demandent un retrait ou un abonnement, le transport
  * ajoute automatiquement une clé. Deux envois IDENTIQUES (même route, même corps, même session) dans un délai de
  * 10 minutes reçoivent la MÊME clé : un double clic, un renvoi après coupure réseau ou un onglet rafraîchi ne
- * créent donc qu'une seule opération côté serveur (il renvoie la réponse de la première).
+ * créent donc qu'une seule opération côté serveur (il renvoie la réponse de la première). Les clés sont gardées dans
+ * le stockage de l'onglet (sessionStorage) : elles survivent à un rechargement de la page. Seule une empreinte du
+ * corps y est écrite (jamais le nom, le téléphone ou l'adresse en clair).
  * Après un refus (4xx : stock épuisé, solde insuffisant…), la clé est oubliée : le prochain essai en reçoit une neuve.
+ * Sauf 409 (« déjà en cours de traitement ») et 429 (trop de demandes) : la première opération peut encore aboutir,
+ * une clé neuve en créerait une seconde.
  * Un appel peut aussi fournir sa propre clé (`options.idempotencyKey`).
  */
+import { appStorage } from "@/shared/storage";
 import type { HttpMethod } from "./types";
 
 /** Délai pendant lequel un envoi identique réutilise la même clé. */
@@ -75,26 +80,58 @@ export function requestFingerprint(method: HttpMethod, path: string, body: unkno
   return `${session}|${method} ${path.split("?")[0]}|${stableJson(body)}`;
 }
 
-const recent = new Map<string, { key: string; expires: number }>();
+/** Stockage de l'onglet : empreinte (hachée) → clé et date d'expiration. */
+const STORAGE_KEY = "sat_cles_idempotence";
+type KnownKeys = Record<string, { key: string; expires: number }>;
 
-/** Clé d'un envoi : réutilisée pour un envoi identique récent, sinon créée. */
+const readKeys = (): KnownKeys => appStorage.session.getJSON<KnownKeys>(STORAGE_KEY, {});
+const writeKeys = (keys: KnownKeys): void =>
+  Object.keys(keys).length ? appStorage.session.setJSON(STORAGE_KEY, keys) : appStorage.session.remove(STORAGE_KEY);
+
+/** Empreinte courte (cyrb53, 53 bits) : rien de lisible du corps n'est gardé. */
+function digest(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/** Clé d'un envoi : réutilisée pour un envoi identique récent (même après rechargement de l'onglet), sinon créée. */
 export function idempotencyKeyFor(method: HttpMethod, path: string, body: unknown, session: string): string {
   const now = Date.now();
-  for (const [fp, entry] of recent) if (entry.expires <= now) recent.delete(fp);
-  const fingerprint = requestFingerprint(method, path, body, session);
-  const known = recent.get(fingerprint);
-  if (known) return known.key;
+  const keys = readKeys();
+  for (const [fp, entry] of Object.entries(keys)) if (!(entry?.expires > now)) delete keys[fp];
+  const fingerprint = digest(requestFingerprint(method, path, body, session));
+  const known = keys[fingerprint];
+  if (known?.key) {
+    writeKeys(keys);
+    return known.key;
+  }
   const key = newIdempotencyKey();
-  recent.set(fingerprint, { key, expires: now + REUSE_MS });
+  keys[fingerprint] = { key, expires: now + REUSE_MS };
+  writeKeys(keys);
   return key;
+}
+
+/** Refus après lequel un nouvel essai est une nouvelle opération (pas 409 « déjà en cours », ni 429). */
+export function shouldForgetKey(status: number): boolean {
+  return status >= 400 && status < 500 && status !== 409 && status !== 429;
 }
 
 /** Oublie la clé d'un envoi refusé, pour qu'un nouvel essai soit traité comme une nouvelle opération. */
 export function forgetIdempotencyKey(method: HttpMethod, path: string, body: unknown, session: string): void {
-  recent.delete(requestFingerprint(method, path, body, session));
+  const keys = readKeys();
+  delete keys[digest(requestFingerprint(method, path, body, session))];
+  writeKeys(keys);
 }
 
 /** Oublie les clés mémorisées (tests, déconnexion). */
 export function resetIdempotencyKeys(): void {
-  recent.clear();
+  appStorage.session.remove(STORAGE_KEY);
 }

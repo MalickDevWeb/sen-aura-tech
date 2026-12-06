@@ -12,9 +12,9 @@ import { serviceBaseUrl } from "../contexts";
 import { buildUrl, toApiResult, type ApiRequest, type ApiResult, type Transport } from "./types";
 
 /** `fetch` avec les cookies de session (`credentials: "include"`), sans cache pour les GET, délai max 15 s. */
-async function httpFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+async function httpFetch(input: RequestInfo | URL, init?: RequestInit, timeoutMs = HTTP_TIMEOUT_MS): Promise<Response> {
   const timeoutController = init?.signal ? undefined : new AbortController();
-  const timeoutId = timeoutController ? setTimeout(() => timeoutController.abort(), HTTP_TIMEOUT_MS) : undefined;
+  const timeoutId = timeoutController ? setTimeout(() => timeoutController.abort(), timeoutMs) : undefined;
   const method = (init?.method || "GET").toUpperCase();
 
   try {
@@ -45,12 +45,16 @@ export const httpTransport: Transport = {
     if (req.body !== undefined) headers["Content-Type"] = "application/json";
     try {
       // Chaque domaine peut avoir son propre service (NEXT_PUBLIC_API_URL_<DOMAINE>) ; par défaut, même origine.
-      const response = await httpFetch(serviceBaseUrl(req.path) + buildUrl(req.path, req.query), {
-        method: req.method,
-        headers,
-        body: req.body !== undefined ? JSON.stringify(req.body) : undefined,
-        signal: req.signal,
-      });
+      const response = await httpFetch(
+        serviceBaseUrl(req.path) + buildUrl(req.path, req.query),
+        {
+          method: req.method,
+          headers,
+          body: req.body !== undefined ? JSON.stringify(req.body) : undefined,
+          signal: req.signal,
+        },
+        req.timeoutMs,
+      );
       return toApiResult<T>(response.status, await readBody(response));
     } catch (err: any) {
       const aborted = err?.name === "AbortError";

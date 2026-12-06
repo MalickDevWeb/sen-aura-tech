@@ -1,5 +1,5 @@
 /**
- * Lectures publiques du catalogue (boutique, academy, prestataires).
+ * Lectures publiques du catalogue (boutique, academy, prestataires), avec un second essai patient (`slowRetry`).
  * Les écritures et les espaces vendeur / formateur / prestataire relèvent des domaines (voir contract/endpoints.ts).
  */
 import { request } from "../transport";
@@ -9,12 +9,18 @@ import { toCourse } from "../mappers/academy";
 
 export const catalogApi = {
   listProducts() {
-    return mapped(request("GET", "/api/db/products"), shape({ products: f.list(toProduct) }));
+    return mapped(request("GET", "/api/db/products", { slowRetry: true }), shape({ products: f.list(toProduct) }));
   },
   listCourses() {
-    return mapped(request("GET", "/api/courses"), shape({ courses: f.list(toCourse), count: f.optNum() }));
+    return mapped(
+      request("GET", "/api/courses", { slowRetry: true }),
+      shape({ courses: f.list(toCourse), count: f.optNum() }),
+    );
   },
   listProviders() {
-    return mapped(request("GET", "/api/db/providers"), shape({ providers: f.list(toProfessional) }));
+    return mapped(
+      request("GET", "/api/db/providers", { slowRetry: true }),
+      shape({ providers: f.list(toProfessional) }),
+    );
   },
 };

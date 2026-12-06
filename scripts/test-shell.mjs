@@ -311,5 +311,8 @@ const retiree = await saveAmbassadorPhoto(null);
 check(retiree.ok && retiree.photoUrl === null && photoNet.gardee === null, "retrait : null enregistré");
 globalThis.fetch = fetchAvant;
 
+const { testsReseau } = await import("./test-shell-reseau.mjs");
+await testsReseau({ jiti, check });
+
 console.log(failed ? `\n${failed} cas en échec` : "\nLe contrat de la coque et les ports sont respectés");
 process.exit(failed ? 1 : 0);

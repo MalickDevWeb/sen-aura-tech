@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LayoutGrid, List, PackageSearch } from "lucide-react";
+import { LayoutGrid, List, PackageSearch, RefreshCw, WifiOff } from "lucide-react";
 import { Button } from "@/shared/ui";
 import { InlineSelect } from "@/shared/components/catalog";
 import { FAVORITES_FILTER, type ProductSort } from "../../hooks/useBoutique";
@@ -46,7 +46,10 @@ export const ProductResults: React.FC<{
   activeCat: (typeof PRODUCT_CATEGORIES)[number] | undefined;
   card: (prod: ProductDTO, layout: ProductCardLayout) => React.ReactNode;
   onAskProduct: () => void;
-}> = ({ filters, loading, products, filteredProducts, activeCat, card, onAskProduct }) => {
+  /** Chargement échoué (aucun produit affiché) : message et bouton « Réessayer » au lieu du catalogue vide. */
+  loadError?: string | null;
+  onRetry?: () => void;
+}> = ({ filters, loading, products, filteredProducts, activeCat, card, onAskProduct, loadError, onRetry }) => {
   const [layout, setLayout] = useState<ProductCardLayout>("grid");
   const favorites = filters.selectedCat === FAVORITES_FILTER;
   return (
@@ -62,9 +65,11 @@ export const ProductResults: React.FC<{
                   ? activeCat.label
                   : "Tous les produits"}
           </span>
-          <span className="text-[14px] font-medium text-ink-500">
-            {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
-          </span>
+          {!loadError && (
+            <span className="text-[14px] font-medium text-ink-500">
+              {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
+            </span>
+          )}
         </h2>
         <div className="flex items-center gap-3">
           <InlineSelect
@@ -83,6 +88,17 @@ export const ProductResults: React.FC<{
             <li key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-ink-100" />
           ))}
         </ul>
+      ) : loadError && products.length === 0 ? (
+        <div role="alert" className="flex flex-col items-center py-12 text-center">
+          <WifiOff className="h-10 w-10 text-ink-300" aria-hidden="true" />
+          <p className="mt-3 text-[16px] font-bold text-navy-900">Connexion lente.</p>
+          <p className="mt-1 max-w-md text-[14px] text-ink-600">
+            Le catalogue n'a pas pu être chargé. Vérifiez votre connexion, puis réessayez.
+          </p>
+          <Button className="mt-4" size="sm" onClick={onRetry} icon={<RefreshCw className="h-4 w-4" />}>
+            Réessayer
+          </Button>
+        </div>
       ) : filteredProducts.length === 0 ? (
         <div className="flex flex-col items-center py-12 text-center">
           <PackageSearch className="h-10 w-10 text-ink-300" aria-hidden="true" />

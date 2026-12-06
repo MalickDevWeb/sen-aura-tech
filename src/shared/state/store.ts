@@ -7,6 +7,7 @@ import { readAmbassadorReferrer } from "@/services/api/endpoints/ambassadors";
 import { cartTotal, clampQuantity } from "@/domains/commerce";
 import { READ_ONLY_MESSAGE } from "./view-as";
 import { ProfilesStore } from "./store/profiles-store";
+import { readSavedCart, restoreLines, saveCart, type SavedCartLine } from "./store/cart-storage";
 
 // Réexportés pour les écrans qui importent depuis le store (API inchangée)
 export { READ_ONLY_MESSAGE, VIEW_AS_EVENTS, type AdminReturnPoint, type ViewAsState } from "./view-as";
@@ -17,6 +18,28 @@ export { READ_ONLY_MESSAGE, VIEW_AS_EVENTS, type AdminReturnPoint, type ViewAsSt
  */
 class Store extends ProfilesStore {
   private quoteDraft: Partial<QuoteRequestDTO> | null = null;
+  /** Panier du dernier passage (store/cart-storage), rétabli dès que le catalogue (prix, stock) est chargé. */
+  private savedCart: SavedCartLine[] | null = readSavedCart();
+
+  protected override async initDatabaseSync(withCatalog = false) {
+    await super.initDatabaseSync(withCatalog);
+    if (withCatalog) this.restoreSavedCart();
+  }
+
+  /** Catalogue absent (serveur injoignable) : rien n'est perdu, les lignes restent gardées pour la prochaine fois. */
+  private restoreSavedCart() {
+    if (!this.savedCart?.length || !this.products.length) return;
+    const restored = restoreLines(this.savedCart, this.products);
+    this.savedCart = null;
+    for (const item of restored) if (!this.cart.some((i) => i.product.id === item.product.id)) this.cart.push(item);
+    this.persistCart();
+    eventBus.publish(EVENTS.PRODUCT_ADDED_TO_CART, {});
+  }
+
+  /** Jamais pendant « Voir comme » : le panier de l'admin gardé dans le navigateur reste le sien. */
+  private persistCart() {
+    if (!this.readOnlySession) saveCart(this.cart, this.savedCart ?? []);
+  }
 
   // Devis & Projets
   saveQuoteDraft(draft: Partial<QuoteRequestDTO>) {
@@ -139,16 +162,21 @@ class Store extends ProfilesStore {
       if (q < 1) return; // rupture de stock : rien n'est ajouté
       this.cart.push({ product, quantity: q });
     }
+    this.persistCart();
     eventBus.publish(EVENTS.PRODUCT_ADDED_TO_CART, { product, quantity });
   }
 
   removeFromCart(productId: string) {
     this.cart = this.cart.filter((item) => item.product.id !== productId);
+    this.savedCart = this.savedCart?.filter((line) => line.productId !== productId) ?? null;
+    this.persistCart();
     eventBus.publish(EVENTS.PRODUCT_ADDED_TO_CART, { productId });
   }
 
   clearCart() {
     this.cart = [];
+    this.savedCart = null;
+    this.persistCart();
     eventBus.publish(EVENTS.PRODUCT_ADDED_TO_CART, { cleared: true });
   }
 

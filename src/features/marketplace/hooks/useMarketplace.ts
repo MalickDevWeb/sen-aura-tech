@@ -26,7 +26,7 @@ export const useMarketplace = () => {
   const [bookingDescription, setBookingDescription] = useState<string>("");
   const [bookingSuccess, setBookingSuccess] = useState<{ title: string; text: string } | null>(null);
 
-  const { data, isRevalidating } = useSWRInstant<ProfessionalDTO[]>(
+  const { data, isRevalidating, error, retry } = useSWRInstant<ProfessionalDTO[]>(
     "marketplace_pros_list",
     marketplaceService.fetchProviders,
     [],
@@ -67,6 +67,9 @@ export const useMarketplace = () => {
     pros,
     filteredPros,
     loading: isRevalidating && pros.length === 0,
+    /** Chargement échoué sans pro affiché : « Connexion lente » + « Réessayer » (pas « aucun pro inscrit »). */
+    loadError: pros.length === 0 ? error : null,
+    retry,
     metierCounts,
     regionsInData,
     filters: {

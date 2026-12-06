@@ -1,6 +1,7 @@
 /**
  * Port de stockage navigateur : le seul accès autorisé à localStorage / sessionStorage hors couches techniques
- * (règle R7). Sans danger côté serveur (SSR) et en navigation privée : toute erreur renvoie la valeur par défaut.
+ * (règle R7). Sans danger côté serveur (SSR) et en navigation privée : toute erreur renvoie la valeur par défaut, et
+ * un stockage interdit ou plein est remplacé par la mémoire de la page.
  *
  *   appStorage.local.getJSON<Prefs>("sat_prefs", DEFAULT_PREFS)
  *   appStorage.session.set("sat_open_section", id)
@@ -23,7 +24,13 @@ export interface AppStore extends KeyValueStore {
 
 type Area = "local" | "session";
 
+/**
+ * Stockage du navigateur, avec repli en mémoire quand il est interdit ou plein (cookies bloqués, WebView sans
+ * stockage, quota) : la valeur tient alors jusqu'au rechargement de la page au lieu d'être perdue tout de suite.
+ * Jamais de repli côté serveur (SSR) : la mémoire y serait partagée entre visiteurs.
+ */
 function browserStore(area: Area): KeyValueStore {
+  const memory = new Map<string, string>();
   const target = (): Storage | null => {
     if (typeof window === "undefined") return null;
     try {
@@ -35,19 +42,29 @@ function browserStore(area: Area): KeyValueStore {
   return {
     get(key) {
       try {
-        return target()?.getItem(key) ?? null;
+        const value = target()?.getItem(key);
+        if (value != null) return value;
       } catch {
-        return null;
+        /* stockage illisible : la mémoire répond */
       }
+      return memory.get(key) ?? null;
     },
     set(key, value) {
+      if (typeof window === "undefined") return;
       try {
-        target()?.setItem(key, value);
+        const store = target();
+        if (store) {
+          store.setItem(key, value);
+          memory.delete(key);
+          return;
+        }
       } catch {
-        /* quota atteint ou stockage interdit : on ignore */
+        /* quota atteint ou stockage interdit : repli en mémoire */
       }
+      memory.set(key, value);
     },
     remove(key) {
+      memory.delete(key);
       try {
         target()?.removeItem(key);
       } catch {
