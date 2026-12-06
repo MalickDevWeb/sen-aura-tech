@@ -197,7 +197,8 @@ export const toUserProfileData = mapper<UserProfileDataDTO>({
 /**
  * Ligne serveur → profil utilisé par l'interface. La ligne repasse d'abord par `toProfileRow`
  * (sans effet sur une ligne déjà mappée) : elle peut venir directement d'une réponse brute.
- * Profil actif = ligne ACTIVE ET dernier abonnement ACTIVE ou TRIAL ; un abonnement SUSPENDED est montré EXPIRED.
+ * Profil actif = ligne ACTIVE ET dernier abonnement ACTIVE ou TRIAL (AMBASSADOR : la ligne ACTIVE suffit, comme
+ * côté serveur) ; un abonnement SUSPENDED est montré EXPIRED.
  */
 export function toUserProfile(
   input: ProfileRowDTO,
@@ -213,7 +214,7 @@ export function toUserProfile(
   const billingCycle = BILLING_CYCLES.find((c) => c === latest?.billing_cycle.toUpperCase()) ?? "MONTHLY";
   return {
     type: row.profile_type,
-    active: row.status === "ACTIVE" && (status === "ACTIVE" || status === "TRIAL"),
+    active: row.status === "ACTIVE" && (row.profile_type === "AMBASSADOR" || status === "ACTIVE" || status === "TRIAL"),
     title: row.profile_type,
     displayName: row.display_name || fallback.fullName,
     companyOrBoutiqueName: row.company_name || undefined,
