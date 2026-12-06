@@ -30,7 +30,7 @@ export const HomeProductsPreview: React.FC<{ limit?: number }> = ({ limit = 6 })
 
   return (
     <CatalogPreview id="home-shop-preview" title="Boutique" onSeeAll={() => navigate("boutique")}>
-      <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
+      <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6">
         {shown.map((p) => (
           <li key={p.id} className="w-[148px] shrink-0 snap-start">
             <button
