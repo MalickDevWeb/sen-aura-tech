@@ -19,5 +19,6 @@ export const partnersModule = defineModule({
   ],
   panels: {
     "partenaires.ma-candidature": () => import(".").then((m) => m.MyPartnerApplicationPanel),
+    "partenaires.candidature": () => import(".").then((m) => m.RegisterPartnerModal),
   },
 });

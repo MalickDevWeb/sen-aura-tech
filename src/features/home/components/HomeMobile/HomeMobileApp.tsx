@@ -9,6 +9,7 @@ import { isModuleOn, useSystemConfig } from "@/config/system-config";
 import { BELOW_LG, useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { ModulePanel, useSiteNav } from "@/shared/shell";
 import { ICON_STROKE, cardClass } from "@/shared/ui";
+import { HomeOrderBanner } from "./HomeOrderBanner";
 import { HomeQuickActions } from "./HomeQuickActions";
 import { HomeEarnBlock } from "./HomeEarnBlock";
 
@@ -31,6 +32,7 @@ export const HomeMobileApp: React.FC<HomeMobileAppProps> = ({ quotesOpen, onQuot
 
   return (
     <div className="mx-auto max-w-[640px] px-4 pb-8 pt-5 sm:px-6 lg:hidden">
+      <HomeOrderBanner />
       <HomeQuickActions quotesOpen={quotesOpen} onQuote={onQuote} />
 
       <div className="mt-6">

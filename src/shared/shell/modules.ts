@@ -58,6 +58,8 @@ export interface PanelContracts {
   "ambassadeurs.ma-candidature": object;
   /** Statut de la candidature partenaire du compte (rien s'il n'y en a pas) — fourni par « partners ». */
   "partenaires.ma-candidature": object;
+  /** Fenêtre de candidature partenaire — fournie par « partners ». */
+  "partenaires.candidature": { open: boolean; onClose: () => void };
   /** Documents du compte (factures, certificats, devis) — fourni par « documents », affiché dans l'espace client. */
   "documents.mes-documents": { emptyAction?: ReactNode };
   /** Quelques produits de la Boutique (accueil mobile) — fourni par « shop » ; rien si le catalogue est vide. */

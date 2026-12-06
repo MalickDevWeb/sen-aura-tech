@@ -16,7 +16,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 /** Erreur affichée en haut du formulaire et ramenée à l'écran : sinon, sous les champs, on ne la voit pas. */
 const BookingError: React.FC<{ message: string }> = ({ message }) => {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [message]);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [message]);
   return (
     <div ref={ref}>
       <Notice tone="error">{message}</Notice>

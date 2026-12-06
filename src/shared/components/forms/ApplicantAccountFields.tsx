@@ -66,7 +66,9 @@ export const ApplicantAccountFields: React.FC<{ account: ApplicantAccount }> = (
 /** Numéro déjà inscrit : code PIN du compte, curseur placé dessus dès l'affichage. */
 const ExistingAccountPin: React.FC<{ account: ApplicantAccount }> = ({ account }) => {
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
   return (
     <div className="space-y-3">
       <Notice tone="warning">{ACCOUNT_EXISTS_MESSAGE}</Notice>
