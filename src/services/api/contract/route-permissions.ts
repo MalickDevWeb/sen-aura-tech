@@ -97,6 +97,7 @@ export const ROUTE_PERMISSIONS: Record<string, [resource: string, action: TeamAc
   "admin.security.unblock": ["plateforme.securite", "modifier"],
   "admin.audit": ["plateforme.journal", "lire"],
   "admin.spaces": ["plateforme.espaces", "lire"],
+  "nouveau.plateforme.admin.erreurs": ["plateforme.erreurs", "lire"],
   "bookings.adminList": ["prestations.reservations", "lire"],
   "pro.missions.list": ["prestations.missions", "lire"],
   "pro.portfolio.list": ["prestations.prestataires", "lire"],

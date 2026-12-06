@@ -6,6 +6,7 @@ export * from "./AdminShopTab";
 export * from "./AdminAmbassadorsTab";
 export * from "./AdminAcademyTab";
 export * from "./AdminLogsTab";
+export { AdminErrorsTab } from "./AdminErrorsTab/AdminErrorsTab";
 export * from "./AdminMissionsTab";
 export * from "./AdminSupportTab";
 export * from "./AdminSettingsTab";
