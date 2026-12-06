@@ -36,6 +36,8 @@ export interface AppEventMap {
   AI_ASSISTANT_OPEN: null;
   /** Produits publiés ou modifiés par un vendeur : boutique et tableaux de bord se rechargent */
   CATALOG_UPDATED: { productId?: string } | null;
+  /** Recherche de l'en-tête : la page visée (`tab`) reprend le texte tapé dans son propre champ */
+  SITE_SEARCH: { tab: string; query: string };
 }
 
 export type AppEventName = keyof AppEventMap;

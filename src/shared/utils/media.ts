@@ -19,3 +19,7 @@ export function videoPoster(url?: string | null, width = 800): string {
   const sansExtension = sansParametres.replace(/\.[a-z0-9]+$/i, "");
   return `${sansExtension.replace("/video/upload/", `/video/upload/so_auto,w_${width},c_limit/`)}.jpg`;
 }
+
+/** Image fixe d'un média : la miniature pour une vidéo (vide si elle n'est pas chez Cloudinary), l'adresse sinon. */
+export const stillImage = (url?: string | null, type?: string | null): string =>
+  !url ? "" : isVideoUrl(url, type) ? videoPoster(url) : url;

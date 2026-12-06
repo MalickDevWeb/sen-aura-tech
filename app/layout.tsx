@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   title: { default: "SEN AURA TECH", template: "%s | SEN AURA TECH" },
   description: "Solutions numériques, infrastructures, formations et marketplace au Sénégal.",
   applicationName: "SEN AURA TECH",
-  icons: { icon: "/favicon.ico", apple: "/brand/logo-mark.png" },
+  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

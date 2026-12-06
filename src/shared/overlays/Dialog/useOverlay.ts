@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
+import { lockPageScroll } from "./scrollLock";
 
 /** Ouverture : bloque le défilement, Échap ferme, focus dans la fenêtre puis restitué. */
 export function useOverlay(open: boolean, onClose: () => void, panel: React.RefObject<HTMLElement | null>) {
@@ -10,8 +11,7 @@ export function useOverlay(open: boolean, onClose: () => void, panel: React.RefO
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
       if (e.key === "Tab" && panel.current) {
@@ -40,7 +40,7 @@ export function useOverlay(open: boolean, onClose: () => void, panel: React.RefO
       (target ?? p)?.focus();
     });
     return () => {
-      document.body.style.overflow = overflow;
+      unlock();
       document.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };

@@ -33,9 +33,9 @@ const LAB_PROJECTS = [
 export const PartnersLabInnovation: React.FC<{ onRequestAccess: (projectTitle: string) => void }> = ({
   onRequestAccess,
 }) => (
-  <section aria-labelledby="eco-lab">
+  <section aria-labelledby="eco-lab-titre">
     <SectionHeading
-      title={<span id="eco-lab">SEN AURA LAB — innovation</span>}
+      title={<span id="eco-lab-titre">SEN AURA LAB — innovation</span>}
       subtitle="Nos projets de recherche menés au Sénégal, ouverts aux partenaires de test."
     />
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -12,6 +12,7 @@ import {
   type OrderStatus,
 } from "@/domains/commerce";
 import { formatDate } from "@/shared/utils/format";
+import { stillImage } from "@/shared/utils/media";
 import { displayParty } from "@/shared/domain";
 import type { AdminField } from "../../AdminFormDialog";
 
@@ -46,6 +47,10 @@ export const PAYMENT_LABELS: Record<string, string> = {
 export const canMoveTo = (o: { status?: string }, next: OrderStatus) =>
   checkOrderStatusChange((o.status || "EN_ATTENTE") as OrderStatus, next) === null;
 
+/** Vignette d'un produit : la miniature si la couverture est une vidéo (sinon image cassée). */
+const cover = (p: { image?: string; mainMediaUrl?: string; mediaType?: string }) =>
+  stillImage(p.mainMediaUrl, p.mediaType) || stillImage(p.image);
+
 export const productColumns = (currency: "FCFA" | "EUR"): DataTableColumn<any>[] => [
   {
     key: "product",
@@ -53,13 +58,9 @@ export const productColumns = (currency: "FCFA" | "EUR"): DataTableColumn<any>[]
     primary: true,
     render: (p) => (
       <span className="flex min-w-0 items-center gap-3">
-        {p.image || p.mainMediaUrl ? (
+        {cover(p) ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={p.image || p.mainMediaUrl}
-            alt=""
-            className="h-11 w-11 shrink-0 rounded-xl border border-ink-100 object-cover"
-          />
+          <img src={cover(p)} alt="" className="h-11 w-11 shrink-0 rounded-xl border border-ink-100 object-cover" />
         ) : (
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-50 text-ink-500">
             <Package className="h-5 w-5" />

@@ -59,13 +59,6 @@ export function useCart(isOpen: boolean) {
     };
   }, []);
 
-  // Smooth-scroll (Lenis) : on le suspend tant que le panier est ouvert.
-  useEffect(() => {
-    if (!isOpen) return;
-    (window as any).__lenis?.stop();
-    return () => (window as any).__lenis?.start();
-  }, [isOpen]);
-
   const cart = getCart().items;
   const itemCount = cart.reduce((n, item) => n + item.quantity, 0);
   const totalFCFA = cart.reduce((sum, item) => sum + item.product.priceFCFA * item.quantity, 0);

@@ -21,16 +21,21 @@ const FILTERS = [
   ...OFFER_TYPES.map((t) => ({ id: t, label: OFFER_TYPE_LABELS[t], icon: TYPE_ICONS[t] })),
 ];
 
-/** Offre ouverte par un lien partagé (?offre=OFR-…) : mise en avant et amenée à l'écran une fois chargée. */
-function useSharedOffer(offers: PublicOfferDTO[]) {
+/**
+ * Offre ouverte par un lien partagé (?offre=OFR-…) : mise en avant et amenée à l'écran une fois chargée.
+ * `missing` : le lien vise une offre fermée ou expirée (vérifié seulement sur « Toutes », sans erreur de chargement).
+ */
+function useSharedOffer(offers: PublicOfferDTO[], checked: boolean) {
   const [sharedId] = useState(() =>
     typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("offre"),
   );
   const found = !!sharedId && offers.some((o) => o.id === sharedId);
+  const missing = !!sharedId && checked && !found;
   useEffect(() => {
     if (found) document.getElementById(`offre-${sharedId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [found, sharedId]);
-  return sharedId;
+    if (missing) document.getElementById("offre-indisponible")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [found, missing, sharedId]);
+  return { sharedId, missing };
 }
 
 /** Offres publiées par l'équipe, filtrées par type ; sans offre, renvoi vers la candidature spontanée. */
@@ -41,7 +46,7 @@ export const OffersSection: React.FC<{
   onSpontaneous: () => void;
 }> = ({ type, onTypeChange, onApply, onSpontaneous }) => {
   const { offers, loading, error, reload } = usePublicOffers(type);
-  const sharedId = useSharedOffer(offers);
+  const { sharedId, missing } = useSharedOffer(offers, type === "ALL" && !loading && !error);
 
   return (
     <section id="offres" aria-labelledby="join-offers" className="scroll-mt-32 space-y-6">
@@ -51,6 +56,15 @@ export const OffersSection: React.FC<{
         subtitle="Emplois, stages, missions freelance et engagements bénévoles publiés par l'équipe."
       />
       <Chips items={FILTERS} value={type} onChange={(id) => onTypeChange(id as OfferFilter)} />
+      {missing && (
+        <div id="offre-indisponible" className="scroll-mt-32">
+          <Notice tone="warning" title="Cette offre n'est plus disponible">
+            {offers.length > 0
+              ? "Elle a été pourvue ou fermée. Voici les offres encore ouvertes."
+              : "Elle a été pourvue ou fermée. Vous pouvez déposer une candidature spontanée."}
+          </Notice>
+        </div>
+      )}
       {error ? (
         <Notice
           tone="error"

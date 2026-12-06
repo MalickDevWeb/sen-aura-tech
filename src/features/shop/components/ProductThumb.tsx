@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Package } from "lucide-react";
 import type { ProductDTO } from "@/services/api/contract/types";
-import { isVideoUrl, videoPoster } from "@/shared/utils/media";
+import { isVideoUrl, stillImage, videoPoster } from "@/shared/utils/media";
 
 /** Vrai si la couverture du produit (média principal) est une vidéo. */
 export const coverIsVideo = (p: ProductDTO) => !!p.mainMediaUrl && isVideoUrl(p.mainMediaUrl, p.mediaType);
@@ -12,7 +12,7 @@ export const coverIsVideo = (p: ProductDTO) => !!p.mainMediaUrl && isVideoUrl(p.
  */
 export const productImage = (p: ProductDTO) => {
   const main = coverIsVideo(p) ? videoPoster(p.mainMediaUrl) : p.mainMediaUrl || "";
-  return main || p.image || p.galleryImages?.[0] || "";
+  return main || stillImage(p.image) || p.galleryImages?.[0] || "";
 };
 
 /** Pixel de coin transparent ou presque blanc : l'image est un détourage. */

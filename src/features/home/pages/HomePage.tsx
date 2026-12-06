@@ -63,6 +63,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
         stats={heroStats}
         onDiscoverServices={scrollToServices}
         onContact={() => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"))}
+        contactLabel={quotesOpen ? "Demander un devis" : "Nous contacter"}
       />
 
       <HomeMobileHighlights stats={heroStats} onNavigate={onNavigate} />

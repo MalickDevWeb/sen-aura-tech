@@ -1,8 +1,9 @@
 import React from "react";
 import { cartActions } from "@/shared/shell";
-import { Package, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { PriceDisplay } from "@/shared/ui";
 import { QuantityStepper } from "@/shared/components/catalog";
+import { ProductThumb } from "../ProductThumb";
 import type { CartState } from "./useCart";
 
 /** Lignes du panier : visuel, nom, quantité, prix et retrait. */
@@ -15,16 +16,8 @@ export const CartItemList: React.FC<Pick<CartState, "cart" | "decrement" | "line
     {cart.map((item, index) => (
       <li key={item.product.id} className="flex gap-3 py-3 first:pt-0">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink-50">
-          {item.product.image ? (
-            <img
-              src={item.product.image}
-              alt={item.product.name}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-contain p-1"
-            />
-          ) : (
-            <Package className="h-6 w-6 text-ink-300" aria-hidden="true" />
-          )}
+          {/* Vignette partagée : la miniature d'une vidéo, jamais la vidéo dans un <img> (image cassée) */}
+          <ProductThumb product={item.product} className="h-full w-full p-1" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">

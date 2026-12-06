@@ -10,11 +10,11 @@ const STEPS = [
 
 /** SEN AURA IMPACT : un projet social accompagné chaque trimestre. */
 export const PartnersImpact: React.FC<{ onPropose: () => void }> = ({ onPropose }) => (
-  <section aria-labelledby="eco-impact" className={`${cardClass} p-6 lg:p-10`}>
+  <section aria-labelledby="eco-impact-titre" className={`${cardClass} p-6 lg:p-10`}>
     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
       <SectionHeading
         align="left"
-        title={<span id="eco-impact">Projets à impact social</span>}
+        title={<span id="eco-impact-titre">Projets à impact social</span>}
         subtitle="Chaque trimestre, SEN AURA TECH accompagne une structure locale dans sa transformation numérique."
       />
       <Button

@@ -9,6 +9,7 @@ export * from "./Card";
 export * from "./Form";
 export * from "./Badge";
 export * from "./Data";
+export * from "./Rating";
 export * from "./DataTable";
 export * from "./Chart";
 export * from "./Notice";
