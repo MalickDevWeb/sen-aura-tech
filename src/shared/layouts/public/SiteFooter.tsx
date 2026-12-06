@@ -165,7 +165,10 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-3 gap-y-2 px-5 py-4 sm:px-8">
-          <p className="text-center text-[12.5px] text-on-strong/60">© {year} {name}. Tous droits réservés.</p>
+          {/* Année figée au build de la page : elle peut différer de celle du navigateur (passage au 1er janvier) */}
+          <p className="text-center text-[12.5px] text-on-strong/60" suppressHydrationWarning>
+            © {year} {name}. Tous droits réservés.
+          </p>
           <nav aria-label="Informations légales" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12.5px] text-on-strong/70">
             {LEGAL_LINKS.map((l) => (
               <button key={l.tab} type="button" onClick={() => onNavigate(l.tab)} className="hover:text-gold-400">

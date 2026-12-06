@@ -85,7 +85,7 @@ export function generateDigitalERPAffichePDF(fileName = "affiche-solutions-digit
 
       let pY = currentY + 19;
       feat.points.forEach((pt) => {
-        pdf.text(`✔  ${pt}`, 22, pY);
+        pdf.text(`•  ${pt}`, 22, pY);
         pY += 7.5;
       });
 

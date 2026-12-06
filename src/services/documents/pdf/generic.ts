@@ -1,9 +1,11 @@
 /** PDF générique (titre + sections de texte). */
 import jsPDF from "jspdf";
+import { toWinAnsiText } from "./winAnsi";
 
 /**
  * Generates and downloads a clean, professional PDF file on demand for any document
  * (Course notes, diagnostic reports, contracts, deliverables, invoices).
+ * Le texte fourni (saisie de l'utilisateur) est ramené au jeu WinAnsi des polices intégrées (voir winAnsi.ts).
  */
 export function generateGenericPDF(
   fileName: string,
@@ -30,7 +32,7 @@ export function generateGenericPDF(
     pdf.setTextColor(203, 213, 225); // slate-300
     pdf.setFontSize(10);
     pdf.setFont("helvetica", "normal");
-    pdf.text(`${category.toUpperCase()} • DOCUMENT OFFICIEL`, 15, 27);
+    pdf.text(`${toWinAnsiText(category).toUpperCase()} • DOCUMENT OFFICIEL`, 15, 27);
 
     const formattedDate = new Date().toLocaleDateString("fr-FR", {
       year: "numeric",
@@ -45,7 +47,7 @@ export function generateGenericPDF(
     pdf.setFont("helvetica", "bold");
 
     // Wrap title if long
-    const titleLines = pdf.splitTextToSize(docTitle, 180);
+    const titleLines = pdf.splitTextToSize(toWinAnsiText(docTitle), 180);
     pdf.text(titleLines, 15, 52);
 
     let currentY = 52 + titleLines.length * 8 + 5;
@@ -66,14 +68,14 @@ export function generateGenericPDF(
       pdf.setFontSize(12);
       pdf.setFont("helvetica", "bold");
       pdf.setTextColor(180, 83, 9); // amber-700
-      pdf.text(sec.title, 15, currentY);
+      pdf.text(toWinAnsiText(sec.title), 15, currentY);
       currentY += 7;
 
       pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
       pdf.setTextColor(51, 65, 85); // slate-700
 
-      const lines = pdf.splitTextToSize(sec.content, 180);
+      const lines = pdf.splitTextToSize(toWinAnsiText(sec.content), 180);
       lines.forEach((line: string) => {
         if (currentY > 270) {
           pdf.addPage();

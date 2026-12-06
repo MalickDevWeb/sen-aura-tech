@@ -87,11 +87,15 @@ export function useOfficialCard(data: AmbassadorCardData, referralLink: string, 
     if (!cardRef.current) return;
     setBusy("pdf");
     try {
-      await downloadElementAsPDF(cardRef.current, `Carte_Ambassadeur_SEN_AURA_TECH_${code}.pdf`, {
+      const ok = await downloadElementAsPDF(cardRef.current, `Carte_Ambassadeur_SEN_AURA_TECH_${code}.pdf`, {
         orientation: "landscape",
         format: "a4",
       });
-      announce("Carte téléchargée en PDF.");
+      announce(
+        ok
+          ? "Carte téléchargée en PDF."
+          : "Le PDF n'a pas pu être créé sur cet appareil. Téléchargez la carte en image (PNG) ou réessayez.",
+      );
     } catch {
       announce("La génération du PDF a échoué. Réessayez.");
     } finally {

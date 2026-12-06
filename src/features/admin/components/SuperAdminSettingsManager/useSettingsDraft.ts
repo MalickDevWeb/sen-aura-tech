@@ -90,12 +90,21 @@ export function useSettingsDraft(onConfigSaved?: (config: SystemConfig) => void,
     }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     const defaults = resetSystemConfigToDefaults();
     setDraft(defaults);
     setResetOpen(false);
     onConfigSaved?.(defaults);
-    setFeedback({ tone: "success", text: "Valeurs par défaut restaurées." });
+    // Comme l'enregistrement : succès annoncé seulement si le serveur a bien reçu les valeurs par défaut
+    const synced = await getLastConfigSync();
+    setFeedback(
+      synced
+        ? { tone: "success", text: "Valeurs par défaut restaurées et publiées." }
+        : {
+            tone: "error",
+            text: "Valeurs par défaut restaurées sur cet appareil, mais pas sur le serveur : vérifiez votre connexion et votre session admin, puis réessayez.",
+          },
+    );
   };
 
   const handleExport = () => {

@@ -47,7 +47,7 @@ export function useMissionClosing(onFinalize: FinalizeMission) {
     setUploadError("");
     try {
       const res = await uploadToCloudinary(file, "sen_aura_pro_missions", "image");
-      if (!res?.secure_url) throw new Error();
+      if (!res?.secure_url) throw new Error(res?.message);
       setPhotoUrl(res.secure_url);
     } catch (e: any) {
       setUploadError(e?.message || "La photo n'a pas pu être envoyée.");
