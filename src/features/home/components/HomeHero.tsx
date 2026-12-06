@@ -18,6 +18,8 @@ interface HomeHeroProps {
   stats: HeroStat[];
   onDiscoverServices: () => void;
   onContact: () => void;
+  /** Libellé du second bouton : il doit dire ce qu'il ouvre (devis ou page Contact) */
+  contactLabel?: string;
   /** Photo choisie dans l'administration (Pilotage du site) ; vide = photo de Dakar par défaut */
   imageUrl?: string;
 }
@@ -31,6 +33,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   stats,
   onDiscoverServices,
   onContact,
+  contactLabel = "Nous contacter",
   imageUrl,
 }) => (
   <section className="relative mx-4 mt-3 overflow-hidden rounded-[24px] bg-navy-900 shadow-raised sm:mx-6 lg:mx-0 lg:mt-0 lg:rounded-none lg:bg-white lg:shadow-none">
@@ -90,7 +93,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
             onClick={onContact}
             className="hidden lg:inline-flex h-12 items-center justify-center rounded-full border-2 border-navy-900 bg-white px-8 text-[15px] font-semibold text-navy-900 transition-colors hover:bg-ink-100"
           >
-            Nous contacter
+            {contactLabel}
           </button>
         </div>
 

@@ -27,9 +27,11 @@ export const CofounderProfilePage: React.FC = () => {
   );
   const member: TeamMemberItem | undefined = members.find((m) => m.id === id) ?? members[0];
 
+  // Titre du profil seulement quand un cofondateur précis est demandé (?id=) : /equipe garde « Notre équipe ».
+  const requested = !!id && member?.id === id;
   useEffect(() => {
-    if (member) document.title = `${member.name} — SEN AURA TECH`;
-  }, [member]);
+    if (requested && member) document.title = `${member.name} — SEN AURA TECH`;
+  }, [requested, member]);
 
   if (!member) {
     return (

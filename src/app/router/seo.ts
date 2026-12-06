@@ -75,7 +75,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     image: "/images/pages/banner-network.webp",
   },
   rejoindre: {
-    title: "Rejoindre SEN AURA TECH — offres d'emploi, stages, bénévolat",
+    title: "Nous rejoindre — offres d'emploi, stages, bénévolat",
     description:
       "Offres d'emploi, de stage, missions freelance et bénévolat chez SEN AURA TECH ; candidature spontanée, partenariat et programme ambassadeurs.",
     image: "/images/pages/rejoindre-equipe.webp",
