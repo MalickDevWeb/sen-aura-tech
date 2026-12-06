@@ -21,12 +21,12 @@ type Result =
   | { state: "not-found"; code: string; message: string }
   | { state: "error"; message: string };
 
-const VerifiedPartner: React.FC<{ card: PartnerPublicCardDTO }> = ({ card }) => (
+export const VerifiedPartner: React.FC<{ card: PartnerPublicCardDTO }> = ({ card }) => (
   <div
     className={`overflow-hidden rounded-[20px] border ${card.active ? "border-success-500/40" : "border-danger-500/40"} bg-surface shadow-card`}
   >
     <div
-      className={`flex items-center gap-2.5 px-5 py-3 text-[14px] font-bold ${card.active ? "bg-navy-900 text-on-strong" : "bg-danger-500/10 text-navy-900"}`}
+      className={`flex items-center gap-2.5 py-3 pl-5 pr-12 text-[14px] font-bold ${card.active ? "bg-navy-900 text-on-strong" : "bg-danger-500/10 text-navy-900"}`}
     >
       {card.active ? (
         <BadgeCheck className="h-5 w-5 text-gold-500" aria-hidden="true" />

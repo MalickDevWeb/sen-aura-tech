@@ -90,6 +90,17 @@ export const COMMUNITY_PARTNERS_ENDPOINTS: EndpointSpec[] = [
       "Ouverte par le QR code du badge partenaire (/ecosysteme?partenaire=<ID>, ancien format /?tab=ecosystem&partenaire=<ID> accepté). SUSPENDU → active=false (carte non valable).",
   }),
   spec({
+    id: "partners.directory",
+    method: "GET",
+    path: "/api/partners/directory",
+    auth: "public",
+    request: "",
+    response: "{ partners: PartnerPublicCardDTO[] } — partenaires actifs (48 au plus), les plus anciens d'abord",
+    errors: [],
+    notes:
+      "Annuaire public des partenaires validés sur « Partenaires & écosystème » (jamais de téléphone ni d'e-mail).",
+  }),
+  spec({
     id: "partners.list",
     method: "GET",
     path: "/api/partners",
