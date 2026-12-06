@@ -8,6 +8,8 @@ import { ReadOnlyAmbassadorCard } from "../../portal/components/OfficialAmbassad
 interface VerifiedAmbassadorCardProps {
   card: AmbassadorPublicCardDTO;
   onOpenQuoteModal?: () => void;
+  /** true (défaut) : vérification explicite (QR / matricule) attribuant le parrain ; false : aperçu annuaire. */
+  attributeVisit?: boolean;
 }
 
 /** Tampon « Carte non valable » posé sur la carte d'un ambassadeur suspendu ou désactivé. */
@@ -24,7 +26,11 @@ const InvalidStamp: React.FC = () => (
  * le statut vérifié, l'ancienneté et la demande de devis. Jamais de téléphone ni d'email.
  * Ambassadeur inactif : bandeau rouge, carte grisée et tamponnée « non valable », aucun devis proposé.
  */
-export const VerifiedAmbassadorCard: React.FC<VerifiedAmbassadorCardProps> = ({ card, onOpenQuoteModal }) => {
+export const VerifiedAmbassadorCard: React.FC<VerifiedAmbassadorCardProps> = ({
+  card,
+  onOpenQuoteModal,
+  attributeVisit = true,
+}) => {
   const { active } = card;
   const firstName = card.fullName.split(" ")[0];
   return (
@@ -33,7 +39,7 @@ export const VerifiedAmbassadorCard: React.FC<VerifiedAmbassadorCardProps> = ({ 
       className={`overflow-hidden rounded-[24px] border bg-surface shadow-card ${active ? "border-success-500/40" : "border-danger-500/40"}`}
     >
       <div
-        className={`flex items-center gap-2.5 px-5 py-3 ${active ? "bg-navy-900 text-on-strong" : "bg-danger-500/10 text-navy-900"}`}
+        className={`flex items-center gap-2.5 py-3 pl-5 pr-12 ${active ? "bg-navy-900 text-on-strong" : "bg-danger-500/10 text-navy-900"}`}
       >
         {active ? (
           <BadgeCheck className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
@@ -94,7 +100,9 @@ export const VerifiedAmbassadorCard: React.FC<VerifiedAmbassadorCardProps> = ({ 
             className={`rounded-xl border-l-4 p-3.5 text-[13.5px] leading-relaxed text-ink-700 ${active ? "border-gold-500 bg-gold-50" : "border-danger-500 bg-danger-500/10"}`}
           >
             {active
-              ? `Vos demandes de devis faites pendant cette visite seront attribuées à ${firstName}. Nos équipes vous recontactent directement.`
+              ? attributeVisit
+                ? `Vos demandes de devis faites pendant cette visite seront attribuées à ${firstName}. Nos équipes vous recontactent directement.`
+                : `Carte officielle SEN AURA TECH active pour ${firstName}. Pour lui attribuer un projet, passez par son QR code ou son lien personnel.`
               : "Ce matricule a été désactivé : ne transmettez ni paiement ni information à cette personne au nom de SEN AURA TECH, et contactez-nous."}
           </p>
 

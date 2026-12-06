@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button, Container, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { AmbassadorApplicationModal } from "../../../application/AmbassadorApplicationModal";
+import { AmbassadorDirectory } from "../../components/AmbassadorDirectory";
 import { AmbassadorVerification } from "../../components/AmbassadorVerification";
 import { HIGHLIGHTS, STEPS } from "./content";
 import { CommissionSection } from "./CommissionSection";
@@ -17,7 +18,10 @@ interface AmbassadorPublicPageProps {
 }
 
 /** Page publique du Programme Ambassadeurs (onglet « ambassadeur »). */
-export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNavigateToDashboard, onOpenQuoteModal }) => {
+export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({
+  onNavigateToDashboard,
+  onOpenQuoteModal,
+}) => {
   const { navigate } = useSiteNav();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const open = () => setIsModalOpen(true);
@@ -69,8 +73,13 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
         {/* Vérification d'un ambassadeur (QR code / lien ?amb=MATRICULE) et parrainage */}
         <AmbassadorVerification onOpenQuoteModal={onOpenQuoteModal} />
 
+        {/* Annuaire public des ambassadeurs validés (aperçu sans écraser un parrain mémorisé) */}
+        <AmbassadorDirectory onOpenQuoteModal={onOpenQuoteModal} />
+
         {/* Points clés */}
-        <ul className={`${cardClass} grid grid-cols-1 divide-y divide-ink-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x`}>
+        <ul
+          className={`${cardClass} grid grid-cols-1 divide-y divide-ink-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x`}
+        >
           {HIGHLIGHTS.map(({ value, label, Icon }) => (
             <li key={value} className="flex items-center gap-3.5 p-5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-50 text-gold-600">
@@ -86,11 +95,17 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
 
         {/* Comment ça marche */}
         <section aria-labelledby="amb-how">
-          <SectionHeading title={<span id="amb-how">Comment ça marche ?</span>} subtitle="Quatre étapes, de la candidature à votre première commission." />
+          <SectionHeading
+            title={<span id="amb-how">Comment ça marche ?</span>}
+            subtitle="Quatre étapes, de la candidature à votre première commission."
+          />
           <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(({ title, text, Icon }, i) => (
               <li key={title} className={`${cardClass} relative p-6`}>
-                <span className="absolute right-5 top-5 font-display text-[34px] font-extrabold leading-none text-ink-100" aria-hidden="true">
+                <span
+                  className="absolute right-5 top-5 font-display text-[34px] font-extrabold leading-none text-ink-100"
+                  aria-hidden="true"
+                >
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-gold-500">
