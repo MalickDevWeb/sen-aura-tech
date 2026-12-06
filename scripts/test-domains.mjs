@@ -430,5 +430,49 @@ check(
   "candidature : rien à annoncer en étude ; poste cité quand elle est retenue",
 );
 
+/* ---------------- Saisies (noms, textes, téléphones, montant en lettres) ---------------- */
+const fv = await jiti.import("@/shared/validation/fields.ts");
+const pv = await jiti.import("@/shared/utils/phoneValidator.ts");
+const { numberToFrenchWords: lettres } = await jiti.import("@/services/documents/numberToFrenchWords.ts");
+console.log("Saisies");
+const nom = fv.personName("Le nom");
+check(nom.safeParse("N\u2019Diaye").data === "N'Diaye", "nom tapé sur iPhone (N’Diaye) accepté, ramené à N'Diaye");
+check(nom.safeParse("Ba\u2011Sow").data === "Ba-Sow", "tiret insécable ramené à -");
+check(!nom.safeParse("<b>Awa</b>").success, "nom avec balise refusé");
+const desc = fv.longText("La description", { min: 5, max: 500 });
+check(
+  ["Puissance onduleur = 5 kVA", "Montant = 150 000 FCFA", "Nombre de personnes = 12"].every(
+    (t) => desc.safeParse(t).success,
+  ),
+  "texte avec « = » accepté (onduleur, montant, personnes)",
+);
+check(
+  ['<img src=x onerror="a()">', "clic onclick=x", "javascript:alert(1)", "ONLOAD = x"].every(
+    (t) => !desc.safeParse(t).success,
+  ),
+  "balises, attributs onclick= / onload= et javascript: refusés",
+);
+check(
+  pv.validateSenegalPhone("72 123 45 67").isValid === false &&
+    pv.validateSenegalPhone("30 123 45 67").isValid === false,
+  "inscription : préfixes 72 / 30 refusés comme au paiement et au serveur",
+);
+check(
+  ["77", "78", "76", "70", "75", "71", "33"].every((p) => pv.validateSenegalPhone(`${p}1234567`).isValid),
+  "inscription : les 7 préfixes du serveur acceptés",
+);
+check(lettres(200000) === "deux cent mille francs CFA.", "200 000 : « deux cent mille »");
+check(lettres(80000) === "quatre-vingt mille francs CFA.", "80 000 : « quatre-vingt mille »");
+check(lettres(1000000) === "un million de francs CFA.", "1 000 000 : « un million de francs CFA »");
+check(lettres(2000000) === "deux millions de francs CFA.", "2 000 000 : « deux millions de »");
+check(lettres(200000000) === "deux cents millions de francs CFA.", "200 000 000 : « deux cents millions »");
+check(lettres(1000000000) === "un milliard de francs CFA.", "1 000 000 000 : « un milliard »");
+check(
+  lettres(1250080) === "un million deux cent cinquante mille quatre-vingts francs CFA.",
+  "1 250 080 : quatre-vingts en fin de nombre",
+);
+check(lettres(71) === "soixante-et-onze francs CFA." && lettres(1) === "un franc CFA.", "71 et 1 franc");
+check(lettres(684000) === "six cent quatre-vingt-quatre mille francs CFA.", "684 000");
+
 console.log(failed ? `\n${failed} cas en échec` : "\nToutes les règles sont respectées");
 process.exit(failed ? 1 : 0);
