@@ -25,6 +25,7 @@ export const ADMIN_TAB_RESOURCES: Readonly<Record<string, readonly string[]>> = 
   payments: ["paiements.paiements", "paiements.reversements", "documents.factures"],
   academy: ["academy.formations", "academy.inscriptions", "academy.reversements"],
   logs: ["plateforme.journal"],
+  errors: ["plateforme.erreurs"],
   missions: ["prestations.missions", "prestations.reservations"],
   pros: ["prestations.prestataires"],
   support: ["support.tickets"],

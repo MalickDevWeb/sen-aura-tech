@@ -9,6 +9,7 @@ import {
   AdminAmbassadorsTab,
   AdminAcademyTab,
   AdminLogsTab,
+  AdminErrorsTab,
   AdminMissionsTab,
   AdminSupportTab,
   AdminSettingsTab,
@@ -78,6 +79,8 @@ const AdminTab: React.FC<AdminDashboardProps> = (props) => {
       return <AdminAcademyTab {...props} />;
     case "logs":
       return <AdminLogsTab {...props} />;
+    case "errors":
+      return <AdminErrorsTab />;
     case "missions":
       return <AdminMissionsTab {...props} />;
     case "support":

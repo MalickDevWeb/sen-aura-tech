@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "a94c550cf3ed50aa",
+ "empreinte": "dd38787374c93a75",
  "routes": [
   {
    "id": "academy.enroll",
@@ -2785,6 +2785,12 @@
      "type": "boolean",
      "obligatoire": false,
      "nul": false
+    },
+    {
+     "champ": "claimToken",
+     "type": "string",
+     "obligatoire": false,
+     "nul": false
     }
    ],
    "erreurs": [
@@ -3818,7 +3824,7 @@
     "/api/marketplace/book",
     "/api/v1/prestations/reservations"
    ],
-   "acces": "user",
+   "acces": "public",
    "permission": null,
    "statut": 201,
    "sortie": [
@@ -3833,6 +3839,12 @@
      "type": "string",
      "obligatoire": true,
      "nul": false
+    },
+    {
+     "champ": "claimToken",
+     "type": "string",
+     "obligatoire": false,
+     "nul": false
     }
    ],
    "erreurs": [
@@ -3841,8 +3853,8 @@
      "message": "Premier message de champ, ex. « Le professionnel n'est pas valide. », « La date doit être au format AAAA-MM-JJ. », « La date doit être aujourd'hui ou plus tard. », « L'heure doit être au format HH:MM. », « Les interventions ont lieu entre 07:00 et 20:00. », « L'adresse d'intervention : 5 caractères minimum. »"
     },
     {
-     "http": 401,
-     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+     "http": 400,
+     "message": "Message du champ, ex. « Le téléphone est obligatoire. »"
     },
     {
      "http": 403,
@@ -3863,6 +3875,10 @@
     {
      "http": 409,
      "message": "Vous avez déjà demandé ce créneau (référence {id})."
+    },
+    {
+     "http": 429,
+     "message": "Vous avez déjà envoyé 3 demandes aujourd'hui avec ce numéro. Créez votre compte pour en envoyer d'autres, ou écrivez-nous sur WhatsApp."
     }
    ]
   },
@@ -4491,6 +4507,47 @@
    ]
   },
   {
+   "id": "nouveau.ambassadeurs.moi.photo",
+   "contexte": "ambassadeurs",
+   "methode": "PUT",
+   "chemins": [
+    "/api/v1/ambassadeurs/moi/photo"
+   ],
+   "acces": "user",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "ambassador",
+     "type": "AmbassadeurMoiDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Premier message de champ, corps { error, fieldErrors }"
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé aux ambassadeurs validés : votre candidature n'a pas encore été validée."
+    },
+    {
+     "http": 404,
+     "message": "Votre matricule d'ambassadeur est suspendu. Contactez l'équipe SEN AURA TECH."
+    }
+   ]
+  },
+  {
    "id": "nouveau.ambassadeurs.publierBaremeCommission",
    "contexte": "ambassadeurs",
    "methode": "POST",
@@ -4586,6 +4643,43 @@
     {
      "http": 409,
      "message": "Cette commande est déjà en préparation ou close : contactez SEN AURA TECH pour l'annuler."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.commerce.commandes.rattacher",
+   "contexte": "commerce",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/commerce/commandes/{id}/rattachement"
+   ],
+   "acces": "user",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "order",
+     "type": "CommandeDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Le jeton de la commande est obligatoire."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 404,
+     "message": "Commande introuvable."
     }
    ]
   },
@@ -4856,6 +4950,12 @@
      "champ": "submission",
      "type": "CandidatureCvDto",
      "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "cvDownloadUrl",
+     "type": "string",
+     "obligatoire": false,
      "nul": false
     }
    ],
@@ -5655,6 +5755,54 @@
     {
      "http": 422,
      "message": "Un barème ne peut pas s'appliquer à une date passée."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.identite.admin.comptes.rattachements",
+   "contexte": "identite",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/identite/admin/comptes/{id}/rattachements"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "identite.comptes",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "user",
+     "type": "CompteAdminDto",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "message",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Seul le super-administrateur peut agir sur un compte administrateur ou donner ce rôle."
+    },
+    {
+     "http": 404,
+     "message": "Compte introuvable."
     }
    ]
   },
@@ -7225,6 +7373,62 @@
    ]
   },
   {
+   "id": "nouveau.plateforme.admin.erreurs",
+   "contexte": "plateforme",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/plateforme/admin/erreurs"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "plateforme.erreurs",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "configured",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "issues",
+     "type": "[ProblemeSiteDto]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Période invalide : 24h, 7j ou 14j."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 503,
+     "message": "Sentry refuse le jeton du serveur : vérifiez SENTRY_API_TOKEN (droits de lecture)."
+    },
+    {
+     "http": 503,
+     "message": "Projet Sentry introuvable : vérifiez SENTRY_ORG et SENTRY_PROJECT."
+    },
+    {
+     "http": 503,
+     "message": "Le suivi des erreurs (Sentry) ne répond pas pour le moment. Réessayez dans un instant."
+    }
+   ]
+  },
+  {
    "id": "nouveau.prestations.admin.missions.annuler",
    "contexte": "prestations",
    "methode": "POST",
@@ -7420,6 +7624,47 @@
     {
      "http": 409,
      "message": "Cette réservation a déjà démarré ou est close : elle ne peut plus être annulée. Contactez le prestataire ou SEN AURA TECH."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.prestations.reservations.rattacher",
+   "contexte": "prestations",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/prestations/reservations/{id}/rattachement"
+   ],
+   "acces": "user",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "booking",
+     "type": "ReservationMarketplaceDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Le jeton de la réservation est obligatoire."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 403,
+     "message": "Vous ne pouvez pas réserver votre propre fiche."
+    },
+    {
+     "http": 404,
+     "message": "Réservation introuvable."
     }
    ]
   },
@@ -14708,6 +14953,68 @@
     "nul": false
    }
   ],
+  "ProblemeSiteDto": [
+   {
+    "champ": "id",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "shortId",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "title",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "culprit",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "level",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "count",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "userCount",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "firstSeen",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": true
+   },
+   {
+    "champ": "lastSeen",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": true
+   },
+   {
+    "champ": "permalink",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
   "ProduitDto": [
    {
     "champ": "id",
@@ -17760,6 +18067,7 @@
   "PartenaireDto": "partenaires",
   "PerimetreDto": "identite",
   "PermissionDto": "identite",
+  "ProblemeSiteDto": "plateforme",
   "ProduitDto": "commerce",
   "ProduitVendeurDto": "commerce",
   "ProfessionnelDto": "prestations",

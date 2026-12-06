@@ -1,5 +1,6 @@
 /**
- * Contrat API — domaine f. Administration (comptes, profils, sécurité, Voir comme, visite des espaces).
+ * Contrat API — domaine f. Administration (comptes, profils, sécurité, Voir comme, visite des espaces, erreurs du
+ * site lues chez Sentry).
  * Fichier propre à ce domaine : chaque route spécifiée ici remplace automatiquement l'entrée « todo »
  * correspondante (même méthode + chemin) dans contract/endpoints.ts. Types et schémas du domaine : déclarés ici.
  *
@@ -36,6 +37,8 @@ export type {
   AdminTrainerPayoutDTO,
 } from "./admin/dtos";
 export { ADMIN_ROLES, AUDIT_ACTION_LABELS } from "./admin/dtos";
+export type { SiteErrorPeriod, SiteIssueDTO, SiteIssueLevel, SiteErrorsDTO } from "./admin/site-errors";
+export { SITE_ERROR_PERIODS, SITE_ISSUE_LEVELS } from "./admin/site-errors";
 export type { AdminUserCreateInput, AdminUserUpdateInput, AdminResetPinInput } from "./admin/schemas";
 export {
   PRO_ROLES,
