@@ -26,6 +26,7 @@ import {
   docNumber,
   useDocumentCompany,
 } from "./OfficialDocument";
+import { reloadIfStaleChunk } from "@/shared/components/staleChunk";
 
 export interface QuoteDocumentData {
   id: string;
@@ -107,7 +108,8 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
         title: `Devis ${ref}`,
         orientation: "portrait",
       });
-    } catch {
+    } catch (err) {
+      if (reloadIfStaleChunk(err)) return; // onglet d'une ancienne version : la page se recharge
       setError("Le PDF n'a pas pu être généré. Réessayez dans un instant.");
     } finally {
       setBusy(false);

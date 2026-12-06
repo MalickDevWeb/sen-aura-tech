@@ -3,6 +3,7 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { toPng } from "html-to-image";
 import { archivePdfInBackground } from "../archive";
+import { EMPTY_IMAGE } from "../../emptyImage";
 import { sanitizeClonedDocForCanvas, sanitizeMainDocumentStylesForHtml2Canvas } from "../colors";
 import { buildFallbackPdf, type PdfFallbackData } from "./fallbackPdf";
 
@@ -46,7 +47,7 @@ export async function downloadElementAsPDF(
       quality: 0.98,
       pixelRatio: 2.0,
       backgroundColor: "#ffffff",
-      imagePlaceholder: "data:image/png;base64,iVBORw0KGgoAAAANSU5ErkJggg==",
+      imagePlaceholder: EMPTY_IMAGE,
       skipFonts: false,
     });
 

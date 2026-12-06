@@ -29,6 +29,8 @@ export function useOfficialCard(data: AmbassadorCardData, referralLink: string, 
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
   const [shareNoticeOpen, setShareNoticeOpen] = useState(false);
+  /** Repli du partage : l'image a-t-elle vraiment été enregistrée (sinon WhatsApp s'ouvre avec le texte seul) ? */
+  const [shareFileSaved, setShareFileSaved] = useState(false);
 
   const code = data.ambassadorCode || "AMBASSADEUR";
   const pngName = `Carte_Ambassadeur_SEN_AURA_TECH_${code}_${side === "front" ? "recto" : "verso"}.png`;
@@ -65,8 +67,9 @@ export function useOfficialCard(data: AmbassadorCardData, referralLink: string, 
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      announce("Choisissez une image de moins de 5 Mo.");
+    // Photo brute d'un téléphone récent (souvent 8 à 20 Mo) : acceptée, le recadrage la réduit à 640 px
+    if (file.size > 25 * 1024 * 1024) {
+      announce("Choisissez une image de moins de 25 Mo.");
       return;
     }
     const reader = new FileReader();
@@ -132,6 +135,7 @@ export function useOfficialCard(data: AmbassadorCardData, referralLink: string, 
         URL.revokeObjectURL(url);
       }
       openExternal(whatsappShareLink(shareMessage));
+      setShareFileSaved(!!file);
       setShareNoticeOpen(true);
     } finally {
       setBusy(null);
@@ -168,6 +172,7 @@ export function useOfficialCard(data: AmbassadorCardData, referralLink: string, 
     qrOpen,
     setQrOpen,
     shareNoticeOpen,
+    shareFileSaved,
     setShareNoticeOpen,
     code,
     pngName,

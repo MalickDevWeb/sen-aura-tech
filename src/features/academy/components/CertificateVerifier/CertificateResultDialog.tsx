@@ -5,6 +5,7 @@ import { Badge, Button, Dialog, FitToWidth, Notice } from "@/shared/ui";
 import type { VerifiedCertificateDTO as VerifiedCertificate } from "@/services/api/endpoints/certificates";
 import { CERTIFICATE_WIDTH, OfficialCertificate } from "@/shared/components/OfficialCertificate";
 import { useSystemConfig } from "@/config/system-config";
+import { reloadIfStaleChunk } from "@/shared/components/staleChunk";
 
 export type VerificationResult = { number: string; certificate?: VerifiedCertificate; error?: string };
 
@@ -32,7 +33,8 @@ export const CertificateResultDialog: React.FC<{ result: VerificationResult | nu
         orientation: "landscape",
         margin: 0,
       });
-    } catch {
+    } catch (err) {
+      if (reloadIfStaleChunk(err)) return; // onglet d'une ancienne version : la page se recharge
       setDownloadError("Le téléchargement a échoué. Réessayez dans un instant.");
     } finally {
       setDownloading(false);

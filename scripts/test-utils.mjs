@@ -1,5 +1,6 @@
 /**
- * Petits utilitaires sans navigateur : lien WhatsApp, date relative sans Intl.RelativeTimeFormat, texte des PDF.
+ * Petits utilitaires sans navigateur : lien WhatsApp, date relative sans Intl.RelativeTimeFormat, texte des PDF,
+ * rechargement sur version périmée, image vide des exports.
  * Usage : lancé par `npm run test:shell`.
  */
 import { fileURLToPath } from "node:url";
@@ -53,6 +54,20 @@ check(toWinAnsiText("Ndèye 👋 Faye") === "Ndèye Faye", "émoji retiré, sans
 check(toWinAnsiText("Ŋaañ ✔ 1 000 FCFA") === "Ngaañ • 1 000 FCFA", "ŋ, ✔ et espace fine remplacés");
 check(toWinAnsiText("Ṣọlá") === "Solá", "lettre accentuée hors cp1252 → lettre de base");
 check([..."Garantie • ok"].every(isWinAnsi), "puce • acceptée");
+
+console.log("Version périmée (clic qui charge un module)");
+let rechargements = 0;
+globalThis.location = { reload: () => rechargements++ };
+const { reloadIfStaleChunk } = await jiti.import("@/shared/components/staleChunk.ts");
+check(!reloadIfStaleChunk(new Error("Failed to fetch")) && rechargements === 0, "autre erreur : pas de rechargement");
+const perime = Object.assign(new Error("Loading chunk 812 failed."), { name: "ChunkLoadError" });
+check(reloadIfStaleChunk(perime) && rechargements === 1, "morceau périmé : la page se recharge");
+check(!reloadIfStaleChunk(perime) && rechargements === 1, "pas de deuxième rechargement dans la minute");
+
+console.log("Image vide des exports");
+const { EMPTY_IMAGE } = await jiti.import("@/services/documents/emptyImage.ts");
+const gif = Buffer.from(EMPTY_IMAGE.split(",")[1], "base64");
+check(gif.subarray(0, 6).toString() === "GIF89a" && gif.at(-1) === 0x3b, "GIF 1×1 complet (en-tête et fin)");
 
 console.log(failed ? `\n${failed} cas en échec` : "\nUtilitaires conformes");
 process.exit(failed ? 1 : 0);
