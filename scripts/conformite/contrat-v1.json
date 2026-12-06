@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "c7ea97f40963a527",
+ "empreinte": "5ac9d6f5b43911fa",
  "routes": [
   {
    "id": "academy.enroll",
@@ -3848,6 +3848,10 @@
     }
    ],
    "erreurs": [
+    {
+     "http": 422,
+     "message": "Cette clé d'idempotence a déjà servi pour une autre opération."
+    },
     {
      "http": 400,
      "message": "Premier message de champ, ex. « Le professionnel n'est pas valide. », « La date doit être au format AAAA-MM-JJ. », « La date doit être aujourd'hui ou plus tard. », « L'heure doit être au format HH:MM. », « Les interventions ont lieu entre 07:00 et 20:00. », « L'adresse d'intervention : 5 caractères minimum. »"

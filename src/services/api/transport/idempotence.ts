@@ -1,7 +1,8 @@
 /**
  * En-tête `Idempotency-Key` : protège contre le double paiement et la double commande.
  *
- * Sur les routes qui créent une commande, lancent un paiement, demandent un retrait ou un abonnement, le transport
+ * Sur les routes qui créent une commande ou une réservation, lancent un paiement, demandent un retrait ou un
+ * abonnement, le transport
  * ajoute automatiquement une clé. Deux envois IDENTIQUES (même route, même corps, même session) dans un délai de
  * 10 minutes reçoivent la MÊME clé : un double clic, un renvoi après coupure réseau ou un onglet rafraîchi ne
  * créent donc qu'une seule opération côté serveur (il renvoie la réponse de la première). Les clés sont gardées dans
@@ -28,6 +29,9 @@ const IDEMPOTENT_ROUTES: { method: HttpMethod; path: string }[] = [
   { method: "POST", path: "/api/courses/enroll" },
   { method: "POST", path: "/api/profiles" },
   { method: "POST", path: "/api/quotes/submit" },
+  // Réservation d'un pro (avec ou sans compte) : un nouvel essai après un délai dépassé ne crée pas un doublon
+  { method: "POST", path: "/api/marketplace/book" },
+  { method: "POST", path: "/api/v1/prestations/reservations" },
   { method: "POST", path: "/api/pro/payouts/request" },
   { method: "POST", path: "/api/trainer/payouts/request" },
   { method: "POST", path: "/api/ambassadors/payouts/request" },

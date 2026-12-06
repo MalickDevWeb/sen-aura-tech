@@ -182,6 +182,23 @@ check(
   "chemin plus long : pas de correspondance",
 );
 
+{
+  // Réservation d'un pro : même formulaire renvoyé → même clé (une seule réservation) ; formulaire modifié → autre clé
+  const idem = await jiti.import("@/services/api/transport/idempotence.ts");
+  const corps = { proId: "p1", date: "2026-12-08", time: "10:30", address: "12 rue Carnot", guestPhone: "761234567" };
+  const cle = idem.idempotencyKeyFor("POST", "/api/marketplace/book", corps, "invite");
+  check(idem.isIdempotentRoute("POST", "/api/marketplace/book"), "réservation d'un pro : clé");
+  check(
+    idem.idempotencyKeyFor("POST", "/api/marketplace/book", { ...corps }, "invite") === cle,
+    "réservation renvoyée après un délai dépassé : même clé",
+  );
+  check(
+    idem.idempotencyKeyFor("POST", "/api/marketplace/book", { ...corps, time: "11:00" }, "invite") !== cle,
+    "autre créneau : autre clé",
+  );
+  idem.resetIdempotencyKeys();
+}
+
 /* ---------------- Stockage ---------------- */
 console.log("Stockage");
 const { appStorage, setStorageAdapter, memoryStore } = await jiti.import("@/shared/storage/index.ts");
