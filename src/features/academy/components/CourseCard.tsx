@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Clock, GraduationCap } from "lucide-react";
 import { Badge, Button, PriceDisplay, Rating, cardClass } from "@/shared/ui";
 import { AcademyCourse } from "./courseUtils";
+import { cloudinaryImage } from "@/shared/utils/media";
 
 /** Visuel d'une formation (image distante) avec repli si l'image ne charge pas. */
 export const CourseThumb: React.FC<{ src?: string; alt: string; className?: string }> = ({
@@ -20,7 +21,7 @@ export const CourseThumb: React.FC<{ src?: string; alt: string; className?: stri
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={cloudinaryImage(src, 960)}
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"

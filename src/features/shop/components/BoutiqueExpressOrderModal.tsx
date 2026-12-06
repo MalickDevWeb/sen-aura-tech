@@ -117,7 +117,7 @@ export const BoutiqueExpressOrderModal: React.FC<BoutiqueExpressOrderModalProps>
         <form id={FORM_ID} ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="flex items-center gap-3 rounded-2xl bg-ink-50 p-3">
             <span className="flex h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface">
-              <ProductThumb product={product} className="h-full w-full p-1" />
+              <ProductThumb product={product} width={240} className="h-full w-full p-1" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14.5px] font-bold text-navy-900">{product.name}</p>

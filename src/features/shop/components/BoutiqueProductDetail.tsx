@@ -4,7 +4,7 @@ import type { ProductDTO } from "@/services/api/contract/types";
 import { Badge, Button, Dialog, PriceDisplay } from "@/shared/ui";
 import { QuantityStepper } from "@/shared/components/catalog";
 import { ProductThumb } from "./ProductThumb";
-import { videoPoster } from "@/shared/utils/media";
+import { cloudinaryImage, videoPoster } from "@/shared/utils/media";
 import { mediaOf } from "./productMediaList";
 import { MediaThumb } from "@/shared/components/workspace/MediaThumb";
 
@@ -51,13 +51,13 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
                 />
               ) : active ? (
                 <img
-                  src={active.url}
+                  src={cloudinaryImage(active.url, 1200)}
                   alt={product.name}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-contain p-4"
                 />
               ) : (
-                <ProductThumb product={product} className="h-full w-full" />
+                <ProductThumb product={product} width={1200} className="h-full w-full" />
               )}
               {media.length > 1 && (
                 <>
@@ -97,7 +97,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
                       <MediaThumb url={m.url} type="video" alt="Vidéo" size={64} />
                     ) : (
                       <img
-                        src={m.url}
+                        src={cloudinaryImage(m.url, 160)}
                         alt=""
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-contain p-1"

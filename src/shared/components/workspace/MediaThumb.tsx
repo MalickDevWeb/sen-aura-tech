@@ -1,7 +1,7 @@
 /** Vignette photo/vidéo d'un produit ou d'une formation (tableaux, aperçus). Une vidéo montre sa miniature + ▶. */
 import React from "react";
 import { ImageOff, Play } from "lucide-react";
-import { isVideoUrl, videoPoster } from "@/shared/utils/media";
+import { cloudinaryImage, isVideoUrl, videoPoster } from "@/shared/utils/media";
 
 export { isVideoUrl };
 
@@ -32,7 +32,13 @@ export const MediaThumb: React.FC<{
       </span>
     </span>
   ) : (
-    <img src={url} alt={alt} className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
+    <img
+      src={cloudinaryImage(url, Math.max(240, size * 3))}
+      alt={alt}
+      className="h-full w-full object-cover"
+      loading="lazy"
+      referrerPolicy="no-referrer"
+    />
   );
   const cls = "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-ink-100 bg-ink-50";
   return onClick ? (

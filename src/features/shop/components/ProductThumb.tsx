@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Package } from "lucide-react";
 import type { ProductDTO } from "@/services/api/contract/types";
-import { isVideoUrl, stillImage, videoPoster } from "@/shared/utils/media";
+import { cloudinaryImage, isVideoUrl, stillImage, videoPoster } from "@/shared/utils/media";
 
 /** Vrai si la couverture du produit (média principal) est une vidéo. */
 export const coverIsVideo = (p: ProductDTO) => !!p.mainMediaUrl && isVideoUrl(p.mainMediaUrl, p.mediaType);
@@ -44,14 +44,16 @@ function detectFit(img: HTMLImageElement): "contain" | "cover" {
 
 /**
  * Vignette d'un produit. `fit="auto"` (cartes de la boutique) : détourage en entier, photo en plein cadre ;
- * par défaut l'image est toujours affichée en entier (détail, commande express).
+ * par défaut l'image est toujours affichée en entier (détail, commande express). `width` : largeur servie par
+ * Cloudinary (environ 2× la taille affichée).
  */
-export const ProductThumb: React.FC<{ product: ProductDTO; className?: string; fit?: "contain" | "auto" }> = ({
-  product,
-  className = "",
-  fit = "contain",
-}) => {
-  const src = productImage(product);
+export const ProductThumb: React.FC<{
+  product: ProductDTO;
+  className?: string;
+  fit?: "contain" | "auto";
+  width?: number;
+}> = ({ product, className = "", fit = "contain", width = 640 }) => {
+  const src = cloudinaryImage(productImage(product), width);
   const [detected, setDetected] = useState<"contain" | "cover" | null>(null);
   const fitClass = fit !== "auto" ? "object-contain" : detected === "cover" ? "object-cover" : "object-contain p-3";
   return src ? (

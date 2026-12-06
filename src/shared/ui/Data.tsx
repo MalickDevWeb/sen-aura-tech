@@ -7,6 +7,7 @@ import Image from "next/image";
 import { formatCurrency } from "@/config/constants";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { cardClass } from "./Card";
+import { cloudinaryImage } from "@/shared/utils/media";
 
 /* ---------------- StatCard ---------------- */
 export type StatTone = "navy" | "gold" | "success" | "info";
@@ -166,7 +167,7 @@ export const UserAvatar: React.FC<{ name?: string; src?: string | null; size?: n
     .join("");
   return src ? (
     <Image
-      src={src}
+      src={cloudinaryImage(src, Math.max(96, size * 2))}
       alt={name}
       width={size}
       height={size}

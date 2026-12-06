@@ -10,6 +10,7 @@ import { hydrateSystemConfigFromServer, isModuleOn, type useSystemConfig } from 
 import { useAppEvent } from "@/shared/shell";
 import { captureReferrerFromUrl } from "@/services/api/endpoints/referral";
 import { hydrateSiteVisuals } from "@/shared/state/site-visuals";
+import { useSessionExpiry } from "./useSessionExpiry";
 
 /** Navigation (onglet ↔ URL), session, fenêtres globales et accès maintenance de l'application. */
 export function useAppShell(initialTab: string, config: ReturnType<typeof useSystemConfig>) {
@@ -67,6 +68,7 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
   // Un module peut demander l'assistant IA sans connaître la coque (événement typé)
   useAppEvent("AI_ASSISTANT_OPEN", () => setIsAiDrawerOpen(true));
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const authNotice = useSessionExpiry(openAuthFromPage, isAuthModalOpen);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState<boolean>(false);
   const [invoiceModalData, setInvoiceModalData] = useState<Partial<InvoiceData> | undefined>(undefined);
   // Track if the user arrived via /maintenance_sat
@@ -120,8 +122,8 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
         // Connexion : tableau de bord, sauf si elle a été demandée depuis une page (on y reste)
         if (!authStaysOnPage.current) setActiveTab("dashboard");
       } else {
-        // User logged out → go to home
-        setActiveTab("home");
+        // Déconnexion : l'espace connecté n'est plus accessible → accueil ; une page publique reste affichée
+        setActiveTab((tab) => (tab === "dashboard" ? "home" : tab));
       }
     });
     return () => {
@@ -179,6 +181,7 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
     setIsAiDrawerOpen,
     isAuthModalOpen,
     setIsAuthModalOpen,
+    authNotice,
     isInvoiceModalOpen,
     setIsInvoiceModalOpen,
     invoiceModalData,
