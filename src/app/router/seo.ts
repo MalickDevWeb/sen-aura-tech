@@ -64,6 +64,12 @@ export const PAGE_SEO: Record<string, PageSeo> = {
       "Matériel tech vendu par SEN AURA TECH et des boutiques partenaires, paiement Wave et Orange Money, suivi de commande.",
     image: "/images/pages/boutique-partage.jpg",
   },
+  vendre: {
+    title: "Ouvrir ma boutique — vendez en ligne, 30 jours gratuits",
+    description:
+      "Créez votre boutique sur SEN AURA TECH : vos produits visibles dans tout le Sénégal, commandes et paiements Wave ou Orange Money. 30 jours gratuits, sans engagement.",
+    image: "/images/pages/boutique-partage.jpg",
+  },
   a_propos: {
     title: "À propos — qui sommes-nous",
     description: "Une entreprise technologique sénégalaise : mission, vision, approche, valeurs et équipe fondatrice.",

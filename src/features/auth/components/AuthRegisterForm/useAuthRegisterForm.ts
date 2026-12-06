@@ -24,7 +24,7 @@ export function useAuthRegisterForm({
   const [phone, setPhone] = useState(toLocalPhone(prefill?.phone));
   const [email, setEmail] = useState(prefill?.email ?? "");
   const [fullName, setFullName] = useState(prefill?.fullName ?? "");
-  const [selectedRole, setSelectedRole] = useState<UserRole>("CLIENT");
+  const [selectedRole, setSelectedRole] = useState<UserRole>(prefill?.role ?? "CLIENT");
   const [region, setRegion] = useState("Dakar");
   const [activateFreeTrial] = useState(true);
   // PIN déjà choisi à la connexion : seule la confirmation reste à saisir

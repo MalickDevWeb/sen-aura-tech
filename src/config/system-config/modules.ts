@@ -20,6 +20,8 @@ export type HomeSectionsConfig = Record<HomeSectionKey, HomeSectionConfig>;
 /** Page (onglet) → service dont elle dépend. */
 export const TAB_MODULES: Partial<Record<string, ModuleKey>> = {
   boutique: "boutique",
+  // « Ouvrir ma boutique » : fermée avec la Boutique
+  vendre: "boutique",
   marketplace: "marketplace",
   academy: "academy",
   ambassadeur: "ambassadeurs",

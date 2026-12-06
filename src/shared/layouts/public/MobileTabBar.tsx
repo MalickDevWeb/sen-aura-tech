@@ -1,10 +1,10 @@
 /**
  * Barre de navigation inférieure du site public — MOBILE ET TABLETTE UNIQUEMENT (< lg).
- * Maquettes mobiles : Accueil · Services · Boutique · Academy · Menu (panneau : compte, pages Découvrir, contact).
+ * Mode application : Accueil · Boutique · Pros · Academy · Menu (panneau : compte, Nos services, pages Découvrir, contact).
  * Sur ordinateur, elle n'existe pas : l'en-tête reste la seule navigation.
  */
 import React from "react";
-import { House, LayoutGrid, ShoppingCart, GraduationCap, Menu, type LucideIcon } from "lucide-react";
+import { House, ShoppingCart, GraduationCap, Menu, Users, type LucideIcon } from "lucide-react";
 import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import { useCartCount } from "@/shared/hooks/useCartCount";
 import { openMobileMenu } from "./MobileMenuSheet";
@@ -12,9 +12,6 @@ import { ICON_STROKE } from "@/shared/ui/IconTile";
 
 /** Hauteur de la barre (hors zone de sécurité de l'écran) : la page réserve cette place en bas. */
 export const MOBILE_TAB_BAR_HEIGHT = 64;
-
-/** Onglets « Services » : la page Nos Services et chaque pôle. */
-const SERVICE_TABS = ["services", "solutions_numeriques", "infrastructures_techniques", "conseil", "marketplace"];
 
 interface Item {
   id: string;
@@ -27,10 +24,11 @@ interface Item {
 
 const ITEMS: Item[] = [
   { id: "home", label: "Accueil", icon: House, tab: "home", active: (t) => t === "home" },
-  { id: "services", label: "Services", icon: LayoutGrid, tab: "services", active: (t) => SERVICE_TABS.includes(t) },
   { id: "boutique", label: "Boutique", icon: ShoppingCart, tab: "boutique", active: (t) => t === "boutique" },
+  // Marketplace des pros (même icône que la rubrique) ; « Nos services » est dans le panneau « Menu »
+  { id: "pros", label: "Pros", icon: Users, tab: "marketplace", active: (t) => t === "marketplace" },
   { id: "academy", label: "Academy", icon: GraduationCap, tab: "academy", active: (t) => t === "academy" },
-  // Dernier onglet : panneau « Menu » (compte, pages Découvrir, contact) — remplace le bouton ☰ de l'en-tête
+  // Dernier onglet : panneau « Menu » (compte, Nos services, pages Découvrir, contact) — remplace le bouton ☰
   { id: "menu", label: "Menu", icon: Menu, active: () => false },
 ];
 

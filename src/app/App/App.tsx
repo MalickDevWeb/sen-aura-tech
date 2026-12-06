@@ -83,50 +83,50 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
             setCurrency,
           }}
         >
-          {isBackoffice && !authChecked ? (
-            <PageLoadingFallback />
-          ) : isBackoffice ? (
-            <PrivateLayout
-              onNavigateToPublic={() => setActiveTab("home")}
-              currency={currency}
-              setCurrency={setCurrency}
-              onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-            >
-              <Suspense fallback={<PageLoadingFallback />}>
-                {/* Panneaux prêtés entre modules (ex. « Mes documents » dans l'espace client) */}
-                <ModulePanelsProvider registry={moduleRegistry}>
+          {/* Panneaux prêtés entre modules (« Mes documents » dans l'espace client, aperçus de l'accueil mobile) */}
+          <ModulePanelsProvider registry={moduleRegistry}>
+            {isBackoffice && !authChecked ? (
+              <PageLoadingFallback />
+            ) : isBackoffice ? (
+              <PrivateLayout
+                onNavigateToPublic={() => setActiveTab("home")}
+                currency={currency}
+                setCurrency={setCurrency}
+                onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
+              >
+                <Suspense fallback={<PageLoadingFallback />}>
                   <DashboardView
                     currency={currency}
                     onNavigate={(tab) => setActiveTab(tab)}
                     onOpenQuoteModal={() => handleOpenQuoteModal()}
                     onOpenAuthModal={openAuthToDashboard}
                   />
-                </ModulePanelsProvider>
-              </Suspense>
-            </PrivateLayout>
-          ) : (
-            <PublicLayout
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              currency={currency}
-              setCurrency={setCurrency}
-              onOpenCart={() => setIsCartOpen(true)}
-              onOpenQuoteModal={() => handleOpenQuoteModal()}
-              onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-              onOpenAuthModal={openAuthToDashboard}
-            >
-              <Suspense fallback={<PageLoadingFallback />}>
-                <PublicPages
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  config={config}
-                  currency={currency}
-                  handleOpenQuoteModal={handleOpenQuoteModal}
-                  setIsAiDrawerOpen={setIsAiDrawerOpen}
-                />
-              </Suspense>
-            </PublicLayout>
-          )}
+                </Suspense>
+              </PrivateLayout>
+            ) : (
+              <PublicLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                currency={currency}
+                setCurrency={setCurrency}
+                onOpenCart={() => setIsCartOpen(true)}
+                onOpenQuoteModal={() => handleOpenQuoteModal()}
+                onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
+                onOpenAuthModal={openAuthToDashboard}
+              >
+                <Suspense fallback={<PageLoadingFallback />}>
+                  <PublicPages
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                    config={config}
+                    currency={currency}
+                    handleOpenQuoteModal={handleOpenQuoteModal}
+                    setIsAiDrawerOpen={setIsAiDrawerOpen}
+                  />
+                </Suspense>
+              </PublicLayout>
+            )}
+          </ModulePanelsProvider>
 
           <GlobalOverlays a={a} config={config} currency={currency} />
         </SiteNavProvider>

@@ -51,7 +51,8 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
           width={1715}
           height={917}
           priority
-          sizes="100vw"
+          // Bandeau affiché seulement sur ordinateur : sous 1024 px, la plus petite version (presque rien à charger)
+          sizes="(min-width: 1024px) 100vw, 1px"
           className={HERO_IMG_CLASS}
         />
       )}

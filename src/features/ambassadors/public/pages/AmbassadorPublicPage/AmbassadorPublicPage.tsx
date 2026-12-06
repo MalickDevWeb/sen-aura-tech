@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { getSession, sessionActions } from "@/shared/shell";
 import { ArrowRight } from "lucide-react";
 import { Button, Container, PageHero, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
@@ -21,6 +21,14 @@ export const AmbassadorPublicPage: React.FC<AmbassadorPublicPageProps> = ({ onNa
   const { navigate } = useSiteNav();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const open = () => setIsModalOpen(true);
+  // Lien direct vers la candidature (« Devenir ambassadeur » de l'accueil, partage) : /ambassadeurs?candidature=1
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("candidature")) return;
+    setIsModalOpen(true);
+    url.searchParams.delete("candidature"); // fermée, la fenêtre ne se rouvre pas au rechargement
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
 
   const goToSpace = () => {
     sessionActions.switchRole("AMBASSADOR");
