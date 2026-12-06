@@ -59,12 +59,20 @@ export function useSWRInstant<T>(
 ): {
   data: T;
   isRevalidating: boolean;
+  /** Message du dernier chargement échoué (null après un succès) : l'écran distingue « erreur » de « vide ». */
+  error: string | null;
+  /** Relance le chargement tout de suite (bouton « Réessayer »). */
+  retry: () => void;
+  /** Faux tant que le premier chargement n'est pas terminé (l'écran montre alors « chargement », jamais « vide »). */
+  settled: boolean;
   mutate: (newData: T | ((curr: T) => T), shouldRevalidate?: boolean) => void;
 } {
   const { revalidateOnMount = true, revalidateInterval = 0, dedupingInterval = 5000, onSuccess } = options;
 
   const [data, setData] = useState<T>(fallbackData);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [settled, setSettled] = useState<boolean>(!revalidateOnMount);
   const lastFetchTime = useRef<number>(0);
   const currentHashRef = useRef<string>(quickHash(fallbackData));
   const fetcherRef = useRef(fetcher);
@@ -88,6 +96,7 @@ export function useSWRInstant<T>(
       try {
         const freshData = await requestOnce(key, () => fetcherRef.current());
         if (!mountedRef.current) return;
+        setError(null);
         if (freshData !== undefined && freshData !== null) {
           const newHash = quickHash(freshData);
           // Only trigger React state change if data actually differed
@@ -98,9 +107,13 @@ export function useSWRInstant<T>(
           }
         }
       } catch (err) {
-        // Silently preserve existing data on network failures (never flash errors or empty states)
+        // Données déjà affichées conservées ; l'erreur est exposée pour que l'écran ne la confonde pas avec « vide »
+        if (mountedRef.current) setError(err instanceof Error && err.message ? err.message : "Connexion lente.");
       } finally {
-        if (mountedRef.current) setIsRevalidating(false);
+        if (mountedRef.current) {
+          setIsRevalidating(false);
+          setSettled(true);
+        }
       }
     },
     [key, dedupingInterval],
@@ -160,5 +173,7 @@ export function useSWRInstant<T>(
     [data, key, revalidate],
   );
 
-  return { data, isRevalidating, mutate };
+  const retry = useCallback(() => void revalidate(true), [revalidate]);
+
+  return { data, isRevalidating, error, retry, settled, mutate };
 }

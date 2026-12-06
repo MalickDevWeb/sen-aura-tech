@@ -2,8 +2,8 @@
 import { z } from "@/shared/validation";
 
 /**
- * Parrainage : clé de stockage (navigateur, via @/shared/storage) écrite quand un visiteur arrive sur le site par
- * le lien `?amb=<MATRICULE>` (ou le QR code) d'un ambassadeur ACTIF (matricule vérifié). Valeur JSON :
+ * Parrainage : clé de stockage (navigateur, via @/shared/storage) écrite dès qu'un visiteur arrive sur le site par
+ * le lien `?amb=<MATRICULE>` (ou le QR code) d'un ambassadeur, puis confirmée (ou effacée) par le serveur. Valeur JSON :
  * `AmbassadorReferrer`, gardée `REFERRER_TTL_DAYS` jours.
  * Le code est joint en `referrerCode` à l'inscription (POST /api/db/users/sync), au passage de commande
  * (POST /api/checkout/process) et aux demandes de devis (POST /api/quotes/submit) :
@@ -21,6 +21,11 @@ export interface AmbassadorReferrer {
   name?: string;
   /** Date ISO de l'arrivée par le lien / QR code. */
   at: string;
+  /**
+   * Code pas encore confirmé par le serveur (vérification lente ou impossible à l'arrivée) : gardé quand même, et
+   * revérifié au prochain chargement. Le serveur ignore de toute façon un code invalide (`referrerAccepted: false`).
+   */
+  unverified?: boolean;
 }
 
 /** Paramètre d'URL portant le matricule dans le lien public. */

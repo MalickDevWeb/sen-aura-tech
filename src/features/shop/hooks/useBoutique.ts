@@ -26,6 +26,9 @@ export const useBoutique = () => {
     data: products,
     mutate,
     isRevalidating,
+    error: loadError,
+    retry,
+    settled,
   } = useSWRInstant<ProductDTO[]>("boutique_catalog_products", boutiqueService.fetchProducts, [], {
     dedupingInterval: 3000,
   });
@@ -35,7 +38,10 @@ export const useBoutique = () => {
       if (e?.detail) {
         mutate((curr) => [e.detail, ...curr.filter((p) => p.id !== e.detail.id)], true);
       } else {
-        boutiqueService.fetchProducts().then((list) => mutate(list, false));
+        boutiqueService
+          .fetchProducts()
+          .then((list) => mutate(list, false))
+          .catch(() => undefined); // catalogue déjà affiché conservé
       }
     };
     window.addEventListener("sat_product_published", handleProductAdded);
@@ -99,7 +105,10 @@ export const useBoutique = () => {
   return {
     products: list,
     filteredProducts,
-    loading: isRevalidating && list.length === 0,
+    loading: (isRevalidating || !settled) && list.length === 0,
+    /** Chargement échoué sans produit affiché : « Connexion lente » + « Réessayer » (pas un faux catalogue vide). */
+    loadError: list.length === 0 ? loadError : null,
+    retry,
     categoryCounts,
     filters: { selectedCat, setSelectedCat, searchQuery, setSearchQuery, sortBy, setSortBy, resetFilters },
     cartState: { addedToast, setAddedToast, handleAddToCart },

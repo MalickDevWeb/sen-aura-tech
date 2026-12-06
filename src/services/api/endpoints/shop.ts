@@ -18,7 +18,7 @@ const oneVendorProduct = shape({ product: f.obj(toVendorProduct) });
 export const shopApi = {
   /** Produits publiés (boutique publique). */
   listProducts() {
-    return mapped(request("GET", "/api/db/products"), productList);
+    return mapped(request("GET", "/api/db/products", { slowRetry: true }), productList);
   },
   /** Commandes de l'utilisateur connecté (toutes lignes, tous vendeurs). */
   myOrders() {

@@ -1,6 +1,6 @@
 import React from "react";
 import { useSiteBanner } from "@/shared/shell";
-import { Briefcase, MapPin, Star, Users } from "lucide-react";
+import { Briefcase, MapPin, RefreshCw, Star, Users, WifiOff } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/constants";
 import { Button, CtaBand } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
@@ -22,7 +22,8 @@ const BANNER = {
 
 /** `currency` reste accepté pour App.tsx ; les prix suivent la devise de l'en-tête via PriceDisplay. */
 export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
-  const { pros, filteredPros, loading, metierCounts, regionsInData, filters, booking } = useMarketplace();
+  const { pros, filteredPros, loading, loadError, retry, metierCounts, regionsInData, filters, booking } =
+    useMarketplace();
   const { openQuote, openAuth } = useSiteNav();
   const banner = useSiteBanner("banniere.marketplace", BANNER);
   const bookingForm = useBookingForm(booking, openAuth);
@@ -130,27 +131,40 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
           )
         }
         loading={loading}
-        empty={{
-          icon: <Users className="h-6 w-6" />,
-          title:
-            pros.length === 0
-              ? "Aucun professionnel inscrit pour le moment"
-              : "Aucun professionnel ne correspond à votre recherche",
-          text:
-            pros.length === 0
-              ? "Notre réseau de pros vérifiés s'agrandit chaque semaine. Décrivez votre besoin et nous vous mettons en relation."
-              : "Essayez un autre métier, une autre ville ou une évaluation moins exigeante.",
-          action:
-            pros.length === 0 ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => openQuote("MARKETPLACE", "Recherche d'un professionnel")}
-              >
-                Décrire mon besoin
-              </Button>
-            ) : undefined,
-        }}
+        empty={
+          loadError
+            ? {
+                icon: <WifiOff className="h-6 w-6" />,
+                title: "Connexion lente.",
+                text: "La liste des professionnels n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.",
+                action: (
+                  <Button size="sm" onClick={retry} icon={<RefreshCw className="h-4 w-4" />}>
+                    Réessayer
+                  </Button>
+                ),
+              }
+            : {
+                icon: <Users className="h-6 w-6" />,
+                title:
+                  pros.length === 0
+                    ? "Aucun professionnel inscrit pour le moment"
+                    : "Aucun professionnel ne correspond à votre recherche",
+                text:
+                  pros.length === 0
+                    ? "Notre réseau de pros vérifiés s'agrandit chaque semaine. Décrivez votre besoin et nous vous mettons en relation."
+                    : "Essayez un autre métier, une autre ville ou une évaluation moins exigeante.",
+                action:
+                  pros.length === 0 ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => openQuote("MARKETPLACE", "Recherche d'un professionnel")}
+                    >
+                      Décrire mon besoin
+                    </Button>
+                  ) : undefined,
+              }
+        }
         gridClassName="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
         footer={
           <CtaBand

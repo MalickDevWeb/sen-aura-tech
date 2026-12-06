@@ -12,8 +12,13 @@ import { buildUrl } from "./types";
 
 const enCours = new Map<string, Promise<ApiResult<unknown>>>();
 
+/** Copie profonde ; repli JSON sur les navigateurs sans `structuredClone` (Safari < 15.4, Chrome < 98). */
+function cloner<T>(data: T): T {
+  return typeof structuredClone === "function" ? structuredClone(data) : (JSON.parse(JSON.stringify(data)) as T);
+}
+
 function copie<T>(res: ApiResult<T>): ApiResult<T> {
-  return { ...res, data: res.data == null ? res.data : structuredClone(res.data) };
+  return { ...res, data: res.data == null ? res.data : cloner(res.data) };
 }
 
 /** Envoie la lecture, ou se joint à la même lecture déjà en cours. */
