@@ -20,7 +20,9 @@ export abstract class ProfilesStore extends ViewAsStore {
       const hasActiveSubscription = serverProfile?.subscriptions?.some(
         (sub) => sub.status === "ACTIVE" || sub.status === "TRIAL",
       );
-      if (!serverProfile || serverProfile.status !== "ACTIVE" || !hasActiveSubscription) return false;
+      // Un ambassadeur n'a pas d'abonnement à renouveler : sa validation (ou sa suspension) suffit, comme côté serveur.
+      const subscriptionOk = hasActiveSubscription || profileType === "AMBASSADOR";
+      if (!serverProfile || serverProfile.status !== "ACTIVE" || !subscriptionOk) return false;
       target = serverProfile.id;
       // Profil ouvert depuis la connexion (ex. ambassadeur validé par l'admin) : la copie locale suit le serveur
       fresh = toUserProfile(serverProfile, { fullName: this.currentUser.fullName, region: this.currentUser.region });
