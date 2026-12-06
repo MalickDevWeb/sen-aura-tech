@@ -56,6 +56,10 @@ export interface ModuleSpace {
 export interface PanelContracts {
   /** Documents du compte (factures, certificats, devis) — fourni par « documents », affiché dans l'espace client. */
   "documents.mes-documents": { emptyAction?: ReactNode };
+  /** Quelques produits de la Boutique (accueil mobile) — fourni par « shop » ; rien si le catalogue est vide. */
+  "shop.apercu-accueil": { limit?: number };
+  /** Quelques pros de la Marketplace, avec réservation (accueil mobile) — fourni par « marketplace ». */
+  "marketplace.apercu-accueil": { limit?: number };
 }
 export type PanelId = keyof PanelContracts;
 export type ModulePanels = { [K in PanelId]?: Loader<PanelContracts[K]> };

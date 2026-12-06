@@ -1,8 +1,8 @@
 /**
  * Panneau « Menu » du site public — MOBILE ET TABLETTE (< lg), ouvert par l'onglet « Menu » de la barre du bas
  * (événement window « sat:open-mobile-menu »). Il remplace le bouton ☰ de l'en-tête et ne contient que ce que la barre
- * du bas ne propose pas : compte, Marketplace (mise en avant), pages « Découvrir », contact, devise. Sur ordinateur, il
- * n'existe pas.
+ * du bas ne propose pas : compte, Nos services (mis en avant), pages « Découvrir », contact, devise. Sur ordinateur,
+ * il n'existe pas.
  */
 import React, { useEffect } from "react";
 import { ArrowRight, ChevronRight, Globe, LogIn, UserRound } from "lucide-react";
@@ -20,7 +20,7 @@ interface MobileMenuSheetProps {
   onOpenChange: (open: boolean) => void;
   activeTab: string;
   links: NavLink[];
-  /** Lien mis en avant en tête du panneau (Marketplace), absent si le service est fermé */
+  /** Lien mis en avant en tête du panneau (Nos services : la barre du bas n'a plus d'onglet « Services ») */
   highlight?: NavLink;
   onNavigate: (tab: string) => void;
   loggedIn: boolean;
@@ -64,7 +64,7 @@ export const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({ open, onOpenCh
           <ChevronRight className="h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
         </button>
 
-        {/* Lien mis en avant (Marketplace) : même pastille or que dans l'en-tête ordinateur */}
+        {/* Lien mis en avant (Nos services) : pastille or */}
         {highlight && (
           <button
             type="button"

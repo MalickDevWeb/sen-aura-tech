@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getSession, guestContact, quoteDraft } from "@/shared/shell";
+import { getSession, guestContact, quoteDraft, signupIntent } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contracts";
 import { Dialog } from "@/shared/overlays/Dialog";
 import { Notice } from "@/shared/ui/Notice";
@@ -39,8 +39,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
   useEffect(() => {
     if (!isOpen) {
       setPrefill({}); // le PIN éventuel ne survit pas à la fermeture
+      signupIntent.clear();
       return;
     }
+    // « Ouvrir ma boutique », « Rejoignez-nous » : création de compte, rôle déjà choisi
+    const role = signupIntent.get() ?? undefined;
     const draft = quoteDraft.get();
     // Session expirée : le numéro du compte est déjà connu, seul le PIN est redemandé
     const expiredPhone = notice && getSession().isLoggedIn ? getSession().user.phone : undefined;
@@ -54,8 +57,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
           ? toLocalPhone(draft?.userPhone || invite?.phone)
           : undefined,
       email: draft?.userEmail || undefined,
+      role,
     });
-    if (invite) setIsRegisterMode(true);
+    if (invite || role) setIsRegisterMode(true);
   }, [isOpen, notice]);
   const goRegister = (phone: string, pin?: string) => {
     setPrefill((p) => ({
@@ -127,6 +131,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
               />
             ) : showRegister ? (
               <AuthRegisterForm
+                // Rôle demandé à l'ouverture (ex. vendeur) : le formulaire repart avec ce rôle
+                key={prefill.role ?? "register"}
                 onSuccess={onSuccess}
                 onClose={onClose}
                 setError={setError}

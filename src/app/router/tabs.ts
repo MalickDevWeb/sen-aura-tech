@@ -13,6 +13,7 @@ export const PUBLIC_TABS = [
   "academy",
   "marketplace",
   "boutique",
+  "vendre",
   "dashboard",
   "ecosystem",
   "rejoindre",

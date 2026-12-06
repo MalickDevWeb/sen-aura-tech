@@ -69,6 +69,9 @@ export const SERVICE_LINKS: NavLink[] = [
   { tab: "boutique", label: "Boutique", hint: "Matériel tech, paiement Wave / OM", icon: SECTION_ICONS.boutique },
 ];
 
+/** Page « Nos Services » (vue d'ensemble des 6 pôles) : menu « Nos Services » et panneau « Menu » mobile. */
+export const SERVICES_OVERVIEW_LINK: NavLink = { tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles", icon: SECTION_ICONS.services };
+
 export const ABOUT_LINKS: NavLink[] = [
   { tab: "a_propos", label: "Qui sommes-nous", hint: "Mission, vision, valeurs", icon: SECTION_ICONS.a_propos },
   { tab: "ecosystem", label: "Partenaires & Écosystème", hint: "Notre réseau, devenir partenaire", icon: SECTION_ICONS.ecosystem },
@@ -81,7 +84,7 @@ export const MAIN_NAV: NavEntry[] = [
   // Sous 1536 px, « Accueil » se masque : le logo mène déjà à l'accueil.
   { label: "Accueil", tab: "home", showFrom: "2xl" },
   { label: "À propos", children: ABOUT_LINKS },
-  { label: "Nos Services", children: [{ tab: "services", label: "Tous nos services", hint: "Vue d'ensemble des 6 pôles", icon: SECTION_ICONS.services }, ...SERVICE_LINKS] },
+  { label: "Nos Services", children: [SERVICES_OVERVIEW_LINK, ...SERVICE_LINKS] },
   // Pas de « Contact » ici : le bouton doré « Nous Contacter » de l'en-tête y mène déjà (pas de doublon).
   // Sous 1280 px, la pastille Marketplace se masque : elle reste dans le menu « Nos Services ».
   { label: "Marketplace", tab: "marketplace", featured: true, showFrom: "xl", icon: SECTION_ICONS.marketplace },

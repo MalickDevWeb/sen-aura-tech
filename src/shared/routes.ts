@@ -19,6 +19,7 @@ export const TAB_PATHS: Record<string, string> = {
   academy: "/academy",
   marketplace: "/marketplace",
   boutique: "/boutique",
+  vendre: "/vendre",
   dashboard: "/espace",
   ecosystem: "/ecosysteme",
   rejoindre: "/rejoindre",

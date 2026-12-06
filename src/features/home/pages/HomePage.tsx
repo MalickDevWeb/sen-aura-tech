@@ -3,7 +3,7 @@ import { isModuleOn, useSystemConfig } from "@/config/system-config";
 import { useHomeSection } from "../useHomeSection";
 import { HomeHero, HeroStat } from "../components/HomeHero";
 import { HomeServices } from "../components/HomeServices";
-import { HomeMobileHighlights } from "../components/HomeMobileHighlights";
+import { HomeMobileApp } from "../components/HomeMobile/HomeMobileApp";
 import { HomeCtaBand } from "../components/HomeCtaBand";
 import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeTestimonials, HomeWhy } from "../components/HomeSections";
 import type { SpaceAction } from "../content";
@@ -28,6 +28,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
   const quotesOpen = isModuleOn(config, "quotes");
   const partnersOpen = isModuleOn(config, "partenaires");
   const register = () => openAuth({ toDashboard: true });
+  const quote = () => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"));
   const onSpace = (action: SpaceAction) => (action === "register" ? register() : onNavigate(action));
   // Le début du titre reste modifiable depuis l'admin (Paramètres > Vitrine)
   const titleLine = config.homeShowcase?.hero?.mainTitleLine1 || "Innovez, Connectez & Transformez votre avenir avec";
@@ -44,62 +45,63 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
     .filter((x) => x.value?.trim())
     .map((x) => ({ value: x.value!, label: x.label || "", icon: x.icon }));
 
-  // Bureau : défile jusqu'aux pôles ; mobile (grille compacte sous le bandeau) : page Nos Services
-  const scrollToServices = () => {
-    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches)
-      return onNavigate("services");
+  // Défile jusqu'aux pôles (le bandeau n'existe que sur ordinateur)
+  const scrollToServices = () =>
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
     <>
-      <HomeHero
-        titleLine={titleLine}
-        subtitle={
-          config.homeShowcase?.hero?.subtitle?.trim() ||
-          "Projets numériques, installations techniques, formations, professionnels vérifiés et boutique : la plateforme complète pour réussir votre transformation digitale au Sénégal."
-        }
-        imageUrl={config.homeShowcase?.hero?.imageUrl?.trim() || undefined}
-        stats={heroStats}
-        onDiscoverServices={scrollToServices}
-        onContact={() => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"))}
-        contactLabel={quotesOpen ? "Demander un devis" : "Nous contacter"}
-      />
+      {/* Mobile et tablette : accueil « mode application » (actions, revenus, produits, pros, confiance) */}
+      <HomeMobileApp quotesOpen={quotesOpen} onQuote={quote} />
 
-      <HomeMobileHighlights stats={heroStats} onNavigate={onNavigate} />
+      {/* Ordinateur : accueil complet, inchangé. Sous lg ces sections longues sont masquées (pas supprimées). */}
+      <div className="hidden lg:block">
+        <HomeHero
+          titleLine={titleLine}
+          subtitle={
+            config.homeShowcase?.hero?.subtitle?.trim() ||
+            "Projets numériques, installations techniques, formations, professionnels vérifiés et boutique : la plateforme complète pour réussir votre transformation digitale au Sénégal."
+          }
+          imageUrl={config.homeShowcase?.hero?.imageUrl?.trim() || undefined}
+          stats={heroStats}
+          onDiscoverServices={scrollToServices}
+          onContact={quote}
+          contactLabel={quotesOpen ? "Demander un devis" : "Nous contacter"}
+        />
 
-      <HomeServices onNavigate={onNavigate} />
+        <HomeServices onNavigate={onNavigate} />
 
-      <HomeAbout onLearnMore={() => onNavigate("a_propos")} />
+        <HomeAbout onLearnMore={() => onNavigate("a_propos")} />
 
-      <HomeSteps onRegister={register} onQuote={() => (quotesOpen ? onOpenQuoteModal() : onNavigate("contact"))} />
+        <HomeSteps onRegister={register} onQuote={quote} />
 
-      <HomeSpaces onAction={onSpace} />
+        <HomeSpaces onAction={onSpace} />
 
-      <HomeWhy />
+        <HomeWhy />
 
-      <HomeTestimonials />
+        <HomeTestimonials />
 
-      {team.enabled && (
-        <div className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8 lg:mt-20">
-          <Suspense fallback={null}>
-            <PartnersCofounders />
-          </Suspense>
-        </div>
-      )}
+        {team.enabled && (
+          <div className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8 lg:mt-20">
+            <Suspense fallback={null}>
+              <PartnersCofounders />
+            </Suspense>
+          </div>
+        )}
 
-      <HomeFaq />
+        <HomeFaq />
 
-      {cta.enabled && (
-        <>
-          <div className="mt-12" />
-          <HomeCtaBand
-            title={cta.title || undefined}
-            actionLabel={partnersOpen ? "Rejoindre notre écosystème" : "Nous contacter"}
-            onAction={() => onNavigate(partnersOpen ? "ecosystem" : "contact")}
-          />
-        </>
-      )}
+        {cta.enabled && (
+          <>
+            <div className="mt-12" />
+            <HomeCtaBand
+              title={cta.title || undefined}
+              actionLabel={partnersOpen ? "Rejoindre notre écosystème" : "Nous contacter"}
+              onAction={() => onNavigate(partnersOpen ? "ecosystem" : "contact")}
+            />
+          </>
+        )}
+      </div>
     </>
   );
 };

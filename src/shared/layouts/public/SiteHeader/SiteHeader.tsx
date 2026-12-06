@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SatLogo } from "../SatLogo";
-import { routeSearch, useOpenAboutLinks, useOpenNav, useOpenServiceLinks } from "../site-nav";
+import { SERVICES_OVERVIEW_LINK, useOpenAboutLinks, useOpenNav } from "../site-nav";
+import { runSiteSearch } from "../site-search";
 import { MobileMenuSheet } from "../MobileMenuSheet";
 import { CURRENCY_SWITCH_ENABLED, useSiteNav } from "@/shared/state/SiteNavContext";
 import { store } from "@/shared/state/store";
 import { useCartCount } from "@/shared/hooks/useCartCount";
-import { emit } from "@/shared/shell/events";
-import { pathForTab } from "@/shared/routes";
 import { DesktopNav } from "./DesktopNav";
 import { HeaderActions } from "./HeaderActions";
 import { HeaderSearchBar } from "./HeaderSearchBar";
@@ -21,7 +20,6 @@ interface SiteHeaderProps {
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, onOpenAuthModal }) => {
   const nav = useOpenNav();
   const aboutLinks = useOpenAboutLinks();
-  const marketplaceLink = useOpenServiceLinks().find((l) => l.tab === "marketplace");
   const { currency, setCurrency, openCart } = useSiteNav();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -77,14 +75,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
   };
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // Recherche : texte brut, sans balises ni caractères de contrôle, 100 caractères max
-    const clean = query.replace(/[<>\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
-    if (!clean) return;
-    const tab = routeSearch(clean);
-    // ?q= dans l'adresse (page ouverte ensuite) + événement (page déjà ouverte) : la page reprend le texte tapé
-    window.history.pushState({}, "", pathForTab(tab, { q: clean }));
-    emit("SITE_SEARCH", { tab, query: clean });
-    go(tab);
+    // Page visée selon les mots-clés ; elle reprend le texte tapé dans son propre champ (?q= + événement)
+    if (!runSiteSearch(query, go)) return;
     setQuery("");
     setSearchOpen(false);
   };
@@ -138,7 +130,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
         onOpenChange={setMobileOpen}
         activeTab={activeTab}
         links={aboutLinks}
-        highlight={marketplaceLink}
+        highlight={SERVICES_OVERVIEW_LINK}
         onNavigate={go}
         loggedIn={store.isLoggedIn}
         userName={store.currentUser?.fullName}
