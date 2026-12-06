@@ -34,6 +34,10 @@ export const partnersApi = {
       shape({ partner: f.obj(toPartnerPublicCard) }),
     );
   },
+  /** GET /api/partners/directory — annuaire public des partenaires validés. */
+  directory() {
+    return mapped(request("GET", "/api/partners/directory"), shape({ partners: f.list(toPartnerPublicCard) }));
+  },
   me() {
     return mapped(request("GET", "/api/partners/me"), onePartner);
   },

@@ -10,6 +10,7 @@ import { PartnersCommunity } from "../components/PartnersCommunity";
 import { PartnersImpact } from "../components/PartnersImpact";
 import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
+import { PartnerDirectory } from "../components/PartnerDirectory";
 import { PartnerVerification } from "../components/PartnerVerification";
 import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners, EcosystemStats } from "../components/EcosystemSections";
 import { isModuleOn, useModulePage, useSystemConfig } from "@/config/system-config";
@@ -102,6 +103,8 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         </div>
 
         <PartnerVerification />
+
+        <PartnerDirectory />
 
         <div id="eco-lab" className="scroll-mt-32">
           <PartnersLabInnovation
