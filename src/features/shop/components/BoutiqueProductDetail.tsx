@@ -97,7 +97,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
                       <MediaThumb url={m.url} type="video" alt="Vidéo" size={64} />
                     ) : (
                       <img
-                        src={m.url}
+                        src={cloudinaryImage(m.url, 160)}
                         alt=""
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-contain p-1"

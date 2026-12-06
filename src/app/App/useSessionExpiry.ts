@@ -28,7 +28,9 @@ export function useSessionExpiry(openAuthFromPage: () => void, authOpen: boolean
       openAuth();
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
-    const off = on("USER_LOGGED_IN", () => {
+    // Nouvelle connexion seulement : la relecture de la session au démarrage n'efface pas l'expiration
+    const off = on("USER_LOGGED_IN", ({ restored }) => {
+      if (restored) return;
       expired.current = false;
       setNotice(null);
     });
