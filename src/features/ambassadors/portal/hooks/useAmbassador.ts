@@ -97,6 +97,12 @@ export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: 
     void fetchAmbassadorData();
   }, [fetchAmbassadorData]);
 
+  /** Relit seulement la fiche (GET /api/ambassadors/me), ex. après la photo de la carte : l'état suit le serveur. */
+  const reloadAccount = useCallback(async () => {
+    const me = await ambassadorsApi.me();
+    if (me.ok && me.data?.ambassador) setAccount(me.data.ambassador);
+  }, []);
+
   const kpis = {
     /** Solde que l'on peut demander en retrait (calculé par le serveur). */
     availableFCFA: summary.availableForWithdrawalFCFA,
@@ -129,6 +135,7 @@ export const useAmbassador = (props: { activeTab?: string; setActiveTab?: (tab: 
     leaderboard,
     isLoading,
     fetchAmbassadorData,
+    reloadAccount,
     kpis,
   };
 };

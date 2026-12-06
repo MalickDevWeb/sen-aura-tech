@@ -248,5 +248,68 @@ check(sessionStorage.getItem("sat-team-space") === "1", "choix de l'espace Équi
 shell.setTeamSpace(false);
 check(sessionStorage.getItem("sat-team-space") === null, "sortie de l'espace Équipe");
 
+/* ---------------- Photo de la carte d'ambassadeur (Cloudinary puis fiche) ---------------- */
+console.log("Photo de la carte d'ambassadeur");
+const PHOTO_CDN = "https://res.cloudinary.com/sat/image/upload/v1/sen_aura_avatars/fatou.jpg";
+const reponse = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const signature = {
+  success: true,
+  cloudName: "sat",
+  apiKey: "cle",
+  timestamp: 1,
+  signature: "sig",
+  folder: "sen_aura_avatars",
+  publicId: "fatou",
+  resourceType: "image",
+  uploadUrl: "https://api.cloudinary.com/v1_1/sat/image/upload",
+  maxBytes: 10485760,
+};
+const photoNet = { envoyes: [], gardee: null, repond: (url) => url };
+const fetchAvant = globalThis.fetch;
+globalThis.fetch = async (input, init = {}) => {
+  const url = String(input);
+  // Politique de contenu du site (connect-src sans data:) : le navigateur refuse fetch("data:…").
+  if (url.startsWith("data:")) throw new TypeError("Failed to fetch");
+  if (url.endsWith("/api/v1/techniques/medias/signatures")) return reponse(signature);
+  if (url.endsWith("/api/v1/ambassadeurs/moi/photo")) {
+    photoNet.gardee = JSON.parse(init.body).photoUrl;
+    const photoUrl = photoNet.repond(photoNet.gardee);
+    return reponse({
+      success: true,
+      ambassador: { ambassadorCode: "SAT-AMB-0002", fullName: "Fatou Diallo", photoUrl },
+    });
+  }
+  return reponse({ success: false, error: `inattendu : ${url}` }, 500);
+};
+globalThis.XMLHttpRequest = class {
+  upload = {};
+  open(_m, url) {
+    this.url = url;
+  }
+  send(form) {
+    const file = form.get("file");
+    photoNet.envoyes.push(`${file.type} ${file.size}`);
+    this.status = 200;
+    this.responseText = JSON.stringify({ secure_url: PHOTO_CDN, public_id: "fatou", format: "jpg", bytes: file.size });
+    queueMicrotask(() => this.onload());
+  }
+};
+const { saveAmbassadorPhoto } = await jiti.import("@/features/ambassadors/portal/hooks/saveAmbassadorPhoto.ts");
+const recadree = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64")}`;
+const enregistree = await saveAmbassadorPhoto(recadree);
+check(
+  enregistree.ok && enregistree.photoUrl === PHOTO_CDN && photoNet.gardee === PHOTO_CDN,
+  `photo recadrée (data URL) envoyée puis enregistrée malgré la CSP${enregistree.ok ? "" : ` (${enregistree.error})`}`,
+);
+check(photoNet.envoyes.join() === "image/jpeg 4", "Cloudinary reçoit l'image décodée (type et taille)");
+photoNet.repond = () => null;
+const perdue = await saveAmbassadorPhoto(PHOTO_CDN);
+check(!perdue.ok && !!perdue.error, "serveur qui ne garde pas la photo : erreur, pas « enregistrée »");
+photoNet.repond = (url) => url;
+const retiree = await saveAmbassadorPhoto(null);
+check(retiree.ok && retiree.photoUrl === null && photoNet.gardee === null, "retrait : null enregistré");
+globalThis.fetch = fetchAvant;
+
 console.log(failed ? `\n${failed} cas en échec` : "\nLe contrat de la coque et les ports sont respectés");
 process.exit(failed ? 1 : 0);

@@ -23,5 +23,9 @@ export async function saveAmbassadorPhoto(source: string | null): Promise<PhotoS
     const champ = (res.data as { fieldErrors?: Record<string, string> } | undefined)?.fieldErrors?.photoUrl;
     return { ok: false, error: champ || res.error || ECHEC_ENREGISTREMENT };
   }
-  return { ok: true, photoUrl: res.data?.ambassador?.photoUrl || photoUrl };
+  // Seule la fiche renvoyée par le serveur fait foi : une photo envoyée mais absente de la réponse n'est pas gardée
+  // (elle disparaîtrait au rechargement), on ne l'annonce donc pas comme enregistrée.
+  const saved = res.data?.ambassador?.photoUrl || null;
+  if (photoUrl && !saved) return { ok: false, error: ECHEC_ENREGISTREMENT };
+  return { ok: true, photoUrl: saved };
 }

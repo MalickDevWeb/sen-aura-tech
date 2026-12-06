@@ -13,6 +13,8 @@ interface AmbassadorProfileTabProps {
   currentUser: UserDTO;
   /** Fiche validée (GET /api/ambassadors/me) : prioritaire sur le compte pour ville, photo, palier. */
   account?: AmbassadorMeDTO | null;
+  /** Photo enregistrée : relire la fiche, pour la retrouver en revenant sur l'onglet. */
+  onPhotoSaved?: () => void;
 }
 
 /** Valeur réelle du compte, ou « Non renseigné » (jamais de coordonnées fictives). */
@@ -24,6 +26,7 @@ export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({
   referralLink,
   currentUser,
   account,
+  onPhotoSaved,
 }) => {
   const phone = real(account?.phone) || real(currentUser.phone);
   const email = real(account?.email) || real(currentUser.email);
@@ -73,12 +76,17 @@ export const AmbassadorProfileTab: React.FC<AmbassadorProfileTabProps> = ({
             phone,
             email,
             region: region || "Sénégal",
-            photoUrl: account?.photoUrl || currentUser.avatar,
+            // Photo de la fiche (serveur) : la même que sur la carte publique vérifiée.
+            photoUrl: account ? account.photoUrl || undefined : currentUser.avatar,
             roleTitle: "Apporteur d'affaires officiel",
             validUntil: `${new Date().getFullYear()} – ${new Date().getFullYear() + 1}`,
           }}
           referralLink={referralLink}
-          onUpdatePhoto={saveAmbassadorPhoto}
+          onUpdatePhoto={async (source) => {
+            const saved = await saveAmbassadorPhoto(source);
+            if (saved.ok) onPhotoSaved?.();
+            return saved;
+          }}
         />
       </Card>
     </div>
