@@ -4,6 +4,7 @@
  * Le parrain mémorisé (lien ?amb=) est joint en `referrerCode` ; un code non retenu ne bloque jamais l'achat.
  */
 import { checkoutApi } from "@/services/api/endpoints/checkout";
+import { ordersApi } from "@/services/api/endpoints/orders";
 import { readAmbassadorReferrer } from "@/services/api/endpoints/referral";
 import type {
   CheckoutRequestDTO,
@@ -15,6 +16,10 @@ import type { FieldErrors } from "@/shared/validation";
 import { cartActions } from "@/shared/shell";
 import { paymentLabel } from "@/services/payments";
 import { forgetPaymentMethods } from "@/shared/components/payment";
+import { createClaimStore } from "@/shared/utils/claimStore";
+
+/** Commandes passées sans compte dans ce navigateur, à rattacher au compte dès la connexion (24 h). */
+export const pendingOrderClaims = createClaimStore("sat_commandes_a_rattacher", "orderId");
 
 export const PAYMENT_LABELS: Record<CheckoutPaymentMethod, string> = {
   wave: paymentLabel("wave"),
@@ -41,8 +46,23 @@ export async function placeOrder(body: CheckoutRequestDTO, { clearCart = false }
     }
     return { ok: false, error, fieldErrors };
   }
-  const { order } = res.data;
+  const { order, claimToken } = res.data;
+  if (claimToken) pendingOrderClaims.remember(order.id, claimToken);
   // Historique local de la session (l'espace client relit ses commandes sur le serveur).
   cartActions.orderConfirmed(order, { clearCart });
   return { ok: true, data: res.data };
+}
+
+/**
+ * Rattache au compte connecté les commandes passées sans compte dans ce navigateur ; rend leurs numéros.
+ * Un refus définitif (404 : jeton expiré ou déjà utilisé ; 403) oublie la commande ; une panne la garde.
+ */
+export async function claimPendingOrders(): Promise<string[]> {
+  const rattachees: string[] = [];
+  for (const claim of pendingOrderClaims.list()) {
+    const res = await ordersApi.claim(claim.id, claim.token);
+    if (res.ok) rattachees.push(claim.id);
+    if (res.ok || res.status === 404 || res.status === 403) pendingOrderClaims.forget(claim.id);
+  }
+  return rattachees;
 }

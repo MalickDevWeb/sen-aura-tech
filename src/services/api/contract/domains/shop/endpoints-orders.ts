@@ -15,7 +15,8 @@ export const SHOP_ORDERS_ENDPOINTS: EndpointSpec[] = [
       "referrerCode? (matricule du parrain mémorisé depuis un lien ?amb= ; rogné, majuscules, 5–30 A-Z 0-9 - ; mal formé = ignoré sans erreur) }. " +
       "Sans session : fullName et phone obligatoires (commande invité).",
     response:
-      '201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference }, referrerAccepted? }',
+      '201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference }, referrerAccepted?, claimToken? }' +
+      " — claimToken : commande sans session seulement, jeton (24 h, rendu une seule fois) pour la rattacher au compte (nouveau.commerce.commandes.rattacher)",
     errors: [
       E400_FIELDS,
       { status: 403, when: "Jeton « Voir comme » (lecture seule)" },

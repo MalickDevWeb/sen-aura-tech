@@ -144,6 +144,7 @@ export const toCheckoutResponse = mapper<CheckoutResponseDTO>({
     }),
   ),
   referrerAccepted: f.optBool(),
+  claimToken: f.optStr(),
 });
 
 /* Fiche boutique du vendeur (note publique comprise) : ./commerce.ts */

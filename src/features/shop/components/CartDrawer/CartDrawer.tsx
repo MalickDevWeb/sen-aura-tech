@@ -8,6 +8,8 @@ import { CartDelivery } from "./CartDelivery";
 import { CartItemList } from "./CartItemList";
 import { OrderPaymentStep } from "../OrderPaymentStep";
 import { useCart } from "./useCart";
+import { useClaimGuestOrders } from "./useClaimGuestOrders";
+import { GuestOrderFollowUp } from "../GuestOrderFollowUp";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -19,6 +21,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
   const { navigate, openAuth } = useSiteNav();
   const goToBoutique = () => navigate("boutique");
   const c = useCart(isOpen);
+  useClaimGuestOrders();
   const {
     paymentMethod,
     isProcessing,
@@ -33,6 +36,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
     handleCheckout,
     lineError,
   } = c;
+  const closeSuccess = () => {
+    setOrderSuccess(null);
+    onClose();
+  };
 
   return (
     <>
@@ -51,11 +58,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, currenc
             unitPriceFCFA: i.product.priceFCFA,
             totalFCFA: i.lineTotalFCFA,
           }))}
-          onClose={() => {
-            setOrderSuccess(null);
-            onClose();
-          }}
-          payment={<OrderPaymentStep result={orderSuccess} />}
+          onClose={closeSuccess}
+          payment={
+            <>
+              <OrderPaymentStep result={orderSuccess} />
+              {orderSuccess.claimToken && <GuestOrderFollowUp result={orderSuccess} onClose={closeSuccess} />}
+            </>
+          }
         />
       )}
 

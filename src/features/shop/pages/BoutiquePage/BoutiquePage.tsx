@@ -15,6 +15,7 @@ import type { ProductDTO } from "@/services/api/contract/types";
 import type { CheckoutResponseDTO } from "@/services/api/contract/domains/shop.types";
 import { PAYMENT_LABELS } from "../../services/order.service";
 import { OrderPaymentStep } from "../../components/OrderPaymentStep";
+import { GuestOrderFollowUp } from "../../components/GuestOrderFollowUp";
 import { AddedToast } from "./AddedToast";
 import { BoutiqueTopBar } from "./BoutiqueTopBar";
 import { CategorySidebar } from "./CategorySidebar";
@@ -188,7 +189,14 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
             totalFCFA: i.lineTotalFCFA,
           }))}
           onClose={() => setExpressResult(null)}
-          payment={<OrderPaymentStep result={expressResult} express />}
+          payment={
+            <>
+              <OrderPaymentStep result={expressResult} express />
+              {expressResult.claimToken && (
+                <GuestOrderFollowUp result={expressResult} onClose={() => setExpressResult(null)} />
+              )}
+            </>
+          }
         />
       )}
     </div>
