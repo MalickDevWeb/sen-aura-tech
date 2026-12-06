@@ -9,13 +9,18 @@ import type { AmbassadorCardData, Side } from "./card-utils";
 const ReferralQr: React.FC<{ value: string }> = ({ value }) => <AmbassadorQr value={value} size={256} />;
 
 /** Photo (ou initiales) du recto ; cliquable pour la changer. « Changer » n'apparaît qu'au survol : absent des exports. */
-const CardPhoto: React.FC<{ photoUrl?: string; initials: string; onEdit?: () => void }> = ({
+const CardPhoto: React.FC<{ photoUrl?: string; initials: string; fullName: string; onEdit?: () => void }> = ({
   photoUrl,
   initials,
+  fullName,
   onEdit,
 }) => {
   const visuel = photoUrl ? (
-    <img src={photoUrl} alt="" className="h-full w-full rounded-2xl object-cover ring-2 ring-gold-500" />
+    <img
+      src={photoUrl}
+      alt={onEdit ? "" : `Photo de ${fullName}`}
+      className="h-full w-full rounded-2xl object-cover ring-2 ring-gold-500"
+    />
   ) : (
     <span className="flex h-full w-full items-center justify-center rounded-2xl bg-navy-700 font-display text-[22px] font-extrabold text-gold-500 ring-2 ring-gold-500 @lg:text-[38px]">
       {initials}
@@ -41,13 +46,14 @@ const CardPhoto: React.FC<{ photoUrl?: string; initials: string; onEdit?: () => 
 };
 
 interface CardFaceProps {
-  cardRef: React.RefObject<HTMLDivElement | null>;
+  cardRef?: React.RefObject<HTMLDivElement | null>;
   data: AmbassadorCardData;
   side: Side;
   code: string;
   photoUrl?: string;
   referralLink: string;
-  onOpenQr: () => void;
+  /** Clic sur le QR code : l'agrandit. Absent (carte publique en lecture seule) : QR non cliquable. */
+  onOpenQr?: () => void;
   /** Clic sur la photo (ou les initiales) du recto : ouvre la fenêtre de la photo. */
   onEditPhoto?: () => void;
 }
@@ -103,7 +109,12 @@ export const CardFace: React.FC<CardFaceProps> = ({
       {side === "front" ? (
         <>
           <div className="relative flex flex-1 items-center gap-[4%] py-[3%]">
-            <CardPhoto photoUrl={photoUrl} initials={initialsOf(data.fullName)} onEdit={onEditPhoto} />
+            <CardPhoto
+              photoUrl={photoUrl}
+              initials={initialsOf(data.fullName)}
+              fullName={data.fullName}
+              onEdit={onEditPhoto}
+            />
             <div className="min-w-0 flex-1 space-y-[2%]">
               <p className="text-[7.5px] font-semibold uppercase tracking-[0.12em] text-on-strong/60 @lg:text-[10px]">
                 Titulaire
@@ -128,14 +139,20 @@ export const CardFace: React.FC<CardFaceProps> = ({
               </div>
             </div>
             <div className="flex w-[24%] shrink-0 flex-col items-center">
-              <button
-                type="button"
-                onClick={onOpenQr}
-                aria-label="Agrandir le QR code"
-                className="w-full rounded-xl bg-white p-[6%] transition-transform hover:scale-[1.03]"
-              >
-                <ReferralQr value={referralLink} />
-              </button>
+              {onOpenQr ? (
+                <button
+                  type="button"
+                  onClick={onOpenQr}
+                  aria-label="Agrandir le QR code"
+                  className="w-full rounded-xl bg-white p-[6%] transition-transform hover:scale-[1.03]"
+                >
+                  <ReferralQr value={referralLink} />
+                </button>
+              ) : (
+                <div className="w-full rounded-xl bg-white p-[6%]">
+                  <ReferralQr value={referralLink} />
+                </div>
+              )}
               <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.12em] text-gold-400 @lg:mt-1.5 @lg:text-[10px]">
                 Scannez-moi
               </span>
