@@ -26,6 +26,7 @@ export const useBoutique = () => {
     isRevalidating,
     error: loadError,
     retry,
+    settled,
   } = useSWRInstant<ProductDTO[]>("boutique_catalog_products", boutiqueService.fetchProducts, [], {
     dedupingInterval: 3000,
   });
@@ -102,7 +103,7 @@ export const useBoutique = () => {
   return {
     products: list,
     filteredProducts,
-    loading: isRevalidating && list.length === 0,
+    loading: (isRevalidating || !settled) && list.length === 0,
     /** Chargement échoué sans produit affiché : « Connexion lente » + « Réessayer » (pas un faux catalogue vide). */
     loadError: list.length === 0 ? loadError : null,
     retry,
