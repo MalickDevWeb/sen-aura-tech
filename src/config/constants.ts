@@ -110,5 +110,7 @@ export function formatCurrency(amountFcfa: number, currency: "FCFA" | "EUR" = "F
     const eur = amountFcfa / rate;
     return `${eur.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
   }
-  return `${amountFcfa.toLocaleString("fr-FR")} FCFA`;
+  // Espace insécable normale (U+00A0) plutôt que l'espace fine (U+202F) de toLocaleString : certaines polices l'affichent
+  // presque nulle (« 11111 FCFA » au lieu de « 11 111 FCFA »).
+  return `${amountFcfa.toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0")} FCFA`;
 }

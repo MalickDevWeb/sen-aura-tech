@@ -108,8 +108,8 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
         <p className="flex items-start gap-2.5 rounded-2xl bg-navy-50 p-3 text-[13px] text-navy-800">
           <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
           {automatic
-            ? `Vous validez le paiement sur la page ${method.label} ; la confirmation est automatique.`
-            : `Vous réglez au numéro marchand ${method.label}${method.merchantNumber ? ` ${method.merchantNumber}` : ""} ; SEN AURA TECH confirme à réception.`}
+            ? `Paiement sur la page ${method.label}, confirmé automatiquement.`
+            : `Numéro marchand ${method.label}${method.merchantNumber ? ` : ${method.merchantNumber}` : ""} · confirmé à réception.`}
         </p>
       )}
       {error && <Notice tone="error">{error}</Notice>}
