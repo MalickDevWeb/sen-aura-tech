@@ -84,7 +84,7 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
     setFeedback(null);
     try {
       const res = await uploadToCloudinary(file, "sen_aura_avatars", "image");
-      if (!res?.secure_url) throw new Error();
+      if (!res?.secure_url) throw new Error(res?.message);
       setAvatar(res.secure_url);
       clearError("avatar");
     } catch (e: any) {

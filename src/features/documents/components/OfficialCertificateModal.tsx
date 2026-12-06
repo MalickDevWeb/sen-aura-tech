@@ -11,6 +11,7 @@ import { Button, Dialog, FitToWidth, buttonClass } from "@/shared/ui";
 import { FormNotice } from "@/shared/components/forms/FormBlocks";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
 import { CERTIFICATE_WIDTH, OfficialCertificate, certificateVerifyUrl } from "@/shared/components/OfficialCertificate";
+import { reloadIfStaleChunk } from "@/shared/components/staleChunk";
 
 export interface CertificateData {
   id: string;
@@ -97,6 +98,7 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
       // Archivage réservé aux sessions connectées ; il ne bloque jamais le téléchargement.
       if (getSession().isLoggedIn && !preview) archivePdfInBackground(blob, "sen_aura_certificates", "certificate", id);
     } catch (err) {
+      if (reloadIfStaleChunk(err)) return; // onglet d'une ancienne version : la page se recharge
       console.error("Erreur lors de la génération du PDF :", err);
       setError("Le PDF n'a pas pu être généré. Réessayez ou utilisez « Imprimer » puis « Enregistrer en PDF ».");
     } finally {

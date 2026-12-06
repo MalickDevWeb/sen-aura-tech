@@ -34,23 +34,25 @@ export const GuestOrderFollowUp: React.FC<{ result: CheckoutResponseDTO; onClose
     openAuth();
   };
   return (
-    <div className="mt-4 space-y-2 rounded-2xl bg-ink-50 p-4 text-left">
-      <p className="text-[14px] font-bold text-navy-900">Suivez votre commande en un clic</p>
-      <p className="text-[12.5px] text-ink-600">
-        Créez votre compte avec ce numéro dans les 24 h : il suffit de choisir un code. Votre commande y apparaît tout
-        de suite, rubrique « Mes commandes ».
+    <div className="mt-4 rounded-2xl border border-gold-500/30 bg-gold-500/5 p-3.5">
+      <p className="text-[13px] text-ink-700">
+        <span className="font-bold text-navy-900">Suivez votre commande :</span> créez votre compte avec ce numéro (24
+        h), elle apparaîtra dans « Mes commandes ».
       </p>
-      <Button fullWidth onClick={createAccount} icon={<UserPlus className="h-4 w-4" />}>
-        Créer mon compte pour suivre ma commande
-      </Button>
-      <Button
-        fullWidth
-        variant="outline"
-        onClick={() => openExternal(supportWhatsAppLink(guestOrderWhatsAppText(result)))}
-        icon={<MessageCircle className="h-4 w-4" />}
-      >
-        Continuer sur WhatsApp
-      </Button>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        <Button size="sm" className="flex-1" onClick={createAccount} icon={<UserPlus className="h-4 w-4" />}>
+          Créer mon compte
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="flex-1"
+          onClick={() => openExternal(supportWhatsAppLink(guestOrderWhatsAppText(result)))}
+          icon={<MessageCircle className="h-4 w-4" />}
+        >
+          WhatsApp
+        </Button>
+      </div>
     </div>
   );
 };

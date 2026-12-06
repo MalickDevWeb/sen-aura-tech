@@ -38,6 +38,8 @@ export function formatDate(value?: DateInput, { withTime = false, month = "short
 export function timeAgo(value?: DateInput): string {
   const date = toDate(value);
   if (!date) return "";
+  // Anciens Safari (iOS 12-13) : pas d'Intl.RelativeTimeFormat → date courte plutôt qu'un écran en erreur
+  if (typeof Intl.RelativeTimeFormat !== "function") return formatDate(date);
   const diff = date.getTime() - Date.now();
   const rtf = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
   const minutes = Math.round(diff / 60000);

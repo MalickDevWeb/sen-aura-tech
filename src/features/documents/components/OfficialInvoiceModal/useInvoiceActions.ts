@@ -6,6 +6,7 @@ import { notificationsApi } from "@/services/api/endpoints/notifications";
 import { emailSendSchema } from "@/services/api/contract/domains/quotes";
 import { validate } from "@/shared/validation";
 import type { InvoiceData } from "./invoice-data";
+import { reloadIfStaleChunk } from "@/shared/components/staleChunk";
 
 export type InvoiceNotice = { tone: "success" | "error"; text: string } | null;
 
@@ -37,6 +38,7 @@ export function useInvoiceActions(
       });
       archivePdfInBackground(blob, "sen_aura_invoices", "invoice", invoice.invoiceNumber || "invoice");
     } catch (err) {
+      if (reloadIfStaleChunk(err)) return; // onglet d'une ancienne version : la page se recharge
       console.error(err);
       setNotice({
         tone: "error",

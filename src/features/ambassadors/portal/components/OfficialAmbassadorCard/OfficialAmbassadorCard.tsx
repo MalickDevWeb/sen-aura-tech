@@ -36,6 +36,7 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
     qrOpen,
     setQrOpen,
     shareNoticeOpen,
+    shareFileSaved,
     setShareNoticeOpen,
     code,
     pngName,
@@ -150,10 +151,18 @@ export const OfficialAmbassadorCard: React.FC<OfficialAmbassadorCardProps> = ({
           </Button>
         }
       >
-        <p className="text-[14px] leading-relaxed text-ink-700">
-          L'image <strong className="text-navy-900">{pngName}</strong> vient d'être enregistrée dans vos téléchargements
-          et WhatsApp s'est ouvert avec votre message. Ajoutez l'image avec le bouton « pièce jointe » avant d'envoyer.
-        </p>
+        {shareFileSaved ? (
+          <p className="text-[14px] leading-relaxed text-ink-700">
+            L'image <strong className="text-navy-900">{pngName}</strong> vient d'être enregistrée dans vos
+            téléchargements et WhatsApp s'est ouvert avec votre message. Ajoutez l'image avec le bouton « pièce jointe »
+            avant d'envoyer.
+          </p>
+        ) : (
+          <p className="text-[14px] leading-relaxed text-ink-700">
+            WhatsApp s'est ouvert avec votre message, mais l'image de la carte n'a pas pu être créée sur cet appareil.
+            Utilisez « Image PNG », puis ajoutez l'image avec le bouton « pièce jointe ».
+          </p>
+        )}
       </Dialog>
     </div>
   );

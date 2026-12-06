@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { capturePartnerFromUrl, finalizeQuoteDraft } from "@/features/quotes";
+import { capturePartnerFromUrl, finalizeQuoteDraftWithFeedback } from "@/features/quotes";
 import type { InvoiceData } from "@/features/documents";
 import { eventBus, EVENTS } from "@/shared/state/event-bus";
 import { legacyTabFromUrl, tabFromUrl } from "../router/tabs";
@@ -153,10 +153,10 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
       return;
     }
 
-    // Brouillon de devis d'un visiteur : envoyé maintenant (référent ambassadeur et type de projet conservés ;
-    // en cas d'échec, le brouillon reste et le formulaire le reprend).
+    // Brouillon de devis d'un visiteur : envoyé maintenant (référent ambassadeur et type de projet conservés).
+    // Le résultat est toujours dit : référence, ou échec avec « Renvoyer » / « Corriger » (le brouillon reste).
     const hadQuoteDraft = !!store.getQuoteDraft()?.serviceTitle;
-    void finalizeQuoteDraft();
+    void finalizeQuoteDraftWithFeedback(() => setIsQuoteModalOpen(true));
 
     // Connexion demandée depuis une page : on y reste pour terminer l'action (sauf devis envoyé → « Mes devis »)
     const stay = authStaysOnPage.current && !hadQuoteDraft;

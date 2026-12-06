@@ -13,13 +13,20 @@ import { z } from "zod";
 /** Caractères de contrôle (sauf saut de ligne / tabulation dans les textes longs). */
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
-/** Balises HTML / scripts : refusés dans tous les champs texte (le site n'accepte que du texte brut). */
-const HTML_TAG = /<\s*\/?\s*[a-z!][^>]*>|javascript:|on\w+\s*=/i;
+/**
+ * Balises HTML / scripts : refusés dans tous les champs texte (le site n'accepte que du texte brut). Les attributs
+ * `onclick=`… sont reconnus par leur nom exact : « Montant = 150 000 » ou « onduleur = 5 kVA » restent du texte.
+ * Même motif côté serveur (kernel `texte.rs`).
+ */
+const HTML_TAG =
+  /<\s*\/?\s*[a-z!][^>]*>|javascript:|\bon(?:abort|animation[a-z]*|auxclick|before[a-z]+|blur|cancel|canplay[a-z]*|change|click|close|contextmenu|copy|cut|dblclick|drag[a-z]*|drop|ended|error|focus[a-z]*|hashchange|input|invalid|key[a-z]+|load[a-z]*|message|mouse[a-z]+|page[a-z]+|paste|pause|play[a-z]*|pointer[a-z]+|popstate|reset|resize|scroll[a-z]*|select[a-z]*|show|storage|submit|toggle|touch[a-z]+|transition[a-z]*|unload|wheel|begin|end|repeat)\s*=/i;
 /** Séquences typiques d'injection SQL : refusées dans les champs courts (noms, titres, codes…). */
 const SQL_PATTERN =
   /(--|\/\*|\*\/|;\s*(drop|delete|insert|update|alter|truncate|exec)\b|\bunion\s+select\b|\bor\s+1\s*=\s*1\b|'\s*or\s*'1'\s*=\s*'1)/i;
 
 const clean = (v: string) => v.replace(CONTROL_CHARS, "").replace(/\s+/g, " ").trim();
+/** Apostrophes et tirets typographiques (iPhone : « N’Diaye ») ramenés à ' et - : comme le serveur. */
+const plainPunctuation = (v: string) => v.replace(/[\u2018\u2019\u02BC\u2032]/g, "'").replace(/[\u2010\u2011]/g, "-");
 const cleanMultiline = (v: string) =>
   v
     .replace(CONTROL_CHARS, "")
@@ -75,7 +82,7 @@ export const longText = (label: string, { min = 10, max = 3000, required = true 
 export const personName = (label = "Le nom") =>
   z
     .string({ message: `${label} est obligatoire.` })
-    .transform(clean)
+    .transform((v) => plainPunctuation(clean(v)))
     .pipe(
       z
         .string()

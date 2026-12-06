@@ -61,7 +61,7 @@ export function usePortfolioUploadForm({
     const targetType = file.type.startsWith("video/") ? "video" : "image";
     try {
       const result = await uploadToCloudinary(file, "sen_aura_pro_portfolio", targetType);
-      if (!result?.secure_url) throw new Error();
+      if (!result?.secure_url) throw new Error(result?.message);
       setMainMediaType(targetType);
       setMainMediaUrl(result.secure_url);
     } catch (err: any) {
@@ -76,7 +76,7 @@ export function usePortfolioUploadForm({
     setErrorMsg("");
     try {
       const result = await uploadToCloudinary(file, "sen_aura_pro_gallery", "image");
-      if (!result?.secure_url) throw new Error();
+      if (!result?.secure_url) throw new Error(result?.message);
       setGalleryImages((prev) => {
         const next = [...prev];
         next[slotIdx] = result.secure_url;

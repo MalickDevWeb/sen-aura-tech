@@ -23,7 +23,7 @@ export const PhotoDialog: React.FC<{ card: OfficialCardState }> = ({ card }) => 
       description={
         cropSrc
           ? "Déplacez et agrandissez la photo pour obtenir le meilleur cadrage."
-          : "Une photo de face, nette et sur fond clair. JPG, PNG ou WebP, 5 Mo maximum. Elle s'affiche au recto de votre carte."
+          : "Une photo de face, nette et sur fond clair. JPG, PNG ou WebP, 25 Mo maximum. Elle s'affiche au recto de votre carte."
       }
     >
       <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*" className="hidden" />

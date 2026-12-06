@@ -11,7 +11,8 @@ export const DEFAULT_BUSINESS_WHATSAPP = "221705334611";
 
 /** Numéro au format international sans « + » (Sénégal : 221 + 9 chiffres). */
 export function normalizeWhatsAppNumber(phone: string): string {
-  const digits = (phone || "").replace(/\D/g, "");
+  // « 00 » = préfixe international composé au clavier (00221…) : wa.me veut le numéro sans lui
+  const digits = (phone || "").replace(/\D/g, "").replace(/^00/, "");
   if (digits.startsWith("221") && digits.length === 12) return digits;
   if (digits.length === 9) return `221${digits}`;
   return digits || DEFAULT_BUSINESS_WHATSAPP;

@@ -26,3 +26,11 @@ export function reloadOnceForNewVersion(): boolean {
   window.location.reload();
   return true;
 }
+
+/**
+ * Pour le `catch` d'un `await import()` lancé par un clic (PDF, export…) : morceau périmé → rechargement une fois.
+ * Vrai si la page recharge (ne rien afficher de plus) ; sinon l'appelant garde son message d'erreur.
+ */
+export function reloadIfStaleChunk(error: unknown): boolean {
+  return isStaleChunkError(error) && reloadOnceForNewVersion();
+}

@@ -1,8 +1,9 @@
-/** Capture d'un élément en PDF : html-to-image, puis html2canvas, puis document vectoriel de secours. */
+/** Capture d'un élément en PDF : html-to-image, puis html2canvas, puis document vectoriel de secours (s'il a des données). */
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { toPng } from "html-to-image";
 import { archivePdfInBackground } from "../archive";
+import { EMPTY_IMAGE } from "../../emptyImage";
 import { sanitizeClonedDocForCanvas, sanitizeMainDocumentStylesForHtml2Canvas } from "../colors";
 import { buildFallbackPdf, type PdfFallbackData } from "./fallbackPdf";
 
@@ -46,7 +47,7 @@ export async function downloadElementAsPDF(
       quality: 0.98,
       pixelRatio: 2.0,
       backgroundColor: "#ffffff",
-      imagePlaceholder: "data:image/png;base64,iVBORw0KGgoAAAANSU5ErkJggg==",
+      imagePlaceholder: EMPTY_IMAGE,
       skipFonts: false,
     });
 
@@ -123,9 +124,11 @@ export async function downloadElementAsPDF(
     } catch {
       if (restoreStyles) restoreStyles();
 
-      // 3. Fallback Strategy: Direct jsPDF Vector Document
+      // 3. Fallback Strategy: Direct jsPDF Vector Document — seulement avec des données à y mettre.
+      // Sans elles, ce serait une page générique sans le document : un faux succès. On dit l'échec.
+      if (!options?.fallbackData) return false;
       try {
-        const pdf = buildFallbackPdf(orientation, format, options?.fallbackData);
+        const pdf = buildFallbackPdf(orientation, format, options.fallbackData);
 
         saveAndArchive(pdf);
         return true;

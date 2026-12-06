@@ -11,6 +11,7 @@ import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import { useClientDashboard } from "@/features/client";
 import { useMyEnrollments } from "@/features/academy";
 import { DisconnectedState } from "../../components/DisconnectedState";
+import { DashboardLoadNotice } from "../../components/DashboardLoadNotice";
 import { AccountTabGate } from "../../components/AccountSettings/AccountTabGate";
 
 import { useDashboardAuth } from "../../hooks/useDashboardAuth";
@@ -141,6 +142,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       }
     >
+      <DashboardLoadNotice failures={data.loadFailures} onRetry={data.reload} />
       <ProStatusBanner
         role={inTeamSpace ? "ADMIN" : role}
         proBannerState={proBannerState}

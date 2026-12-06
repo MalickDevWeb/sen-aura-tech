@@ -1,6 +1,7 @@
 /** Menus des espaces connectés : vendeur, administration et ambassadeur. */
 import {
   Briefcase,
+  Bug,
   DollarSign,
   ExternalLink,
   FileText,
@@ -64,6 +65,7 @@ export const ADMIN_MENU: RoleMenuConfig = {
   items: [
     { id: "overview", label: "Tableau de bord", icon: LayoutDashboard, section: "Suivi" },
     { id: "logs", label: "Logs & métriques", icon: Server, section: "Suivi" },
+    { id: "errors", label: "Erreurs du site", icon: Bug, section: "Suivi" },
     { id: "quotes", label: "Devis & projets", icon: FileText, section: "Activité" },
     { id: "missions", label: "Interventions & missions", icon: Wrench, section: "Activité" },
     { id: "pros", label: "Prestataires & certification", icon: UserCheck, section: "Activité" },

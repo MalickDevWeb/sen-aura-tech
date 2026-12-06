@@ -1,7 +1,13 @@
 /** Capture d'un élément de la page en PNG (fichier à partager ou téléchargement). */
 import html2canvas from "html2canvas";
 import { toPng } from "html-to-image";
+import { dataUrlToBlob } from "@/services/api/media-upload/data-url";
+import { EMPTY_IMAGE } from "../../emptyImage";
 import { sanitizeClonedDocForCanvas, sanitizeMainDocumentStylesForHtml2Canvas } from "../colors";
+
+/** Image capturée → fichier PNG, décodé sans `fetch("data:…")` (refusé par la politique de contenu du site). */
+const pngFile = (dataUrl: string, fileName: string) =>
+  new File([dataUrlToBlob(dataUrl)], fileName.endsWith(".png") ? fileName : `${fileName}.png`, { type: "image/png" });
 
 /**
  * Renders an HTML element to a File object (image/png) for Web Share API or download.
@@ -19,13 +25,11 @@ export async function getElementAsPngFile(
       quality: 1.0,
       pixelRatio: ratio,
       backgroundColor: bg,
-      imagePlaceholder: "data:image/png;base64,iVBORw0KGgoAAAANSU5ErkJggg==",
+      imagePlaceholder: EMPTY_IMAGE,
       skipFonts: false,
     });
 
-    const res = await fetch(dataUrl);
-    const blob = await res.blob();
-    return new File([blob], fileName.endsWith(".png") ? fileName : `${fileName}.png`, { type: "image/png" });
+    return pngFile(dataUrl, fileName);
   } catch (err) {
     console.warn("Primary toPng failed for getElementAsPngFile, trying html2canvas fallback:", err);
     try {
@@ -42,10 +46,7 @@ export async function getElementAsPngFile(
       });
       if (restoreStyles) restoreStyles();
 
-      const dataUrl = canvas.toDataURL("image/png", 1.0);
-      const res = await fetch(dataUrl);
-      const blob = await res.blob();
-      return new File([blob], fileName.endsWith(".png") ? fileName : `${fileName}.png`, { type: "image/png" });
+      return pngFile(canvas.toDataURL("image/png", 1.0), fileName);
     } catch (fallbackErr) {
       console.error("Failed to get element as PNG file:", fallbackErr);
       return null;
@@ -69,7 +70,7 @@ export async function downloadElementAsPNG(
       quality: 1.0,
       pixelRatio: ratio,
       backgroundColor: bg,
-      imagePlaceholder: "data:image/png;base64,iVBORw0KGgoAAAANSU5ErkJggg==",
+      imagePlaceholder: EMPTY_IMAGE,
       skipFonts: false,
     });
 

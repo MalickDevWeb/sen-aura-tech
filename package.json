@@ -13,7 +13,7 @@
     "check:arch": "node scripts/check-architecture.mjs",
     "check:arch:strict": "node scripts/check-architecture.mjs --strict",
     "test:domains": "node scripts/test-domains.mjs",
-    "test:shell": "node scripts/test-shell.mjs && node scripts/test-ui.mjs",
+    "test:shell": "node scripts/test-shell.mjs && node scripts/test-utils.mjs && node scripts/test-ui.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"app/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "contrat:sync": "node scripts/conformite/sync.mjs",

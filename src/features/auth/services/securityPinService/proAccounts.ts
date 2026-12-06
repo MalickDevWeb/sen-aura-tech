@@ -35,7 +35,7 @@ export async function setProAccountStatus(params: {
   fullName?: string;
   email?: string;
   role?: UserRole;
-}): Promise<{ success: boolean; account?: UserAccountSecurity }> {
+}): Promise<{ success: boolean; account?: UserAccountSecurity; notified?: boolean }> {
   const cleanPhone = sanitizePhone(params.phone);
   const isActive = params.status === "ACTIVE";
   const roleLabel =
@@ -51,22 +51,30 @@ export async function setProAccountStatus(params: {
   const user = res.data.user;
 
   // 2. Compte activé → notifications de bienvenue (WhatsApp + e-mail), envoyées par le serveur.
+  //    Attendues : `notified: false` dit à l'admin que le pro n'a pas été prévenu (à faire à la main).
   if (isActive) {
-    void notificationsApi.sendWhatsAppTemplate({
-      phone: user.phone,
-      templateName: "WELCOME_ACTIVATION_PRO",
-      role: user.role,
-      fullName: user.fullName,
-      status: "ACTIVE",
-    });
+    const sent: Promise<{ ok: boolean }>[] = [];
+    sent.push(
+      notificationsApi.sendWhatsAppTemplate({
+        phone: user.phone,
+        templateName: "WELCOME_ACTIVATION_PRO",
+        role: user.role,
+        fullName: user.fullName,
+        status: "ACTIVE",
+      }),
+    );
     const to = user.email || params.email;
     if (to) {
-      void notificationsApi.sendEmail({
-        to,
-        subject: `Bienvenue ! Votre compte ${roleLabel} SEN AURA TECH est désormais actif`,
-        body: `Bonjour ${user.fullName || ""},\n\nVotre compte ${roleLabel} a été activé par l'administrateur SEN AURA TECH. Vous avez désormais un accès complet à votre tableau de bord et à vos outils professionnels.\n\nCordialement,\nL'équipe SEN AURA TECH.`,
-      });
+      sent.push(
+        notificationsApi.sendEmail({
+          to,
+          subject: `Bienvenue ! Votre compte ${roleLabel} SEN AURA TECH est désormais actif`,
+          body: `Bonjour ${user.fullName || ""},\n\nVotre compte ${roleLabel} a été activé par l'administrateur SEN AURA TECH. Vous avez désormais un accès complet à votre tableau de bord et à vos outils professionnels.\n\nCordialement,\nL'équipe SEN AURA TECH.`,
+        }),
+      );
     }
+    const results = await Promise.all(sent);
+    return { success: true, account: fromServerAccount(user), notified: results.every((r) => r.ok) };
   }
 
   return { success: true, account: fromServerAccount(user) };
@@ -80,7 +88,7 @@ export async function validateProAccount(params: {
   fullName?: string;
   email?: string;
   role?: UserRole;
-}): Promise<{ success: boolean; account?: UserAccountSecurity }> {
+}): Promise<{ success: boolean; account?: UserAccountSecurity; notified?: boolean }> {
   return setProAccountStatus({
     phone: params.phone,
     status: "ACTIVE",

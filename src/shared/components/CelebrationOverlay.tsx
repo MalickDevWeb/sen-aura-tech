@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { FileText } from "lucide-react";
+import { CheckCircle2, FileText } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import { Button, Dialog } from "@/shared/ui";
-import { FormNotice, SuccessPanel, SummaryList } from "./forms/FormBlocks";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
 
 interface CelebrationOverlayProps {
@@ -124,41 +123,56 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
     handleClose();
   };
 
-  const rows = [
-    { label: "Référence", value: orderId },
-    { label: "Montant total", value: formatCurrency(totalFCFA, currency) },
-    ...(customerPhone ? [{ label: "Téléphone de suivi", value: customerPhone }] : []),
-    { label: "Paiement", value: paymentMethod },
-    ...(deliveryCity ? [{ label: "Livraison", value: deliveryCity }] : []),
-  ];
+  const prenom = customerName?.trim().split(/\s+/)[0];
+  const ville = deliveryCity ? deliveryCity.charAt(0).toUpperCase() + deliveryCity.slice(1) : "";
+  const details = [ville && `Livraison : ${ville}`, customerPhone && `suivi au ${customerPhone}`].filter(Boolean);
 
   return (
     <Dialog open onClose={handleClose} size="md" ariaLabel="Commande enregistrée">
       <div
-        className="space-y-5 pt-2"
+        className="space-y-5 pt-1"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onKeyDown={() => setKept(true)}
         onPointerDown={() => setKept(true)}
       >
-        <SuccessPanel title={customerName ? `Merci, ${customerName} !` : "Merci pour votre commande !"}>
-          Votre commande <strong className="font-semibold text-navy-900">SEN AURA TECH</strong> est enregistrée.
-          {payment
-            ? "Réglez maintenant pour lancer la livraison."
-            : "Finalisez le paiement sur WhatsApp pour lancer la livraison."}
-        </SuccessPanel>
+        <div className="text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success-500/10">
+            <CheckCircle2 className="h-6 w-6 text-success-500" aria-hidden="true" />
+          </span>
+          <h2 className="mt-3 font-display text-[20px] font-extrabold text-navy-900">
+            {prenom ? `Merci ${prenom}, commande enregistrée !` : "Commande enregistrée !"}
+          </h2>
+          <p className="mt-1 text-[13.5px] text-ink-600">
+            {payment ? "Réglez maintenant pour lancer la livraison." : "Finalisez le paiement sur WhatsApp."}
+          </p>
+        </div>
 
-        <SummaryList rows={rows} />
+        {/* Le ticket : référence et montant d'un coup d'œil, livraison en une ligne. */}
+        <div className="rounded-2xl border border-ink-100 bg-ink-50 px-4 py-3">
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-500">Référence</p>
+              <p className="truncate font-bold text-navy-900">{orderId}</p>
+            </div>
+            <p className="shrink-0 font-display text-[20px] font-extrabold text-navy-900">
+              {formatCurrency(totalFCFA, currency)}
+            </p>
+          </div>
+          {details.length > 0 && (
+            <p className="mt-2 border-t border-ink-100 pt-2 text-[12.5px] text-ink-600">
+              {details.join(" · ")} · 24 à 48 h après paiement
+            </p>
+          )}
+        </div>
 
         {payment}
 
-        <FormNotice tone="info">Livraison sous 24 à 48 h après confirmation du paiement.</FormNotice>
-
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="outline" icon={<FileText className="h-4 w-4" />} onClick={openInvoice}>
-            Voir la facture
+        <div className="flex items-center justify-center gap-1 sm:justify-end">
+          <Button variant="ghost" size="sm" icon={<FileText className="h-4 w-4" />} onClick={openInvoice}>
+            Facture
           </Button>
-          <Button onClick={handleClose} data-autofocus>
+          <Button variant="ghost" size="sm" onClick={handleClose} data-autofocus>
             Continuer mes achats
           </Button>
         </div>
