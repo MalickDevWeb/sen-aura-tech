@@ -20,4 +20,7 @@ export const ambassadorsModule = defineModule({
         ),
     },
   ],
+  panels: {
+    "ambassadeurs.ma-candidature": () => import(".").then((m) => m.MyAmbassadorApplicationPanel),
+  },
 });

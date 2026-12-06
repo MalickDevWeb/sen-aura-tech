@@ -54,6 +54,10 @@ export interface ModuleSpace {
  * Le module qui l'affiche ne connaît que ce contrat (<ModulePanel id="…" />), jamais le module qui le fournit.
  */
 export interface PanelContracts {
+  /** Statut de la candidature ambassadeur du compte (rien s'il n'y en a pas) — fourni par « ambassadors ». */
+  "ambassadeurs.ma-candidature": object;
+  /** Statut de la candidature partenaire du compte (rien s'il n'y en a pas) — fourni par « partners ». */
+  "partenaires.ma-candidature": object;
   /** Documents du compte (factures, certificats, devis) — fourni par « documents », affiché dans l'espace client. */
   "documents.mes-documents": { emptyAction?: ReactNode };
 }
