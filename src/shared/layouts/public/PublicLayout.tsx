@@ -1,6 +1,7 @@
 import React from "react";
 import { SiteHeader } from "./SiteHeader";
-import { SiteFooter, WhatsAppFab } from "./SiteFooter";
+import { SiteFooter } from "./SiteFooter";
+import { WhatsAppFab } from "./WhatsAppFab";
 import { TopBanner } from "./TopBanner";
 import { MobileTabBar } from "./MobileTabBar";
 

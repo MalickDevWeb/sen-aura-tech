@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "dd38787374c93a75",
+ "empreinte": "c7ea97f40963a527",
  "routes": [
   {
    "id": "academy.enroll",
@@ -4006,6 +4006,14 @@
     {
      "http": 413,
      "message": "Fichier trop volumineux. Limite : {N} Mo."
+    },
+    {
+     "http": 413,
+     "message": "Contenu trop volumineux."
+    },
+    {
+     "http": 429,
+     "message": "Trop d'envois de fichiers en cours : réessayez dans un instant."
     },
     {
      "http": 401,
