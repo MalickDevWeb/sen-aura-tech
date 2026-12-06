@@ -3,7 +3,7 @@ import type { UserRole, ProfileType, ProfileSubscriptionDTO, UserProfileDataDTO 
 import type { ProfileSubscriptionRowDTO } from "@/services/api/contracts";
 import { eventBus, EVENTS } from "../event-bus";
 import { PROFILES_METADATA, buildDefaultUserProfiles } from "@/config/profilesConfig";
-import { profilesApi } from "@/services/api/endpoints/profiles";
+import { profilesApi, toUserProfile } from "@/services/api/endpoints/profiles";
 import { READ_ONLY_MESSAGE } from "../view-as";
 import { ViewAsStore } from "./view-as-store";
 
@@ -12,6 +12,7 @@ export abstract class ProfilesStore extends ViewAsStore {
     if (this.blockIfReadOnly()) return false;
     // Le serveur remplace son cookie de session (profil actif) : la session rechargée garde ce profil.
     let target: string = profileType;
+    let fresh: UserProfileDataDTO | null = null;
     if (profileType !== "CLIENT" && profileType !== this.baseRole()) {
       const list = await profilesApi.list();
       if (!list.ok) return false;
@@ -21,10 +22,11 @@ export abstract class ProfilesStore extends ViewAsStore {
       );
       if (!serverProfile || serverProfile.status !== "ACTIVE" || !hasActiveSubscription) return false;
       target = serverProfile.id;
+      // Profil ouvert depuis la connexion (ex. ambassadeur validé par l'admin) : la copie locale suit le serveur
+      fresh = toUserProfile(serverProfile, { fullName: this.currentUser.fullName, region: this.currentUser.region });
     }
-    if (!this.currentUser.profiles) {
-      this.currentUser.profiles = buildDefaultUserProfiles(this.currentUser);
-    }
+    this.currentUser.profiles ??= buildDefaultUserProfiles(this.currentUser);
+    if (fresh) this.currentUser.profiles = { ...this.currentUser.profiles, [profileType]: fresh };
     if (
       profileType !== "CLIENT" &&
       profileType !== "ADMIN" &&

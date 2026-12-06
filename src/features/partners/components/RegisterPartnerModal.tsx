@@ -1,102 +1,41 @@
-import React, { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
-import { partnersApi } from "@/services/api/endpoints/partners";
-import { partnerApplySchema } from "@/services/api/contract/domains/quotes";
-import { useValidatedForm } from "@/shared/validation";
+import React from "react";
 import { Button, Dialog, Input, PhoneInput, Select, Textarea } from "@/shared/ui";
+import { useSiteNav } from "@/shared/shell";
+import { ApplicantAccountFields } from "@/shared/components/forms/ApplicantAccountFields";
+import { RegisterPartnerSuccess } from "./RegisterPartnerSuccess";
+import { PARTNER_ROLES, useRegisterPartner } from "./useRegisterPartner";
 
 const CITIES = ["Dakar", "Thiès", "Saint-Louis", "Touba", "Kaolack", "Ziguinchor", "Mbour", "Autre"].map((c) => ({
   value: c,
   label: c,
 }));
 
-const PARTNER_ROLES = [
-  { value: "Apporteur d'affaires", label: "Apporteur d'affaires" },
-  { value: "Ambassadeur", label: "Ambassadeur" },
-  { value: "Créateur de contenu", label: "Créateur de contenu" },
-  { value: "Commercial partenaire", label: "Commercial partenaire" },
-  { value: "Expert partenaire", label: "Expert partenaire" },
-];
-
-const EMPTY = {
-  name: "",
-  email: "",
-  phone: "",
-  company: "",
-  city: "Dakar",
-  domain: PARTNER_ROLES[0].value,
-  motivation: "",
-};
-
-/** Candidature au programme partenaires → partnersApi.apply (POST /api/partners/apply), validée par partnerApplySchema. */
+/**
+ * Candidature au programme partenaires → partnersApi.apply (POST /api/partners/apply), validée par partnerApplySchema.
+ * Visiteur : le compte est créé dans la même fenêtre (code PIN) avant l'envoi, la candidature y est donc rattachée.
+ */
 export const RegisterPartnerModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
-  const [form, setForm] = useState(EMPTY);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [partnerId, setPartnerId] = useState<string | null>(null);
-  const { errors, submit: runValidated, clearError, setServerErrors } = useValidatedForm(partnerApplySchema);
-
-  const set =
-    (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-      setForm((f) => ({ ...f, [key]: e.target.value }));
-      clearError(key);
-    };
-
-  const close = () => {
-    onClose();
-    if (partnerId) {
-      setForm(EMPTY);
-      setPartnerId(null);
-    }
-    setError("");
-    setServerErrors(null);
-  };
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    await runValidated(form, async (data) => {
-      setLoading(true);
-      try {
-        const res = await partnersApi.apply(data);
-        if (!res.ok || !res.data) {
-          setServerErrors(res.data?.fieldErrors);
-          setError(
-            res.status === 0
-              ? "Connexion impossible. Vérifiez votre réseau et réessayez."
-              : res.error || "La candidature n'a pas pu être enregistrée. Réessayez.",
-          );
-          return;
-        }
-        setPartnerId(res.data.partnerId ?? "");
-      } finally {
-        setLoading(false);
-      }
-    });
-  };
+  const { form, set, close, submit, loading, error, partnerId, errors, account } = useRegisterPartner(onClose);
+  const { navigate } = useSiteNav();
+  const { isLoggedIn } = account;
 
   if (partnerId !== null) {
     return (
-      <Dialog open={open} onClose={close} size="sm" ariaLabel="Candidature envoyée">
-        <div className="text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold-50 text-gold-600">
-            <CheckCircle2 className="h-7 w-7" />
-          </span>
-          <h2 className="mt-4 text-[19px] font-extrabold text-navy-900">Candidature envoyée</h2>
-          <p className="mt-2 text-[14px] text-ink-600">
-            Merci {form.name.split(" ")[0]}. Notre équipe étudie votre profil <strong>{form.domain}</strong> et vous
-            recontacte par WhatsApp ou e-mail.
-          </p>
-          {partnerId && (
-            <p className="mt-4 rounded-xl bg-ink-50 px-4 py-3 text-[13px] text-ink-700">
-              Référence de candidature : <strong className="text-navy-900">{partnerId}</strong>
-            </p>
-          )}
-          <Button className="mt-6" fullWidth onClick={close}>
-            Fermer
-          </Button>
-        </div>
-      </Dialog>
+      <RegisterPartnerSuccess
+        open={open}
+        onClose={close}
+        firstName={form.name.split(" ")[0] ?? ""}
+        domain={form.domain}
+        partnerId={partnerId}
+        onTrack={
+          isLoggedIn
+            ? () => {
+                close();
+                navigate("dashboard");
+              }
+            : undefined
+        }
+      />
     );
   }
 
@@ -180,6 +119,7 @@ export const RegisterPartnerModal: React.FC<{ open: boolean; onClose: () => void
           value={form.motivation}
           onChange={set("motivation")}
         />
+        <ApplicantAccountFields account={account} />
         {error && (
           <p role="alert" className="rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] font-medium text-danger-500">
             {error}

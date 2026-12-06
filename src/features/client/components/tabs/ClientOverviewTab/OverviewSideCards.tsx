@@ -1,5 +1,6 @@
 import React from "react";
 import { Headphones, Sparkles, ArrowRight, Users } from "lucide-react";
+import { ModulePanel } from "@/shared/shell";
 import { Button, Card } from "@/shared/ui";
 
 interface OverviewSideCardsProps {
@@ -8,13 +9,18 @@ interface OverviewSideCardsProps {
   onOpenActivationModal?: () => void;
 }
 
-/** Colonne latérale de l'aperçu : aide au support et passage au Profil Pro / ambassadeur. */
+/**
+ * Colonne latérale de l'aperçu : candidatures en cours (panneaux prêtés par « ambassadors » et « partners », rien
+ * s'il n'y en a pas), aide au support et passage au Profil Pro / ambassadeur.
+ */
 export const OverviewSideCards: React.FC<OverviewSideCardsProps> = ({
   setClientTab,
   handleSwitchToAmbassador,
   onOpenActivationModal,
 }) => (
   <div className="min-w-0 space-y-5">
+    <ModulePanel id="ambassadeurs.ma-candidature" />
+    <ModulePanel id="partenaires.ma-candidature" />
     <Card>
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
         <Headphones className="h-5 w-5" />

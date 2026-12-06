@@ -3,3 +3,4 @@ export * from "./portal/pages/AmbassadorDashboardPage";
 export * from "./public/pages/AmbassadorPublicPage";
 export * from "./admin/pages/AmbassadorAdminPage";
 export * from "./application/AmbassadorApplicationModal";
+export { MyAmbassadorApplicationPanel } from "./portal/components/MyApplicationPanel";

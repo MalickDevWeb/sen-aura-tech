@@ -78,6 +78,11 @@ export function useSession(): SessionSnapshot {
 export const sessionActions = {
   loginWithPhone: (...args: Parameters<typeof store.loginWithPhone>) => store.loginWithPhone(...args),
   logout: () => store.logout(),
+  /**
+   * Relit la session que le serveur vient d'ouvrir (compte créé ou connexion faite dans un formulaire) sans changer
+   * de page : rien n'envoie vers le tableau de bord, le formulaire en cours reste ouvert. Faux si aucune session.
+   */
+  reload: () => store.restoreSession(),
   switchRole: (...args: Parameters<typeof store.switchRole>) => store.switchRole(...args),
   switchProfile: (...args: Parameters<typeof store.switchProfile>) => store.switchProfile(...args),
   activateProfile: (...args: Parameters<typeof store.activateProfile>) => store.activateProfile(...args),

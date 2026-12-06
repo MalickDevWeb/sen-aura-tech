@@ -1,5 +1,7 @@
 import React from "react";
 import { Input, Select } from "@/shared/ui";
+import { ApplicantAccountFields } from "@/shared/components/forms/ApplicantAccountFields";
+import type { ApplicantAccount } from "@/shared/hooks/useApplicantAccount";
 import { COUNTRIES } from "../../constants/program";
 import type { ApplicationErrors, ApplicationForm } from "../hooks/useAmbassadorApplication";
 
@@ -9,8 +11,14 @@ export interface ApplicationStepProps {
   update: <K extends keyof ApplicationForm>(field: K, value: ApplicationForm[K]) => void;
 }
 
-/** Étape 1 — identité et coordonnées. */
-export const ApplicationStep1: React.FC<ApplicationStepProps> = ({ formData, errors, update }) => (
+/** Étape 1 — identité, coordonnées et compte du candidat (code PIN si pas encore connecté). */
+export const ApplicationStep1: React.FC<ApplicationStepProps & { account: ApplicantAccount; withAccount: boolean }> = ({
+  formData,
+  errors,
+  update,
+  account,
+  withAccount,
+}) => (
   <div className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-2">
       <Input
@@ -79,6 +87,13 @@ export const ApplicationStep1: React.FC<ApplicationStepProps> = ({ formData, err
         placeholder="Dakar, Thiès, Saint-Louis…"
       />
     </div>
+    {withAccount || !account.needsAccount ? (
+      <ApplicantAccountFields account={account} />
+    ) : (
+      <p className="rounded-xl bg-ink-50 p-3.5 text-[13px] leading-relaxed text-ink-700">
+        Numéro hors Sénégal : votre candidature part sans compte en ligne. L'équipe vous recontacte après son étude.
+      </p>
+    )}
     <div>
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 bg-ink-50 p-3.5 text-[13.5px] text-ink-700">
         <input

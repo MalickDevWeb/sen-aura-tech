@@ -17,4 +17,7 @@ export const partnersModule = defineModule({
     },
     { tab: "cofondateur", path: "/equipe", load: () => import(".").then((m) => m.CofounderProfilePage) },
   ],
+  panels: {
+    "partenaires.ma-candidature": () => import(".").then((m) => m.MyPartnerApplicationPanel),
+  },
 });
