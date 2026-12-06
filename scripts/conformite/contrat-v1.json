@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "5ac9d6f5b43911fa",
+ "empreinte": "424472e0f2040a78",
  "routes": [
   {
    "id": "academy.enroll",
@@ -7912,6 +7912,10 @@
     {
      "http": 409,
      "message": "Changement de paiement impossible."
+    },
+    {
+     "http": 409,
+     "message": "Ce paiement a été annulé."
     }
    ]
   },

@@ -2,7 +2,8 @@
  * Étape de paiement RÉUTILISABLE (commande panier, commande express, inscription Academy, et demain facture,
  * abonnement, devis…) : choix de l'opérateur parmi les moyens activés par l'admin, puis
  *   - mode AUTOMATIQUE : redirection vers la page de paiement de l'opérateur (retour sur /paiement/retour) ;
- *   - mode MANUEL : numéro marchand, montant, référence et conversation WhatsApp préremplie.
+ *   - mode MANUEL : numéro marchand, montant, référence, date limite (commande), puis la capture du paiement envoyée
+ *     sur WhatsApp (message prérempli) ; WhatsApp ne s'ouvre plus avant que le client ait payé.
  * Le montant affiché n'est qu'un rappel : le serveur encaisse le montant fixé par l'objet.
  */
 import React, { useState } from "react";
@@ -86,11 +87,12 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
     }
     rememberPendingPayment({ paymentId: r.payment.id, phone, purpose, objectReference: reference });
     onStarted?.(r.payment, r.next);
-    // Redirection : le bouton reste « en cours » jusqu'au départ vers l'opérateur.
+    // Manuel : le client paie d'abord au numéro marchand, puis envoie sa capture (bouton WhatsApp des consignes).
     if (r.next.mode === "manual") {
       setBusy(false);
-      setManual({ payment: r.payment, next: r.next });
+      return setManual({ payment: r.payment, next: r.next });
     }
+    // Redirection : le bouton reste « en cours » jusqu'au départ vers l'opérateur.
     followPaymentStart(r.next);
   };
 
