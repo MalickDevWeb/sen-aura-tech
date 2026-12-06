@@ -15,13 +15,14 @@ export interface SenegalPhoneValidation {
   carrierColor?: string;
 }
 
-// Préfixes autorisés au Sénégal (Mobiles & Fixes)
+// Préfixes acceptés : les mêmes que le serveur (kernel `Telephone` : 70, 71, 75, 76, 77, 78, 33) et que `phoneSN`.
+// Un préfixe accepté ici mais refusé plus loin bloquerait le compte au paiement ou au devis.
 export const SENEGAL_PREFIXES = {
   ORANGE: ["77", "78"],
   FREE: ["76"],
   EXPRESSO: ["70"],
   PROMOBILE: ["75"],
-  FIXE: ["33", "30", "32", "36", "71", "72"],
+  FIXE: ["33", "71"],
 };
 
 /**
@@ -132,7 +133,7 @@ export function validateSenegalPhone(input: string): SenegalPhoneValidation {
   if (!allPrefixes.includes(prefix)) {
     return {
       isValid: false,
-      error: `Préfixe "${prefix}" non reconnu au Sénégal. Utilisez 77, 78, 76, 70, 75 ou 33.`,
+      error: `Préfixe "${prefix}" non reconnu au Sénégal. Utilisez 77, 78, 76, 70, 75, 71 ou 33.`,
       digits,
       formatted,
       international,
