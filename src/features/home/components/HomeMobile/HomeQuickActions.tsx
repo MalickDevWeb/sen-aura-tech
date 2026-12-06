@@ -1,27 +1,25 @@
 /**
- * Accueil mobile — « Que voulez-vous faire ? » : la recherche du site et 6 tuiles d'action (maquette « mode
- * application »). Une tuile dont le service est fermé dans le Pilotage n'apparaît pas.
+ * Accueil mobile — « Que voulez-vous faire ? » : la recherche du site et 4 tuiles d'action en 2 × 2
+ * (maquette « mode application »). Une tuile dont le service est fermé dans le Pilotage n'apparaît pas.
  */
 import React, { useState } from "react";
-import { FileText, MessageCircle, Package, Search, type LucideIcon } from "lucide-react";
+import { FileText, Search, Wrench, type LucideIcon } from "lucide-react";
 import { isModuleOn, useSystemConfig } from "@/config/system-config";
-import { welcomeWhatsAppLink } from "@/services/notifications/contact";
 import { SECTION_ICONS } from "@/shared/layouts/public/site-nav";
 import { runSiteSearch } from "@/shared/layouts/public/site-search";
-import { useSession, useSiteNav } from "@/shared/shell";
-import { IconTile, ICON_STROKE } from "@/shared/ui";
+import { useSiteNav } from "@/shared/shell";
+import { IconTile } from "@/shared/ui";
 
 interface Tile {
   id: string;
   label: string;
+  sub?: string;
   icon: LucideIcon;
-  onClick?: () => void;
-  /** Lien externe (WhatsApp) */
-  href?: string;
+  onClick: () => void;
 }
 
 const TILE_CLASS =
-  "group flex h-full min-h-[96px] w-full flex-col gap-2.5 rounded-[18px] border border-ink-200 bg-white p-3.5 text-left shadow-card transition-colors active:bg-ink-50";
+  "group flex h-full min-h-[96px] w-full flex-col gap-2 rounded-[18px] border border-ink-200 bg-white p-3.5 text-left shadow-card transition-colors active:bg-ink-50";
 const LABEL_CLASS = "text-[14.5px] font-bold leading-tight text-navy-900";
 
 interface HomeQuickActionsProps {
@@ -32,14 +30,9 @@ interface HomeQuickActionsProps {
 
 export const HomeQuickActions: React.FC<HomeQuickActionsProps> = ({ quotesOpen, onQuote }) => {
   const config = useSystemConfig();
-  const { navigate, openAuth } = useSiteNav();
-  const session = useSession();
+  const { navigate } = useSiteNav();
   const [query, setQuery] = useState("");
   const on = (key: Parameters<typeof isModuleOn>[1]) => isModuleOn(config, key);
-
-  // Commandes : « Mes commandes » de l'espace ; sans session, connexion (une commande passée sans compte y est
-  // rattachée à la création du compte avec le même numéro)
-  const trackOrder = () => (session.isLoggedIn ? navigate("dashboard") : openAuth({ toDashboard: true }));
 
   const all: (Tile | false)[] = [
     on("boutique") && {
@@ -60,13 +53,12 @@ export const HomeQuickActions: React.FC<HomeQuickActionsProps> = ({ quotesOpen, 
       icon: SECTION_ICONS.academy,
       onClick: () => navigate("academy"),
     },
-    { id: "quote", label: quotesOpen ? "Demander un devis" : "Nous contacter", icon: FileText, onClick: onQuote },
-    on("boutique") && { id: "track", label: "Suivre ma commande", icon: Package, onClick: trackOrder },
     {
-      id: "whatsapp",
-      label: "Parler sur WhatsApp",
-      icon: MessageCircle,
-      href: welcomeWhatsAppLink(config.contacts?.whatsapp || ""),
+      id: "quote",
+      label: quotesOpen ? "Faire installer" : "Nous contacter",
+      sub: quotesOpen ? "Caméras, électricité, solaire · devis gratuit" : undefined,
+      icon: quotesOpen ? Wrench : FileText,
+      onClick: onQuote,
     },
   ];
   const tiles = all.filter((t): t is Tile => !!t);
@@ -102,36 +94,15 @@ export const HomeQuickActions: React.FC<HomeQuickActionsProps> = ({ quotesOpen, 
 
       <nav aria-label="Actions principales" className="mt-4">
         <ul className="grid grid-cols-2 gap-3">
-          {tiles.map((t) => {
-            const body = (
-              <>
-                {t.href ? (
-                  <span
-                    aria-hidden="true"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-500/10 text-success-500"
-                  >
-                    <t.icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} />
-                  </span>
-                ) : (
-                  <IconTile icon={t.icon} size="sm" />
-                )}
+          {tiles.map((t) => (
+            <li key={t.id}>
+              <button type="button" onClick={t.onClick} className={TILE_CLASS}>
+                <IconTile icon={t.icon} size="sm" />
                 <span className={LABEL_CLASS}>{t.label}</span>
-              </>
-            );
-            return (
-              <li key={t.id}>
-                {t.href ? (
-                  <a href={t.href} target="_blank" rel="noopener noreferrer" className={TILE_CLASS}>
-                    {body}
-                  </a>
-                ) : (
-                  <button type="button" onClick={t.onClick} className={TILE_CLASS}>
-                    {body}
-                  </button>
-                )}
-              </li>
-            );
-          })}
+                {t.sub && <span className="text-[11.5px] font-medium leading-snug text-ink-600">{t.sub}</span>}
+              </button>
+            </li>
+          ))}
         </ul>
       </nav>
     </section>

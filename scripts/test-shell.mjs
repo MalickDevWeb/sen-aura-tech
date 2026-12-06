@@ -138,6 +138,10 @@ check(
   typeof moduleRegistry.panelFor("documents.mes-documents") === "function",
   "« Mes documents » prêté par le module documents",
 );
+check(
+  typeof moduleRegistry.panelFor("partenaires.candidature") === "function",
+  "« Devenir partenaire » prêté par le module partners",
+);
 // (le chargement réel des pages — composants TSX — est vérifié dans le navigateur)
 check(
   moduleRegistry.pages.every((p) => typeof p.load === "function"),
@@ -330,6 +334,31 @@ globalThis.fetch = fetchAvant;
 
 const { testsReseau } = await import("./test-shell-reseau.mjs");
 await testsReseau({ jiti, check });
+
+/* ---------------- Accueil mobile : bandeau commande & rôles partenaire ---------------- */
+console.log("Accueil mobile et formulaire partenaire");
+const { pickBannerOrder } = await jiti.import("@/features/home/components/HomeMobile/orderBanner.ts");
+check(pickBannerOrder([], []) === null, "visiteur sans commande : aucun bandeau");
+check(
+  pickBannerOrder([
+    { id: "CMD-1", status: "LIVREE" },
+    { id: "CMD-2", status: "ANNULEE" },
+  ]) === null,
+  "commandes terminées ou annulées : aucun bandeau",
+);
+const bExp = pickBannerOrder([{ id: "CMD-9", status: "EXPEDIEE" }]);
+check(bExp?.id === "CMD-9" && bExp?.statusLabel === "en livraison", "commande expédiée → en livraison");
+const bPrep = pickBannerOrder([{ id: "CMD-8", status: "EN_PREPARATION" }]);
+check(bPrep?.statusLabel === "en préparation", "commande en préparation → en préparation");
+const nowMs = 1_700_000_000_000;
+const bGuest = pickBannerOrder([], [{ orderId: "CMD-INV", savedAt: nowMs - 1000 }], nowMs);
+check(bGuest?.id === "CMD-INV" && bGuest?.statusLabel === "en cours", "commande sans compte récente affichée");
+check(
+  pickBannerOrder([], [{ orderId: "CMD-OLD", savedAt: nowMs - 25 * 60 * 60 * 1000 }], nowMs) === null,
+  "commande sans compte > 24 h ignorée",
+);
+const { PARTNER_ROLES } = await jiti.import("@/features/partners/components/useRegisterPartner.ts");
+check(!PARTNER_ROLES.some((r) => r.value === "Ambassadeur"), "rôle Ambassadeur retiré du formulaire partenaire");
 
 console.log(failed ? `\n${failed} cas en échec` : "\nLe contrat de la coque et les ports sont respectés");
 process.exit(failed ? 1 : 0);

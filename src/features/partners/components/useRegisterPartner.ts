@@ -8,7 +8,6 @@ import { useApplicantAccount } from "@/shared/hooks/useApplicantAccount";
 
 export const PARTNER_ROLES = [
   { value: "Apporteur d'affaires", label: "Apporteur d'affaires" },
-  { value: "Ambassadeur", label: "Ambassadeur" },
   { value: "Créateur de contenu", label: "Créateur de contenu" },
   { value: "Commercial partenaire", label: "Commercial partenaire" },
   { value: "Expert partenaire", label: "Expert partenaire" },
