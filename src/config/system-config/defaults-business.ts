@@ -84,6 +84,7 @@ export const DEFAULT_LOGISTICS: SystemConfig["logistics"] = {
   freeShippingThresholdFCFA: 150000,
   estimatedDakarDeliveryHours: 24,
   estimatedRegionsDeliveryHours: 48,
+  unpaidOrderExpiryHours: 72,
   activeRegions: [
     "Dakar",
     "Thiès",

@@ -103,6 +103,11 @@ export interface LogisticsConfig {
   estimatedDakarDeliveryHours: number;
   estimatedRegionsDeliveryHours: number;
   activeRegions: string[];
+  /**
+   * Délai pour payer une commande, en heures (1 à 720). Passé ce délai, l'API annule la commande impayée et remet
+   * son stock en vente (lu par l'API : `logistics.unpaidOrderExpiryHours`, 72 h si absent).
+   */
+  unpaidOrderExpiryHours: number;
 }
 
 export interface PromoConfig {

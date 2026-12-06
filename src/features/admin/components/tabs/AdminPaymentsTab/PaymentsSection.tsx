@@ -1,10 +1,11 @@
 /**
- * Paiements (admin) → Encaissements : filtres (statut, opérateur, objet), confirmer, déclarer un échec, annuler un
- * paiement resté sans suite (motif obligatoire), rembourser.
+ * Paiements (admin) → Encaissements : filtres (statut, « À rembourser », opérateur, objet), confirmer, paiement reçu
+ * en retard (commande annulée), déclarer un échec, annuler un paiement resté sans suite (motif obligatoire),
+ * rembourser.
  */
 import React from "react";
 import { useCan } from "@/shared/shell";
-import { Ban, Banknote, CheckCircle2, RefreshCw, RotateCcw, XCircle } from "lucide-react";
+import { Banknote, RefreshCw } from "lucide-react";
 import { formatCurrency } from "@/config/constants";
 import {
   paymentConfirmSchema,
@@ -16,13 +17,16 @@ import { cancelReasonSchema } from "@/services/api/contract/domains/cancel-reaso
 import { Button, Card, CardHeader, DataTable, Notice, ReasonDialog, Select, useNotice } from "@/shared/ui";
 import { PAYMENT_PURPOSE_LABELS, PAYMENT_STATUS } from "@/shared/components/payment";
 import { AdminFormDialog } from "../../AdminFormDialog";
-import { allowIf } from "../../../hooks/teamGate";
 import { paymentColumns } from "./columns";
 import { CONFIRM_FIELDS, FAIL_FIELDS, REFUND_FIELDS } from "./forms";
-import { usePaymentsAdmin } from "./usePaymentsAdmin";
+import { paymentActions } from "./paymentActions";
+import { usePaymentsAdmin, type PaymentDialogKind } from "./usePaymentsAdmin";
 
+/** « À rembourser » : tous les statuts, seulement les paiements dont le remboursement est requis. */
+const TO_REFUND = "A_REMBOURSER";
 const STATUS_OPTIONS = [
   ...PAYMENT_STATUSES.map((s) => ({ value: s, label: PAYMENT_STATUS[s].label })),
+  { value: TO_REFUND, label: "À rembourser" },
   { value: "ALL", label: "Tous les statuts" },
 ];
 const METHOD_OPTIONS = [
@@ -45,8 +49,8 @@ export const PaymentsSection: React.FC = () => {
   const canValidate = useCan("paiements.paiements", "valider");
   const canEdit = useCan("paiements.paiements", "modifier");
   const canDelete = useCan("paiements.paiements", "supprimer");
-  const open = (kind: "confirm" | "fail" | "cancel" | "refund") => (payment: (typeof rows)[number]) =>
-    setDialog({ kind, payment });
+  const open = (kind: PaymentDialogKind) => (payment: (typeof rows)[number]) => setDialog({ kind, payment });
+  const late = dialog?.kind === "late";
 
   return (
     <Card padding="lg">
@@ -62,9 +66,15 @@ export const PaymentsSection: React.FC = () => {
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Select
           label="Statut"
-          value={filter.status ?? "EN_ATTENTE"}
+          value={filter.refundRequired ? TO_REFUND : (filter.status ?? "EN_ATTENTE")}
           options={STATUS_OPTIONS}
-          onChange={(e) => setFilter({ ...filter, status: e.target.value })}
+          onChange={(e) =>
+            setFilter(
+              e.target.value === TO_REFUND
+                ? { ...filter, status: "ALL", refundRequired: true }
+                : { ...filter, status: e.target.value, refundRequired: undefined },
+            )
+          }
         />
         <Select
           label="Opérateur"
@@ -103,35 +113,7 @@ export const PaymentsSection: React.FC = () => {
           `${x.reference} ${x.objectReference} ${x.payerName} ${x.payerPhone ?? ""} ${x.operatorReference ?? ""}`
         }
         searchPlaceholder="Référence, client, téléphone…"
-        actions={[
-          allowIf(canValidate, {
-            label: "Confirmer",
-            icon: <CheckCircle2 className="h-4 w-4" />,
-            tone: "primary",
-            hidden: (x) => x.status !== "EN_ATTENTE" && x.status !== "ECHOUE",
-            onClick: open("confirm"),
-          }),
-          allowIf(canEdit, {
-            label: "Déclarer un échec",
-            icon: <XCircle className="h-4 w-4" />,
-            tone: "danger",
-            hidden: (x) => x.status !== "EN_ATTENTE",
-            onClick: open("fail"),
-          }),
-          allowIf(canDelete, {
-            label: "Annuler le paiement",
-            icon: <Ban className="h-4 w-4" />,
-            tone: "danger",
-            hidden: (x) => x.status !== "EN_ATTENTE" && x.status !== "ECHOUE",
-            onClick: open("cancel"),
-          }),
-          allowIf(canValidate, {
-            label: "Rembourser",
-            icon: <RotateCcw className="h-4 w-4" />,
-            hidden: (x) => x.status !== "CONFIRME" && x.status !== "PARTIELLEMENT_REMBOURSE",
-            onClick: open("refund"),
-          }),
-        ]}
+        actions={paymentActions({ canValidate, canEdit, canDelete, open })}
         empty={{
           icon: <Banknote className="h-5 w-5" />,
           title: "Aucun paiement",
@@ -139,17 +121,21 @@ export const PaymentsSection: React.FC = () => {
         }}
       />
       <AdminFormDialog
-        open={dialog?.kind === "confirm"}
+        open={dialog?.kind === "confirm" || late}
         onClose={() => setDialog(null)}
-        title="Confirmer le paiement"
+        title={late ? "Paiement reçu en retard" : "Confirmer le paiement"}
         description={
           p
-            ? `${p.payerName} — ${formatCurrency(p.amountFCFA)} pour ${p.objectReference}. Confirmez seulement après avoir constaté la réception.`
+            ? `${p.payerName} — ${formatCurrency(p.amountFCFA)} pour ${p.objectReference}. Confirmez seulement après avoir constaté la réception.${
+                late
+                  ? " La commande reste annulée : le paiement passera « À rembourser ». Remboursez le client ou proposez-lui de repasser commande."
+                  : ""
+              }`
             : undefined
         }
         fields={CONFIRM_FIELDS}
         schema={paymentConfirmSchema}
-        submitLabel="Paiement reçu"
+        submitLabel={late ? "Paiement reçu en retard" : "Paiement reçu"}
         onSubmit={(_v, data) => submit(data)}
       />
       <AdminFormDialog
