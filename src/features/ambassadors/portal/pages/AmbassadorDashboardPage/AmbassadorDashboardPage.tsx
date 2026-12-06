@@ -47,6 +47,7 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
     isLoading,
     kpis,
     fetchAmbassadorData,
+    reloadAccount,
   } = useAmbassador({ activeTab: props.activeTab, setActiveTab: props.setActiveTab });
   const { notify, noticeEl } = useNotice(5000);
   const [addOpen, setAddOpen] = useState(false);
@@ -114,6 +115,7 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
           referralLink={referralLink}
           currentUser={getSession().user}
           account={ambassadorAccount}
+          onPhotoSaved={reloadAccount}
         />
       )}
       {activeTab === "catalog" && <AmbassadorCatalogTab referralLink={referralLink} />}

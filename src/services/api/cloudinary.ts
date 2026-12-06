@@ -5,6 +5,7 @@ import { uploadsApi } from "./endpoints/uploads";
 import type { ApiResult } from "./transport/types";
 import { toUploadResult } from "./mappers/platform";
 import { sendToCloudinary } from "./media-upload/cloudinary-direct";
+import { dataUrlToBlob } from "./media-upload/data-url";
 
 /**
  * Téléversement de médias SEN AURA TECH : envoi direct signé.
@@ -33,6 +34,8 @@ const SIGNED_AT = 10;
 
 async function toBlob(fileOrBase64: File | Blob | string): Promise<Blob> {
   if (typeof fileOrBase64 !== "string") return fileOrBase64;
+  // Data URL décodée sur place : `fetch("data:…")` est bloqué par la CSP du site (voir data-url.ts).
+  if (fileOrBase64.startsWith("data:")) return dataUrlToBlob(fileOrBase64);
   return (await fetch(fileOrBase64)).blob();
 }
 
