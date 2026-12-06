@@ -110,7 +110,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
           </div>
 
           {/* Informations */}
-          <div className="flex flex-col p-5 sm:p-7">
+          <div className="flex min-w-0 flex-col p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2 pr-10">
               <Badge tone="info">{product.category}</Badge>
               {product.featured && <Badge tone="gold">Top vente</Badge>}
@@ -118,7 +118,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
             {product.brand && (
               <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">{product.brand}</p>
             )}
-            <h2 className="mt-0.5 font-display text-[22px] font-extrabold leading-tight text-navy-900 sm:text-[26px]">
+            <h2 className="mt-0.5 font-display text-[22px] font-extrabold leading-tight text-navy-900 wrap-anywhere sm:text-[26px]">
               {product.name}
             </h2>
             <PriceDisplay amountFcfa={product.priceFCFA} className="mt-3 block text-[26px]" />
@@ -127,7 +127,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
             </p>
 
             {product.description && (
-              <p className="mt-4 text-[14px] leading-relaxed text-ink-700">{product.description}</p>
+              <p className="mt-4 text-[14px] leading-relaxed text-ink-700 wrap-anywhere">{product.description}</p>
             )}
 
             {specs.length > 0 && (
@@ -135,7 +135,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
                 {specs.slice(0, 6).map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 px-4 py-2">
                     <dt className="text-ink-600">{k}</dt>
-                    <dd className="text-right font-semibold text-navy-900">{String(v)}</dd>
+                    <dd className="min-w-0 text-right font-semibold text-navy-900 wrap-anywhere">{String(v)}</dd>
                   </div>
                 ))}
               </dl>
@@ -151,11 +151,12 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
               />
             </div>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+            {/* Côte à côte s'il y a la place, sinon l'un sous l'autre : jamais de bouton qui déborde. */}
+            <div className="mt-4 flex flex-wrap gap-2">
               <Button
                 variant="secondary"
                 size="lg"
-                fullWidth
+                className="min-w-[13rem] flex-1"
                 disabled={stock <= 0}
                 icon={<ShoppingCart className="h-5 w-5" />}
                 onClick={() => onAddToCart(product, qty)}
@@ -165,6 +166,7 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
               <Button
                 variant="outline"
                 size="lg"
+                className="min-w-[13rem] flex-1"
                 disabled={stock <= 0}
                 icon={<Zap className="h-4 w-4" />}
                 onClick={() => onExpressOrder(product)}
