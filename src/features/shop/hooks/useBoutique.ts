@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { cartActions } from "@/shared/shell";
 import { useSWRInstant } from "@/shared/hooks/swr-cache";
+import { useSiteSearch } from "@/shared/hooks/useSiteSearch";
 import { boutiqueService } from "../services/boutique.service";
 import type { ProductDTO } from "@/services/api/contract/types";
 import { countByGroup, groupOf, matchesQuery } from "@/shared/components/catalog";
@@ -16,6 +17,7 @@ export const useBoutique = () => {
   /** "" = toutes les catégories */
   const [selectedCat, setSelectedCat] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  useSiteSearch("boutique", setSearchQuery); // recherche de l'en-tête (?q=)
   const [sortBy, setSortBy] = useState<ProductSort>("featured");
   const [addedToast, setAddedToast] = useState<{ name: string; id: string; quantity: number } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

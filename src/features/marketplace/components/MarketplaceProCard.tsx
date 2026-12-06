@@ -63,11 +63,7 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
         {pro.region}
         {pro.completedJobs > 0 && <span className="hidden sm:inline">· {pro.completedJobs} missions</span>}
       </p>
-      <Rating
-        value={pro.rating}
-        count={pro.reviewsCount > 0 ? pro.reviewsCount : undefined}
-        className="mt-1.5 text-[12px]"
-      />
+      <Rating value={pro.rating} count={pro.reviewsCount} className="mt-1.5 text-[12px]" />
       {pro.skills.length > 0 && (
         <div className="mt-3 hidden flex-wrap justify-center gap-1.5 sm:flex">
           {pro.skills.slice(0, 2).map((s) => (

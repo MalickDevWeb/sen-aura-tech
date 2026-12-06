@@ -48,7 +48,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
         search={{
           value: filters.searchQuery,
           onChange: filters.setSearchQuery,
-          placeholder: "Rechercher un pro, un métier…",
+          placeholder: "Pro, métier…",
           extra: (
             <select
               value={filters.selectedRegion}
@@ -108,7 +108,7 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
           },
         ]}
         onResetFilters={filters.resetFilters}
-        heading="Pros vérifiés"
+        heading="Nos professionnels"
         resultCount={filteredPros.length}
         resultNoun={["professionnel disponible", "professionnels disponibles"]}
         toolbar={

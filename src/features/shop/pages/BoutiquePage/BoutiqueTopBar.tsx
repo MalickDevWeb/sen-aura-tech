@@ -32,7 +32,7 @@ export const BoutiqueTopBar: React.FC<{
             value={searchQuery}
             maxLength={80}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Rechercher un ordinateur, une caméra, un kit solaire…"
+            placeholder="Rechercher un produit…"
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[14.5px] text-navy-900 placeholder:text-ink-400 focus:outline-none"
           />
           <button

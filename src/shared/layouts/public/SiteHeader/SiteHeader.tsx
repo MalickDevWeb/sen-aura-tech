@@ -5,6 +5,8 @@ import { MobileMenuSheet } from "../MobileMenuSheet";
 import { CURRENCY_SWITCH_ENABLED, useSiteNav } from "@/shared/state/SiteNavContext";
 import { store } from "@/shared/state/store";
 import { useCartCount } from "@/shared/hooks/useCartCount";
+import { emit } from "@/shared/shell/events";
+import { pathForTab } from "@/shared/routes";
 import { DesktopNav } from "./DesktopNav";
 import { HeaderActions } from "./HeaderActions";
 import { HeaderSearchBar } from "./HeaderSearchBar";
@@ -78,7 +80,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
     // Recherche : texte brut, sans balises ni caractères de contrôle, 100 caractères max
     const clean = query.replace(/[<>\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
     if (!clean) return;
-    go(routeSearch(clean));
+    const tab = routeSearch(clean);
+    // ?q= dans l'adresse (page ouverte ensuite) + événement (page déjà ouverte) : la page reprend le texte tapé
+    window.history.pushState({}, "", pathForTab(tab, { q: clean }));
+    emit("SITE_SEARCH", { tab, query: clean });
+    go(tab);
     setQuery("");
     setSearchOpen(false);
   };

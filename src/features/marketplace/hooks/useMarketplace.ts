@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSWRInstant } from "@/shared/hooks/swr-cache";
+import { useSiteSearch } from "@/shared/hooks/useSiteSearch";
 import { marketplaceService } from "../services/marketplace.service";
 import type { ProfessionalDTO } from "@/services/api/contract/types";
 import { countByGroup, groupOf, matchesQuery } from "@/shared/components/catalog";
@@ -17,6 +18,7 @@ export const useMarketplace = () => {
   const [selectedRegion, setSelectedRegion] = useState<string>("");
   const [minRating, setMinRating] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  useSiteSearch("marketplace", setSearchQuery); // recherche de l'en-tête (?q=)
   const [sortBy, setSortBy] = useState<string>("relevance");
 
   const [bookingProId, setBookingProId] = useState<string | null>(null);
