@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Pencil, Trash2, Eye, EyeOff, MapPin, ImageIcon } from "lucide-react";
 import type { PortfolioItemDTO } from "@/services/api/contract/domains/workspace";
 import { Badge, Button, Card, PriceDisplay } from "@/shared/ui";
+import { cloudinaryImage } from "@/shared/utils/media";
 
 export const PortfolioItemCard: React.FC<{
   item: PortfolioItemDTO;
@@ -20,7 +21,7 @@ export const PortfolioItemCard: React.FC<{
           <video src={item.mainMediaUrl} controls preload="none" playsInline className="h-full w-full object-cover" />
         ) : item.mainMediaUrl ? (
           <Image
-            src={item.mainMediaUrl}
+            src={cloudinaryImage(item.mainMediaUrl, 800)}
             alt={item.title || ""}
             fill
             unoptimized

@@ -5,6 +5,7 @@
 import React from "react";
 import Image from "next/image";
 import { useSiteVisual } from "@/shared/state/site-visuals";
+import { cloudinaryImage } from "@/shared/utils/media";
 
 export const SiteVisualImage: React.FC<{
   slot: string | undefined;
@@ -23,7 +24,7 @@ export const SiteVisualImage: React.FC<{
   if (!v.src) return null;
   return (
     <Image
-      src={v.src}
+      src={cloudinaryImage(v.src, 1600)}
       alt={alt && v.alt ? v.alt : alt}
       fill
       sizes={sizes}

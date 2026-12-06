@@ -16,7 +16,7 @@ export const GlobalOverlays: React.FC<{
 }> = ({ a, config, currency }) => {
   const { isCartOpen, setIsCartOpen, isQuoteModalOpen, setIsQuoteModalOpen, quotePole, quoteTitle } = a;
   const { openAuthToDashboard, isAiDrawerOpen, setIsAiDrawerOpen, handleOpenQuoteWithPrompt } = a;
-  const { isAuthModalOpen, setIsAuthModalOpen, handleAuthSuccess } = a;
+  const { isAuthModalOpen, setIsAuthModalOpen, handleAuthSuccess, authNotice } = a;
   const { isInvoiceModalOpen, setIsInvoiceModalOpen, invoiceModalData } = a;
   return (
     <>
@@ -38,7 +38,12 @@ export const GlobalOverlays: React.FC<{
         onOpenQuoteWithPrompt={handleOpenQuoteWithPrompt}
       />
 
-      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} onSuccess={handleAuthSuccess} />
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={handleAuthSuccess}
+        notice={authNotice}
+      />
 
       <QuoteDocumentHost />
       <CertificateHost />

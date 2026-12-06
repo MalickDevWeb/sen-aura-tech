@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { getSession, guestContact, quoteDraft } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contracts";
 import { Dialog } from "@/shared/overlays/Dialog";
+import { Notice } from "@/shared/ui/Notice";
 import { AuthLoginForm } from "../AuthLoginForm";
 import { AuthRegisterForm } from "../AuthRegisterForm";
 import { AuthProRegisteredModal } from "../AuthProRegisteredModal";
@@ -14,6 +15,8 @@ interface AuthModalProps {
   onClose: () => void;
   onSuccess?: () => void;
   forceLoginOnly?: boolean;
+  /** Message en tête du formulaire (ex. session expirée), à la place du rappel de la session ouverte */
+  notice?: string | null;
 }
 
 type ProRegisteredState = {
@@ -29,7 +32,7 @@ type ProRegisteredState = {
  * Rendue dans le Dialog partagé (système de fenêtres unique) : volet marine à gauche
  * (desktop), formulaire à droite ; en mobile, feuille pleine hauteur avec bandeau marine.
  */
-export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, forceLoginOnly = false }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, forceLoginOnly = false, notice }) => {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   // Ce qui a déjà été saisi (demande de devis, champ téléphone de la connexion) : jamais redemandé
   const [prefill, setPrefill] = useState<AuthPrefill>({});
@@ -39,15 +42,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       return;
     }
     const draft = quoteDraft.get();
+    // Session expirée : le numéro du compte est déjà connu, seul le PIN est redemandé
+    const expiredPhone = notice && getSession().isLoggedIn ? getSession().user.phone : undefined;
     // Visiteur qui vient d'envoyer une demande sans compte : création du compte, nom et numéro repris.
     const invite = draft ? null : guestContact.get();
     setPrefill({
       fullName: draft?.userName || invite?.fullName || undefined,
-      phone: draft?.userPhone || invite?.phone ? toLocalPhone(draft?.userPhone || invite?.phone) : undefined,
+      phone: expiredPhone
+        ? toLocalPhone(expiredPhone)
+        : draft?.userPhone || invite?.phone
+          ? toLocalPhone(draft?.userPhone || invite?.phone)
+          : undefined,
       email: draft?.userEmail || undefined,
     });
     if (invite) setIsRegisterMode(true);
-  }, [isOpen]);
+  }, [isOpen, notice]);
   const goRegister = (phone: string, pin?: string) => {
     setPrefill((p) => ({
       ...p,
@@ -100,7 +109,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
             </div>
           )}
 
-          {getSession().isLoggedIn && !proRegisteredModal?.isOpen && <AuthSessionBanner onClose={onClose} />}
+          {notice ? (
+            <Notice tone="warning" className="mt-5">
+              {notice}
+            </Notice>
+          ) : (
+            getSession().isLoggedIn && !proRegisteredModal?.isOpen && <AuthSessionBanner onClose={onClose} />
+          )}
 
           <div className="mt-6 flex-1 md:mt-7">
             {proRegisteredModal?.isOpen ? (

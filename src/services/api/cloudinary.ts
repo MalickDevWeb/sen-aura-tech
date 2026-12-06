@@ -6,6 +6,7 @@ import type { ApiResult } from "./transport/types";
 import { toUploadResult } from "./mappers/platform";
 import { sendToCloudinary } from "./media-upload/cloudinary-direct";
 import { dataUrlToBlob } from "./media-upload/data-url";
+import { shrinkImage } from "./media-upload/shrink-image";
 
 /**
  * Téléversement de médias SEN AURA TECH : envoi direct signé.
@@ -59,7 +60,8 @@ export async function uploadToCloudinary(
   onProgress?.(5, "Préparation du fichier...");
 
   try {
-    const file = await toBlob(fileOrBase64);
+    // Photo trop lourde réduite avant l'envoi (vidéos, PDF et GIF intacts ; l'original si la réduction échoue)
+    const file = isVideo ? await toBlob(fileOrBase64) : await shrinkImage(await toBlob(fileOrBase64));
     const mimeType = file.type.toLowerCase();
     const check = checkMediaUpload({ folder, mimeType, size: file.size });
     if ("error" in check) throw new Error(check.error);

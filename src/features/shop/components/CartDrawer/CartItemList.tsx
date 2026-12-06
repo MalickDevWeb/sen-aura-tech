@@ -17,7 +17,7 @@ export const CartItemList: React.FC<Pick<CartState, "cart" | "decrement" | "line
       <li key={item.product.id} className="flex gap-3 py-3 first:pt-0">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink-50">
           {/* Vignette partagée : la miniature d'une vidéo, jamais la vidéo dans un <img> (image cassée) */}
-          <ProductThumb product={item.product} className="h-full w-full p-1" />
+          <ProductThumb product={item.product} width={160} className="h-full w-full p-1" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">

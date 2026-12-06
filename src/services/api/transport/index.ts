@@ -7,7 +7,7 @@
 import { SLOW_RETRY_TIMEOUT_MS } from "../config";
 import { httpTransport } from "./http";
 import type { ApiRequestOptions, ApiResult, HttpMethod } from "./types";
-import { getSessionContext, sessionScope } from "./session-context";
+import { getSessionContext, sessionScope, setSessionContext } from "./session-context";
 import { forgetIdempotencyKey, idempotencyKeyFor, isIdempotentRoute, shouldForgetKey } from "./idempotence";
 import { sharedGet } from "./single-flight";
 
@@ -39,6 +39,7 @@ async function send<T>(method: HttpMethod, path: string, options: ApiRequestOpti
     return { ok: false, status: 0, data: null, error: "Le service ne répond pas. Réessayez dans un instant." };
   }
   if (res.status === 403) notifyReadOnlyBlocked(res.error);
+  if (res.status === 401) notifySessionExpired(path);
   if (shouldForgetKey(res.status) && !options.idempotencyKey && isIdempotentRoute(method, path)) {
     forgetIdempotencyKey(method, path, options.body, sessionScope());
   }
@@ -66,4 +67,18 @@ function notifyReadOnlyBlocked(message?: string | null): void {
   window.dispatchEvent(
     new CustomEvent("sat:read-only-blocked", { detail: { message: message || "Mode consultation : lecture seule." } }),
   );
+}
+
+/** Routes de connexion : leur 401 est une réponse normale (PIN faux, aucune session), pas une session expirée. */
+const AUTH_ROUTE = /^\/api\/(auth\/|v1\/identite\/(sessions|connexion))/;
+
+/**
+ * Session expirée en cours de route : une route protégée répond 401 alors que l'onglet se croyait connecté.
+ * Prévenu UNE seule fois (la session connue du transport repasse à « anonyme ») ; la coque rouvre la connexion
+ * sur la page (`useSessionExpiry`), sans perdre la saisie.
+ */
+function notifySessionExpired(path: string): void {
+  if (typeof window === "undefined" || AUTH_ROUTE.test(path) || !getSessionContext().accountId) return;
+  setSessionContext(null);
+  window.dispatchEvent(new CustomEvent("sat:session-expired"));
 }
