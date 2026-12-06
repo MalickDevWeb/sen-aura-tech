@@ -4,7 +4,8 @@
  * - `Content-Security-Policy` :
  *   - `frame-ancestors 'none'` : le site ne s'affiche jamais dans un cadre d'un autre site (clickjacking) ;
  *   - `connect-src` : le navigateur n'appelle que le site, les services de l'API (NEXT_PUBLIC_API_URL*), Cloudinary
- *     (téléversement signé) et Sentry : un script injecté ne pourrait pas envoyer de données ailleurs ;
+ *     (téléversement signé ; lecture des images `res.cloudinary.com` pour les exports PNG / PDF, qui les relisent
+ *     par `fetch`) et Sentry : un script injecté ne pourrait pas envoyer de données ailleurs ;
  *   - `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` : ni plugin, ni `<base>` détourné, ni formulaire
  *     envoyé hors du site ;
  *   - images, vidéos et cadres en `https:` : contenus des cours (YouTube, vidéos), carte Google, visuels choisis par
@@ -44,6 +45,7 @@ function politiqueDeContenu(): string {
       "'self'",
       ...originesApi(),
       "https://api.cloudinary.com",
+      "https://res.cloudinary.com",
       "https://*.sentry.io",
       ...(DEVELOPPEMENT ? ["ws:", "http://127.0.0.1:*", "http://localhost:*"] : []),
     ],

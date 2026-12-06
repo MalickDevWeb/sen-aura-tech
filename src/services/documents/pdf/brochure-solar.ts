@@ -92,10 +92,10 @@ export function generateSolarSecurityBrochurePDF(fileName = "brochure-cameras-so
     pdf.setFontSize(9);
     pdf.setFont("helvetica", "normal");
     pdf.setTextColor(255, 255, 255);
-    pdf.text("✔ Garantie constructeur 2 à 10 ans sur tous nos équipements.", 22, y + 19);
-    pdf.text("✔ Visite technique préalable et devis dimensionné sous 24h ouvrées.", 22, y + 27);
-    pdf.text("✔ Équipe d'ingénieurs et techniciens sénégalais certifiés.", 22, y + 35);
-    pdf.text("✔ SAV et maintenance préventive assurés sur l'ensemble du territoire national.", 22, y + 43);
+    pdf.text("• Garantie constructeur 2 à 10 ans sur tous nos équipements.", 22, y + 19);
+    pdf.text("• Visite technique préalable et devis dimensionné sous 24h ouvrées.", 22, y + 27);
+    pdf.text("• Équipe d'ingénieurs et techniciens sénégalais certifiés.", 22, y + 35);
+    pdf.text("• SAV et maintenance préventive assurés sur l'ensemble du territoire national.", 22, y + 43);
 
     y += 58;
 

@@ -5,6 +5,8 @@
  *  - VENDEUR   : SES produits et les commandes contenant ses produits ;
  *  - FORMATEUR : SES formations et SES apprenants.
  * (L'espace Pro charge lui-même ses réservations et missions.)
+ * Une liste que le serveur n'a pas pu rendre (réseau, 5xx) est signalée dans `loadFailures` (jamais une liste vide
+ * silencieuse) ; `reload` relance le chargement. Un refus de droit (403, espace Équipe) n'est pas une panne.
  */
 import { useState, useEffect } from "react";
 import { sessionData } from "@/shared/shell";
@@ -34,7 +36,12 @@ const studentRow = (e: {
   date: new Date(e.createdAt).toLocaleDateString("fr-FR"),
 });
 
+/** Réponse d'un appel : panne seulement si le serveur n'a pas répondu ou a échoué (pas un refus de droit). */
+const isOutage = (res: { ok: boolean; status: number }) => !res.ok && (res.status === 0 || res.status >= 500);
+
 export function useDashboardData(role: string) {
+  const [loadFailures, setLoadFailures] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [adminUsers, setAdminUsers] = useState<any[]>([]);
   const [adminPros, setAdminPros] = useState<any[]>([]);
   const [adminProducts, setAdminProducts] = useState<any[]>([]);
@@ -48,57 +55,43 @@ export function useDashboardData(role: string) {
 
   useEffect(() => {
     let alive = true;
-    const set =
-      <T>(setter: (v: T) => void) =>
-      (v: T) => {
-        if (alive) setter(v);
-      };
+    setLoadFailures([]);
+    /** Appel → `apply(données)` si la page est encore là ; panne (réseau, 5xx) notée sous `label`. */
+    const load = <R extends { ok: boolean; status: number }>(label: string, call: Promise<R>, apply: (r: R) => void) =>
+      void call.then((res) => {
+        if (!alive) return;
+        if (isOutage(res)) setLoadFailures((prev) => (prev.includes(label) ? prev : [...prev, label]));
+        else if (res.ok) apply(res);
+      });
 
     if (role === "ADMIN") {
-      void adminApi.listUsers().then((res) => {
-        if (res.ok && res.data?.users) set(setAdminUsers)(res.data.users.map((u) => ({ ...u, name: u.fullName })));
+      load("comptes", adminApi.listUsers(), (r) => {
+        if (r.data?.users) setAdminUsers(r.data.users.map((u) => ({ ...u, name: u.fullName })));
       });
       // Catalogue déjà lu par le store au démarrage : on le reprend au lieu de le redemander au serveur.
       if (sessionData.providers.length) setAdminPros(sessionData.providers);
-      else
-        void catalogApi.listProviders().then((res) => {
-          if (res.ok && res.data?.providers) set(setAdminPros)(res.data.providers);
-        });
+      else load("prestataires", catalogApi.listProviders(), (r) => r.data?.providers && setAdminPros(r.data.providers));
       if (sessionData.products.length) setAdminProducts(sessionData.products);
-      else
-        void catalogApi.listProducts().then((res) => {
-          if (res.ok && res.data?.products) set(setAdminProducts)(res.data.products);
-        });
-      void shopApi.adminListOrders().then((res) => {
-        if (res.ok && res.data?.orders) set(setAdminOrders)(res.data.orders);
-      });
-      void adminCoursesApi.list().then((res) => {
-        if (res.ok && res.data?.courses) set(setFormateurCourses)(res.data.courses);
-      });
-      void adminApi.listAcademyEnrollments("ALL").then((res) => {
-        if (res.ok && res.data?.enrollments) set(setFormateurStudents)(res.data.enrollments.map(studentRow));
+      else load("catalogue", catalogApi.listProducts(), (r) => r.data?.products && setAdminProducts(r.data.products));
+      load("commandes", shopApi.adminListOrders(), (r) => r.data?.orders && setAdminOrders(r.data.orders));
+      load("formations", adminCoursesApi.list(), (r) => r.data?.courses && setFormateurCourses(r.data.courses));
+      load("apprenants", adminApi.listAcademyEnrollments("ALL"), (r) => {
+        if (r.data?.enrollments) setFormateurStudents(r.data.enrollments.map(studentRow));
       });
     }
 
-    const loadVendorProducts = () => {
-      void vendorApi.listProducts().then((res) => {
-        if (res.ok && res.data?.products) set(setVendeurProducts)(res.data.products);
-      });
-    };
+    const loadVendorProducts = () =>
+      load("produits", vendorApi.listProducts(), (r) => r.data?.products && setVendeurProducts(r.data.products));
 
     if (role === "VENDEUR") {
-      void vendorApi.listOrders().then((res) => {
-        if (res.ok && res.data?.orders) set(setVendeurOrders)(res.data.orders);
-      });
+      load("commandes", vendorApi.listOrders(), (r) => r.data?.orders && setVendeurOrders(r.data.orders));
       loadVendorProducts();
     }
 
     if (role === "FORMATEUR") {
-      void trainerApi.listCourses().then((res) => {
-        if (res.ok && res.data?.courses) set(setFormateurCourses)(res.data.courses);
-      });
-      void trainerApi.listStudents().then((res) => {
-        if (res.ok && res.data?.enrollments) set(setFormateurStudents)(res.data.enrollments.map(studentRow));
+      load("formations", trainerApi.listCourses(), (r) => r.data?.courses && setFormateurCourses(r.data.courses));
+      load("apprenants", trainerApi.listStudents(), (r) => {
+        if (r.data?.enrollments) setFormateurStudents(r.data.enrollments.map(studentRow));
       });
     }
 
@@ -117,9 +110,11 @@ export function useDashboardData(role: string) {
       window.removeEventListener("sat_product_published", handleProductSync);
       window.removeEventListener("sat_products_updated", handleProductSync);
     };
-  }, [role]);
+  }, [role, attempt]);
 
   return {
+    loadFailures,
+    reload: () => setAttempt((n) => n + 1),
     adminUsers,
     setAdminUsers,
     adminPros,

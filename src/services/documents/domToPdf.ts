@@ -2,6 +2,8 @@
  * PDF fidèle à l'écran : le document affiché (facture, certificat…) est photographié en haute définition
  * puis posé sur des pages A4. Ce que l'utilisateur télécharge est exactement ce qu'il voit.
  */
+import { EMPTY_IMAGE } from "./emptyImage";
+
 export interface DomPdfOptions {
   fileName: string;
   title?: string;
@@ -23,6 +25,8 @@ export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions)
     pixelRatio: 2.5,
     cacheBust: true,
     backgroundColor: "#ffffff",
+    // Image illisible (logo hors ligne…) : remplacée par une image vide, le document s'exporte quand même
+    imagePlaceholder: EMPTY_IMAGE,
     width,
     height,
     style: { boxShadow: "none", borderRadius: "0", margin: "0", transform: "none" },

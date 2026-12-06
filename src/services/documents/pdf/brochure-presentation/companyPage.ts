@@ -108,7 +108,7 @@ export function drawCompanyPage(pdf: jsPDF, pageWidth: number): void {
     pdf.setFontSize(10);
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(180, 83, 9);
-    pdf.text(`● ${pol.title}`, 20, contentY + 7);
+    pdf.text(`• ${pol.title}`, 20, contentY + 7);
 
     pdf.setFontSize(8.5);
     pdf.setFont("helvetica", "normal");
