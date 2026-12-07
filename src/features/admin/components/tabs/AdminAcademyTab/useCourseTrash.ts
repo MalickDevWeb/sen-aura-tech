@@ -1,4 +1,4 @@
-import { createElement, useState, type ChangeEvent } from "react";
+import { createElement, useRef, type ChangeEvent } from "react";
 import { adminCoursesApi } from "@/services/api/endpoints/academy";
 import { useNotice } from "@/shared/ui";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
@@ -9,10 +9,10 @@ export function useCourseTrash(
   confirm: ReturnType<typeof useAdminConfirm>["confirm"],
   notify: ReturnType<typeof useNotice>["notify"],
 ) {
-  const [deletePin, setDeletePin] = useState("");
+  const deletePinRef = useRef("");
 
   return (course: any) => {
-    setDeletePin("");
+    deletePinRef.current = "";
     return confirm({
       title: "Supprimer cette formation ?",
       message: `« ${course.title} » sera déplacée dans la corbeille.`,
@@ -22,24 +22,32 @@ export function useCourseTrash(
         createElement(
           "label",
           { htmlFor: "admin-course-trash-pin", className: "block text-sm font-semibold" },
-          "Code PIN administrateur",
+          "PIN de confirmation (4 chiffres)",
         ),
         createElement("input", {
           id: "admin-course-trash-pin",
-          type: "password",
+          type: "text",
           inputMode: "numeric",
-          maxLength: 6,
-          value: deletePin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setDeletePin(event.target.value),
-          className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+          autoComplete: "off",
+          autoCorrect: "off",
+          autoCapitalize: "off",
+          spellCheck: false,
+          maxLength: 4,
+          defaultValue: "",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+            event.target.value = nextPin;
+            deletePinRef.current = nextPin;
+          },
+          className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4,6}$/.test(deletePin))
-          return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
-        const res = await adminCoursesApi.remove(String(course.id), deletePin);
-        setDeletePin("");
+        const currentPin = deletePinRef.current;
+        if (!/^\d{4}$/.test(currentPin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+        const res = await adminCoursesApi.remove(String(course.id), currentPin);
+        deletePinRef.current = "";
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
         commit(courses.filter((item) => item.id !== course.id));
         notify(

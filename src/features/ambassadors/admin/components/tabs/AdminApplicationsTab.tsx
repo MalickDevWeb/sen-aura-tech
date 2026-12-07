@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { createElement, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useCan } from "@/shared/shell";
 import { Eye, Mail, Phone, Trash2, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
@@ -160,6 +160,32 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                           title: "Mettre cette candidature dans la corbeille ?",
                           message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
                           content: <ApplicationTrashPinField pinRef={confirmationPinRef} />,
+                          content: createElement(
+                            "div",
+                            { className: "space-y-2" },
+                            createElement(
+                              "label",
+                              { htmlFor: "ambassador-trash-pin", className: "block text-sm font-semibold" },
+                              "PIN de confirmation (4 chiffres)",
+                            ),
+                            createElement("input", {
+                              id: "ambassador-trash-pin",
+                              type: "text",
+                              inputMode: "numeric",
+                              autoComplete: "off",
+                              autoCorrect: "off",
+                              autoCapitalize: "off",
+                              spellCheck: false,
+                              maxLength: 4,
+                              defaultValue: "",
+                              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                                const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+                                event.target.value = nextPin;
+                                confirmationPinRef.current = nextPin;
+                              },
+                              className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
+                            }),
+                          ),
                           danger: true,
                           confirmLabel: "Mettre dans la corbeille",
                           onConfirm: async () => {
@@ -169,7 +195,9 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                             const result = await onDelete(app.id, pin);
                             if (!result.ok)
                               notify("error", result.error || "Déplacement dans la corbeille impossible.");
-                            else confirmationPinRef.current = "";
+                            else {
+                              confirmationPinRef.current = "";
+                            }
                           },
                         });
                       }}

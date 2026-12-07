@@ -1,7 +1,7 @@
 /**
  * Devis (admin) : annulation motivée des devis acceptés et déplacement des devis supprimables dans la corbeille.
  */
-import React, { createElement, useState, type ChangeEvent } from "react";
+import React, { createElement, useRef, useState, type ChangeEvent } from "react";
 import { checkQuoteDeletion, type QuoteStatus } from "@/domains/devis";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
@@ -26,7 +26,7 @@ export function useQuoteCancellation(
   confirm: Confirm,
 ) {
   const [target, setTarget] = useState<QuoteRequestDTO | null>(null);
-  const [confirmationPin, setConfirmationPin] = useState("");
+  const confirmationPinRef = useRef("");
 
   const cancel = async (reason: string): Promise<string | void> => {
     if (!target) return;
@@ -43,7 +43,7 @@ export function useQuoteCancellation(
   };
 
   const remove = (q: QuoteRequestDTO) => {
-    setConfirmationPin("");
+    confirmationPinRef.current = "";
     return confirm({
       title: "Supprimer ce devis ?",
       message: `La demande ${q.id} (${q.serviceTitle}) sera déplacée dans la corbeille et pourra être restaurée.`,
@@ -53,24 +53,33 @@ export function useQuoteCancellation(
         createElement(
           "label",
           { htmlFor: "admin-quote-trash-pin", className: "block text-sm font-semibold" },
-          "Code PIN administrateur",
+          "PIN de confirmation (4 chiffres)",
         ),
         createElement("input", {
           id: "admin-quote-trash-pin",
-          type: "password",
+          type: "text",
           inputMode: "numeric",
-          maxLength: 6,
-          value: confirmationPin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setConfirmationPin(event.target.value),
-          className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+          autoComplete: "off",
+          autoCorrect: "off",
+          autoCapitalize: "off",
+          spellCheck: false,
+          maxLength: 4,
+          defaultValue: "",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+            event.target.value = nextPin;
+            confirmationPinRef.current = nextPin;
+          },
+          className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4,6}$/.test(confirmationPin))
-          return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
-        const res = await quotesApi.remove(q.id, confirmationPin);
-        setConfirmationPin("");
+        const currentPin = confirmationPinRef.current;
+        if (!/^\d{4}$/.test(currentPin))
+          return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+        const res = await quotesApi.remove(q.id, currentPin);
+        confirmationPinRef.current = "";
         if (res.status === 409) {
           notify("error", `Devis ${q.id} : ${res.error}`);
           if (q.status === "VALIDE") setTarget(q);
