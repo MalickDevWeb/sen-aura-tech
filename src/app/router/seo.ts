@@ -135,6 +135,11 @@ export function metadataForTab(tab: string): Metadata {
     title: tab === "home" ? { absolute: seo.title } : seo.title,
     description: seo.description,
     alternates: { canonical: path },
+    manifest: "/manifest.webmanifest",
+    icons: {
+      icon: "/favicon.ico",
+      apple: "/apple-touch-icon.png",
+    },
     robots: seo.noindex ? { index: false, follow: false } : undefined,
     openGraph: {
       type: "website",
