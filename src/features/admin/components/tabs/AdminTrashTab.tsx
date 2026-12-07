@@ -5,7 +5,14 @@ import { adminApi } from "@/services/api/endpoints/admin";
 import { Button, Card, CardHeader, EmptyState, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 
-const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = { USER: "Compte" };
+const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = {
+  USER: "Compte",
+  PARTNER: "Partenaire",
+  PROSPECT: "Prospect ambassadeur",
+  PRODUCT: "Produit",
+  COURSE: "Formation",
+  QUOTE: "Devis",
+};
 
 export const AdminTrashTab: React.FC = () => {
   const [items, setItems] = useState<AdminTrashItemDTO[]>([]);
@@ -30,7 +37,7 @@ export const AdminTrashTab: React.FC = () => {
       message: `${item.label} sera replacé dans son espace d'origine.`,
       confirmLabel: "Restaurer",
       onConfirm: async () => {
-        const res = await adminApi.restoreTrash(item.id);
+        const res = await adminApi.restoreTrash(item);
         if (!res.ok) return notify("error", res.error || "Restauration impossible.");
         notify("success", "Élément restauré.");
         await reload();
@@ -64,7 +71,7 @@ export const AdminTrashTab: React.FC = () => {
       confirmLabel: "Supprimer définitivement",
       onConfirm: async () => {
         if (!/^\d{4}$/.test(pin)) return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
-        const res = await adminApi.purgeTrash(item.id, pin);
+        const res = await adminApi.purgeTrash(item, pin);
         setPin("");
         if (!res.ok) return notify("error", res.error || "Suppression définitive impossible.");
         notify("success", "Élément supprimé définitivement.");
@@ -86,8 +93,8 @@ export const AdminTrashTab: React.FC = () => {
           }
         />
         <p className="mb-4 text-sm text-ink-600">
-          Les comptes mis en corbeille peuvent être restaurés ou supprimés définitivement avec votre PIN de
-          confirmation.
+          Les éléments supprimés peuvent être restaurés. La suppression définitive avec PIN est actuellement disponible
+          uniquement pour les comptes.
         </p>
         {items.length === 0 && !loading ? (
           <EmptyState
@@ -98,7 +105,7 @@ export const AdminTrashTab: React.FC = () => {
         ) : (
           <ul className="divide-y divide-ink-100">
             {items.map((item) => (
-              <li key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <li key={`${item.entityType}:${item.id}`} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-navy-900">{item.label}</p>
                   <p className="text-sm text-ink-600">
@@ -115,9 +122,11 @@ export const AdminTrashTab: React.FC = () => {
                   >
                     Restaurer
                   </Button>
-                  <Button size="sm" variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => purge(item)}>
-                    Supprimer définitivement
-                  </Button>
+                  {item.entityType === "USER" && (
+                    <Button size="sm" variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => purge(item)}>
+                      Supprimer définitivement
+                    </Button>
+                  )}
                 </div>
               </li>
             ))}

@@ -76,6 +76,12 @@ export const partnersApi = {
   setStatus(id: string, status: PartnerDTO["status"]) {
     return mapped(request("PUT", `/api/partners/${enc(id)}/status`, { body: { status } }), onePartner);
   },
+  moveToTrash(id: string, confirmationPin: string) {
+    return mapped(
+      request("POST", `/api/admin/partners/${enc(id)}/trash`, { body: { confirmationPin } }),
+      shape({ deleted: f.bool() }),
+    );
+  },
   /** Admin : enregistre un projet apporté par un partenaire VALIDE (commission absente = barème). */
   createProject(input: PartnerProjectCreateInput) {
     return withErrors(mapped(request("POST", "/api/v1/partenaires/admin/projets", { body: input }), oneProject));
