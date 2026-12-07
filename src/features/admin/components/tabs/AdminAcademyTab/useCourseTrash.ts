@@ -22,22 +22,25 @@ export function useCourseTrash(
         createElement(
           "label",
           { htmlFor: "admin-course-trash-pin", className: "block text-sm font-semibold" },
-          "Code PIN administrateur",
+          "PIN de confirmation (4 chiffres)",
         ),
         createElement("input", {
           id: "admin-course-trash-pin",
-          type: "password",
+          type: "text",
           inputMode: "numeric",
-          maxLength: 6,
+          autoComplete: "off",
+          autoCorrect: "off",
+          autoCapitalize: "off",
+          spellCheck: false,
+          maxLength: 4,
           value: deletePin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setDeletePin(event.target.value),
-          className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => setDeletePin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+          className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4,6}$/.test(deletePin))
-          return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+        if (!/^\d{4}$/.test(deletePin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
         const res = await adminCoursesApi.remove(String(course.id), deletePin);
         setDeletePin("");
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);

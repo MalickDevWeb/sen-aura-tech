@@ -159,24 +159,28 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                             createElement(
                               "label",
                               { htmlFor: "ambassador-trash-pin", className: "block text-sm font-semibold" },
-                              "Code PIN administrateur",
+                              "PIN de confirmation (4 chiffres)",
                             ),
                             createElement("input", {
                               id: "ambassador-trash-pin",
-                              type: "password",
+                              type: "text",
                               inputMode: "numeric",
-                              maxLength: 6,
+                              autoComplete: "off",
+                              autoCorrect: "off",
+                              autoCapitalize: "off",
+                              spellCheck: false,
+                              maxLength: 4,
                               value: confirmationPin,
                               onChange: (event: ChangeEvent<HTMLInputElement>) =>
-                                setConfirmationPin(event.target.value),
-                              className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+                                setConfirmationPin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+                              className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
                             }),
                           ),
                           danger: true,
                           confirmLabel: "Mettre dans la corbeille",
                           onConfirm: async () => {
-                            if (!/^\d{4,6}$/.test(confirmationPin))
-                              return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+                            if (!/^\d{4}$/.test(confirmationPin))
+                              return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
                             const result = await onDelete(app.id, confirmationPin);
                             if (!result.ok)
                               notify("error", result.error || "Déplacement dans la corbeille impossible.");
