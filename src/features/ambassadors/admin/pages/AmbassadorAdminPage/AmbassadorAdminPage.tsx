@@ -25,13 +25,14 @@ export const AmbassadorAdminPage: React.FC = () => {
     isLoading,
     loadError,
     fetchAllData,
+    removeApplication,
     applications,
     prospects,
     commissions,
     payouts,
     stats,
   } = useAmbassadorAdmin(can);
-  const actions = useAdminActions(applications, prospects, fetchAllData);
+  const actions = useAdminActions(applications, prospects, fetchAllData, removeApplication);
   const {
     notify,
     noticeEl,

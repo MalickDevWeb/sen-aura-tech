@@ -6,6 +6,7 @@ import { useAdminConfirm } from "@/features/admin";
 import type { AdminActionResult } from "../../types";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
+import { ApplicationTrashPinField } from "./ApplicationTrashPinField";
 import {
   ambassadorRefusedMessage,
   ambassadorSuspendedMessage,
@@ -48,11 +49,16 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
   const { notify, noticeEl } = useNotice();
   const confirmationPinRef = useRef("");
   const [query, setQuery] = useState("");
-  const count = (s: Filter) => (s === "ALL" ? applications.length : applications.filter((a) => a.status === s).length);
+  const activeApplications = useMemo(
+    () => applications.filter((app) => app.fullName !== "Compte supprimé" || Boolean(app.phone || app.email)),
+    [applications],
+  );
+  const count = (s: Filter) =>
+    s === "ALL" ? activeApplications.length : activeApplications.filter((a) => a.status === s).length;
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return applications
+    return activeApplications
       .filter((a) => filter === "ALL" || a.status === filter)
       .filter(
         (a) =>
@@ -61,7 +67,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
             v?.toLowerCase().includes(q),
           ),
       );
-  }, [applications, filter, query]);
+  }, [activeApplications, filter, query]);
 
   return (
     <div className="space-y-5">
@@ -153,6 +159,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                         confirm({
                           title: "Mettre cette candidature dans la corbeille ?",
                           message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
+                          content: <ApplicationTrashPinField pinRef={confirmationPinRef} />,
                           content: createElement(
                             "div",
                             { className: "space-y-2" },
