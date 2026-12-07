@@ -1,4 +1,4 @@
-import React, { createElement, useMemo, useState, type ChangeEvent } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useCan } from "@/shared/shell";
 import { Eye, Mail, Phone, Trash2, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
@@ -6,6 +6,7 @@ import { useAdminConfirm } from "@/features/admin";
 import type { AdminActionResult } from "../../types";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
+import { ApplicationTrashPinField } from "./ApplicationTrashPinField";
 import {
   ambassadorRefusedMessage,
   ambassadorSuspendedMessage,
@@ -46,13 +47,18 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
   const canDelete = useCan("ambassadeurs.candidatures", "supprimer");
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
-  const [confirmationPin, setConfirmationPin] = useState("");
+  const confirmationPinRef = useRef("");
   const [query, setQuery] = useState("");
-  const count = (s: Filter) => (s === "ALL" ? applications.length : applications.filter((a) => a.status === s).length);
+  const activeApplications = useMemo(
+    () => applications.filter((app) => app.fullName !== "Compte supprimé" || Boolean(app.phone || app.email)),
+    [applications],
+  );
+  const count = (s: Filter) =>
+    s === "ALL" ? activeApplications.length : activeApplications.filter((a) => a.status === s).length;
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return applications
+    return activeApplications
       .filter((a) => filter === "ALL" || a.status === filter)
       .filter(
         (a) =>
@@ -61,7 +67,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
             v?.toLowerCase().includes(q),
           ),
       );
-  }, [applications, filter, query]);
+  }, [activeApplications, filter, query]);
 
   return (
     <div className="space-y-5">
@@ -149,38 +155,21 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                       aria-label={`Mettre la candidature de ${app.fullName} dans la corbeille`}
                       icon={<Trash2 className="h-4 w-4" />}
                       onClick={() => {
-                        setConfirmationPin("");
+                        confirmationPinRef.current = "";
                         confirm({
                           title: "Mettre cette candidature dans la corbeille ?",
                           message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
-                          content: createElement(
-                            "div",
-                            { className: "space-y-2" },
-                            createElement(
-                              "label",
-                              { htmlFor: "ambassador-trash-pin", className: "block text-sm font-semibold" },
-                              "Code PIN administrateur",
-                            ),
-                            createElement("input", {
-                              id: "ambassador-trash-pin",
-                              type: "password",
-                              inputMode: "numeric",
-                              maxLength: 6,
-                              value: confirmationPin,
-                              onChange: (event: ChangeEvent<HTMLInputElement>) =>
-                                setConfirmationPin(event.target.value),
-                              className: "w-full rounded-xl border border-ink-200 px-3 py-2",
-                            }),
-                          ),
+                          content: <ApplicationTrashPinField pinRef={confirmationPinRef} />,
                           danger: true,
                           confirmLabel: "Mettre dans la corbeille",
                           onConfirm: async () => {
-                            if (!/^\d{4,6}$/.test(confirmationPin))
-                              return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
-                            const result = await onDelete(app.id, confirmationPin);
+                            const pin = confirmationPinRef.current;
+                            if (!/^\d{4}$/.test(pin))
+                              return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+                            const result = await onDelete(app.id, pin);
                             if (!result.ok)
                               notify("error", result.error || "Déplacement dans la corbeille impossible.");
-                            else setConfirmationPin("");
+                            else confirmationPinRef.current = "";
                           },
                         });
                       }}

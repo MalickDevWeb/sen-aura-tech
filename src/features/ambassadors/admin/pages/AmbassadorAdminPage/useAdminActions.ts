@@ -16,6 +16,7 @@ export function useAdminActions(
   applications: AmbassadorApplicationDTO[],
   prospects: AmbassadorProspectDTO[],
   fetchAllData: () => unknown,
+  removeApplication: (id: string) => void,
 ) {
   const { notify, noticeEl } = useNotice(6000);
 
@@ -67,6 +68,7 @@ export function useAdminActions(
     act(
       () => ambassadorsApi.deleteApplication(id, confirmationPin),
       (data) => data?.message || "Candidature déplacée dans la corbeille.",
+      () => removeApplication(id),
     );
 
   const deleteProspect = (id: string, confirmationPin: string) =>
