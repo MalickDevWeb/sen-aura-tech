@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   AmbassadorApplicationDTO,
   AmbassadorCommissionDTO,
@@ -28,8 +28,10 @@ export const useAmbassadorAdmin = (can: AmbassadorAdminReads) => {
   const [commissions, setCommissions] = useState<AmbassadorCommissionDTO[]>([]);
   const [payouts, setPayouts] = useState<AmbassadorPayoutDTO[]>([]);
   const [stats, setStats] = useState<AmbassadorStatsDTO | null>(null);
+  const fetchSequence = useRef(0);
 
   const fetchAllData = useCallback(async () => {
+    const sequence = ++fetchSequence.current;
     setIsLoading(true);
     const [a, p, c, o, s] = await Promise.all([
       can.applications ? ambassadorsApi.applications() : null,
@@ -38,6 +40,7 @@ export const useAmbassadorAdmin = (can: AmbassadorAdminReads) => {
       can.payouts ? ambassadorsApi.allPayouts() : null,
       can.commissions ? ambassadorsApi.stats() : null,
     ]);
+    if (sequence !== fetchSequence.current) return;
     if (a?.ok) setApplications(a.data?.applications ?? []);
     if (p?.ok) setProspects(p.data?.prospects ?? []);
     if (c?.ok) setCommissions(c.data?.commissions ?? []);
@@ -47,6 +50,10 @@ export const useAmbassadorAdmin = (can: AmbassadorAdminReads) => {
     setLoadError(failed ? failed.error || "Une partie des données du réseau n'a pas pu être chargée." : null);
     setIsLoading(false);
   }, [can.applications, can.prospects, can.commissions, can.payouts]);
+
+  const removeApplication = useCallback((id: string) => {
+    setApplications((current) => current.filter((application) => application.id !== id));
+  }, []);
 
   useEffect(() => {
     void fetchAllData();
@@ -58,6 +65,7 @@ export const useAmbassadorAdmin = (can: AmbassadorAdminReads) => {
     isLoading,
     loadError,
     fetchAllData,
+    removeApplication,
     applications,
     prospects,
     commissions,
