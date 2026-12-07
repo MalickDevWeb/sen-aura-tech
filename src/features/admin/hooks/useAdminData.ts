@@ -86,8 +86,8 @@ export function useAdminProfiles() {
     [],
   );
 
-  const remove = useCallback(async (id: string): Promise<string | null> => {
-    const res = await adminApi.deleteProfile(id);
+  const remove = useCallback(async (id: string, confirmationPin: string): Promise<string | null> => {
+    const res = await adminApi.deleteProfile(id, confirmationPin);
     if (!res.ok) return res.error || "Suppression refusée.";
     setProfiles((list) => list.filter((p) => p.id !== id));
     return null;

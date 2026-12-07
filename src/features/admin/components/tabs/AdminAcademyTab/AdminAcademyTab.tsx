@@ -12,6 +12,7 @@ import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { AcademyStats } from "./AcademyStats";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
+import { useCourseTrash } from "./useCourseTrash";
 
 export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   formateurCourses,
@@ -48,6 +49,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
     setCourses(next);
     setFormateurCourses?.(next);
   };
+  const deleteCourse = useCourseTrash(courses, commit, confirm, notify);
 
   const createCourse = async (_v: Record<string, string>, data: any) => {
     const res = await adminCoursesApi.create(data);
@@ -66,24 +68,6 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
     commit(courses.map((item) => (item.id === c.id ? { ...item, ...(res.data?.course ?? {}), status } : item)));
     notify("success", `« ${c.title} » ${status === "PUBLIE" ? "publiée" : "masquée"}.`);
   };
-
-  const deleteCourse = (c: any) =>
-    confirm({
-      title: "Supprimer cette formation ?",
-      message: `« ${c.title} » sera retirée de l'Academy.`,
-      danger: true,
-      onConfirm: async () => {
-        const res = await adminCoursesApi.remove(String(c.id));
-        if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
-        commit(courses.filter((item) => item.id !== c.id));
-        notify(
-          "success",
-          res.data?.archived
-            ? `« ${c.title} » : formation archivée (elle a des inscrits).`
-            : `« ${c.title} » supprimée.`,
-        );
-      },
-    });
 
   const courseColumns = buildCourseColumns(currency);
 

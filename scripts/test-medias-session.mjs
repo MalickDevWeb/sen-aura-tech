@@ -11,6 +11,12 @@ const mem = () => {
 };
 const events = new EventTarget();
 globalThis.window = globalThis;
+globalThis.CustomEvent ??= class CustomEvent extends Event {
+  constructor(type, init = {}) {
+    super(type, init);
+    this.detail = init.detail;
+  }
+};
 globalThis.localStorage = mem();
 globalThis.sessionStorage = mem();
 globalThis.addEventListener = events.addEventListener.bind(events);

@@ -5,7 +5,7 @@
  * Réponses passées par ../mappers/admin.ts. Les objets renvoyés après une écriture sont optionnels
  * (`f.optObj`) : un écran qui vérifie `res.data?.user` ne voit jamais un objet vide inventé.
  */
-import type { SecuritySettingsDTO } from "../contract/domains/admin";
+import type { AdminTrashEntityType, AdminTrashItemDTO, SecuritySettingsDTO } from "../contract/domains/admin";
 import { request } from "../transport";
 import type { ApiResult } from "../transport/types";
 import { f, mapped, shape } from "../mappers/core";
@@ -15,6 +15,7 @@ import {
   toAdminEnrollment,
   toAdminProfile,
   toAdminTrainerPayout,
+  toAdminTrashItem,
   toAdminUser,
   toAuditEntry,
   toBlockedIp,
@@ -28,6 +29,8 @@ import {
 export type FieldErrorsBody = { fieldErrors?: Record<string, string> };
 
 const id = (value: string) => encodeURIComponent(value);
+
+export type { AdminTrashItemDTO } from "../contract/domains/admin";
 
 const empty = shape({});
 const oneUser = shape({ user: f.optObj(toAdminUser) });
@@ -44,11 +47,14 @@ export const adminApi = {
       shape({ user: f.optObj(toAdminUser), initialPin: f.str() }),
     );
   },
-  updateUser(userId: string, body: { role?: string; fullName?: string; email?: string; region?: string }) {
+  updateUser(
+    userId: string,
+    body: { role?: string; fullName?: string; email?: string; phone?: string; region?: string },
+  ) {
     return mapped(request("PUT", `/api/admin/users/${id(userId)}`, { body }), oneUser);
   },
-  deleteUser(userId: string) {
-    return mapped(request("DELETE", `/api/admin/users/${id(userId)}`), empty);
+  deleteUser(userId: string, confirmationPin: string) {
+    return mapped(request("DELETE", `/api/admin/users/${id(userId)}`, { body: { confirmationPin } }), empty);
   },
   /** `phone` : 9 chiffres. ACTIVE = valider / réactiver, PENDING = remettre en attente, SUSPENDED = bloquer. */
   setUserStatus(phone: string, status: "ACTIVE" | "PENDING" | "SUSPENDED") {
@@ -83,8 +89,26 @@ export const adminApi = {
       shape({ profile: f.optObj(toAdminProfile), user: f.optObj(toAdminUser) }),
     );
   },
-  deleteProfile(profileId: string) {
-    return mapped(request("DELETE", `/api/admin/profiles/${id(profileId)}`), empty);
+  deleteProfile(profileId: string, confirmationPin: string) {
+    return mapped(request("DELETE", `/api/admin/profiles/${id(profileId)}`, { body: { confirmationPin } }), empty);
+  },
+  listTrash() {
+    return mapped(request("GET", "/api/admin/trash"), shape({ items: f.list(toAdminTrashItem) }));
+  },
+  restoreTrash(trashId: string) {
+    return mapped(request("POST", `/api/admin/trash/${id(trashId)}/restore`), shape({ message: f.str() }));
+  },
+  moveToTrash(entityType: Exclude<AdminTrashEntityType, "QUOTE">, entityId: string, confirmationPin: string) {
+    return mapped(
+      request("POST", "/api/admin/trash", { body: { entityType, entityId, confirmationPin } }),
+      shape({ message: f.str() }),
+    );
+  },
+  purgeTrash(trashId: string, confirmationPin: string) {
+    return mapped(
+      request("DELETE", `/api/admin/trash/${id(trashId)}`, { body: { confirmationPin } }),
+      shape({ message: f.str() }),
+    );
   },
 
   /* ---------- Sécurité ---------- */

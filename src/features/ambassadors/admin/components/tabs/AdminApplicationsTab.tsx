@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { createElement, useMemo, useState, type ChangeEvent } from "react";
 import { useCan } from "@/shared/shell";
-import { Eye, Mail, Phone, Users } from "lucide-react";
-import { Badge, Button, Card, Chips, EmptyState, SearchBar } from "@/shared/ui";
+import { Eye, Mail, Phone, Trash2, Users } from "lucide-react";
+import { Badge, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
+import { useAdminConfirm } from "@/features/admin";
+import type { AdminActionResult } from "../../types";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
 import {
@@ -25,6 +27,7 @@ interface AdminApplicationsTabProps {
   onDetails: (app: AmbassadorApplicationDTO) => void;
   onValidate: (app: AmbassadorApplicationDTO) => void;
   onReject: (app: AmbassadorApplicationDTO) => void;
+  onDelete: (id: string, confirmationPin: string) => Promise<AdminActionResult>;
 }
 
 type Filter = "ALL" | "EN_ATTENTE" | "VALIDE" | "REFUSE";
@@ -36,9 +39,14 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
   onDetails,
   onValidate,
   onReject,
+  onDelete,
 }) => {
   const [filter, setFilter] = useState<Filter>("EN_ATTENTE");
   const canDecide = useCan("ambassadeurs.candidatures", "valider");
+  const canDelete = useCan("ambassadeurs.candidatures", "supprimer");
+  const { confirm, confirmDialog } = useAdminConfirm();
+  const { notify, noticeEl } = useNotice();
+  const [confirmationPin, setConfirmationPin] = useState("");
   const [query, setQuery] = useState("");
   const count = (s: Filter) => (s === "ALL" ? applications.length : applications.filter((a) => a.status === s).length);
 
@@ -57,6 +65,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
 
   return (
     <div className="space-y-5">
+      {noticeEl}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Chips<Filter>
           items={[
@@ -133,12 +142,57 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                     </div>
                   )}
                   <WhatsAppNotifyButton phone={app.phone} message={decisionMessage(app)} />
+                  {canDelete && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Mettre la candidature de ${app.fullName} dans la corbeille`}
+                      icon={<Trash2 className="h-4 w-4" />}
+                      onClick={() => {
+                        setConfirmationPin("");
+                        confirm({
+                          title: "Mettre cette candidature dans la corbeille ?",
+                          message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
+                          content: createElement(
+                            "div",
+                            { className: "space-y-2" },
+                            createElement(
+                              "label",
+                              { htmlFor: "ambassador-trash-pin", className: "block text-sm font-semibold" },
+                              "Code PIN administrateur",
+                            ),
+                            createElement("input", {
+                              id: "ambassador-trash-pin",
+                              type: "password",
+                              inputMode: "numeric",
+                              maxLength: 6,
+                              value: confirmationPin,
+                              onChange: (event: ChangeEvent<HTMLInputElement>) =>
+                                setConfirmationPin(event.target.value),
+                              className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+                            }),
+                          ),
+                          danger: true,
+                          confirmLabel: "Mettre dans la corbeille",
+                          onConfirm: async () => {
+                            if (!/^\d{4,6}$/.test(confirmationPin))
+                              return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+                            const result = await onDelete(app.id, confirmationPin);
+                            if (!result.ok)
+                              notify("error", result.error || "Déplacement dans la corbeille impossible.");
+                            else setConfirmationPin("");
+                          },
+                        });
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             </Card>
           ))}
         </ul>
       )}
+      {confirmDialog}
     </div>
   );
 };

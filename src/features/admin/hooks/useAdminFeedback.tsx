@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/shared/ui";
 interface ConfirmRequest {
   title: string;
   message?: React.ReactNode;
+  content?: React.ReactNode;
   confirmLabel?: string;
   danger?: boolean;
   onConfirm: () => void | Promise<void>;
@@ -26,6 +27,7 @@ export function useAdminConfirm() {
       onClose={close}
       title={req?.title ?? ""}
       message={req?.message}
+      children={req?.content}
       confirmLabel={req?.confirmLabel ?? (req?.danger ? "Supprimer" : "Confirmer")}
       danger={req?.danger}
       loading={busy}

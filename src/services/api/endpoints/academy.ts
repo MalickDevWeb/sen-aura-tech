@@ -41,7 +41,10 @@ export const adminCoursesApi = {
   update(courseId: string, patch: CourseWriteDTO) {
     return mapped(request("PUT", `/api/courses/${id(courseId)}`, { body: patch }), oneCourse);
   },
-  remove(courseId: string) {
-    return mapped(request("DELETE", `/api/courses/${id(courseId)}`), shape({ id: f.str(), archived: f.optBool() }));
+  remove(courseId: string, confirmationPin: string) {
+    return mapped(
+      request("DELETE", `/api/courses/${id(courseId)}`, { body: { confirmationPin } }),
+      shape({ id: f.str(), archived: f.optBool() }),
+    );
   },
 };

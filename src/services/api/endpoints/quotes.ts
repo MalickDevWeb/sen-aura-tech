@@ -53,7 +53,10 @@ export const quotesApi = {
     return mapped(request("POST", `/api/v1/devis/admin/devis/${enc(id)}/annulation`, { body: input }), oneQuote);
   },
   /** DELETE /api/quotes/:id — archivage : admin (devis non accepté), ou propriétaire tant que la demande est EN_ATTENTE. */
-  remove(id: string) {
-    return mapped(request("DELETE", `/api/quotes/${enc(id)}`), shape({ deleted: f.str() }));
+  remove(id: string, confirmationPin?: string) {
+    return mapped(
+      request("DELETE", `/api/quotes/${enc(id)}`, { body: confirmationPin ? { confirmationPin } : {} }),
+      shape({ message: f.str() }),
+    );
   },
 };

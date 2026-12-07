@@ -42,6 +42,8 @@ export const AmbassadorAdminPage: React.FC = () => {
     setCreateOpen,
     setProcessingPayout,
     handleChangeStatus,
+    deleteApplication,
+    deleteProspect,
   } = actions;
 
   const pendingApps = applications.filter((a) => a.status === "EN_ATTENTE");
@@ -99,6 +101,7 @@ export const AmbassadorAdminPage: React.FC = () => {
           onDetails={setDetailsApp}
           onValidate={setValidatingApp}
           onReject={setRejectingApp}
+          onDelete={deleteApplication}
         />
       )}
       {adminSubTab === "ambassadors" && (
@@ -116,6 +119,7 @@ export const AmbassadorAdminPage: React.FC = () => {
           isLoading={isLoading}
           onCreate={() => setCreateOpen(true)}
           onChangeStatus={handleChangeStatus}
+          onDeleteProspect={deleteProspect}
         />
       )}
       {adminSubTab === "payouts" && (

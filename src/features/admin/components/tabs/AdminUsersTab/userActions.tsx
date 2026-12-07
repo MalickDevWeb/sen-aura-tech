@@ -1,6 +1,6 @@
 /** Comptes & rôles : actions par ligne (voir l'espace, valider, relier ses dossiers, PIN, suspendre, réactiver, supprimer). */
 import React from "react";
-import { CheckCircle2, Eye, KeyRound, Link2, PlayCircle, ShieldOff, Trash2 } from "lucide-react";
+import { CheckCircle2, Eye, KeyRound, Link2, Pencil, PlayCircle, ShieldOff, Trash2 } from "lucide-react";
 import type { DataTableAction } from "@/shared/ui";
 import type { AdminUserRow } from "../../../hooks/useAdminData";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
@@ -18,6 +18,7 @@ interface UserActionsArgs {
   setPinTarget: (v: { phone?: string; name?: string }) => void;
   confirm: ReturnType<typeof useAdminConfirm>["confirm"];
   deleteUser: (u: AdminUserRow) => void;
+  editUser: (u: AdminUserRow) => void;
   linkRecords: (u: AdminUserRow) => void;
   /** Droits affichés (espace « Équipe ») : modifier / supprimer un compte, « Voir comme » (super-admin seul) */
   can: { edit: boolean; remove: boolean; viewAs: boolean };
@@ -40,6 +41,7 @@ export const userActions = ({
   setPinTarget,
   confirm,
   deleteUser,
+  editUser,
   linkRecords,
   can,
 }: UserActionsArgs): DataTableAction<AdminUserRow>[] =>
@@ -52,6 +54,11 @@ export const userActions = ({
         hidden: (u) => u.role === "ADMIN" || u.id === selfId || u.status === "SUSPENDED",
         disabled: () => !!openingSpace,
         onClick: viewSpace,
+      }),
+      allowIf(can.edit, {
+        label: "Modifier les identifiants",
+        icon: <Pencil className="h-4 w-4" />,
+        onClick: editUser,
       }),
       allowIf(can.edit, {
         label: "Valider le compte",

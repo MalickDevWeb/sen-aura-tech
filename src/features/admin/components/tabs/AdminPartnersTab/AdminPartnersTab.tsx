@@ -5,10 +5,19 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { useRights, viewAsActions } from "@/shared/shell";
-import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  FolderKanban,
+  Handshake,
+  PauseCircle,
+  PlusCircle,
+  RefreshCw,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
-import { partnerStatusSchema, type PartnerDTO } from "@/services/api/contract/domains/quotes";
-import { validate } from "@/shared/validation";
+import type { PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { Button, Card, CardHeader, DataTable, Notice, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { allowIf } from "../../../hooks/teamGate";
@@ -16,7 +25,9 @@ import type { AdminDashboardProps } from "../../../types";
 import { partnerColumns as columns } from "./columns";
 import { usePartnerProjectTools } from "./usePartnerProjectTools";
 import { isAnonymizedPartner } from "@/domains/partenaires";
-import { canMove, partnerNotifyButton, partnerNotifyRowAction } from "./partnerDecisions";
+import { canMove, partnerNotifyRowAction } from "./partnerDecisions";
+import { usePartnerTrash } from "./usePartnerTrash";
+import { usePartnerStatus } from "./usePartnerStatus";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -25,12 +36,14 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const projects = usePartnerProjectTools(partners, notify);
+  const movePartnerToTrash = usePartnerTrash(setPartners, notify, confirm);
   const can = useRights({
     read: ["partenaires.partenaires", "lire"],
     decide: ["partenaires.partenaires", "valider"],
     projects: ["partenaires.projets", "lire"],
     createProject: ["partenaires.projets", "creer"],
     viewAs: "superAdmin",
+    remove: ["partenaires.partenaires", "supprimer"],
   });
 
   const reload = useCallback(async () => {
@@ -47,19 +60,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
     if (can.read) void reload();
   }, [reload, can.read]);
 
-  const setStatus = async (p: PartnerDTO, status: PartnerDTO["status"], done: string) => {
-    const checked = validate(partnerStatusSchema, { status });
-    if (!checked.ok) return notify("error", checked.errors.status || "Statut invalide.");
-    const res = await partnersApi.setStatus(p.id, checked.data.status);
-    if (!res.ok || !res.data?.partner) {
-      // 409 : fiche anonymisée entre-temps ou statut changé ailleurs (transition hors cycle) → liste rechargée.
-      if (res.status === 409) void reload();
-      return notify("error", `${p.companyName} : ${res.error}`);
-    }
-    const updated = res.data.partner;
-    setPartners((list) => list.map((x) => (x.id === p.id ? updated : x)));
-    notify("success", done, partnerNotifyButton(updated));
-  };
+  const setStatus = usePartnerStatus(setPartners, reload, notify);
 
   const viewSpace = async (p: PartnerDTO) => {
     if (!p.userId) return;
@@ -150,6 +151,13 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                     ? `Badge de ${p.companyName} réactivé.`
                     : `${p.companyName} est désormais partenaire validé.`,
                 ),
+            }),
+            allowIf(can.remove, {
+              label: "Mettre dans la corbeille",
+              icon: <Trash2 className="h-4 w-4" />,
+              tone: "danger",
+              hidden: isAnonymizedPartner,
+              onClick: movePartnerToTrash,
             }),
             allowIf(can.decide, {
               label: "Suspendre le badge",

@@ -1,5 +1,5 @@
 /** Comptes & rôles : chargement des comptes et profils, écritures via `adminApi` (rôle, statut, suppression, création). */
-import { useState } from "react";
+import { createElement, useState, type ChangeEvent } from "react";
 import { getSession, viewAsActions } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contract/types";
 import { adminApi, fieldErrorsOf } from "@/services/api/endpoints/admin";
@@ -18,6 +18,8 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
   const [pinTarget, setPinTarget] = useState<{ phone?: string; name?: string } | null>(null);
   const [createdPin, setCreatedPin] = useState<{ name: string; pin: string } | null>(null);
   const [openingSpace, setOpeningSpace] = useState<string | null>(null);
+  const [deleteConfirmationPin, setDeleteConfirmationPin] = useState("");
+  const [editTarget, setEditTarget] = useState<AdminUserRow | null>(null);
   const selfId = getSession().viewAs ? null : getSession().user.id;
   const users = usersApi.users;
 
@@ -36,6 +38,19 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
     notify("success", `${u.name} est maintenant ${ROLE_LABELS[role] ?? role}.`);
   };
 
+  const editUser = (u: AdminUserRow) => setEditTarget(u);
+  const saveUser = async (
+    _values: Record<string, string>,
+    data: { fullName: string; email?: string; phone: string; region: string },
+  ) => {
+    if (!editTarget) return;
+    const res = await adminApi.updateUser(editTarget.id, data);
+    if (!res.ok || !res.data?.user) return { error: res.error || "Modification impossible." };
+    replaceUser(toUserRow(res.data.user));
+    setEditTarget(null);
+    notify("success", `Identifiants de ${data.fullName} mis à jour.`);
+  };
+
   const setStatus = async (u: AdminUserRow, status: "ACTIVE" | "PENDING" | "SUSPENDED", done: string) => {
     const res = await adminApi.setUserStatus(u.cleanPhone || u.phone, status);
     if (!res.ok || !res.data?.user) return notify("error", `${u.name} : ${res.error}`);
@@ -44,20 +59,43 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
     notify("success", done);
   };
 
-  const deleteUser = (u: AdminUserRow) =>
-    confirm({
+  const deleteUser = (u: AdminUserRow) => {
+    setDeleteConfirmationPin("");
+    return confirm({
       title: "Supprimer ce compte ?",
-      message: `Le compte de ${u.name} sera anonymisé : nom, téléphone, e-mail et région effacés, profils métier retirés, plus aucune connexion. Ses commandes, paiements et factures restent (nom figé). C'est définitif.`,
+      message: `Le compte de ${u.name} et ses profils métier seront déplacés dans la corbeille. Vous pourrez le restaurer ou le supprimer définitivement depuis la corbeille.`,
+      content: createElement(
+        "div",
+        { className: "space-y-3" },
+        createElement(
+          "label",
+          { className: "block text-sm font-semibold text-navy-900", htmlFor: "admin-delete-confirm-pin" },
+          "Code PIN de votre compte administrateur",
+        ),
+        createElement("input", {
+          id: "admin-delete-confirm-pin",
+          type: "password",
+          inputMode: "numeric",
+          autoComplete: "current-password",
+          maxLength: 6,
+          value: deleteConfirmationPin,
+          onChange: (event: ChangeEvent<HTMLInputElement>) => setDeleteConfirmationPin(event.target.value),
+          className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+        }),
+      ),
       danger: true,
       onConfirm: async () => {
-        const res = await adminApi.deleteUser(u.id);
+        if (!/^\d{4,6}$/.test(deleteConfirmationPin))
+          return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+        const res = await adminApi.deleteUser(u.id, deleteConfirmationPin);
+        setDeleteConfirmationPin("");
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
-        // La ligne reste (« Compte supprimé ») : liste relue auprès du serveur.
         void usersApi.reload();
         void profilesApi.reload();
-        notify("success", `Compte de ${u.name} supprimé : il apparaît désormais comme « Compte supprimé ».`);
+        notify("success", `Compte de ${u.name} déplacé dans la corbeille.`);
       },
     });
+  };
 
   const linkRecords = (u: AdminUserRow) =>
     confirm({
@@ -110,6 +148,10 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
     changeRole,
     setStatus,
     deleteUser,
+    editUser,
+    editTarget,
+    setEditTarget,
+    saveUser,
     linkRecords,
     viewSpace,
     createUser,
