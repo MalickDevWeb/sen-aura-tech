@@ -17,6 +17,7 @@ import { usePartnerProjectTools } from "./usePartnerProjectTools";
 import { isAnonymizedPartner } from "@/domains/partenaires";
 import { canMove, partnerNotifyRowAction } from "./partnerDecisions";
 import { usePartnerStatus } from "./usePartnerStatus";
+import { usePartnerTrash } from "./usePartnerTrash";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -49,6 +50,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   }, [reload, can.read]);
 
   const setStatus = usePartnerStatus(setPartners, reload, notify);
+  const trashPartner = usePartnerTrash(confirm, reload, notify);
 
   const viewSpace = async (p: PartnerDTO) => {
     if (!p.userId) return;
@@ -154,6 +156,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                   onConfirm: () => setStatus(p, "SUSPENDU", `Badge de ${p.companyName} suspendu.`),
                 }),
             }),
+            allowIf(can.remove, trashPartner),
             allowIf(can.decide, {
               label: "Remettre en attente",
               icon: <PauseCircle className="h-4 w-4" />,

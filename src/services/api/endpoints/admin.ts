@@ -98,15 +98,54 @@ export const adminApi = {
   deleteProfile(profileId: string, confirmationPin: string) {
     return mapped(request("DELETE", `/api/admin/profiles/${id(profileId)}`, { body: { confirmationPin } }), empty);
   },
-  listTrash() {
-    return mapped(request("GET", "/api/admin/trash"), shape({ items: f.list(toAdminTrashItem) }));
+  async listTrash() {
+    const [users, partners, prospects, products, courses, quotes] = await Promise.all([
+      mapped(request("GET", "/api/admin/trash"), shape({ items: f.list(toAdminTrashItem) })),
+      mapped(request("GET", "/api/admin/trash/partners"), shape({ items: f.list(toAdminTrashItem) })),
+      mapped(request("GET", "/api/admin/trash/ambassador-prospects"), shape({ items: f.list(toAdminTrashItem) })),
+      mapped(request("GET", "/api/admin/trash/products"), shape({ items: f.list(toAdminTrashItem) })),
+      mapped(request("GET", "/api/admin/trash/courses"), shape({ items: f.list(toAdminTrashItem) })),
+      mapped(request("GET", "/api/admin/trash/quotes"), shape({ items: f.list(toAdminTrashItem) })),
+    ]);
+    const failed = [users, partners, prospects, products, courses, quotes].find((result) => !result.ok);
+    if (failed) return { ...failed, data: null };
+    return {
+      ok: true,
+      status: 200,
+      error: null,
+      data: {
+        items: [
+          ...(users.data?.items ?? []),
+          ...(partners.data?.items ?? []),
+          ...(prospects.data?.items ?? []),
+          ...(products.data?.items ?? []),
+          ...(courses.data?.items ?? []),
+          ...(quotes.data?.items ?? []),
+        ],
+      },
+    };
   },
-  restoreTrash(trashId: string) {
-    return mapped(request("POST", `/api/admin/trash/${id(trashId)}/restore`), shape({ message: f.str() }));
+  restoreTrash(item: AdminTrashItemDTO) {
+    const path =
+      item.entityType === "USER"
+        ? `/api/admin/trash/${id(item.id)}/restore`
+        : item.entityType === "PARTNER"
+          ? `/api/admin/trash/partners/${id(item.id)}/restore`
+          : item.entityType === "PROSPECT"
+            ? `/api/admin/trash/ambassador-prospects/${id(item.id)}/restore`
+            : item.entityType === "PRODUCT"
+              ? `/api/admin/products/${id(item.id)}/restore`
+              : item.entityType === "COURSE"
+                ? `/api/admin/courses/${id(item.id)}/restore`
+                : `/api/admin/quotes/${id(item.id)}/restore`;
+    return mapped(request("POST", path), shape({ restored: f.optBool(), message: f.optStr() }));
   },
-  purgeTrash(trashId: string, confirmationPin: string) {
+  purgeTrash(item: AdminTrashItemDTO, confirmationPin: string) {
+    if (item.entityType !== "USER") {
+      return Promise.resolve({ ok: false, status: 501, data: null, error: "La suppression définitive est indisponible pour cet élément." });
+    }
     return mapped(
-      request("DELETE", `/api/admin/trash/${id(trashId)}`, { body: { confirmationPin } }),
+      request("DELETE", `/api/admin/trash/${id(item.id)}`, { body: { confirmationPin } }),
       shape({ message: f.str() }),
     );
   },
