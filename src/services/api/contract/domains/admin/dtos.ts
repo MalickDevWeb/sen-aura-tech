@@ -9,6 +9,18 @@ import { ADMIN } from "./endpoints";
 
 export type AdminAccountStatus = "ACTIVE" | "SUSPENDED";
 
+export type AdminTrashEntityType =
+  "USER" | "PROFILE" | "RECORD" | "PARTNER" | "PRODUCT" | "COURSE" | "QUOTE" | "PORTFOLIO";
+
+export interface AdminTrashItemDTO {
+  id: string;
+  entityType: AdminTrashEntityType;
+  entityId: string;
+  label: string;
+  deletedBy: string;
+  deletedAt: string;
+}
+
 /** Compte tel que listé par l'admin (jamais d'empreinte de PIN). */
 export interface AdminUserDTO extends AccountDTO {
   status: AdminAccountStatus;

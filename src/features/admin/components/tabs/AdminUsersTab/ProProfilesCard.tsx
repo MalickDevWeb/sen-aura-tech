@@ -18,6 +18,7 @@ import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 import { allowIf } from "../../../hooks/teamGate";
 import { useCan } from "@/shared/shell";
 import { PROFILE_STATUS, SUBSCRIPTION_STATUS, profileNotifyButton, profileNotifyRowAction } from "./profileHelpers";
+import { useProfileTrash } from "./useProfileTrash";
 
 interface ProProfilesCardProps {
   profilesApi: ReturnType<typeof useAdminProfiles>;
@@ -53,6 +54,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
       error ? undefined : profileNotifyButton(p, status),
     );
   };
+  const deleteProfile = useProfileTrash(profilesApi.remove, confirm, notify);
 
   const profileColumns: DataTableColumn<AdminProfile>[] = [
     {
@@ -167,16 +169,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
               label: "Supprimer",
               icon: <Trash2 className="h-4 w-4" />,
               tone: "danger",
-              onClick: (p) =>
-                confirm({
-                  title: "Supprimer ce profil ?",
-                  message: `Le profil ${ROLE_LABELS[p.profile_type] ?? p.profile_type} de ${p.full_name || "l'utilisateur"} sera archivé et ses abonnements clos. Il ne pourra plus être réactivé ici : seul le titulaire pourra en refaire la demande. Le compte est conservé.`,
-                  danger: true,
-                  onConfirm: async () => {
-                    const err = await profilesApi.remove(p.id);
-                    notify(err ? "error" : "success", err ?? "Profil supprimé.");
-                  },
-                }),
+              onClick: deleteProfile,
             }),
           ]}
           empty={{

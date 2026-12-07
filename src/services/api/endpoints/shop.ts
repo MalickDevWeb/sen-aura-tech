@@ -41,8 +41,11 @@ export const shopApi = {
   adminUpdateProduct(productId: string, body: ProductInputDTO) {
     return mapped(request("PUT", `/api/db/products/${id(productId)}`, { body }), oneVendorProduct);
   },
-  adminDeleteProduct(productId: string) {
-    return mapped(request("DELETE", `/api/db/products/${id(productId)}`), shape({ id: f.str() }));
+  adminDeleteProduct(productId: string, confirmationPin: string) {
+    return mapped(
+      request("DELETE", `/api/db/products/${id(productId)}`, { body: { confirmationPin } }),
+      shape({ id: f.str() }),
+    );
   },
   adminListBookings() {
     return mapped(

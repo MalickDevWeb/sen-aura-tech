@@ -13,6 +13,7 @@ export interface ConfirmDialogProps {
   /** Action destructrice (suppression) : bouton rouge */
   danger?: boolean;
   loading?: boolean;
+  children?: React.ReactNode;
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -24,6 +25,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   confirmLabel = "Confirmer",
   danger,
   loading,
+  children,
 }) => (
   <Dialog
     open={open}
@@ -47,6 +49,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       </>
     }
   >
-    {null}
+    {children}
   </Dialog>
 );

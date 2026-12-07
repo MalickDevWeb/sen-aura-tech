@@ -5,6 +5,7 @@ import { securityHeaders } from "./src/config/securityHeaders";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: {
+    cpus: 1,
     optimizePackageImports: ["lucide-react"],
   },
   // En-têtes de sécurité de toutes les pages (CSP, anti-clickjacking…) : voir src/config/securityHeaders.ts

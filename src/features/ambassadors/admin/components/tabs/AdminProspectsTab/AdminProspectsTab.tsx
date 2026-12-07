@@ -2,6 +2,8 @@ import React, { useMemo, useState } from "react";
 import { useIsSuperAdmin } from "@/shared/shell";
 import { Plus, ShieldCheck, Target, X } from "lucide-react";
 import { Button, Card, EmptyState, SearchBar, Select, inputClass, DataTable } from "@/shared/ui";
+import { useProspectTrash } from "./useProspectTrash";
+import type { AdminActionResult } from "../../../types";
 import type { AmbassadorProspectDTO } from "@/services/api/contracts";
 import { PROSPECT_STATUSES } from "../../../../constants/program";
 import { formatDate } from "@/shared/utils/format";
@@ -12,6 +14,7 @@ interface AdminProspectsTabProps {
   isLoading: boolean;
   onCreate: () => void;
   onChangeStatus: (id: string, status: string) => void;
+  onDeleteProspect: (id: string, confirmationPin: string) => Promise<AdminActionResult>;
 }
 
 const norm = (s?: string) => (s || "").toLowerCase().replace(/\s+/g, "");
@@ -22,6 +25,7 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
   isLoading,
   onCreate,
   onChangeStatus,
+  onDeleteProspect,
 }) => {
   const [status, setStatus] = useState("");
   // Création et changement d'étape d'un prospect : pas de permission d'équipe dans le contrat (super-administrateur)
@@ -29,6 +33,7 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
   const [query, setQuery] = useState("");
   const [check, setCheck] = useState("");
   const [checkResult, setCheckResult] = useState<{ found?: AmbassadorProspectDTO } | null>(null);
+  const { moveToTrash, confirmDialog, noticeEl } = useProspectTrash(onDeleteProspect);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -56,6 +61,7 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
 
   return (
     <div className="space-y-5">
+      {noticeEl}
       <div className="rounded-2xl border border-navy-100 bg-navy-50 p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3">
@@ -157,6 +163,18 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
           rows={rows}
           rowKey={(p) => p.id}
           columns={prospectColumns(onChangeStatus, !canManage)}
+          actions={
+            canManage
+              ? [
+                  {
+                    label: "Mettre dans la corbeille",
+                    icon: <Target className="h-4 w-4" />,
+                    tone: "danger",
+                    onClick: moveToTrash,
+                  },
+                ]
+              : []
+          }
           empty={
             <EmptyState
               icon={<Target className="h-5 w-5" />}
@@ -178,6 +196,7 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
           }
         />
       </Card>
+      {confirmDialog}
     </div>
   );
 };

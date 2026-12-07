@@ -89,7 +89,8 @@ export const QUOTES_SUPPORT_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/quotes/:id",
     auth: "user",
-    response: "{ deleted: string }",
+    request: "Admin : { confirmationPin: 4–6 chiffres } ; client : vide",
+    response: "{ message } — devis admin placé dans la corbeille, demande client supprimée",
     errors: [
       E401,
       { status: 403, when: "Devis d'un autre compte ; jeton « Voir comme »" },
@@ -100,12 +101,12 @@ export const QUOTES_SUPPORT_ENDPOINTS: EndpointSpec[] = [
       },
       {
         status: 409,
-        when: "Devis accepté (VALIDE), annulé (ANNULE) ou réglé, même pour l'admin : « Ce devis a été accepté : il ne peut pas être supprimé. Annulez-le (avec un motif) pour arrêter le paiement, la mission et la commission. »",
+        when: "Devis accepté (VALIDE), annulé (ANNULE) ou réglé",
       },
     ],
     notes:
-      "Suppression = archivage (devis caché des listes, jamais effacé). Admin : tout devis non accepté (journalisé QUOTE_DELETED). " +
-      "Client : annulation de sa propre demande non traitée. Devis accepté : POST /api/v1/devis/admin/devis/:id/annulation.",
+      "Admin : PIN requis, le devis est placé dans la corbeille. Client : supprime uniquement sa propre demande non traitée. " +
+      "Devis accepté, annulé ou réglé : utiliser POST /api/v1/devis/admin/devis/:id/annulation.",
   }),
 
   /* ---------------- Support / contact ---------------- */

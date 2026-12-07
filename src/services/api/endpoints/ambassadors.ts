@@ -120,8 +120,17 @@ export const ambassadorsApi = {
       prospect: f.obj(toAmbassadorProspect),
     });
   },
-  deleteProspect(id: string) {
-    return withMessage(request("DELETE", `/api/ambassadors/prospects/${enc(id)}`), {});
+  deleteProspect(id: string, confirmationPin?: string) {
+    return withMessage(
+      request("DELETE", `/api/ambassadors/prospects/${enc(id)}`, { body: confirmationPin ? { confirmationPin } : {} }),
+      {},
+    );
+  },
+  deleteApplication(id: string, confirmationPin: string) {
+    return withMessage(
+      request("DELETE", `/api/ambassadors/applications/${enc(id)}`, { body: { confirmationPin } }),
+      {},
+    );
   },
   setProspectStatus(id: string, body: ProspectStatusInput) {
     return withMessage(request("PUT", `/api/ambassadors/prospects/${enc(id)}/status`, { body }), {

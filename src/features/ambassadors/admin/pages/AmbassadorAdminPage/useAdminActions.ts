@@ -63,6 +63,18 @@ export function useAdminActions(
     if (!res.ok) notify("error", res.error || "L'étape n'a pas pu être mise à jour.");
   };
 
+  const deleteApplication = (id: string, confirmationPin: string) =>
+    act(
+      () => ambassadorsApi.deleteApplication(id, confirmationPin),
+      (data) => data?.message || "Candidature déplacée dans la corbeille.",
+    );
+
+  const deleteProspect = (id: string, confirmationPin: string) =>
+    act(
+      () => ambassadorsApi.deleteProspect(id, confirmationPin),
+      (data) => data?.message || "Prospect déplacé dans la corbeille.",
+    );
+
   return {
     notify,
     noticeEl,
@@ -84,5 +96,7 @@ export function useAdminActions(
     suggestedCode,
     act,
     handleChangeStatus,
+    deleteApplication,
+    deleteProspect,
   };
 }

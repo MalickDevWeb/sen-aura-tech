@@ -12,6 +12,7 @@ import { AdminFormDialog } from "../../AdminFormDialog";
 import type { AdminUserRow } from "../../../hooks/useAdminData";
 import { ROLE_OPTIONS, type AdminDashboardProps } from "../../../types";
 import { AccountDialogs } from "./AccountDialogs";
+import { AccountEditDialog } from "./AccountEditDialog";
 import { ProProfilesCard } from "./ProProfilesCard";
 import { userActions } from "./userActions";
 import { NEW_USER_FIELDS, isPendingPro, userColumns as buildUserColumns } from "./userColumns";
@@ -47,6 +48,10 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
     changeRole,
     setStatus,
     deleteUser,
+    editUser,
+    editTarget,
+    setEditTarget,
+    saveUser,
     linkRecords,
     viewSpace,
     createUser,
@@ -150,6 +155,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
               setPinTarget,
               confirm,
               deleteUser,
+              editUser,
               linkRecords,
               can,
             })}
@@ -171,6 +177,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
         />
       )}
 
+      <AccountEditDialog user={editTarget} onClose={() => setEditTarget(null)} onSubmit={saveUser} />
       <AdminFormDialog
         open={creating}
         onClose={() => setCreating(false)}
