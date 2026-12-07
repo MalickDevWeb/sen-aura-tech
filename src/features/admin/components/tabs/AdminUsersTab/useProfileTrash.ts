@@ -1,4 +1,4 @@
-import { createElement, useState, type ChangeEvent } from "react";
+import { createElement, useRef, type ChangeEvent } from "react";
 import type { AdminProfile } from "../../../hooks/useAdminData";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import type { useNotice } from "@/shared/ui";
@@ -9,10 +9,10 @@ export function useProfileTrash(
   confirm: ReturnType<typeof useAdminConfirm>["confirm"],
   notify: ReturnType<typeof useNotice>["notify"],
 ) {
-  const [pin, setPin] = useState("");
+  const pinRef = useRef("");
 
   return (profile: AdminProfile) => {
-    setPin("");
+    pinRef.current = "";
     return confirm({
       title: "Supprimer ce profil ?",
       message: `Le profil ${ROLE_LABELS[profile.profile_type] ?? profile.profile_type} de ${profile.full_name || "l'utilisateur"} et ses abonnements seront déplacés dans la corbeille. Le compte est conservé.`,
@@ -33,16 +33,21 @@ export function useProfileTrash(
           autoCapitalize: "off",
           spellCheck: false,
           maxLength: 4,
-          value: pin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+          defaultValue: "",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+            event.target.value = nextPin;
+            pinRef.current = nextPin;
+          },
           className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4}$/.test(pin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
-        const error = await remove(profile.id, pin);
-        setPin("");
+        const currentPin = pinRef.current;
+        if (!/^\d{4}$/.test(currentPin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+        const error = await remove(profile.id, currentPin);
+        pinRef.current = "";
         notify(error ? "error" : "success", error ?? "Profil déplacé dans la corbeille.");
       },
     });

@@ -1,5 +1,5 @@
 /** Comptes & rôles : chargement des comptes et profils, écritures via `adminApi` (rôle, statut, suppression, création). */
-import { createElement, useState, type ChangeEvent } from "react";
+import { createElement, useRef, useState, type ChangeEvent } from "react";
 import { getSession, viewAsActions } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contract/types";
 import { adminApi, fieldErrorsOf } from "@/services/api/endpoints/admin";
@@ -18,7 +18,7 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
   const [pinTarget, setPinTarget] = useState<{ phone?: string; name?: string } | null>(null);
   const [createdPin, setCreatedPin] = useState<{ name: string; pin: string } | null>(null);
   const [openingSpace, setOpeningSpace] = useState<string | null>(null);
-  const [deleteConfirmationPin, setDeleteConfirmationPin] = useState("");
+  const deleteConfirmationPinRef = useRef("");
   const [editTarget, setEditTarget] = useState<AdminUserRow | null>(null);
   const selfId = getSession().viewAs ? null : getSession().user.id;
   const users = usersApi.users;
@@ -60,7 +60,7 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
   };
 
   const deleteUser = (u: AdminUserRow) => {
-    setDeleteConfirmationPin("");
+    deleteConfirmationPinRef.current = "";
     return confirm({
       title: "Supprimer ce compte ?",
       message: `Le compte de ${u.name} et ses profils métier seront déplacés dans la corbeille. Vous pourrez le restaurer ou le supprimer définitivement depuis la corbeille.`,
@@ -81,18 +81,22 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
           autoCapitalize: "off",
           spellCheck: false,
           maxLength: 4,
-          value: deleteConfirmationPin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) =>
-            setDeleteConfirmationPin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+          defaultValue: "",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+            event.target.value = nextPin;
+            deleteConfirmationPinRef.current = nextPin;
+          },
           className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4}$/.test(deleteConfirmationPin))
+        const currentPin = deleteConfirmationPinRef.current;
+        if (!/^\d{4}$/.test(currentPin))
           return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
-        const res = await adminApi.deleteUser(u.id, deleteConfirmationPin);
-        setDeleteConfirmationPin("");
+        const res = await adminApi.deleteUser(u.id, currentPin);
+        deleteConfirmationPinRef.current = "";
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
         void usersApi.reload();
         void profilesApi.reload();
