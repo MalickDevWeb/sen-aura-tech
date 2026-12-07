@@ -19,22 +19,26 @@ export function useProspectTrash(onDelete: (id: string, pin: string) => Promise<
         createElement(
           "label",
           { htmlFor: "prospect-trash-pin", className: "block text-sm font-semibold" },
-          "Code PIN administrateur",
+          "PIN de confirmation (4 chiffres)",
         ),
         createElement("input", {
           id: "prospect-trash-pin",
-          type: "password",
+          type: "text",
           inputMode: "numeric",
-          maxLength: 6,
+          autoComplete: "off",
+          autoCorrect: "off",
+          autoCapitalize: "off",
+          spellCheck: false,
+          maxLength: 4,
           value: pin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setPin(event.target.value),
-          className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+          className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       confirmLabel: "Mettre dans la corbeille",
       onConfirm: async () => {
-        if (!/^\d{4,6}$/.test(pin)) return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+        if (!/^\d{4}$/.test(pin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
         const result = await onDelete(prospect.id, pin);
         if (!result.ok) notify("error", result.error || "Déplacement impossible.");
         else setPin("");
