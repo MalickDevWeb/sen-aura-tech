@@ -5,7 +5,7 @@
  * Réponses passées par ../mappers/admin.ts. Les objets renvoyés après une écriture sont optionnels
  * (`f.optObj`) : un écran qui vérifie `res.data?.user` ne voit jamais un objet vide inventé.
  */
-import type { AdminTrashEntityType, AdminTrashItemDTO, SecuritySettingsDTO } from "../contract/domains/admin";
+import type { AdminTrashItemDTO, SecuritySettingsDTO } from "../contract/domains/admin";
 import { request } from "../transport";
 import type { ApiResult } from "../transport/types";
 import { f, mapped, shape } from "../mappers/core";
@@ -56,6 +56,12 @@ export const adminApi = {
   deleteUser(userId: string, confirmationPin: string) {
     return mapped(request("DELETE", `/api/admin/users/${id(userId)}`, { body: { confirmationPin } }), empty);
   },
+  updateConfirmationPin(currentPin: string, newPin: string) {
+    return mapped(
+      request("POST", "/api/admin/confirmation-pin", { body: { currentPin, newPin } }),
+      shape({ message: f.str() }),
+    );
+  },
   /** `phone` : 9 chiffres. ACTIVE = valider / réactiver, PENDING = remettre en attente, SUSPENDED = bloquer. */
   setUserStatus(phone: string, status: "ACTIVE" | "PENDING" | "SUSPENDED") {
     const digits = String(phone)
@@ -97,12 +103,6 @@ export const adminApi = {
   },
   restoreTrash(trashId: string) {
     return mapped(request("POST", `/api/admin/trash/${id(trashId)}/restore`), shape({ message: f.str() }));
-  },
-  moveToTrash(entityType: Exclude<AdminTrashEntityType, "QUOTE">, entityId: string, confirmationPin: string) {
-    return mapped(
-      request("POST", "/api/admin/trash", { body: { entityType, entityId, confirmationPin } }),
-      shape({ message: f.str() }),
-    );
   },
   purgeTrash(trashId: string, confirmationPin: string) {
     return mapped(

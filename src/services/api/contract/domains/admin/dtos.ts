@@ -9,8 +9,8 @@ import { ADMIN } from "./endpoints";
 
 export type AdminAccountStatus = "ACTIVE" | "SUSPENDED";
 
-export type AdminTrashEntityType =
-  "USER" | "PROFILE" | "RECORD" | "PARTNER" | "PRODUCT" | "COURSE" | "QUOTE" | "PORTFOLIO";
+/** L'API Rust actuelle ne place dans cette corbeille que les comptes. */
+export type AdminTrashEntityType = "USER";
 
 export interface AdminTrashItemDTO {
   id: string;

@@ -5,16 +5,7 @@ import { adminApi } from "@/services/api/endpoints/admin";
 import { Button, Card, CardHeader, EmptyState, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 
-const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = {
-  USER: "Compte et profils métier",
-  PROFILE: "Profil métier",
-  RECORD: "Dossier ambassadeur ou partenaire",
-  PARTNER: "Partenaire",
-  PRODUCT: "Produit",
-  COURSE: "Formation",
-  QUOTE: "Devis",
-  PORTFOLIO: "Réalisation prestataire",
-};
+const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = { USER: "Compte" };
 
 export const AdminTrashTab: React.FC = () => {
   const [items, setItems] = useState<AdminTrashItemDTO[]>([]);
@@ -63,7 +54,7 @@ export const AdminTrashTab: React.FC = () => {
           id: "admin-trash-pin",
           type: "password",
           inputMode: "numeric",
-          maxLength: 6,
+          maxLength: 4,
           value: pin,
           onChange: (event: ChangeEvent<HTMLInputElement>) => setPin(event.target.value),
           className: "w-full rounded-xl border border-ink-200 px-3 py-2",
@@ -72,7 +63,7 @@ export const AdminTrashTab: React.FC = () => {
       danger: true,
       confirmLabel: "Supprimer définitivement",
       onConfirm: async () => {
-        if (!/^\d{4,6}$/.test(pin)) return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+        if (!/^\d{4}$/.test(pin)) return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
         const res = await adminApi.purgeTrash(item.id, pin);
         setPin("");
         if (!res.ok) return notify("error", res.error || "Suppression définitive impossible.");
@@ -95,8 +86,8 @@ export const AdminTrashTab: React.FC = () => {
           }
         />
         <p className="mb-4 text-sm text-ink-600">
-          Les éléments déplacés ici peuvent être restaurés. La suppression définitive demande votre code PIN
-          administrateur.
+          Les comptes mis en corbeille peuvent être restaurés ou supprimés définitivement avec votre PIN de
+          confirmation.
         </p>
         {items.length === 0 && !loading ? (
           <EmptyState

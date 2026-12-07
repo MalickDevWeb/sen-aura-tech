@@ -28,16 +28,7 @@ import { PROFILE_ROW_STATUSES, PROFILE_ROW_TYPES, toAccount, toProfileRow, USER_
 
 /** Statut de connexion du compte : ACTIVE est l'état par défaut d'un compte (la validation pro, elle, est `proApproved`). */
 const ACCOUNT_STATUSES: readonly AdminAccountStatus[] = ["ACTIVE", "SUSPENDED"];
-const TRASH_ENTITY_TYPES: readonly AdminTrashEntityType[] = [
-  "USER",
-  "PROFILE",
-  "RECORD",
-  "PARTNER",
-  "PRODUCT",
-  "COURSE",
-  "QUOTE",
-  "PORTFOLIO",
-];
+const TRASH_ENTITY_TYPES: readonly AdminTrashEntityType[] = ["USER"];
 /** Une IP de statut illisible reste une simple alerte (jamais affichée « bloquée » sans le serveur). */
 const BLOCKED_IP_STATUSES: readonly BlockedIpDTO["status"][] = ["BLOCKED", "WARNING"];
 /** Jamais de faux « payé » : un encaissement illisible reste EN_ATTENTE. */
@@ -74,7 +65,7 @@ export const toAdminUser = mapper<AdminUserDTO>({
 
 export const toAdminTrashItem = mapper<AdminTrashItemDTO>({
   id: f.str(),
-  entityType: f.oneOf(TRASH_ENTITY_TYPES, "RECORD"),
+  entityType: f.oneOf(TRASH_ENTITY_TYPES, "USER"),
   entityId: f.str(),
   label: f.str(),
   deletedBy: f.str(),
