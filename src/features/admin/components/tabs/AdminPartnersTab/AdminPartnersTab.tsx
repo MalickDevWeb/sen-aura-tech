@@ -5,17 +5,7 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { useRights, viewAsActions } from "@/shared/shell";
-import {
-  CheckCircle2,
-  Eye,
-  FolderKanban,
-  Handshake,
-  PauseCircle,
-  PlusCircle,
-  RefreshCw,
-  Trash2,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, XCircle } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import type { PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { Button, Card, CardHeader, DataTable, Notice, useNotice } from "@/shared/ui";
@@ -26,7 +16,6 @@ import { partnerColumns as columns } from "./columns";
 import { usePartnerProjectTools } from "./usePartnerProjectTools";
 import { isAnonymizedPartner } from "@/domains/partenaires";
 import { canMove, partnerNotifyRowAction } from "./partnerDecisions";
-import { usePartnerTrash } from "./usePartnerTrash";
 import { usePartnerStatus } from "./usePartnerStatus";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
@@ -36,7 +25,6 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const projects = usePartnerProjectTools(partners, notify);
-  const movePartnerToTrash = usePartnerTrash(setPartners, notify, confirm);
   const can = useRights({
     read: ["partenaires.partenaires", "lire"],
     decide: ["partenaires.partenaires", "valider"],
@@ -151,13 +139,6 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                     ? `Badge de ${p.companyName} réactivé.`
                     : `${p.companyName} est désormais partenaire validé.`,
                 ),
-            }),
-            allowIf(can.remove, {
-              label: "Mettre dans la corbeille",
-              icon: <Trash2 className="h-4 w-4" />,
-              tone: "danger",
-              hidden: isAnonymizedPartner,
-              onClick: movePartnerToTrash,
             }),
             allowIf(can.decide, {
               label: "Suspendre le badge",

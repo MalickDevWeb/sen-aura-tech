@@ -85,8 +85,8 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4,6}$/.test(deleteConfirmationPin))
-          return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+        if (!/^\d{4}$/.test(deleteConfirmationPin))
+          return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
         const res = await adminApi.deleteUser(u.id, deleteConfirmationPin);
         setDeleteConfirmationPin("");
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);

@@ -59,7 +59,7 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/admin/users/:id",
     auth: ADMIN,
-    request: "{ confirmationPin: 4–6 chiffres }",
+    request: "{ confirmationPin: 4 chiffres }",
     response: "{ success:true } — compte et profils placés dans la corbeille ; restaurables par l'admin",
     errors: [E401, E403, { status: 403, when: "Son propre compte, ou dernier admin" }, E404],
     notes:
@@ -154,7 +154,7 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/admin/profiles/:id",
     auth: ADMIN,
-    request: "{ confirmationPin: 4–6 chiffres }",
+    request: "{ confirmationPin: 4 chiffres }",
     response: "{} — profil et abonnements déplacés dans la corbeille",
     errors: [E401, E403, E404],
     notes: "Déplace le profil et ses abonnements dans la corbeille après confirmation PIN ; le compte est conservé.",
