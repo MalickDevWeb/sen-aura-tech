@@ -43,7 +43,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 36 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
-| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 23 |
+| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
@@ -51,7 +51,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
-⚠️ Routes sans domaine : `GET /api/admin/trash`, `POST /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`
+⚠️ Routes sans domaine : `POST /api/admin/confirmation-pin`, `GET /api/admin/trash/ambassadors`, `POST /api/admin/trash/ambassadors/:id/restore`, `GET /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`
 
 ## Socle — contrat figé
 
@@ -982,6 +982,14 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Erreurs** : 400 Statut inconnu, matricule mal formé (lettres, chiffres, tirets ; 4–24), taux hors 1–100, motif de refus/suspension manquant ; 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable ; 409 Matricule déjà attribué à un autre ambassadeur, ou transition interdite (ex. refuser un ambassadeur validé : utiliser SUSPENDU) ; 409 AmbassadeurArchive — VALIDE sur un ambassadeur archivé (compte supprimé) : « Cet ambassadeur a supprimé son compte : il ne peut plus être réactivé. »
 - **Notes** : VALIDE : attribue le matricule (fourni, sinon le suivant SAT-AMB-NNNN), le palier et le taux ; rattache le compte par téléphone puis email ; une réactivation (SUSPENDU → VALIDE) conserve le matricule. SUSPENDU (depuis VALIDE) : la carte et le QR code s'affichent « inactif » à la vérification et l'espace est fermé. Journalisé (auditLog).
 
+### `DELETE /api/ambassadors/applications/:id`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : ADMIN
+- **Requête** : { confirmationPin: 4 chiffres }
+- **Réponse** : { message } — candidature déplacée dans la corbeille, restauration possible
+- **Erreurs** : 401 Pas de session valide ; 403 Réservé à l'administration, ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable
+
 ### `POST /api/v1/ambassadeurs/moi/candidature/complement`
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
@@ -1169,7 +1177,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `identite.comptes` : supprimer
-- **Requête** : { confirmationPin: 4–6 chiffres }
+- **Requête** : { confirmationPin: 4 chiffres }
 - **Réponse** : { success:true } — compte et profils placés dans la corbeille ; restaurables par l'admin
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte, ou dernier admin ; 404 Cible introuvable
 - **Notes** : Déplace le compte et ses profils métier dans la corbeille après vérification du PIN admin. Le compte n'est plus connectable. La suppression définitive et la restauration se font depuis la corbeille.
@@ -1226,39 +1234,53 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `identite.profils` : supprimer
-- **Requête** : { confirmationPin: 4–6 chiffres }
+- **Requête** : { confirmationPin: 4 chiffres }
 - **Réponse** : {} — profil et abonnements déplacés dans la corbeille
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 - **Notes** : Déplace le profil et ses abonnements dans la corbeille après confirmation PIN ; le compte est conservé.
+
+### `POST /api/admin/confirmation-pin`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Requête** : { currentPin: 4 chiffres, newPin: 4 chiffres distinct du PIN de connexion }
+- **Réponse** : { message }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `GET /api/admin/trash/ambassadors`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Réponse** : { items: { id, entityType: AMBASSADOR, entityId, label, deletedBy, deletedAt }[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/trash/ambassadors/:id/restore`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Réponse** : { message } — candidature restaurée
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 
 ### `GET /api/admin/trash`
 
 - **Domaine** : non répertorié
 - **Accès** : ADMIN
-- **Réponse** : { items: { id, entityType, entityId, label, deletedBy, deletedAt }[] } — aucune donnée privée du compte
+- **Réponse** : { items: { id, entityType, entityId, label, deletedBy, deletedAt }[] }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
-
-### `POST /api/admin/trash`
-
-- **Domaine** : non répertorié
-- **Accès** : ADMIN
-- **Requête** : { entityType: USER|PROFILE|RECORD|PARTNER|PRODUCT|COURSE|PORTFOLIO, entityId, confirmationPin }
-- **Réponse** : { message } — élément déplacé, restaurable
-- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 
 ### `POST /api/admin/trash/:id/restore`
 
 - **Domaine** : non répertorié
 - **Accès** : ADMIN
-- **Réponse** : { message } — élément restauré dans son espace d'origine
+- **Réponse** : { message } — compte restauré
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Conflit d'identifiant ou élément déjà restauré
 
 ### `DELETE /api/admin/trash/:id`
 
 - **Domaine** : non répertorié
 - **Accès** : ADMIN
-- **Requête** : { confirmationPin: 4–6 chiffres }
-- **Réponse** : { message } — suppression définitive irréversible
+- **Requête** : { confirmationPin: 4 chiffres }
+- **Réponse** : { message } — compte anonymisé définitivement, historiques conservés
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 
 ### `GET /api/admin/security/settings`

@@ -66,6 +66,17 @@ export const AMBASSADORS_NETWORK_ENDPOINTS: EndpointSpec[] = [
     owner: OWNER,
   },
   {
+    id: "ambassadors.applications.trash",
+    method: "DELETE",
+    path: "/api/ambassadors/applications/:id",
+    auth: ["ADMIN"],
+    request: "{ confirmationPin: 4 chiffres }",
+    response: "{ message } — candidature déplacée dans la corbeille, restauration possible",
+    errors: [E401, E403_ADMIN, { status: 404, when: "Candidature introuvable" }],
+    status: "done",
+    owner: OWNER,
+  },
+  {
     id: "nouveau.ambassadeurs.completerCandidature",
     method: "POST",
     path: "/api/v1/ambassadeurs/moi/candidature/complement",
