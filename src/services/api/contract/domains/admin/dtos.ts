@@ -9,7 +9,7 @@ import { ADMIN } from "./endpoints";
 
 export type AdminAccountStatus = "ACTIVE" | "SUSPENDED";
 
-export type AdminTrashEntityType = "USER" | "PARTNER" | "PROSPECT" | "PRODUCT" | "COURSE" | "QUOTE";
+export type AdminTrashEntityType = "USER" | "PARTNER" | "PROSPECT" | "AMBASSADOR" | "PRODUCT" | "COURSE" | "QUOTE";
 
 export interface AdminTrashItemDTO {
   id: string;

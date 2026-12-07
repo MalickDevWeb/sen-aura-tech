@@ -9,7 +9,7 @@ import { type AdminDashboardProps } from "../../types";
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "").slice(0, 4);
 
-const ConfirmationPinForm: React.FC = () => {
+export const AdminConfirmationPinForm: React.FC = () => {
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
@@ -111,7 +111,7 @@ export const AdminSecurityTab: React.FC<AdminDashboardProps> = () => {
   return (
     <div className="space-y-6">
       <UserSecurityTab user={{ fullName: session.user.fullName, phone: session.user.phone }} />
-      {session.role === "ADMIN" && !session.readOnly && <ConfirmationPinForm />}
+      {session.role === "ADMIN" && !session.readOnly && <AdminConfirmationPinForm />}
       <Card>
         <div className="mb-3 flex items-center gap-3">
           <ShieldCheck className="h-5 w-5 text-navy-700" />
