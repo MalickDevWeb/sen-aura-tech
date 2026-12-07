@@ -7,9 +7,12 @@ import { KeyRound, Phone, UserCog } from "lucide-react";
 import { Button, Card, IconTile, Input, Notice, Select } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import { useAccountSettingsForm } from "./useAccountSettingsForm";
+import { useSession } from "@/shared/shell/session";
+import { AdminConfirmationPinForm } from "@/features/admin/components/tabs/AdminSecurityTab";
 
 export const AccountSettingsTab: React.FC = () => {
   const f = useAccountSettingsForm();
+  const session = useSession();
   return (
     <div className="space-y-5">
       <TabHeader
@@ -20,6 +23,8 @@ export const AccountSettingsTab: React.FC = () => {
       {f.readOnly && (
         <Notice tone="warning">Mode consultation : lecture seule, aucune modification n'est possible.</Notice>
       )}
+
+      {session.role === "ADMIN" && !f.readOnly && <AdminConfirmationPinForm />}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <Card as="section" padding="lg" className="lg:col-span-2">
@@ -79,10 +84,7 @@ export const AccountSettingsTab: React.FC = () => {
           </p>
           <div className="mt-4 flex items-start gap-2 border-t border-ink-100 pt-4 text-[13.5px] text-ink-600">
             <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-            <p>
-              Code PIN : modifiez-le dans « Sécurité du compte » (espace Client), ou demandez une réinitialisation au
-              support.
-            </p>
+            <p>Le PIN de connexion est géré dans l’espace « Sécurité du compte ».</p>
           </div>
         </Card>
       </div>
