@@ -28,6 +28,7 @@ export const adminUserUpdateSchema = z
     role: oneOf(ADMIN_ROLES, "Le rôle").optional(),
     fullName: personName("Le nom complet").optional(),
     email: email(),
+    phone: phoneSN("Le téléphone").optional(),
     region: shortText("La région", { min: 2, max: 60 }).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {

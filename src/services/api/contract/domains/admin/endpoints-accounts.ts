@@ -59,11 +59,12 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/admin/users/:id",
     auth: ADMIN,
-    response: "{}",
+    request: "{ confirmationPin: 4–6 chiffres }",
+    response: "{ success:true } — compte et profils placés dans la corbeille ; restaurables par l'admin",
     errors: [E401, E403, { status: 403, when: "Son propre compte, ou dernier admin" }, E404],
     notes:
-      "Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé. " +
-      "Révoque ses sessions (sessionVersion incrémentée).",
+      "Déplace le compte et ses profils métier dans la corbeille après vérification du PIN admin. Le compte n'est plus connectable. " +
+      "La suppression définitive et la restauration se font depuis la corbeille.",
     status: "done",
     owner: F,
   },
@@ -153,11 +154,10 @@ export const ADMIN_ACCOUNT_ENDPOINTS: EndpointSpec[] = [
     method: "DELETE",
     path: "/api/admin/profiles/:id",
     auth: ADMIN,
-    response: "{}",
+    request: "{ confirmationPin: 4–6 chiffres }",
+    response: "{} — profil et abonnements déplacés dans la corbeille",
     errors: [E401, E403, E404],
-    notes:
-      "Archive le profil (il sort des listes et de la bascule, ses abonnements sont clos) ; le compte est conservé. " +
-      "Un profil archivé ne se réactive plus par l'admin (409) : seul le titulaire le redemande (→ PENDING).",
+    notes: "Déplace le profil et ses abonnements dans la corbeille après confirmation PIN ; le compte est conservé.",
     status: "done",
     owner: F,
   },

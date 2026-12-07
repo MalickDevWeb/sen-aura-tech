@@ -26,6 +26,7 @@ import {
   productColumns as buildProductColumns,
 } from "./columns";
 import { orderActions } from "./orderActions";
+import { useProductTrash } from "./useProductTrash";
 
 export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   adminProducts = [],
@@ -41,6 +42,7 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   const [creating, setCreating] = useState(false);
   const [stockTarget, setStockTarget] = useState<any | null>(null);
   const setProducts = (list: any[]) => setAdminProducts?.(list);
+  const deleteProduct = useProductTrash(adminProducts, setProducts, confirm, notify);
   const can = useRights({
     readProducts: ["commerce.produits", "lire"],
     create: ["commerce.produits", "creer"],
@@ -65,19 +67,6 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
     setProducts(adminProducts.map((item) => (item.id === p.id ? { ...item, stock: data.stock } : item)));
     notify("success", `Stock de « ${p.name} » mis à jour (${data.stock}).`);
   };
-
-  const deleteProduct = (p: any) =>
-    confirm({
-      title: "Supprimer ce produit ?",
-      message: `« ${p.name} » sera retiré du catalogue.`,
-      danger: true,
-      onConfirm: async () => {
-        const res = await shopApi.adminDeleteProduct(String(p.id));
-        if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
-        setProducts(adminProducts.filter((item) => item.id !== p.id));
-        notify("success", `« ${p.name} » supprimé.`);
-      },
-    });
 
   const updateOrder = async (o: any, change: AdminOrderUpdateDTO, done: string) => {
     const checked = validate(adminOrderUpdateSchema, change);

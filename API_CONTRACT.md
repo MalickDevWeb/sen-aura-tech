@@ -38,18 +38,20 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 | Domaine | Futur service | Préfixes | Routes |
 | --- | --- | --- | --- |
-| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 39 |
-| Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 19 |
-| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 32 |
+| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 41 |
+| Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 20 |
+| Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 36 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
-| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 22 |
-| Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 13 |
+| Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 23 |
+| Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
 | Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 21 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
+
+⚠️ Routes sans domaine : `GET /api/admin/trash`, `POST /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`
 
 ## Socle — contrat figé
 
@@ -234,9 +236,10 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Devis & projets → `quotes-service`
 - **Accès** : connecté
-- **Réponse** : { deleted: string }
-- **Erreurs** : 401 Pas de session valide ; 403 Devis d'un autre compte ; jeton « Voir comme » ; 404 Devis introuvable ; 409 Propriétaire non admin : seule une demande EN_ATTENTE (pas encore étudiée) peut être annulée ; 409 Devis accepté (VALIDE), annulé (ANNULE) ou réglé, même pour l'admin : « Ce devis a été accepté : il ne peut pas être supprimé. Annulez-le (avec un motif) pour arrêter le paiement, la mission et la commission. »
-- **Notes** : Suppression = archivage (devis caché des listes, jamais effacé). Admin : tout devis non accepté (journalisé QUOTE_DELETED). Client : annulation de sa propre demande non traitée. Devis accepté : POST /api/v1/devis/admin/devis/:id/annulation.
+- **Requête** : Admin : { confirmationPin: 4–6 chiffres } ; client : vide
+- **Réponse** : { message } — devis admin placé dans la corbeille, demande client supprimée
+- **Erreurs** : 401 Pas de session valide ; 403 Devis d'un autre compte ; jeton « Voir comme » ; 404 Devis introuvable ; 409 Propriétaire non admin : seule une demande EN_ATTENTE (pas encore étudiée) peut être annulée ; 409 Devis accepté (VALIDE), annulé (ANNULE) ou réglé
+- **Notes** : Admin : PIN requis, le devis est placé dans la corbeille. Client : supprime uniquement sa propre demande non traitée. Devis accepté, annulé ou réglé : utiliser POST /api/v1/devis/admin/devis/:id/annulation.
 
 ### `GET /api/tickets`
 
@@ -334,6 +337,13 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { partner: PartnerPublicCardDTO } — fiche publique (jamais de téléphone ni d'e-mail) ; active = statut VALIDE
 - **Erreurs** : 404 Numéro inconnu, invalide, partenaire en attente ou refusé
 - **Notes** : Ouverte par le QR code du badge partenaire (/ecosysteme?partenaire=<ID>, ancien format /?tab=ecosystem&partenaire=<ID> accepté). SUSPENDU → active=false (carte non valable).
+
+### `GET /api/partners/directory`
+
+- **Domaine** : Partenaires → `partners-service`
+- **Accès** : public
+- **Réponse** : { partners: PartnerPublicCardDTO[] } — partenaires actifs (48 au plus), les plus anciens d'abord
+- **Notes** : Annuaire public des partenaires validés sur « Partenaires & écosystème » (jamais de téléphone ni d'e-mail).
 
 ### `GET /api/partners`
 
@@ -480,7 +490,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
 - **Accès** : public
 - **Requête** : CheckoutRequestDTO { items: [{ productId (A-Z a-z 0-9 _ -, ≤ 80), quantity 1–99 }] (1–50 lignes), paymentMethod: wave | orange_money, customer: { fullName? (lettres, 2–80), phone? (sénégalais), address 3–200, region? ≤ 60 }, channel?: PANIER | EXPRESS, referrerCode? (matricule du parrain mémorisé depuis un lien ?amb= ; rogné, majuscules, 5–30 A-Z 0-9 - ; mal formé = ignoré sans erreur) }. Sans session : fullName et phone obligatoires (commande invité).
-- **Réponse** : 201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference }, referrerAccepted? }
+- **Réponse** : 201 CheckoutResponseDTO { order: ShopOrderDTO, payment: { method, status: "EN_ATTENTE", amountFCFA, reference }, referrerAccepted?, claimToken? } — claimToken : commande sans session seulement, jeton (24 h, rendu une seule fois) pour la rattacher au compte (nouveau.commerce.commandes.rattacher)
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 403 Jeton « Voir comme » (lecture seule) ; 404 Produit introuvable ou non publié (fieldErrors["items.N.productId"]) ; 409 Stock insuffisant, ou boutique du vendeur fermée ; 422 Moyen de paiement désactivé par l'admin (« Ce moyen de paiement n'est pas disponible pour le moment. Choisissez-en un autre. ») : rien n'est enregistré, le panier est conservé
 - **Notes** : Parrainage : referrerCode retenu seulement s'il désigne un ambassadeur actif qui n'est pas le client (referrerAccepted: true) ; sinon ignoré sans erreur (referrerAccepted: false) — un code invalide ne bloque jamais l'achat. Prix relus côté serveur ; chaque ligne porte product.vendorId / vendorName (instantané) ; stock décrémenté. Commande EN_ATTENTE, paiement EN_ATTENTE (jamais « payé » : le client règle par Wave / Orange Money en rappelant la référence, l'admin confirme via PUT /api/db/orders/:id). Avec session : userId = sub → visible dans GET /api/orders et GET /api/client/orders (domaine d). Sans session : guest = true.
 
@@ -558,11 +568,11 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 ### `POST /api/marketplace/book`
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
-- **Accès** : connecté
-- **Requête** : BookingRequestDTO { proId (A-Z a-z 0-9 _ -, ≤ 80), date AAAA-MM-JJ (aujourd'hui ou après), time HH:MM entre 07:00 et 20:00, address 5–200, description? ≤ 1000 }
-- **Réponse** : 201 { booking: MarketplaceBookingDTO, bookingId }
-- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 401 Pas de session valide ; 403 Lecture seule, ou réservation de sa propre fiche ; 404 Professionnel introuvable ; 409 Professionnel indisponible, ou même créneau déjà demandé par ce client
-- **Notes** : Client = utilisateur du jeton (nom, téléphone relus côté serveur) ; proName / proCategory / region / estimatedFCFA (= taux horaire × 2) relus depuis la fiche. Statut EN_ATTENTE (confirmation par le pro). Visible du client (GET /api/client/bookings, GET /api/marketplace/bookings) et du pro (GET /api/pro/bookings).
+- **Accès** : public
+- **Requête** : BookingRequestDTO { proId (A-Z a-z 0-9 _ -, ≤ 80), date AAAA-MM-JJ (aujourd'hui ou après), time HH:MM entre 07:00 et 20:00, address 5–200, description? ≤ 1000, guestName? / guestPhone? (obligatoires sans session) }
+- **Réponse** : 201 { booking: MarketplaceBookingDTO, bookingId, claimToken? (réservation invitée seulement) }
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors: { champ: message } } ; 403 Lecture seule, ou réservation de sa propre fiche ; 404 Professionnel introuvable ; 409 Professionnel indisponible, ou même créneau déjà demandé par ce client ; 429 Sans session : 3 réservations invitées déjà envoyées avec ce téléphone en 24 h
+- **Notes** : Avec session : client = compte (nom, téléphone relus côté serveur). Sans session : réservation invitée (guestName, guestPhone) et claimToken à présenter après connexion (POST /api/v1/prestations/reservations/:id/rattachement, 24 h). proName / proCategory / region / estimatedFCFA (= taux horaire × 2) relus depuis la fiche. Statut EN_ATTENTE (confirmation par le pro). Visible du client (GET /api/client/bookings, GET /api/marketplace/bookings) et du pro (GET /api/pro/bookings).
 
 ### `GET /api/marketplace/bookings`
 
@@ -596,6 +606,15 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { order: ShopOrderDTO } — status "ANNULEE", cancelReason "CLIENT", cancelledAt, canCancel false
 - **Erreurs** : 400 Motif trop long (« Le motif : 500 caractères maximum. ») → { error, fieldErrors } ; 401 Pas de session valide ; 403 Jeton « Voir comme » (lecture seule) ; 404 Commande introuvable ou d'un autre client (pas de distinction) ; 409 Paiement déjà confirmé (« Cette commande est déjà payée : contactez SEN AURA TECH pour l'annuler et être remboursé. ») ; commande en préparation, expédiée, livrée ou déjà annulée
 - **Notes** : Seulement la commande du client connecté, EN_ATTENTE et dont le paiement n'est pas confirmé (canCancel). Stock de toutes les lignes restitué une fois ; paiement attendu annulé ; commission d'ambassadeur en attente annulée. Journalisé ORDER_CANCELLED_BY_CLIENT. Expiration : une commande EN_ATTENTE non payée 72 h après sa création est annulée automatiquement (cancelReason EXPIREE, stock restitué). Écart signalé : le contrat v1 ne prévoit pas encore de corps ; `reason` (comme l'annulation d'une réservation) et `cancelComment` sont proposés pour le motif facultatif du client.
+
+### `POST /api/v1/commerce/commandes/:id/rattachement`
+
+- **Domaine** : Commerce (boutique, vendeurs, commandes) → `commerce-service`
+- **Accès** : connecté
+- **Requête** : { token: string } — claimToken rendu par POST /api/checkout/process à une commande sans compte
+- **Réponse** : { order: ShopOrderDTO } — la commande est désormais dans « Mes commandes » du compte connecté
+- **Erreurs** : 401 Pas de session valide ; 403 Jeton « Voir comme » (lecture seule) ; 404 Commande introuvable, déjà rattachée, jeton faux ou expiré (24 h) — pas de distinction
+- **Notes** : Appelée à la connexion (ou création de compte) pour chaque commande passée sans compte dans ce navigateur (jetons gardés 24 h dans localStorage, clé sat_commandes_a_rattacher). Le jeton n'est utilisable qu'une fois.
 
 ### `POST /api/courses/enroll`
 
@@ -980,6 +999,15 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Erreurs** : 401 Pas de session valide ; 404 Pas (encore) ambassadeur validé : corps { error, applicationStatus: statut de la candidature | null }
 - **Notes** : Lu par l'espace ambassadeur pour obtenir SON matricule (et construire son lien / QR code).
 
+### `PUT /api/v1/ambassadeurs/moi/photo`
+
+- **Domaine** : Programme ambassadeurs → `ambassadors-service`
+- **Accès** : connecté
+- **Requête** : { photoUrl: string | null } — adresse commençant par https://res.cloudinary.com/ (photo recadrée, déposée dans sen_aura_avatars) ; null ou vide retire la photo
+- **Réponse** : { ambassador: AmbassadorMeDTO } — même forme que GET /api/ambassadors/me (photoUrl à jour)
+- **Erreurs** : 400 fieldErrors.photoUrl = « La photo doit être envoyée depuis le site (adresse Cloudinary). » ; 401 Pas de session valide ; 403 Jeton « Voir comme » (écriture), ou compte qui n'est pas ambassadeur (NonAmbassadeur) ; 404 Matricule suspendu
+- **Notes** : Bouton « Ajouter / Changer ma photo » de la carte (espace ambassadeur → Mon profil) : la photo recadrée est d'abord envoyée sur Cloudinary, puis son adresse est enregistrée ici. Elle s'affiche au recto, sur la fiche (GET /api/ambassadors/me) et sur la carte publique vérifiée.
+
 ### `GET /api/ambassadors/directory`
 
 - **Domaine** : Programme ambassadeurs → `ambassadors-service`
@@ -1141,9 +1169,10 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `identite.comptes` : supprimer
-- **Réponse** : {}
+- **Requête** : { confirmationPin: 4–6 chiffres }
+- **Réponse** : { success:true } — compte et profils placés dans la corbeille ; restaurables par l'admin
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Son propre compte, ou dernier admin ; 404 Cible introuvable
-- **Notes** : Supprime le compte et ses profils métier ; les commandes/devis historiques sont conservés (nom figé). Journalisé. Révoque ses sessions (sessionVersion incrémentée).
+- **Notes** : Déplace le compte et ses profils métier dans la corbeille après vérification du PIN admin. Le compte n'est plus connectable. La suppression définitive et la restauration se font depuis la corbeille.
 
 ### `PUT /api/admin/users/:phone/status`
 
@@ -1164,6 +1193,15 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { account: AccountDTO, newPin: string }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Aucun compte pour ce numéro
 - **Notes** : Débloque aussi le compte (compteur d'échecs remis à zéro). Journalisé PIN_RESET_BY_ADMIN sans le PIN. Révoque les sessions ouvertes du compte (sessionVersion incrémentée).
+
+### `POST /api/v1/identite/admin/comptes/:id/rattachements`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `identite.comptes` : modifier
+- **Réponse** : { user: AdminUserDTO, message: string } — compte inchangé ; message « Dossiers en cours de rattachement … »
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 403 Membre de l'équipe (non ADMIN) visant un compte ADMIN ; 404 Compte introuvable ou anonymisé
+- **Notes** : Bouton « Relier ses dossiers » (Comptes & rôles) : candidature et ambassadeur, fiche partenaire et devis déposés sans compte avec ce téléphone ou cet e-mail sont reliés au compte en quelques secondes. Jamais automatique à l'inscription (le numéro n'y est pas vérifié) : l'admin le fait après avoir vérifié l'identité.
 
 ### `GET /api/admin/profiles`
 
@@ -1188,9 +1226,40 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `identite.profils` : supprimer
-- **Réponse** : {}
+- **Requête** : { confirmationPin: 4–6 chiffres }
+- **Réponse** : {} — profil et abonnements déplacés dans la corbeille
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
-- **Notes** : Archive le profil (il sort des listes et de la bascule, ses abonnements sont clos) ; le compte est conservé. Un profil archivé ne se réactive plus par l'admin (409) : seul le titulaire le redemande (→ PENDING).
+- **Notes** : Déplace le profil et ses abonnements dans la corbeille après confirmation PIN ; le compte est conservé.
+
+### `GET /api/admin/trash`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Réponse** : { items: { id, entityType, entityId, label, deletedBy, deletedAt }[] } — aucune donnée privée du compte
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
+### `POST /api/admin/trash`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Requête** : { entityType: USER|PROFILE|RECORD|PARTNER|PRODUCT|COURSE|PORTFOLIO, entityId, confirmationPin }
+- **Réponse** : { message } — élément déplacé, restaurable
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
+
+### `POST /api/admin/trash/:id/restore`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Réponse** : { message } — élément restauré dans son espace d'origine
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable ; 409 Conflit d'identifiant ou élément déjà restauré
+
+### `DELETE /api/admin/trash/:id`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Requête** : { confirmationPin: 4–6 chiffres }
+- **Réponse** : { message } — suppression définitive irréversible
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 
 ### `GET /api/admin/security/settings`
 
@@ -1311,6 +1380,16 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : ViewAsStopDTO { account (admin) } + cookie sat_consultation effacé (sat_session inchangé)
 - **Erreurs** : 400 Aucune consultation « Voir comme » en cours (« Aucune consultation en cours. ») ; 401 Pas de session valide ; 403 L'admin d'origine n'est plus admin ou est suspendu
 - **Notes** : Autorisé en lecture seule. Journalisé VIEW_AS_STOP. Le navigateur relit ensuite l'état par GET /api/auth/session (session admin) ; si la consultation avait déjà expiré, il fait de même.
+
+### `GET /api/v1/plateforme/admin/erreurs`
+
+- **Domaine** : Identité & accès → `identity-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `plateforme.erreurs` : lire
+- **Requête** : ?periode=24h | 7j | 14j (24h par défaut)
+- **Réponse** : { configured: boolean, issues: SiteIssueDTO[] } — problèmes non résolus vus pendant la période, du plus récent au plus ancien (50 au plus) ; configured: false (issues vide) tant que SENTRY_API_TOKEN manque sur le serveur
+- **Erreurs** : 400 Période invalide : 24h, 7j ou 14j. (fieldErrors.periode) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 503 Sentry refuse le jeton du serveur, ne connaît pas le projet, ou ne répond pas (10 s)
+- **Notes** : Onglet « Erreurs » de l'administration. Le serveur appelle l'API REST de Sentry avec son jeton (jamais renvoyé) ; variables du serveur : SENTRY_API_TOKEN (obligatoire), SENTRY_ORG, SENTRY_PROJECT, SENTRY_API_URL (facultatives).
 
 ### `GET /api/reviews/pending`
 
@@ -1686,6 +1765,15 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Erreurs** : 400 Indiquez le motif de l'annulation (5 caractères minimum). ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou jeton « Voir comme » ; 404 Mission introuvable. ; 409 Mission DISPONIBLE, ACCEPTEE ou TERMINEE : « Seule une mission en route, sur site ou en travaux peut être interrompue (…) »
 - **Notes** : Mission déjà partie qui ne sera pas terminée : rien n'est crédité au prestataire ni encaissé. Déjà ANNULEE → même réponse. Admin → Missions → « Missions des prestataires » : action « Interrompre la mission ». Audit ADMIN_MISSION_INTERRUPTED.
 
+### `POST /api/v1/prestations/reservations/:id/rattachement`
+
+- **Domaine** : Prestations (pros, missions, réservations) → `services-service`
+- **Accès** : connecté
+- **Requête** : { token } — claimToken rendu par POST /api/marketplace/book sans session
+- **Réponse** : { booking: MarketplaceBookingDTO } — la réservation invitée passe dans l'espace du client
+- **Erreurs** : 400 Jeton absent : « Le jeton de la réservation est obligatoire. » ; 401 Pas de session valide ; 403 Jeton « Voir comme », ou le prestataire réservé lui-même ; 404 Inconnue, déjà rattachée à un autre compte, jeton faux ou 24 h passées : « Réservation introuvable. »
+- **Notes** : Une seule fois, sous 24 h ; déjà rattachée à ce compte → 200 sans changement. Audit BOOKING_CLAIMED.
+
 ### `POST /api/v1/prestations/client/reservations/:id/annulation`
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
@@ -2040,7 +2128,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `contenu.talents` : lire
-- **Réponse** : { submission: CvSubmissionDTO }
+- **Réponse** : { submission: CvSubmissionDTO, cvDownloadUrl?: string (lien signé du CV, 10 min) }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable.
 
 ### `PUT /api/v1/contenu/admin/candidatures-cv/:id/statut`

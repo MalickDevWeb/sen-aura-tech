@@ -1,9 +1,7 @@
 /**
- * Devis (admin) : « Annuler ce devis accepté » (POST /api/v1/devis/admin/devis/:id/annulation, motif obligatoire) et
- * suppression (= archivage, DELETE /api/quotes/:id). Un devis accepté, annulé ou réglé ne se supprime pas : le serveur
- * répond 409 et l'écran propose l'annulation avec un motif à la place.
+ * Devis (admin) : annulation motivée des devis acceptés et déplacement des devis supprimables dans la corbeille.
  */
-import React, { useState } from "react";
+import React, { createElement, useState, type ChangeEvent } from "react";
 import { checkQuoteDeletion, type QuoteStatus } from "@/domains/devis";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
@@ -28,6 +26,7 @@ export function useQuoteCancellation(
   confirm: Confirm,
 ) {
   const [target, setTarget] = useState<QuoteRequestDTO | null>(null);
+  const [confirmationPin, setConfirmationPin] = useState("");
 
   const cancel = async (reason: string): Promise<string | void> => {
     if (!target) return;
@@ -43,13 +42,35 @@ export function useQuoteCancellation(
     );
   };
 
-  const remove = (q: QuoteRequestDTO) =>
-    confirm({
+  const remove = (q: QuoteRequestDTO) => {
+    setConfirmationPin("");
+    return confirm({
       title: "Supprimer ce devis ?",
-      message: `La demande ${q.id} (${q.serviceTitle}) sera retirée des listes (archivée, jamais effacée).`,
+      message: `La demande ${q.id} (${q.serviceTitle}) sera déplacée dans la corbeille et pourra être restaurée.`,
+      content: createElement(
+        "div",
+        { className: "space-y-2" },
+        createElement(
+          "label",
+          { htmlFor: "admin-quote-trash-pin", className: "block text-sm font-semibold" },
+          "Code PIN administrateur",
+        ),
+        createElement("input", {
+          id: "admin-quote-trash-pin",
+          type: "password",
+          inputMode: "numeric",
+          maxLength: 6,
+          value: confirmationPin,
+          onChange: (event: ChangeEvent<HTMLInputElement>) => setConfirmationPin(event.target.value),
+          className: "w-full rounded-xl border border-ink-200 px-3 py-2",
+        }),
+      ),
       danger: true,
       onConfirm: async () => {
-        const res = await quotesApi.remove(q.id);
+        if (!/^\d{4,6}$/.test(confirmationPin))
+          return notify("error", "Saisissez le code PIN administrateur (4 à 6 chiffres).");
+        const res = await quotesApi.remove(q.id, confirmationPin);
+        setConfirmationPin("");
         if (res.status === 409) {
           notify("error", `Devis ${q.id} : ${res.error}`);
           if (q.status === "VALIDE") setTarget(q);
@@ -58,9 +79,10 @@ export function useQuoteCancellation(
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
         sessionData.quotes = sessionData.quotes.filter((item) => item.id !== q.id);
         setQuotes(quotes.filter((item) => item.id !== q.id));
-        notify("success", `Devis ${q.id} supprimé.`);
+        notify("success", `Devis ${q.id} déplacé dans la corbeille.`);
       },
     });
+  };
 
   const cancelDialog = (
     <ReasonDialog

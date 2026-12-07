@@ -23,6 +23,8 @@
 // Point d'entrée : DTO, schémas et routes rangés dans ./admin/
 export type {
   AdminAccountStatus,
+  AdminTrashEntityType,
+  AdminTrashItemDTO,
   AdminUserDTO,
   AdminProfileDTO,
   SecuritySettingsDTO,
