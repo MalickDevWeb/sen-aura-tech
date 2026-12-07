@@ -1,4 +1,4 @@
-import { createElement, useState, type ChangeEvent } from "react";
+import { createElement, useRef, type ChangeEvent } from "react";
 import { shopApi } from "@/services/api/endpoints/shop";
 import { useNotice } from "@/shared/ui";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
@@ -9,10 +9,10 @@ export function useProductTrash(
   confirm: ReturnType<typeof useAdminConfirm>["confirm"],
   notify: ReturnType<typeof useNotice>["notify"],
 ) {
-  const [deletePin, setDeletePin] = useState("");
+  const deletePinRef = useRef("");
 
   return (product: any) => {
-    setDeletePin("");
+    deletePinRef.current = "";
     return confirm({
       title: "Supprimer ce produit ?",
       message: `« ${product.name} » sera déplacé dans la corbeille.`,
@@ -33,16 +33,21 @@ export function useProductTrash(
           autoCapitalize: "off",
           spellCheck: false,
           maxLength: 4,
-          value: deletePin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setDeletePin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+          defaultValue: "",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+            event.target.value = nextPin;
+            deletePinRef.current = nextPin;
+          },
           className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       onConfirm: async () => {
-        if (!/^\d{4}$/.test(deletePin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
-        const res = await shopApi.adminDeleteProduct(String(product.id), deletePin);
-        setDeletePin("");
+        const currentPin = deletePinRef.current;
+        if (!/^\d{4}$/.test(currentPin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+        const res = await shopApi.adminDeleteProduct(String(product.id), currentPin);
+        deletePinRef.current = "";
         if (!res.ok) return notify("error", `Suppression impossible : ${res.error}`);
         setProducts(products.filter((item) => item.id !== product.id));
         notify("success", `« ${product.name} » déplacé dans la corbeille.`);

@@ -1,4 +1,4 @@
-import React, { createElement, useMemo, useState, type ChangeEvent } from "react";
+import React, { createElement, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useCan } from "@/shared/shell";
 import { Eye, Mail, Phone, Trash2, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
@@ -46,7 +46,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
   const canDelete = useCan("ambassadeurs.candidatures", "supprimer");
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
-  const [confirmationPin, setConfirmationPin] = useState("");
+  const confirmationPinRef = useRef("");
   const [query, setQuery] = useState("");
   const count = (s: Filter) => (s === "ALL" ? applications.length : applications.filter((a) => a.status === s).length);
 
@@ -149,7 +149,7 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                       aria-label={`Mettre la candidature de ${app.fullName} dans la corbeille`}
                       icon={<Trash2 className="h-4 w-4" />}
                       onClick={() => {
-                        setConfirmationPin("");
+                        confirmationPinRef.current = "";
                         confirm({
                           title: "Mettre cette candidature dans la corbeille ?",
                           message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
@@ -170,21 +170,27 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                               autoCapitalize: "off",
                               spellCheck: false,
                               maxLength: 4,
-                              value: confirmationPin,
-                              onChange: (event: ChangeEvent<HTMLInputElement>) =>
-                                setConfirmationPin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+                              defaultValue: "",
+                              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                                const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+                                event.target.value = nextPin;
+                                confirmationPinRef.current = nextPin;
+                              },
                               className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
                             }),
                           ),
                           danger: true,
                           confirmLabel: "Mettre dans la corbeille",
                           onConfirm: async () => {
-                            if (!/^\d{4}$/.test(confirmationPin))
+                            const pin = confirmationPinRef.current;
+                            if (!/^\d{4}$/.test(pin))
                               return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
-                            const result = await onDelete(app.id, confirmationPin);
+                            const result = await onDelete(app.id, pin);
                             if (!result.ok)
                               notify("error", result.error || "Déplacement dans la corbeille impossible.");
-                            else setConfirmationPin("");
+                            else {
+                              confirmationPinRef.current = "";
+                            }
                           },
                         });
                       }}
