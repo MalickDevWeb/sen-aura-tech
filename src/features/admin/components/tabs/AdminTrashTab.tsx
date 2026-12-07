@@ -1,4 +1,4 @@
-import React, { createElement, useCallback, useEffect, useState, type ChangeEvent } from "react";
+import React, { createElement, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import type { AdminTrashItemDTO } from "@/services/api/contract/domains/admin";
 import { adminApi } from "@/services/api/endpoints/admin";
@@ -18,7 +18,7 @@ const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = {
 export const AdminTrashTab: React.FC = () => {
   const [items, setItems] = useState<AdminTrashItemDTO[]>([]);
   const [loading, setLoading] = useState(true);
-  const [pin, setPin] = useState("");
+  const pinRef = useRef("");
   const { notify, noticeEl } = useNotice();
   const { confirm, confirmDialog } = useAdminConfirm();
   const reload = useCallback(async () => {
@@ -46,7 +46,7 @@ export const AdminTrashTab: React.FC = () => {
     });
 
   const purge = (item: AdminTrashItemDTO) => {
-    setPin("");
+    pinRef.current = "";
     return confirm({
       title: "Suppression définitive",
       message: `${item.label} sera supprimé définitivement et ne pourra plus être restauré.`,
@@ -67,17 +67,22 @@ export const AdminTrashTab: React.FC = () => {
           autoCapitalize: "off",
           spellCheck: false,
           maxLength: 4,
-          value: pin,
-          onChange: (event: ChangeEvent<HTMLInputElement>) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4)),
+          defaultValue: "",
+          onChange: (event: ChangeEvent<HTMLInputElement>) => {
+            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
+            event.target.value = nextPin;
+            pinRef.current = nextPin;
+          },
           className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
         }),
       ),
       danger: true,
       confirmLabel: "Supprimer définitivement",
       onConfirm: async () => {
-        if (!/^\d{4}$/.test(pin)) return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
-        const res = await adminApi.purgeTrash(item, pin);
-        setPin("");
+        const currentPin = pinRef.current;
+        if (!/^\d{4}$/.test(currentPin)) return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
+        const res = await adminApi.purgeTrash(item, currentPin);
+        pinRef.current = "";
         if (!res.ok) return notify("error", res.error || "Suppression définitive impossible.");
         notify("success", "Élément supprimé définitivement.");
         await reload();
