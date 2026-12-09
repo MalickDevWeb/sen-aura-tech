@@ -3,6 +3,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { securityHeaders } from "./src/config/securityHeaders";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactStrictMode: true,
   experimental: {
     cpus: 1,
@@ -10,7 +11,13 @@ const nextConfig: NextConfig = {
   },
   // En-têtes de sécurité de toutes les pages (CSP, anti-clickjacking…) : voir src/config/securityHeaders.ts
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders() }];
+    return [
+      { source: "/:path*", headers: securityHeaders() },
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+    ];
   },
   // Anciens liens imprimés sur les factures (/verify-invoice?ref=FAC-…) → page de vérification actuelle
   async redirects() {

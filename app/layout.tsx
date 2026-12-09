@@ -57,6 +57,12 @@ export const metadata: Metadata = {
   title: { default: "SEN AURA TECH", template: "%s | SEN AURA TECH" },
   description: "Solutions numériques, infrastructures, formations et marketplace au Sénégal.",
   applicationName: "SEN AURA TECH",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "SEN AURA TECH",
+  },
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
 

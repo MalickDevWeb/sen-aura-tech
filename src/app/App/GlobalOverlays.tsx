@@ -6,6 +6,7 @@ import { AuthModal } from "@/features/auth";
 import { CertificateHost, OfficialInvoiceModal, QuoteDocumentHost } from "@/features/documents";
 import { isModuleOn, type useSystemConfig } from "@/config/system-config";
 import { DialogHost } from "@/shared/components/DialogHost";
+import { PwaInstallBanner, PwaInstallGuideModal } from "@/shared/pwa";
 import type { AppShell } from "./useAppShell";
 
 /** Tiroirs et fenêtres globaux (hors gabarits : ils ne se démontent pas à la navigation). */
@@ -53,6 +54,8 @@ export const GlobalOverlays: React.FC<{
         initialInvoice={invoiceModalData}
         currency={currency}
       />
+      <PwaInstallBanner />
+      <PwaInstallGuideModal />
     </>
   );
 };

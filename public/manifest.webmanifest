@@ -1,10 +1,14 @@
 {
   "name": "SEN AURA TECH",
   "short_name": "SEN AURA",
+  "description": "Solutions numériques, infrastructures, formations et marketplace au Sénégal.",
+  "lang": "fr",
+  "dir": "ltr",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "theme_color": "#082850",
   "background_color": "#eff1f5",
   "icons": [
