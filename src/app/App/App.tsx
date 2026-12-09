@@ -18,6 +18,7 @@ import { useAppShell } from "./useAppShell";
 import { PublicPages } from "./PublicPages";
 import { GlobalOverlays } from "./GlobalOverlays";
 import { ModulePanelsProvider } from "@/shared/shell";
+import { PwaProvider } from "@/shared/pwa";
 import { moduleRegistry } from "../modules";
 
 /** `initialTab` : page à afficher dès le rendu serveur (fourni par la page Next.js selon l'adresse). */
@@ -68,8 +69,9 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
   }
 
   return (
-    <SmoothScrollProvider>
-      <AppErrorBoundary>
+    <PwaProvider>
+      <SmoothScrollProvider>
+        <AppErrorBoundary>
         {/* Contexte global : pages, tableau de bord, panier et fenêtres y ont tous accès */}
         <SiteNavProvider
           value={{
@@ -132,5 +134,6 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
         </SiteNavProvider>
       </AppErrorBoundary>
     </SmoothScrollProvider>
+    </PwaProvider>
   );
 }

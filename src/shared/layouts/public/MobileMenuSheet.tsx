@@ -5,8 +5,9 @@
  * il n'existe pas.
  */
 import React, { useEffect } from "react";
-import { ArrowRight, ChevronRight, Globe, LogIn, UserRound } from "lucide-react";
+import { ArrowRight, ChevronRight, Download, Globe, LogIn, UserRound } from "lucide-react";
 import { Drawer } from "@/shared/overlays/Dialog";
+import { usePwa } from "@/shared/pwa";
 import { ICON_STROKE } from "@/shared/ui/IconTile";
 import type { NavLink } from "./site-nav";
 
@@ -30,6 +31,7 @@ interface MobileMenuSheetProps {
 }
 
 export const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({ open, onOpenChange, activeTab, links, highlight, onNavigate, loggedIn, userName, onAccount, currency }) => {
+  const { canInstall, promptInstall } = usePwa();
   useEffect(() => {
     const onOpen = () => onOpenChange(true);
     window.addEventListener(MOBILE_MENU_EVENT, onOpen);
@@ -116,6 +118,20 @@ export const MobileMenuSheet: React.FC<MobileMenuSheetProps> = ({ open, onOpenCh
         >
           Nous contacter <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
+
+        {canInstall && (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              void promptInstall();
+            }}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-navy-200 bg-navy-50 text-[14px] font-semibold text-navy-900 transition-colors hover:bg-navy-100"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Installer l&apos;application
+          </button>
+        )}
 
         {currency && (
           <button type="button" onClick={currency.onToggle} className="mx-auto flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold text-ink-600">

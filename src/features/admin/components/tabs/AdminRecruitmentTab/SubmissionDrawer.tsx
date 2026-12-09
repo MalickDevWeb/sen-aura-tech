@@ -3,7 +3,7 @@
  * (statut permis par cvLifecycle + note interne, cvDecisionSchema) si le rôle a contenu.talents:modifier.
  */
 import React, { useEffect, useState } from "react";
-import { Save } from "lucide-react";
+import { BriefcaseBusiness, Save, ShieldCheck, UserRound } from "lucide-react";
 import { CV_STATUS_LABELS, cvLifecycle, type CvStatus } from "@/domains/contenu";
 import { recrutementApi } from "@/services/api/endpoints/recrutement";
 import { cvDecisionSchema, type CvSubmissionDTO } from "@/services/api/contract/domains/recrutement";
@@ -35,6 +35,13 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const { errors, submit, setServerErrors } = useValidatedForm(cvDecisionSchema);
+  const initials = cv?.fullName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   const show = (row: CvSubmissionDTO) => {
     setCv(row);
@@ -81,10 +88,31 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
     <Drawer
       open={!!id}
       onClose={onClose}
-      title={cv?.fullName ?? "Candidature"}
+      size="xl"
+      title={
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-sm font-extrabold text-gold-400">
+            {initials || <UserRound className="h-5 w-5" />}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[17px] font-extrabold text-navy-900">
+              {cv?.fullName ?? "Dossier de candidature"}
+            </span>
+            <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-ink-500">
+              <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
+              {cv ? `Candidature · ${cv.id}` : "Chargement du dossier"}
+            </span>
+          </span>
+        </div>
+      }
       footer={
         canDecide && cv ? (
-          <Button className="w-full" icon={<Save className="h-4 w-4" />} loading={busy} onClick={() => void save()}>
+          <Button
+            className="w-full sm:ml-auto sm:max-w-sm"
+            icon={<Save className="h-4 w-4" />}
+            loading={busy}
+            onClick={() => void save()}
+          >
             Enregistrer la décision
           </Button>
         ) : undefined
@@ -95,10 +123,25 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
       {cv && (
         <div className="space-y-6">
           <SubmissionDetails cv={cv} cvLink={cvLink} />
-          <div className="space-y-4 border-t border-ink-100 pt-5">
-            <p className="text-[15px] font-bold text-navy-900">Décision de l'équipe</p>
+          <section className="rounded-3xl border border-ink-100 bg-ink-50/60 p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
+                  <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-[15px] font-bold text-navy-900">Décision de l’équipe</h3>
+                  <p className="text-xs text-ink-500">Suivi et retour sur la candidature</p>
+                </div>
+              </div>
+              {canDecide && (
+                <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-ink-600 ring-1 ring-ink-100">
+                  Espace privé
+                </span>
+              )}
+            </div>
             {canDecide ? (
-              <>
+              <div className="grid gap-4 lg:grid-cols-2">
                 <Select
                   label="Statut"
                   name="status"
@@ -108,18 +151,20 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
                   options={choices(cv.status)}
                   onChange={(e) => setStatus(e.target.value as CvStatus)}
                 />
-                <Textarea
-                  label="Note interne"
-                  name="internalNote"
-                  rows={4}
-                  maxLength={2000}
-                  disabled={busy}
-                  error={errors.internalNote}
-                  hint="Visible uniquement par l'équipe."
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                />
-              </>
+                <div>
+                  <Textarea
+                    label="Note interne"
+                    name="internalNote"
+                    rows={5}
+                    maxLength={2000}
+                    disabled={busy}
+                    error={errors.internalNote}
+                    hint="Visible uniquement par l’équipe."
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                </div>
+              </div>
             ) : (
               // Lecture seule : le rôle consulte les candidatures sans décider (contenu.talents : modifier absent).
               <dl className="space-y-2 text-[14px]">
@@ -134,11 +179,13 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
               </dl>
             )}
             {result && <Notice tone={result.tone}>{result.text}</Notice>}
-            <WhatsAppNotifyButton
-              phone={cv.phone}
-              message={candidatureMessage(cv.fullName, cv.status, cv.offerTitle)}
-            />
-          </div>
+            <div className="mt-5">
+              <WhatsAppNotifyButton
+                phone={cv.phone}
+                message={candidatureMessage(cv.fullName, cv.status, cv.offerTitle)}
+              />
+            </div>
+          </section>
         </div>
       )}
     </Drawer>

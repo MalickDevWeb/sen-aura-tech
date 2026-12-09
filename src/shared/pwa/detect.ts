@@ -8,12 +8,21 @@ export interface EnvInfo {
   canInstall: boolean;
 }
 
+interface NavigatorWithPwa extends Navigator {
+  standalone?: boolean;
+}
+
 export function detectEnvironment(): EnvInfo {
-  const ua = navigator.userAgent || "";
-  const platform = (navigator as any).platform || "";
-  const touch = navigator.maxTouchPoints || 0;
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return { platform: "unknown", browser: "other", isStandalone: false, canInstall: false };
+  }
+
+  const nav = navigator as NavigatorWithPwa;
+  const ua = nav.userAgent || "";
+  const platform = nav.platform || "";
+  const touch = nav.maxTouchPoints || 0;
   const isStandalone =
-    window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+    window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
 
   let os: Platform = "unknown";
   if (/android/i.test(ua)) os = "android";
