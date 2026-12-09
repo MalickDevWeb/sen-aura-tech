@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { SatLogo } from "./SatLogo";
 import Image from "next/image";
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Youtube } from "lucide-react";
+import { Download, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Youtube } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
+import { usePwa } from "@/shared/pwa";
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./site-nav";
 import { email as emailRule, validate, z } from "@/shared/validation";
 
@@ -36,6 +37,7 @@ interface SiteFooterProps {
 
 export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
   const year = new Date().getFullYear();
+  const { canInstall, promptInstall } = usePwa();
   const { branding, contacts, socials: social } = useSystemConfig();
   const name = branding?.name || "SEN AURA TECH";
   const slogan = (branding?.slogan || "").replace(/^[^—]*—\s*/, "") || "Le digital au service des entreprises, des compétences et des opportunités au Sénégal.";
@@ -174,6 +176,16 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
                 {l.label}
               </button>
             ))}
+            {canInstall && (
+              <button
+                type="button"
+                onClick={() => void promptInstall()}
+                className="inline-flex items-center gap-1 font-semibold text-gold-400 hover:text-gold-300"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Installer l&apos;application
+              </button>
+            )}
           </nav>
         </div>
       </div>
