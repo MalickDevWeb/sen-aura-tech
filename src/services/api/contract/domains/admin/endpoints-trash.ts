@@ -66,4 +66,16 @@ export const ADMIN_TRASH_ENDPOINTS: EndpointSpec[] = [
     status: "done",
     owner: F,
   },
+  {
+    id: "admin.trash.bulkPurge",
+    method: "POST",
+    path: "/api/admin/trash/bulk-purge",
+    auth: ADMIN,
+    request: "{ items: [{ entityType: USER | COURSE, id }], confirmationPin: 4 chiffres }",
+    response:
+      "{ succeeded: [{ entityType, id }], failed: [{ entityType, id, error }] } — les comptes sont anonymisés ; la purge physique des formations dépend du réglage super-administrateur et de l’absence de références",
+    errors: [E400V, E401, E403],
+    status: "done",
+    owner: F,
+  },
 ];

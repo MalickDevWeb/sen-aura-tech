@@ -101,6 +101,22 @@ export const SecurityFirewallPanel: React.FC = () => {
               form.clearError("lockDurationMinutes");
             }}
           />
+          <label className="flex items-start gap-3 rounded-xl border border-ink-200 p-3 text-sm text-navy-900 sm:col-span-2">
+            <input
+              name="purgeCoursesEnabled"
+              type="checkbox"
+              className="mt-1 h-4 w-4 accent-danger-600"
+              checked={edit.purgeCoursesEnabled}
+              onChange={(e) => setEdit({ ...edit, purgeCoursesEnabled: e.target.checked })}
+            />
+            <span>
+              <span className="block font-semibold">Autoriser la purge définitive des formations sans références</span>
+              <span className="mt-1 block text-ink-600">
+                Désactivée par défaut. Même activée, l’API refuse toute formation avec inscription ou devoir lié. Les
+                produits, partenaires, devis et dossiers ambassadeur restent protégés.
+              </span>
+            </span>
+          </label>
           <Button type="submit" loading={saving} disabled={!!loadError} className="sm:mb-6">
             Enregistrer
           </Button>

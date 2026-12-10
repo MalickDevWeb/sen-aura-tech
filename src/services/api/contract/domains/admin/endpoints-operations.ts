@@ -19,7 +19,8 @@ export const ADMIN_OPERATIONS_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/admin/security/settings",
     auth: ADMIN,
-    request: "securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }",
+    request:
+      "securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440, purgeCoursesEnabled: booléen }",
     response: "{ settings: SecuritySettingsDTO }",
     errors: [E400V, E401, E403],
     notes: "Appliqué par le backend au verrouillage du compte après des échecs de PIN.",

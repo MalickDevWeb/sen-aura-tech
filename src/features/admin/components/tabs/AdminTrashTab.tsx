@@ -5,19 +5,11 @@ import { adminApi } from "@/services/api/endpoints/admin";
 import { Badge, Button, Card, CardHeader, DataTable, useNotice, type DataTableColumn } from "@/shared/ui";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
 import { useBulkPinAction } from "../../hooks/useBulkPinAction";
-
-const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = {
-  USER: "Compte",
-  PARTNER: "Partenaire",
-  PROSPECT: "Prospect ambassadeur",
-  AMBASSADOR: "Candidature ambassadeur",
-  PRODUCT: "Produit",
-  COURSE: "Formation",
-  QUOTE: "Devis",
-};
+import { ENTITY_LABEL } from "./adminTrashLabels";
 
 export const AdminTrashTab: React.FC = () => {
   const [items, setItems] = useState<AdminTrashItemDTO[]>([]);
+  const [purgeCoursesEnabled, setPurgeCoursesEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const { notify, noticeEl } = useNotice();
   const { confirm, confirmDialog } = useAdminConfirm();
@@ -25,9 +17,15 @@ export const AdminTrashTab: React.FC = () => {
 
   const reload = useCallback(async () => {
     setLoading(true);
-    const res = await adminApi.listTrash();
+    const [res, settings] = await Promise.all([adminApi.listTrash(), adminApi.getSecuritySettings()]);
     if (res.ok && res.data?.items) setItems(res.data.items);
     else notify("error", res.error || "Corbeille indisponible.");
+    if (settings.ok && settings.data?.settings) {
+      setPurgeCoursesEnabled(settings.data.settings.purgeCoursesEnabled);
+    } else {
+      setPurgeCoursesEnabled(false);
+      notify("error", settings.error || "Réglage de purge des formations indisponible ; purge désactivée.");
+    }
     setLoading(false);
   }, [notify]);
 
@@ -48,15 +46,22 @@ export const AdminTrashTab: React.FC = () => {
       },
     });
 
+  const peutPurger = (item: AdminTrashItemDTO) =>
+    item.entityType === "USER" || (item.entityType === "COURSE" && purgeCoursesEnabled);
+
   const purge = (item: AdminTrashItemDTO) =>
     confirmWithPin({
       title: "Suppression définitive",
-      message: `${item.label} sera supprimé définitivement et ne pourra plus être restauré.`,
+      message:
+        item.entityType === "COURSE"
+          ? `« ${item.label} » sera effacée si elle ne possède aucune inscription ni aucun devoir lié. Cette action est irréversible.`
+          : `« ${item.label} » sera anonymisé définitivement ; ses historiques nécessaires seront conservés.`,
       confirmLabel: "Supprimer définitivement",
       onConfirm: async (pin) => {
-        const res = await adminApi.purgeTrash(item, pin);
-        if (!res.ok) return notify("error", res.error || "Suppression définitive impossible.");
-        notify("success", "Élément supprimé définitivement.");
+        const res = await adminApi.bulkPurgeTrash([item], pin);
+        if (!res.ok || !res.data) return notify("error", res.error || "Suppression définitive impossible.");
+        if (res.data.failed.length) return notify("error", res.data.failed[0].error);
+        notify("success", item.entityType === "USER" ? "Compte anonymisé définitivement." : "Formation purgée.");
         await reload();
       },
     });
@@ -80,10 +85,15 @@ export const AdminTrashTab: React.FC = () => {
       },
     });
 
-  const bulkPurge = (rows: AdminTrashItemDTO[], clear: () => void) =>
-    confirmWithPin({
+  const bulkPurge = (rows: AdminTrashItemDTO[], clear: () => void) => {
+    if (rows.some((item) => !peutPurger(item))) {
+      notify("error", "Un ou plusieurs types de la sélection ne sont pas autorisés à la purge définitive.");
+      return;
+    }
+    return confirmWithPin({
       title: `Supprimer définitivement ${rows.length} élément${rows.length > 1 ? "s" : ""} ?`,
-      message: "Ces éléments seront supprimés définitivement et ne pourront plus être restaurés.",
+      message:
+        "Les comptes seront anonymisés avec conservation des historiques nécessaires. Les formations ne seront effacées que si aucun lien avec des inscriptions ou des devoirs n’existe.",
       confirmLabel: "Supprimer définitivement",
       onConfirm: async (pin) => {
         const res = await adminApi.bulkPurgeTrash(rows, pin);
@@ -98,6 +108,7 @@ export const AdminTrashTab: React.FC = () => {
         await reload();
       },
     });
+  };
 
   const columns: DataTableColumn<AdminTrashItemDTO>[] = [
     {
@@ -132,7 +143,9 @@ export const AdminTrashTab: React.FC = () => {
           }
         />
         <p className="mb-4 text-sm text-ink-600">
-          Sélectionnez un ou plusieurs éléments pour les restaurer ou les supprimer définitivement avec votre code PIN administrateur.
+          Restaurez les éléments sélectionnés. Les comptes peuvent être anonymisés définitivement. La purge physique des
+          formations est désactivée par défaut et n’est possible qu’après activation par un super-administrateur, si
+          aucune inscription ni aucun devoir ne les référence.
         </p>
         <DataTable<AdminTrashItemDTO>
           label="Éléments en corbeille"
@@ -159,11 +172,23 @@ export const AdminTrashTab: React.FC = () => {
           ]}
           bulkActions={[
             { label: "Restaurer", icon: <RotateCcw className="h-4 w-4" />, onClick: bulkRestore },
-            { label: "Supprimer définitivement", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkPurge },
+            {
+              label: "Supprimer définitivement",
+              icon: <Trash2 className="h-4 w-4" />,
+              tone: "danger",
+              onClick: bulkPurge,
+              disabled: (rows) => rows.some((item) => !peutPurger(item)),
+            },
           ]}
           actions={[
             { label: "Restaurer", icon: <RotateCcw className="h-4 w-4" />, onClick: restore },
-            { label: "Supprimer définitivement", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: purge },
+            {
+              label: "Supprimer définitivement",
+              icon: <Trash2 className="h-4 w-4" />,
+              tone: "danger",
+              hidden: (item) => !peutPurger(item),
+              onClick: purge,
+            },
           ]}
           empty={{
             icon: <Trash2 className="h-5 w-5" />,
