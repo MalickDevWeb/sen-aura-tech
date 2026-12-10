@@ -4,6 +4,7 @@
  */
 import type { Metadata } from "next";
 import { TAB_PATHS, tabForPath } from "@/shared/routes";
+import type { PublicProjectMetadata } from "@/features/projects";
 
 export const SITE_URL = "https://www.senauratech.com";
 const SITE_NAME = "SEN AURA TECH";
@@ -100,6 +101,17 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     title: "1 Semaine = 1 Application",
     description: "Chaque semaine, une solution numérique livrée et opérationnelle par SEN AURA TECH.",
   },
+  projects: {
+    title: "Nos projets & réalisations — SEN AURA TECH",
+    description: "Découvrez les projets FAR, applications, formations et réalisations de SEN AURA TECH au Sénégal.",
+    image: "/images/pages/banner-code.webp",
+  },
+  donations: {
+    title: "Faire un don — SEN AURA TECH",
+    description:
+      "Soutenez les projets de SEN AURA TECH et contribuez à financer des solutions utiles et transparentes.",
+    image: "/images/pages/banner-code.webp",
+  },
   contact: {
     title: "Contact — parlons de votre projet",
     description: "Contactez SEN AURA TECH par WhatsApp, téléphone ou e-mail pour votre projet.",
@@ -158,4 +170,34 @@ export function metadataForTab(tab: string): Metadata {
 export function metadataForSlug(slug: string[] = []): Metadata {
   const tab = tabForPath(`/${slug.join("/")}`);
   return tab ? metadataForTab(tab) : { title: "Page introuvable", robots: { index: false, follow: false } };
+}
+
+export function metadataForProject(project: PublicProjectMetadata): Metadata {
+  const title = `${project.title} — Projet SEN AURA TECH`;
+  const description = project.description.slice(0, 300);
+  let image = new URL(DEFAULT_IMAGE, SITE_URL).toString();
+  if (project.image) {
+    try {
+      const candidate = new URL(project.image, SITE_URL);
+      if (candidate.protocol === "https:") image = candidate.toString();
+    } catch {
+      image = new URL(DEFAULT_IMAGE, SITE_URL).toString();
+    }
+  }
+  const canonical = `/projets/${encodeURIComponent(project.slug)}`;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "article",
+      locale: "fr_SN",
+      siteName: SITE_NAME,
+      url: `${SITE_URL}${canonical}`,
+      title,
+      description,
+      images: [{ url: image, alt: project.title }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }

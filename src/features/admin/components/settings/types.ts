@@ -21,6 +21,7 @@ interface BaseField {
   wide?: boolean;
   required?: boolean;
   readOnly?: boolean;
+  httpsOnly?: boolean;
   /**
    * Écriture personnalisée (ex. lien WhatsApp recopié dans plusieurs clés).
    * Par défaut : écriture au chemin `path`.
@@ -50,6 +51,7 @@ export type FieldDef =
       presets?: { label: string; url: string }[];
       shape?: "square" | "wide";
     })
+  | (BaseField & { kind: "images"; folder: string; maxItems?: number })
   | (BaseField & { kind: "list"; placeholder?: string })
   | (BaseField & { kind: "multi"; options: string[] });
 
@@ -95,6 +97,8 @@ export interface CollectionDef {
   duplicate?: (item: FieldValue, items: FieldValue[]) => FieldValue;
   /** Préparation d'un élément avant édition (valeurs par défaut) */
   prepare?: (item: FieldValue) => FieldValue;
+  /** Préparation juste avant validation et enregistrement */
+  prepareSave?: (item: FieldValue, items: FieldValue[]) => FieldValue;
   /** Normalisation après ajout / déplacement (ex. réattribuer `order`) */
   normalize?: (items: FieldValue[]) => FieldValue[];
   dialogSize?: "md" | "lg" | "xl";

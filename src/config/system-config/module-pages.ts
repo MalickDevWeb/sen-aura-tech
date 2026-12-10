@@ -24,6 +24,8 @@ const KEYS: ModuleKey[] = [
   "ambassadeurs",
   "partenaires",
   "weeklyApps",
+  "projects",
+  "donations",
   "quotes",
   "aiAssistant",
 ];

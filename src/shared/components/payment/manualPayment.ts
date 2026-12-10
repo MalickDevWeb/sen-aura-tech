@@ -18,6 +18,7 @@ const OBJECT_WORDS: Record<PaymentDTO["purpose"], string> = {
   SUBSCRIPTION: "l'abonnement",
   QUOTE: "le devis",
   SERVICE: "la prestation",
+  DONATION: "le don",
 };
 
 export const DEFAULT_PAYMENT_DELAY_HOURS = 72;

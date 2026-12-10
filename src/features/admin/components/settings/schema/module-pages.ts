@@ -45,6 +45,8 @@ const PAGES: PageDef[] = [
     hero: { title: "1 Semaine = 1 Application", subtitle: "Chaque semaine, nos ingénieurs…" },
     links: [{ label: "Solutions de la semaine", section: "weekly_solutions" }],
   },
+  { key: "projects", label: "Projets & réalisations" },
+  { key: "donations", label: "Dons" },
   {
     key: "marketplace",
     label: "Marketplace",

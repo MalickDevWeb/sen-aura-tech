@@ -12,12 +12,15 @@ import type { FieldDef, FieldValue, SectionDef } from "./types";
 
 const SAFE_LINK = /^(https:\/\/|\/(?!\/)|mailto:|tel:|#)/i;
 
-const link = (label: string) =>
+const link = (label: string, httpsOnly = false) =>
   z
     .string()
     .trim()
     .max(2000, `${label} : lien trop long.`)
-    .refine((v) => SAFE_LINK.test(v) || v.startsWith("data:image/"), `${label} doit commencer par https:// ou /.`);
+    .refine(
+      (v) => (httpsOnly ? /^https:\/\//i.test(v) : SAFE_LINK.test(v) || v.startsWith("data:image/")),
+      httpsOnly ? `${label} doit commencer par https://.` : `${label} doit commencer par https:// ou /.`,
+    );
 
 /** Règle d'un champ (null = pas de saisie libre à valider : interrupteur, choix fermé, date). */
 export function fieldSchema(def: FieldDef): z.ZodTypeAny | null {
@@ -27,12 +30,17 @@ export function fieldSchema(def: FieldDef): z.ZodTypeAny | null {
     case "text":
       if (def.type === "email") return def.required ? email({ required: true }) : email();
       if (def.type === "tel") return optional(phoneSN(label));
-      if (def.type === "url") return optional(link(label));
+      if (def.type === "url") return optional(link(label, def.httpsOnly));
       return shortText(label, { min: def.required ? 1 : 0, max: 300, required: !!def.required });
     case "textarea":
       return longText(label, { min: def.required ? 2 : 0, max: 5000, required: !!def.required });
     case "image":
       return optional(link(label));
+    case "images":
+      return z
+        .array(link(label, true))
+        .max(def.maxItems ?? 8, `${label} : ${def.maxItems ?? 8} images maximum.`)
+        .optional();
     case "number": {
       let n = z.coerce
         .number({ message: `${label} doit être un nombre.` })

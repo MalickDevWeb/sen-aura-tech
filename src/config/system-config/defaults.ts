@@ -7,6 +7,7 @@ import { DEFAULT_LEADERSHIP } from "./defaults-leadership";
 import {
   DEFAULT_ACADEMY,
   DEFAULT_COMMISSIONS,
+  DEFAULT_DONATIONS,
   DEFAULT_FINANCE,
   DEFAULT_LOGISTICS,
   DEFAULT_NOTIFICATIONS,
@@ -39,6 +40,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   academy: DEFAULT_ACADEMY,
   security: DEFAULT_SECURITY,
   notifications: DEFAULT_NOTIFICATIONS,
+  donations: DEFAULT_DONATIONS,
   homeShowcase: DEFAULT_HOME_SHOWCASE,
   modules: DEFAULT_MODULES,
   homeSections: DEFAULT_HOME_SECTIONS,

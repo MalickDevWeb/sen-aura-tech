@@ -26,6 +26,8 @@ export const TAB_PATHS: Record<string, string> = {
   cofondateur: "/equipe",
   ambassadeur: "/ambassadeurs",
   une_semaine_une_solution: "/une-semaine-une-solution",
+  projects: "/projets",
+  donations: "/dons",
   mentions_legales: "/mentions-legales",
   confidentialite: "/confidentialite",
   conditions_generales: "/conditions-generales",

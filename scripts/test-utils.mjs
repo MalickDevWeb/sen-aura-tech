@@ -86,6 +86,10 @@ check(
     captureMessage({ ...commande, purpose: "COURSE", objectReference: "INS-7" }).endsWith("pour l'inscription INS-7."),
   "autre objet : « l'inscription », opérateur absent omis",
 );
+check(
+  captureMessage({ ...commande, purpose: "DONATION", objectReference: "DON-1" }).endsWith("pour le don DON-1."),
+  "don : message WhatsApp désigne correctement le don",
+);
 const lien = new URL(captureLink("https://wa.me/221771234567?text=ancien", message));
 check(
   lien.hostname === "wa.me" && lien.pathname === "/221771234567" && lien.searchParams.get("text") === message,

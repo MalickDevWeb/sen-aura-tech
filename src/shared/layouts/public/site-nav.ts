@@ -1,7 +1,7 @@
 /** Navigation publique du site (en-tête, menu mobile, pied de page). */
 import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import type { LucideIcon } from "lucide-react";
-import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, UserPlus, Users } from "lucide-react";
+import { GraduationCap, Handshake, Heart, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, UserPlus, Users } from "lucide-react";
 import { DEFAULT_BUSINESS_WHATSAPP, whatsappLink } from "@/services/notifications/contact";
 
 export interface NavLink {
@@ -29,6 +29,8 @@ export const SECTION_ICONS: Record<string, LucideIcon> = {
   ambassadeur: Megaphone,
   rejoindre: UserPlus,
   une_semaine_une_solution: Rocket,
+  projects: Rocket,
+  donations: Heart,
 };
 
 /**
@@ -74,6 +76,8 @@ export const SERVICES_OVERVIEW_LINK: NavLink = { tab: "services", label: "Tous n
 
 export const ABOUT_LINKS: NavLink[] = [
   { tab: "a_propos", label: "Qui sommes-nous", hint: "Mission, vision, valeurs", icon: SECTION_ICONS.a_propos },
+  { tab: "projects", label: "Nos projets", hint: "Solutions et réalisations de SEN AURA TECH", icon: SECTION_ICONS.projects },
+  { tab: "donations", label: "Soutenir nos projets", hint: "Contribuer à la collecte de dons", icon: SECTION_ICONS.donations },
   { tab: "ecosystem", label: "Partenaires & Écosystème", hint: "Notre réseau, devenir partenaire", icon: SECTION_ICONS.ecosystem },
   { tab: "ambassadeur", label: "Programme Ambassadeurs", hint: "Recommandez, gagnez des commissions", icon: SECTION_ICONS.ambassadeur },
   { tab: "rejoindre", label: "Rejoindre l'équipe", hint: "Emplois, stages, bénévolat, candidature", icon: SECTION_ICONS.rejoindre },
@@ -97,6 +101,8 @@ export const FOOTER_LINKS: NavLink[] = [
   { tab: "a_propos", label: "À propos" },
   { tab: "services", label: "Nos Services" },
   { tab: "rejoindre", label: "Nous rejoindre" },
+  { tab: "projects", label: "Projets" },
+  { tab: "donations", label: "Dons" },
   { tab: "contact", label: "Contact" },
 ];
 

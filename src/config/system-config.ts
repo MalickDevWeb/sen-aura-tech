@@ -18,6 +18,7 @@ export type {
   AcademyConfig,
   SecurityConfig,
   NotificationsConfig,
+  DonationsConfig,
   SystemConfig,
 } from "./system-config/types";
 export type {
@@ -25,6 +26,7 @@ export type {
   ShowcaseProductItem,
   ShowcaseCourseItem,
   ShowcaseProgramItem,
+  ShowcaseProjectType,
   EcosystemPartnerItem,
   EcosystemConfig,
   TestimonialItem,

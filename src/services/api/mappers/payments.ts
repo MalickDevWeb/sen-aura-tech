@@ -22,7 +22,7 @@ import {
 } from "../contract/domains/payments.schemas";
 import { f, mapper, type Field } from "./core";
 
-const PURPOSES = ["ORDER", "COURSE", "INVOICE", "SUBSCRIPTION", "QUOTE", "SERVICE"] as const;
+const PURPOSES = ["ORDER", "COURSE", "INVOICE", "SUBSCRIPTION", "QUOTE", "SERVICE", "DONATION"] as const;
 
 /** « WAVE », « OM », « orange-money » → wave | orange_money ; autre valeur → absent. */
 const optOperator = (): Field<PaymentOperator | undefined> =>
@@ -52,6 +52,8 @@ export const toPayment = mapper<PaymentDTO>({
   payerId: f.optStr(),
   payerName: f.str(),
   payerPhone: f.optStr(),
+  donorEmail: f.optStr(),
+  projectSlug: f.optStr(),
   amountFCFA: f.num(),
   method: optOperator(),
   status: f.oneOf(PAYMENT_STATUSES, "EN_ATTENTE"),

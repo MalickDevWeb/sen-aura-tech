@@ -140,3 +140,10 @@ export const DEFAULT_NOTIFICATIONS: SystemConfig["notifications"] = {
   sendCustomerEmailInvoice: true,
   highValueAlertThresholdFCFA: 500000,
 };
+export const DEFAULT_DONATIONS: SystemConfig["donations"] = {
+  title: "Soutenir nos projets",
+  description: "Chaque contribution aide à faire avancer des projets utiles pour nos communautés.",
+  useOfFunds:
+    "Les dons sont affectés aux projets sélectionnés. Les montants reçus et leur avancement sont présentés de façon transparente.",
+  goalFCFA: 0,
+};

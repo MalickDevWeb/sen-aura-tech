@@ -50,6 +50,18 @@ export const modulesSection: SectionDef = {
           label: "1 Semaine = 1 App",
           customize: { section: "modulePages", tab: "weeklyApps" },
         },
+        {
+          kind: "toggle",
+          path: "modules.projects",
+          label: "Projets & réalisations",
+          customize: { section: "modulePages", tab: "projects" },
+        },
+        {
+          kind: "toggle",
+          path: "modules.donations",
+          label: "Dons",
+          customize: { section: "modulePages", tab: "donations" },
+        },
       ],
     },
     {

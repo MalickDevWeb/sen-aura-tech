@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Code2, Gift, GraduationCap, LayoutGrid, Network, Sparkles, Kanban, Wallet } from "lucide-react";
 import { Button, Chips, EmptyState, FilterPanel, SearchBar, SectionHeading, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
@@ -32,6 +32,10 @@ export const FormationsTab: React.FC<FormationsTabProps> = ({ courses, isLoading
   const [price, setPrice] = useState<PriceFilter>("");
   const [showAll, setShowAll] = useState(false);
   const freeCourses = useMemo(() => courses.filter((c) => c.priceFCFA <= 0), [courses]);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("prix") === "gratuit") setPrice("free");
+  }, []);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};

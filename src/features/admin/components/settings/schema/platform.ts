@@ -1,5 +1,5 @@
 /** Sections « Plateforme » : Academy, Notifications, Sécurité et maintenance. */
-import { Bell, GraduationCap, ShieldCheck } from "lucide-react";
+import { Bell, GraduationCap, HandHeart, ShieldCheck } from "lucide-react";
 import type { SectionDef } from "../types";
 import { NOT_WIRED } from "./business";
 
@@ -58,6 +58,33 @@ export const notificationsSection: SectionDef = {
         { kind: "toggle", path: "notifications.notifyAdminOnOrder", label: "Nouvelle commande boutique" },
         { kind: "toggle", path: "notifications.notifyAdminOnAmbassador", label: "Nouvelle candidature ambassadeur" },
         { kind: "toggle", path: "notifications.notifyAdminOnCv", label: "Nouveau CV / profil RH" },
+      ],
+    },
+  ],
+};
+
+export const donationsSection: SectionDef = {
+  id: "donations",
+  label: "Collecte de dons",
+  icon: HandHeart,
+  description: "Texte public de la page Dons et objectif général de collecte.",
+  roots: ["donations"],
+  groups: [
+    {
+      title: "Présentation de la collecte",
+      description: "Les objectifs des projets se règlent depuis Projets & Réalisations.",
+      fields: [
+        { kind: "text", path: "donations.title", label: "Titre" },
+        { kind: "textarea", path: "donations.description", label: "Présentation", rows: 3 },
+        { kind: "textarea", path: "donations.useOfFunds", label: "Utilisation des dons", rows: 4, wide: true },
+        {
+          kind: "number",
+          path: "donations.goalFCFA",
+          label: "Objectif général",
+          suffix: "FCFA (0 = sans objectif)",
+          min: 0,
+          max: 1_000_000_000,
+        },
       ],
     },
   ],

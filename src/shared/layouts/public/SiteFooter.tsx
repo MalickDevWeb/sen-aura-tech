@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { SatLogo } from "./SatLogo";
 import Image from "next/image";
 import { Download, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Youtube } from "lucide-react";
-import { useSystemConfig } from "@/config/system-config";
+import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import { usePwa } from "@/shared/pwa";
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./site-nav";
 import { email as emailRule, validate, z } from "@/shared/validation";
@@ -38,7 +38,9 @@ interface SiteFooterProps {
 export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
   const year = new Date().getFullYear();
   const { canInstall, promptInstall } = usePwa();
-  const { branding, contacts, socials: social } = useSystemConfig();
+  const config = useSystemConfig();
+  const { branding, contacts, socials: social } = config;
+  const footerLinks = FOOTER_LINKS.filter((link) => isTabOpen(config, link.tab));
   const name = branding?.name || "SEN AURA TECH";
   const slogan = (branding?.slogan || "").replace(/^[^—]*—\s*/, "") || "Le digital au service des entreprises, des compétences et des opportunités au Sénégal.";
   const socials = [
@@ -101,7 +103,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
         <nav aria-label="Liens utiles">
           <p className="text-[14px] font-bold">Liens utiles</p>
           <ul className="mt-3 space-y-2 text-[13.5px] text-on-strong/75">
-            {FOOTER_LINKS.map((l) => (
+            {footerLinks.map((l) => (
               <li key={l.tab}>
                 <button type="button" onClick={() => onNavigate(l.tab)} className="hover:text-gold-400">
                   {l.label}

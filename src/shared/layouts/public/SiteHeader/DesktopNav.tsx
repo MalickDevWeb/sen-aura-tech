@@ -73,7 +73,7 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
   };
 
   return (
-        <nav className="hidden lg:flex items-center gap-5" aria-label="Navigation principale">
+        <nav className="hidden min-w-0 items-center gap-3 lg:flex xl:gap-4 2xl:gap-5" aria-label="Navigation principale">
           {nav.map((entry) =>
             entry.children ? (
               <div
