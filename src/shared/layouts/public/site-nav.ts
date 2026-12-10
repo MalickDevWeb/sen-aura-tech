@@ -50,7 +50,7 @@ export interface NavEntry {
   tab?: string;
   /** …ou menu déroulant */
   children?: NavLink[];
-  /** Lien mis en avant (pastille or + icône) : Marketplace, Boutique */
+  /** Lien mis en avant (pastille or + icône) : Academy, Marketplace, Boutique */
   featured?: boolean;
   /** Lien du panier (Boutique) : affiche le nombre d'articles et, sur sa page, ouvre le panier */
   cart?: boolean;
@@ -86,7 +86,8 @@ export const MAIN_NAV: NavEntry[] = [
   { label: "À propos", children: ABOUT_LINKS },
   { label: "Nos Services", children: [SERVICES_OVERVIEW_LINK, ...SERVICE_LINKS] },
   // Pas de « Contact » ici : le bouton doré « Nous Contacter » de l'en-tête y mène déjà (pas de doublon).
-  // Sous 1280 px, la pastille Marketplace se masque : elle reste dans le menu « Nos Services ».
+  // Sous 1280 px, les pastilles Academy et Marketplace se masquent : elles restent dans le menu « Nos Services ».
+  { label: "Academy", tab: "academy", featured: true, showFrom: "xl", icon: SECTION_ICONS.academy },
   { label: "Marketplace", tab: "marketplace", featured: true, showFrom: "xl", icon: SECTION_ICONS.marketplace },
   { label: "Boutique", tab: "boutique", featured: true, cart: true, icon: SECTION_ICONS.boutique },
 ];
