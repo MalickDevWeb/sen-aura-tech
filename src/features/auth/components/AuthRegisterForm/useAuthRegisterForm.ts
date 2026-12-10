@@ -1,16 +1,12 @@
 import type React from "react";
-import { sessionActions } from "@/shared/shell";
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
 import type { UserRole } from "@/services/api/contracts";
 import { isRoleRegistrationOpen, useSystemConfig } from "@/config/system-config";
-import { SecurityPinService } from "../../services/securityPinService";
 import { sanitizeSenegalPhoneInput, detectSenegalCarrier } from "@/shared/utils/phoneValidator";
 import { authRegisterSchema, validateWithZod } from "@/shared/utils/validationSchemas";
-import { AUTH_CONFETTI_COLORS } from "../authShared";
-import { loginExistingAccount } from "./helpers";
 import { toLocalPhone } from "../authPrefill";
 import { FIELD_ORDER } from "./constants";
+import { submitAuthRegistration } from "./submitRegistration";
 import type { AuthRegisterFormProps } from "./types";
 
 /** État, validation et envoi du formulaire de création de compte. */
@@ -98,105 +94,22 @@ export function useAuthRegisterForm({
     }
 
     setIsSubmitting(true);
-    const cleanPhone = sanitizeSenegalPhoneInput(phone);
-    const cleanEmail = email.trim();
-
-    try {
-      const uniqueness = await SecurityPinService.checkUniqueness({
-        phone: cleanPhone,
-        email: cleanEmail || undefined,
-      });
-      if (!uniqueness.available) {
-        if (uniqueness.isPhoneTaken) {
-          const authRes = await SecurityPinService.authenticate(cleanPhone, pin);
-          if (!authRes.success) {
-            setFieldErrors((prev) => ({ ...prev, pin: "Code PIN incorrect." }));
-            setError("Ce numéro est déjà inscrit. Le Code PIN saisi est incorrect (mot de passe invalide).");
-            refs.pin.current?.focus();
-            setIsSubmitting(false);
-            return;
-          }
-          await loginExistingAccount(authRes.account!, phone, pin, {
-            fullName: fullName.trim(),
-            role: selectedRole,
-            region,
-          });
-          setIsSubmitting(false);
-          if (onSuccess) onSuccess();
-          onClose();
-          return;
-        } else if (uniqueness.isEmailTaken) {
-          setFieldErrors((prev) => ({ ...prev, email: "Cette adresse email est déjà enregistrée." }));
-          setError("Cette adresse email est déjà enregistrée. Veuillez utiliser une autre adresse email.");
-          refs.email.current?.focus();
-        } else {
-          setError(uniqueness.error || "Un compte avec ces identifiants existe déjà.");
-        }
-        setIsSubmitting(false);
-        return;
-      }
-
-      const cleanName = fullName.trim();
-      if (!cleanName) {
-        // Le nom est obligatoire : on n'invente jamais d'identité
-        setFieldErrors({ fullName: "Indiquez votre nom et prénom." });
-        refs.fullName.current?.focus();
-        setIsSubmitting(false);
-        return;
-      }
-      const isPro = selectedRole === "PROFESSIONAL" || selectedRole === "FORMATEUR" || selectedRole === "VENDEUR";
-      const willActivateTrial = isPro && activateFreeTrial;
-
-      const regRes = await SecurityPinService.registerAccount({
-        phone: cleanPhone,
-        email: cleanEmail || undefined,
-        fullName: cleanName,
-        pin,
-        role: selectedRole,
-        region,
-        activateFreeTrial: willActivateTrial,
-      });
-
-      if (!regRes.success) {
-        setError(regRes.error || "Erreur lors de l'enregistrement du compte.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: AUTH_CONFETTI_COLORS });
-      // Attendre la session (et l'annonce du rôle) avant `onSuccess` : sinon l'annonce, arrivée après, ramenait
-      // au tableau de bord une inscription demandée depuis une page (réservation, devis…).
-      await sessionActions.loginWithPhone(
-        phone,
-        cleanName,
-        selectedRole,
-        region,
-        pin,
-        regRes.account?.proStatus,
-        regRes.account?.trialExpiresAt,
-        regRes.account?.proApproved,
-        regRes.account?.id,
-        regRes.account?.email || cleanEmail || undefined,
-      );
-      setIsSubmitting(false);
-
-      if (isPro) {
-        onShowProRegisteredModal({
-          isOpen: true,
-          phone: cleanPhone,
-          fullName: cleanName,
-          role: selectedRole,
-          isTrial: willActivateTrial,
-        });
-        return;
-      }
-
-      if (onSuccess) onSuccess();
-      onClose();
-    } catch (err: any) {
-      setError(err?.message || "Erreur lors de l'enregistrement du compte.");
-      setIsSubmitting(false);
-    }
+    await submitAuthRegistration({
+      phone,
+      email,
+      fullName,
+      pin,
+      selectedRole,
+      region,
+      activateFreeTrial,
+      setError,
+      setFieldErrors,
+      setIsSubmitting,
+      focusField: (field) => refs[field].current?.focus(),
+      onSuccess,
+      onClose,
+      onShowProRegisteredModal,
+    });
   };
 
   return {
