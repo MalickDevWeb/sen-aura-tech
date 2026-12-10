@@ -42,6 +42,7 @@ function quickHash(obj: any): string {
 
 export interface SWROptions<T> {
   revalidateOnMount?: boolean;
+  revalidateOnFocus?: boolean;
   revalidateInterval?: number;
   dedupingInterval?: number;
   onSuccess?: (data: T) => void;
@@ -67,7 +68,13 @@ export function useSWRInstant<T>(
   settled: boolean;
   mutate: (newData: T | ((curr: T) => T), shouldRevalidate?: boolean) => void;
 } {
-  const { revalidateOnMount = true, revalidateInterval = 0, dedupingInterval = 5000, onSuccess } = options;
+  const {
+    revalidateOnMount = true,
+    revalidateOnFocus = true,
+    revalidateInterval = 0,
+    dedupingInterval = 5000,
+    onSuccess,
+  } = options;
 
   const [data, setData] = useState<T>(fallbackData);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
@@ -149,6 +156,16 @@ export function useSWRInstant<T>(
       intervalId = setInterval(() => revalidate(), revalidateInterval);
     }
 
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") {
+        void revalidate();
+      }
+    };
+    if (revalidateOnFocus) {
+      window.addEventListener("focus", onFocusOrVisible);
+      document.addEventListener("visibilitychange", onFocusOrVisible);
+    }
+
     return () => {
       isMounted = false;
       mountedRef.current = false;
@@ -157,8 +174,12 @@ export function useSWRInstant<T>(
       }
       if (timeoutId) clearTimeout(timeoutId);
       if (intervalId) clearInterval(intervalId);
+      if (revalidateOnFocus) {
+        window.removeEventListener("focus", onFocusOrVisible);
+        document.removeEventListener("visibilitychange", onFocusOrVisible);
+      }
     };
-  }, [key, revalidate, revalidateOnMount, revalidateInterval]);
+  }, [key, revalidate, revalidateOnMount, revalidateOnFocus, revalidateInterval]);
 
   // 4. Mutate helper
   const mutate = useCallback(
