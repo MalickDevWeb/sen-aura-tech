@@ -145,12 +145,23 @@ export const adminApi = {
     return mapped(request("POST", path), shape({ restored: f.optBool(), message: f.optStr() }));
   },
   purgeTrash(item: AdminTrashItemDTO, confirmationPin: string) {
-    if (item.entityType !== "USER") {
-      return Promise.resolve({ ok: false, status: 501, data: null, error: "La suppression définitive est indisponible pour cet élément." });
-    }
+    const path =
+      item.entityType === "USER"
+        ? `/api/admin/trash/${id(item.id)}`
+        : item.entityType === "PARTNER"
+          ? `/api/admin/trash/partners/${id(item.id)}`
+          : item.entityType === "PROSPECT"
+            ? `/api/admin/trash/ambassador-prospects/${id(item.id)}`
+            : item.entityType === "AMBASSADOR"
+              ? `/api/admin/trash/ambassadors/${id(item.id)}`
+              : item.entityType === "PRODUCT"
+                ? `/api/admin/trash/products/${id(item.id)}`
+                : item.entityType === "COURSE"
+                  ? `/api/admin/trash/courses/${id(item.id)}`
+                  : `/api/admin/trash/quotes/${id(item.id)}`;
     return mapped(
-      request("DELETE", `/api/admin/trash/${id(item.id)}`, { body: { confirmationPin } }),
-      shape({ message: f.str() }),
+      request("DELETE", path, { body: { confirmationPin } }),
+      shape({ purged: f.optBool(), message: f.optStr() }),
     );
   },
 
