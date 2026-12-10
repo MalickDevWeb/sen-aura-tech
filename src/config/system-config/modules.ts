@@ -5,7 +5,16 @@ import type { SystemConfig } from "./types";
 
 /** Services de la plateforme que l'administration peut ouvrir ou fermer aux visiteurs. */
 export type ModuleKey =
-  "boutique" | "marketplace" | "academy" | "ambassadeurs" | "partenaires" | "weeklyApps" | "quotes" | "aiAssistant";
+  | "boutique"
+  | "marketplace"
+  | "academy"
+  | "ambassadeurs"
+  | "partenaires"
+  | "weeklyApps"
+  | "projects"
+  | "donations"
+  | "quotes"
+  | "aiAssistant";
 export type ModulesConfig = Record<ModuleKey, boolean>;
 
 /** Sections de la page d'accueil (titre / sous-titre vides = textes par défaut). */
@@ -27,7 +36,8 @@ export const TAB_MODULES: Partial<Record<string, ModuleKey>> = {
   ambassadeur: "ambassadeurs",
   ecosystem: "partenaires",
   une_semaine_une_solution: "weeklyApps",
-  projects: "weeklyApps",
+  projects: "projects",
+  donations: "donations",
 };
 
 /** Rôle métier → module dont il dépend (absent = toujours disponible). */
@@ -78,6 +88,8 @@ export const DEFAULT_MODULES: ModulesConfig = {
   ambassadeurs: true,
   partenaires: true,
   weeklyApps: true,
+  projects: true,
+  donations: true,
   quotes: true,
   aiAssistant: true,
 };

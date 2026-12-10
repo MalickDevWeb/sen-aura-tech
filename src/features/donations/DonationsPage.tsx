@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { useSystemConfig } from "@/config/system-config";
+import { isModuleOn, useSystemConfig } from "@/config/system-config";
 import { formatCurrency } from "@/config/constants";
 import { isPublicProject, projectSlug, sortProjectsByPriority } from "@/config/system-config/project-utils";
 import { paymentsApi } from "@/services/api/endpoints/payments";
@@ -96,7 +96,7 @@ export const DonationsPage: React.FC = () => {
                 </p>
               </>
             )}
-            {projects.length > 0 && (
+            {projects.length > 0 && isModuleOn(config, "projects") && (
               <a href="/projets" className="mt-5 inline-flex text-sm font-semibold text-navy-900 underline">
                 Découvrir les projets soutenus
               </a>

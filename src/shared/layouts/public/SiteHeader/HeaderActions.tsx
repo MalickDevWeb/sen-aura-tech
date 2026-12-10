@@ -79,9 +79,9 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
             aria-label={accountLabel}
             title={accountLabel}
             /* Sous 1280 px : icône seule (le libellé reste lu par les lecteurs d'écran) */
-            className="hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border-2 border-navy-900 px-2.5 text-[13.5px] font-semibold text-navy-900 transition-colors hover:bg-ink-100 xl:px-4"
+            className="hidden lg:inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border-2 border-navy-900 px-2.5 text-[13.5px] font-semibold text-navy-900 transition-colors hover:bg-ink-100 2xl:px-4"
           >
-            <UserRound className="h-4 w-4" aria-hidden="true" /> <span className="hidden xl:inline">{accountLabel}</span>
+            <UserRound className="h-4 w-4" aria-hidden="true" /> <span className="hidden 2xl:inline">{accountLabel}</span>
           </button>
           <button
             type="button"

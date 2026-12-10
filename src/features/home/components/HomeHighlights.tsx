@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { ArrowRight, GraduationCap } from "lucide-react";
 import { isPublicProject, sortProjectsByPriority } from "@/config/system-config/project-utils";
-import { useSystemConfig } from "@/config/system-config";
+import { isModuleOn, useSystemConfig } from "@/config/system-config";
 import { CourseThumb, normalizeCourse, useAcademyCourses } from "@/features/academy";
 import { ProjectCard } from "@/features/projects";
 import { Badge, Container, SectionHeading, buttonClass, cardClass } from "@/shared/ui";
@@ -12,12 +12,13 @@ export const HomeHighlights: React.FC = () => {
   const config = useSystemConfig();
   const { courses } = useAcademyCourses();
   const projects = useMemo(() => {
+    if (!isModuleOn(config, "projects")) return [];
     const publicProjects = sortProjectsByPriority(
       (config.homeShowcase?.weeklySolutions?.items ?? []).filter(isPublicProject),
     );
     const featured = publicProjects.filter((project) => project.featured === true);
     return (featured.length ? featured : publicProjects).slice(0, 6);
-  }, [config.homeShowcase?.weeklySolutions?.items]);
+  }, [config.homeShowcase?.weeklySolutions?.items, config.modules.projects]);
   const freeCourses = useMemo(
     () =>
       courses

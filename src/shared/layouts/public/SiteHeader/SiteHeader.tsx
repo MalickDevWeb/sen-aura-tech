@@ -87,7 +87,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activeTab, onNavigate, o
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-ink-100 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       {/* Petits téléphones : logo un peu réduit et marges serrées pour que les boutons (recherche, panier, menu) tiennent dans l'écran */}
-      <div className="mx-auto flex h-[68px] sm:h-[76px] max-w-[1320px] items-center justify-between gap-3 px-4 sm:gap-5 sm:px-8">
+      <div className="mx-auto flex h-[68px] sm:h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:gap-5 sm:px-8">
         <button type="button" onClick={() => go("home")} className="min-w-0 shrink cursor-pointer lg:shrink-0" aria-label="Accueil SEN AURA TECH">
           <SatLogo size="sm" priority className="h-6 w-auto min-[400px]:h-7 sm:h-8 lg:h-7 2xl:h-8" />
         </button>

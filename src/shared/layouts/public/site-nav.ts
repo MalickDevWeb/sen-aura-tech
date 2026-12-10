@@ -76,6 +76,8 @@ export const SERVICES_OVERVIEW_LINK: NavLink = { tab: "services", label: "Tous n
 
 export const ABOUT_LINKS: NavLink[] = [
   { tab: "a_propos", label: "Qui sommes-nous", hint: "Mission, vision, valeurs", icon: SECTION_ICONS.a_propos },
+  { tab: "projects", label: "Nos projets", hint: "Solutions et réalisations de SEN AURA TECH", icon: SECTION_ICONS.projects },
+  { tab: "donations", label: "Soutenir nos projets", hint: "Contribuer à la collecte de dons", icon: SECTION_ICONS.donations },
   { tab: "ecosystem", label: "Partenaires & Écosystème", hint: "Notre réseau, devenir partenaire", icon: SECTION_ICONS.ecosystem },
   { tab: "ambassadeur", label: "Programme Ambassadeurs", hint: "Recommandez, gagnez des commissions", icon: SECTION_ICONS.ambassadeur },
   { tab: "rejoindre", label: "Rejoindre l'équipe", hint: "Emplois, stages, bénévolat, candidature", icon: SECTION_ICONS.rejoindre },
@@ -87,8 +89,6 @@ export const MAIN_NAV: NavEntry[] = [
   { label: "Accueil", tab: "home", showFrom: "2xl" },
   { label: "À propos", children: ABOUT_LINKS },
   { label: "Nos Services", children: [SERVICES_OVERVIEW_LINK, ...SERVICE_LINKS] },
-  { label: "Projets", tab: "projects", showFrom: "xl", icon: SECTION_ICONS.projects },
-  { label: "Dons", tab: "donations", showFrom: "xl", icon: SECTION_ICONS.donations },
   // Pas de « Contact » ici : le bouton doré « Nous Contacter » de l'en-tête y mène déjà (pas de doublon).
   // Sous 1280 px, les pastilles Academy et Marketplace se masquent : elles restent dans le menu « Nos Services ».
   { label: "Academy", tab: "academy", featured: true, showFrom: "xl", icon: SECTION_ICONS.academy },

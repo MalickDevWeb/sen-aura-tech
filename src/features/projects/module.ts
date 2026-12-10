@@ -3,7 +3,7 @@ import { defineModule } from "@/shared/shell";
 export const projectsModule = defineModule({
   id: "projects",
   label: "Projets & Réalisations",
-  toggle: "weeklyApps",
+  toggle: "projects",
   apiContext: "contenu",
   pages: [
     {

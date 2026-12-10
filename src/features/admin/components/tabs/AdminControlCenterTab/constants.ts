@@ -1,6 +1,17 @@
 /** Pilotage du site : services, sections de l'accueil, inscriptions et schéma du message de maintenance. */
 import type React from "react";
-import { Bot, FileText, Flame, GraduationCap, Handshake, ShoppingBag, Store, Users } from "lucide-react";
+import {
+  Bot,
+  FileText,
+  Flame,
+  GraduationCap,
+  HandHeart,
+  Handshake,
+  Rocket,
+  ShoppingBag,
+  Store,
+  Users,
+} from "lucide-react";
 import type { HomeSectionKey, ModuleKey, SystemConfig } from "@/config/system-config";
 import { longText, z } from "@/shared/validation";
 
@@ -43,6 +54,18 @@ export const MODULES: {
     label: "1 Semaine = 1 App",
     text: "Programme des applications livrées chaque semaine.",
     icon: Flame,
+  },
+  {
+    key: "projects",
+    label: "Projets & réalisations",
+    text: "Catalogue public des projets livrés.",
+    icon: Rocket,
+  },
+  {
+    key: "donations",
+    label: "Dons",
+    text: "Page publique de collecte et de soutien aux projets.",
+    icon: HandHeart,
   },
   {
     key: "quotes",

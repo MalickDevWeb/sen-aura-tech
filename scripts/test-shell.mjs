@@ -124,7 +124,7 @@ check(
 console.log("Registre de l'application");
 const { moduleRegistry } = await jiti.import("@/app/modules/index.ts");
 const { TAB_PATHS } = await jiti.import("@/shared/routes.ts");
-const { TAB_MODULES } = await jiti.import("@/config/system-config/modules.ts");
+const { DEFAULT_MODULES, TAB_MODULES, isTabOpen } = await jiti.import("@/config/system-config/modules.ts");
 const SHELL_TABS = ["dashboard"]; // espace connecté : servi par la coque
 const missing = Object.keys(TAB_PATHS).filter((t) => !SHELL_TABS.includes(t) && !moduleRegistry.pageForTab(t));
 check(missing.length === 0, `chaque page publique a son module${missing.length ? ` (manque : ${missing})` : ""}`);
@@ -134,6 +134,20 @@ const toggles = Object.entries(TAB_MODULES).filter(
   ([tab, key]) => moduleRegistry.pageForTab(tab)?.module.toggle !== key,
 );
 check(toggles.length === 0, `mêmes interrupteurs du Pilotage${toggles.length ? ` (écart : ${toggles})` : ""}`);
+check(
+  DEFAULT_MODULES.projects && DEFAULT_MODULES.donations,
+  "Projets et Dons sont ouverts par défaut pour les configurations existantes",
+);
+const projectsClosed = { modules: { ...DEFAULT_MODULES, projects: false } };
+check(
+  !isTabOpen(projectsClosed, "projects") && isTabOpen(projectsClosed, "donations"),
+  "fermer Projets ne ferme pas la page Dons",
+);
+const donationsClosed = { modules: { ...DEFAULT_MODULES, donations: false } };
+check(
+  !isTabOpen(donationsClosed, "donations") && isTabOpen(donationsClosed, "projects"),
+  "fermer Dons ne ferme pas la page Projets",
+);
 check(
   typeof moduleRegistry.panelFor("documents.mes-documents") === "function",
   "« Mes documents » prêté par le module documents",
