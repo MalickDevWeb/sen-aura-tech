@@ -103,8 +103,7 @@ export const AdminTrashTab: React.FC = () => {
           }
         />
         <p className="mb-4 text-sm text-ink-600">
-          Les éléments supprimés peuvent être restaurés. La suppression définitive avec PIN est actuellement disponible
-          uniquement pour les comptes.
+          Les éléments supprimés peuvent être restaurés ou supprimés définitivement avec votre code PIN administrateur.
         </p>
         {items.length === 0 && !loading ? (
           <EmptyState
@@ -132,11 +131,9 @@ export const AdminTrashTab: React.FC = () => {
                   >
                     Restaurer
                   </Button>
-                  {item.entityType === "USER" && (
-                    <Button size="sm" variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => purge(item)}>
-                      Supprimer définitivement
-                    </Button>
-                  )}
+                  <Button size="sm" variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => purge(item)}>
+                    Supprimer définitivement
+                  </Button>
                 </div>
               </li>
             ))}
