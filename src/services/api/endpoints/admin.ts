@@ -5,17 +5,17 @@
  * Réponses passées par ../mappers/admin.ts. Les objets renvoyés après une écriture sont optionnels
  * (`f.optObj`) : un écran qui vérifie `res.data?.user` ne voit jamais un objet vide inventé.
  */
-import type { AdminTrashItemDTO, SecuritySettingsDTO } from "../contract/domains/admin";
+import type { SecuritySettingsDTO } from "../contract/domains/admin";
 import { request } from "../transport";
 import type { ApiResult } from "../transport/types";
 import { f, mapped, shape } from "../mappers/core";
 import { toAccount } from "../mappers/account";
 import { toProfessional } from "../mappers/shop";
+import { adminTrashApi } from "./adminTrash";
 import {
   toAdminEnrollment,
   toAdminProfile,
   toAdminTrainerPayout,
-  toAdminTrashItem,
   toAdminUser,
   toAuditEntry,
   toBlockedIp,
@@ -98,72 +98,7 @@ export const adminApi = {
   deleteProfile(profileId: string, confirmationPin: string) {
     return mapped(request("DELETE", `/api/admin/profiles/${id(profileId)}`, { body: { confirmationPin } }), empty);
   },
-  async listTrash() {
-    const [users, partners, prospects, ambassadors, products, courses, quotes] = await Promise.all([
-      mapped(request("GET", "/api/admin/trash"), shape({ items: f.list(toAdminTrashItem) })),
-      mapped(request("GET", "/api/admin/trash/partners"), shape({ items: f.list(toAdminTrashItem) })),
-      mapped(request("GET", "/api/admin/trash/ambassador-prospects"), shape({ items: f.list(toAdminTrashItem) })),
-      mapped(request("GET", "/api/admin/trash/ambassadors"), shape({ items: f.list(toAdminTrashItem) })),
-      mapped(request("GET", "/api/admin/trash/products"), shape({ items: f.list(toAdminTrashItem) })),
-      mapped(request("GET", "/api/admin/trash/courses"), shape({ items: f.list(toAdminTrashItem) })),
-      mapped(request("GET", "/api/admin/trash/quotes"), shape({ items: f.list(toAdminTrashItem) })),
-    ]);
-    const failed = [users, partners, prospects, ambassadors, products, courses, quotes].find((result) => !result.ok);
-    if (failed) return { ...failed, data: null };
-    return {
-      ok: true,
-      status: 200,
-      error: null,
-      data: {
-        items: [
-          ...(users.data?.items ?? []),
-          ...(partners.data?.items ?? []),
-          ...(prospects.data?.items ?? []),
-          ...(ambassadors.data?.items ?? []),
-          ...(products.data?.items ?? []),
-          ...(courses.data?.items ?? []),
-          ...(quotes.data?.items ?? []),
-        ],
-      },
-    };
-  },
-  restoreTrash(item: AdminTrashItemDTO) {
-    const path =
-      item.entityType === "USER"
-        ? `/api/admin/trash/${id(item.id)}/restore`
-        : item.entityType === "PARTNER"
-          ? `/api/admin/trash/partners/${id(item.id)}/restore`
-          : item.entityType === "PROSPECT"
-            ? `/api/admin/trash/ambassador-prospects/${id(item.id)}/restore`
-            : item.entityType === "AMBASSADOR"
-              ? `/api/admin/trash/ambassadors/${id(item.id)}/restore`
-            : item.entityType === "PRODUCT"
-              ? `/api/admin/products/${id(item.id)}/restore`
-              : item.entityType === "COURSE"
-                ? `/api/admin/courses/${id(item.id)}/restore`
-                : `/api/admin/quotes/${id(item.id)}/restore`;
-    return mapped(request("POST", path), shape({ restored: f.optBool(), message: f.optStr() }));
-  },
-  purgeTrash(item: AdminTrashItemDTO, confirmationPin: string) {
-    const path =
-      item.entityType === "USER"
-        ? `/api/admin/trash/${id(item.id)}`
-        : item.entityType === "PARTNER"
-          ? `/api/admin/trash/partners/${id(item.id)}`
-          : item.entityType === "PROSPECT"
-            ? `/api/admin/trash/ambassador-prospects/${id(item.id)}`
-            : item.entityType === "AMBASSADOR"
-              ? `/api/admin/trash/ambassadors/${id(item.id)}`
-              : item.entityType === "PRODUCT"
-                ? `/api/admin/trash/products/${id(item.id)}`
-                : item.entityType === "COURSE"
-                  ? `/api/admin/trash/courses/${id(item.id)}`
-                  : `/api/admin/trash/quotes/${id(item.id)}`;
-    return mapped(
-      request("DELETE", path, { body: { confirmationPin } }),
-      shape({ purged: f.optBool(), message: f.optStr() }),
-    );
-  },
+  ...adminTrashApi,
 
   /* ---------- Sécurité ---------- */
   getSecuritySettings() {
