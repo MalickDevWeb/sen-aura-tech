@@ -51,7 +51,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
-⚠️ Routes sans domaine : `POST /api/admin/confirmation-pin`, `GET /api/admin/trash/ambassadors`, `POST /api/admin/trash/ambassadors/:id/restore`, `GET /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`
+⚠️ Routes sans domaine : `POST /api/admin/confirmation-pin`, `GET /api/admin/trash/ambassadors`, `POST /api/admin/trash/ambassadors/:id/restore`, `GET /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`, `POST /api/admin/trash/bulk-purge`
 
 ## Socle — contrat figé
 
@@ -1283,6 +1283,14 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { message } — compte anonymisé définitivement, historiques conservés
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 
+### `POST /api/admin/trash/bulk-purge`
+
+- **Domaine** : non répertorié
+- **Accès** : ADMIN
+- **Requête** : { items: [{ entityType: USER | COURSE, id }], confirmationPin: 4 chiffres }
+- **Réponse** : { succeeded: [{ entityType, id }], failed: [{ entityType, id, error }] } — les comptes sont anonymisés ; la purge physique des formations dépend du réglage super-administrateur et de l’absence de références
+- **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
+
 ### `GET /api/admin/security/settings`
 
 - **Domaine** : Identité & accès → `identity-service`
@@ -1296,7 +1304,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `plateforme.securite` : modifier
-- **Requête** : securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440 }
+- **Requête** : securitySettingsSchema { maxAttempts: entier 1–20, lockDurationMinutes: entier 1–1440, purgeCoursesEnabled: booléen }
 - **Réponse** : { settings: SecuritySettingsDTO }
 - **Erreurs** : 400 Corps invalide → { error, fieldErrors } (mêmes règles que le formulaire) ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme »)
 - **Notes** : Appliqué par le backend au verrouillage du compte après des échecs de PIN.

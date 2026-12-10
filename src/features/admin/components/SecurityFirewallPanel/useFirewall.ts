@@ -16,9 +16,10 @@ type SecuritySettings = SecuritySettingsDTO;
 export function useFirewall() {
   const [blockedIps, setBlockedIps] = useState<BlockedIp[]>([]);
   const [settings, setSettings] = useState<SecuritySettings | null>(null);
-  const [edit, setEdit] = useState<{ maxAttempts: string; lockDurationMinutes: string }>({
+  const [edit, setEdit] = useState<{ maxAttempts: string; lockDurationMinutes: string; purgeCoursesEnabled: boolean }>({
     maxAttempts: "5",
     lockDurationMinutes: "15",
+    purgeCoursesEnabled: false,
   });
   const formRef = useRef<HTMLFormElement>(null);
   const form = useValidatedForm(securitySettingsSchema);
@@ -41,7 +42,11 @@ export function useFirewall() {
         setSettings((prev) => {
           // Ne pas écraser une saisie en cours lors de l'actualisation automatique.
           if (!prev)
-            setEdit({ maxAttempts: String(saved.maxAttempts), lockDurationMinutes: String(saved.lockDurationMinutes) });
+            setEdit({
+              maxAttempts: String(saved.maxAttempts),
+              lockDurationMinutes: String(saved.lockDurationMinutes),
+              purgeCoursesEnabled: saved.purgeCoursesEnabled,
+            });
           return saved;
         });
       }

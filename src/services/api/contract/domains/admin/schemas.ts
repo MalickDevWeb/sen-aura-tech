@@ -60,6 +60,7 @@ export const PROFILE_ARCHIVED = "Ce profil a été supprimé : le titulaire doit
 export const securitySettingsSchema = z.object({
   maxAttempts: intRange("Le nombre de tentatives", 1, 20),
   lockDurationMinutes: intRange("La durée du blocage", 1, 1440),
+  purgeCoursesEnabled: z.boolean(),
 });
 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;

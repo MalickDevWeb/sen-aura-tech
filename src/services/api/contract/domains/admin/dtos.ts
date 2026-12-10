@@ -46,6 +46,7 @@ export interface AdminProfileDTO extends ProfileRowDTO {
 export interface SecuritySettingsDTO {
   maxAttempts: number;
   lockDurationMinutes: number;
+  purgeCoursesEnabled: boolean;
 }
 
 export interface BlockedIpDTO {

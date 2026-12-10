@@ -4,6 +4,7 @@ import { securityHeaders } from "./src/config/securityHeaders";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingRoot: process.cwd(),
   reactStrictMode: true,
   experimental: {
     cpus: 1,

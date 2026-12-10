@@ -15,15 +15,18 @@ const RESTORE_PATHS: Record<AdminTrashItemDTO["entityType"], (itemId: string) =>
   QUOTE: (itemId) => `/api/admin/quotes/${id(itemId)}/restore`,
 };
 
-const PURGE_PATHS: Record<AdminTrashItemDTO["entityType"], (itemId: string) => string> = {
+const PURGE_PATHS: Partial<Record<AdminTrashItemDTO["entityType"], (itemId: string) => string>> = {
   USER: (itemId) => `/api/admin/trash/${id(itemId)}`,
-  PARTNER: (itemId) => `/api/admin/trash/partners/${id(itemId)}`,
-  PROSPECT: (itemId) => `/api/admin/trash/ambassador-prospects/${id(itemId)}`,
-  AMBASSADOR: (itemId) => `/api/admin/trash/ambassadors/${id(itemId)}`,
-  PRODUCT: (itemId) => `/api/admin/trash/products/${id(itemId)}`,
-  COURSE: (itemId) => `/api/admin/trash/courses/${id(itemId)}`,
-  QUOTE: (itemId) => `/api/admin/trash/quotes/${id(itemId)}`,
 };
+
+const PURGEABLE_ENTITY_TYPES = new Set<AdminTrashItemDTO["entityType"]>(["USER", "COURSE"]);
+
+const purgeIndisponible = () => ({
+  ok: false,
+  status: 400,
+  data: null,
+  error: "La purge définitive n'est pas prise en charge pour ce type d'élément.",
+});
 
 /** Endpoints de corbeille administration (lister, restaurer, purger définitivement). */
 export const adminTrashApi = {
@@ -63,8 +66,10 @@ export const adminTrashApi = {
     );
   },
   purgeTrash(item: AdminTrashItemDTO, confirmationPin: string) {
+    const path = PURGE_PATHS[item.entityType];
+    if (!path) return Promise.resolve(purgeIndisponible());
     return mapped(
-      request("DELETE", PURGE_PATHS[item.entityType](item.id), { body: { confirmationPin } }),
+      request("DELETE", path(item.id), { body: { confirmationPin } }),
       shape({ purged: f.optBool(), message: f.optStr() }),
     );
   },
@@ -77,6 +82,9 @@ export const adminTrashApi = {
     });
   },
   bulkPurgeTrash(items: Pick<AdminTrashItemDTO, "entityType" | "id">[], confirmationPin: string) {
+    if (items.some((item) => !PURGEABLE_ENTITY_TYPES.has(item.entityType))) {
+      return Promise.resolve(purgeIndisponible());
+    }
     return request<{
       succeeded: Array<{ entityType: string; id: string }>;
       failed: Array<{ entityType: string; id: string; error: string }>;
