@@ -2,6 +2,7 @@ import React from "react";
 import { sessionActions } from "@/shared/shell";
 import { CheckCircle2 } from "lucide-react";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
+import { isRoleAvailable, useSystemConfig } from "@/config/system-config";
 import { Badge, Input, PriceDisplay, Select, Textarea, Notice } from "@/shared/ui";
 import { PaymentStep } from "@/shared/components/payment";
 import { operatorOf } from "@/shared/components/workspace/subscription";
@@ -12,10 +13,13 @@ import type { ActivateProfileState } from "./useActivateProfile";
 /** Étape 1 : choix du profil professionnel. */
 export const StepChooseProfile: React.FC<{ a: ActivateProfileState }> = ({
   a: { selectedType, setSelectedType, allPlans },
-}) => (
+}) => {
+  const config = useSystemConfig();
+  const selectable = SELECTABLE.filter((type) => isRoleAvailable(config, type));
+  return (
   <div className="space-y-4">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {SELECTABLE.map((type) => {
+      {selectable.map((type) => {
         const m = PROFILES_METADATA[type];
         const Icon = ICONS[type];
         const selected = selectedType === type;
@@ -51,7 +55,8 @@ export const StepChooseProfile: React.FC<{ a: ActivateProfileState }> = ({
       vous reconnecter.
     </Notice>
   </div>
-);
+  );
+};
 
 /** Étape 2 : informations d'activité. */
 export const StepActivity: React.FC<{ a: ActivateProfileState }> = ({ a }) => {

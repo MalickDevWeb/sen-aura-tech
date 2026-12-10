@@ -1,5 +1,6 @@
 import React from "react";
 import type { UserRole } from "@/services/api/contracts";
+import { isRoleAvailable, useSystemConfig } from "@/config/system-config";
 import { ReceivedReviewsPanel } from "@/features/reviews";
 import { ProDashboard } from "@/features/provider";
 import { FormateurDashboard } from "@/features/trainer";
@@ -31,6 +32,8 @@ export const ProRoleDashboards: React.FC<ProRoleDashboardsProps> = ({
   currency,
   onNavigate,
 }) => {
+  const config = useSystemConfig();
+  const roleOpen = isRoleAvailable(config, role);
   const { setConfirmConfig, acceptedMissions, setAcceptedMissions, setAvailableMissionCount } = s;
   const { formateurBalance, setFormateurBalance, issuedCertificates, setIssuedCertificates } = s;
   const { setSelectedCoursePreview, setSelectedCertStudent, setSelectedVendorProductForMedia } = s;
@@ -38,15 +41,17 @@ export const ProRoleDashboards: React.FC<ProRoleDashboardsProps> = ({
     <>
       {/* Avis clients reçus (prestataire, vendeur, formateur) */}
       {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") &&
+        roleOpen &&
         isRoleActive(role) &&
         activeTab === "reviews" && <ReceivedReviewsPanel />}
 
       {/* « Mon abonnement » : formule, statut, échéance, renouvellement (prestataire, vendeur, formateur) */}
       {(role === "PROFESSIONAL" || role === "VENDEUR" || role === "FORMATEUR") &&
+        roleOpen &&
         isRoleActive(role) &&
         activeTab === SUBSCRIPTION_TAB && <ProfileSubscriptionCard profileType={role} showHistory />}
 
-      {role === "PROFESSIONAL" && isRoleActive("PROFESSIONAL") && (
+      {role === "PROFESSIONAL" && roleOpen && isRoleActive("PROFESSIONAL") && (
         <ProDashboard
           proTab={tabs.proTab}
           setProTab={tabs.setProTab}
@@ -59,7 +64,7 @@ export const ProRoleDashboards: React.FC<ProRoleDashboardsProps> = ({
         />
       )}
 
-      {role === "FORMATEUR" && isRoleActive("FORMATEUR") && (
+      {role === "FORMATEUR" && roleOpen && isRoleActive("FORMATEUR") && (
         <FormateurDashboard
           formateurTab={tabs.formateurTab}
           setFormateurTab={tabs.setFormateurTab}
@@ -79,7 +84,7 @@ export const ProRoleDashboards: React.FC<ProRoleDashboardsProps> = ({
         />
       )}
 
-      {role === "VENDEUR" && isRoleActive("VENDEUR") && (
+      {role === "VENDEUR" && roleOpen && isRoleActive("VENDEUR") && (
         <VendeurDashboard
           vendeurTab={tabs.vendeurTab}
           setVendeurTab={tabs.setVendeurTab}

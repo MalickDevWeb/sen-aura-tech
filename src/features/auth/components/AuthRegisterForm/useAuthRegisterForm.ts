@@ -3,6 +3,7 @@ import { sessionActions } from "@/shared/shell";
 import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import type { UserRole } from "@/services/api/contracts";
+import { isRoleRegistrationOpen, useSystemConfig } from "@/config/system-config";
 import { SecurityPinService } from "../../services/securityPinService";
 import { sanitizeSenegalPhoneInput, detectSenegalCarrier } from "@/shared/utils/phoneValidator";
 import { authRegisterSchema, validateWithZod } from "@/shared/utils/validationSchemas";
@@ -21,10 +22,19 @@ export function useAuthRegisterForm({
   onShowProRegisteredModal,
   prefill,
 }: Omit<AuthRegisterFormProps, "switchToLogin">) {
+  const config = useSystemConfig();
   const [phone, setPhone] = useState(toLocalPhone(prefill?.phone));
   const [email, setEmail] = useState(prefill?.email ?? "");
   const [fullName, setFullName] = useState(prefill?.fullName ?? "");
-  const [selectedRole, setSelectedRole] = useState<UserRole>(prefill?.role ?? "CLIENT");
+  const initialRole = prefill?.role ?? "CLIENT";
+  const [selectedRole, setSelectedRole] = useState<UserRole>(
+    isRoleRegistrationOpen(config, initialRole) ? initialRole : "CLIENT",
+  );
+  useEffect(() => {
+    if (!isRoleRegistrationOpen(config, selectedRole)) {
+      setSelectedRole("CLIENT");
+    }
+  }, [config, selectedRole]);
   const [region, setRegion] = useState("Dakar");
   const [activateFreeTrial] = useState(true);
   // PIN déjà choisi à la connexion : seule la confirmation reste à saisir

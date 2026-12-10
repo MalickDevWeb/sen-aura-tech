@@ -8,6 +8,7 @@ import { ChevronDown, User, Plus, Handshake, UsersRound } from "lucide-react";
 import { setPartnerSpace, usePartnerSpace } from "@/shared/state/partner-space";
 import type { ProfileType } from "@/services/api/contracts";
 import { PROFILES_METADATA } from "@/config/profilesConfig";
+import { isRoleAvailable, useSystemConfig } from "@/config/system-config";
 import { Button, Dialog, Notice } from "@/shared/ui";
 import { ICONS, SUB_LABEL } from "./constants";
 import { ProfileRoleOption, SpaceOption } from "./ProfileOptions";
@@ -61,9 +62,11 @@ export const ProfileSwitcher: React.FC<ProfileSwitcherProps> = ({
       : PROFILES_METADATA[currentRole] || PROFILES_METADATA.CLIENT;
   const CurrentIcon = inTeam ? UsersRound : inPartner ? Handshake : (ICONS[currentRole] ?? User);
 
-  const roles: ProfileType[] = ["CLIENT", "VENDEUR", "PROFESSIONAL", "FORMATEUR"];
-  if (getSession().user.role === "ADMIN" || getSession().user.id === "admin") roles.push("ADMIN");
-  if (getSession().user.role === "AMBASSADOR" || profiles.AMBASSADOR) roles.push("AMBASSADOR");
+  const config = useSystemConfig();
+  const baseRoles: ProfileType[] = ["CLIENT", "VENDEUR", "PROFESSIONAL", "FORMATEUR"];
+  if (getSession().user.role === "ADMIN" || getSession().user.id === "admin") baseRoles.push("ADMIN");
+  if (getSession().user.role === "AMBASSADOR" || profiles.AMBASSADOR) baseRoles.push("AMBASSADOR");
+  const roles = baseRoles.filter((r) => isRoleAvailable(config, r));
 
   const activate = (role?: ProfileType) => {
     setOpen(false);

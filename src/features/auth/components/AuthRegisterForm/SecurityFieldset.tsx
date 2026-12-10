@@ -2,6 +2,7 @@ import React from "react";
 import { Sparkles } from "lucide-react";
 import type { UserRole } from "@/services/api/contracts";
 import { BRAND_CONFIG } from "@/config/constants";
+import { isRoleRegistrationOpen, useSystemConfig } from "@/config/system-config";
 import { PinInput, Select } from "@/shared/ui/Form";
 import { ROLE_OPTIONS, invalidBorder, legendClass, stepClass } from "./constants";
 import type { AuthRegisterFormState } from "./useAuthRegisterForm";
@@ -21,7 +22,11 @@ export const SecurityFieldset: React.FC<{ f: AuthRegisterFormState }> = ({ f }) 
     fieldErrors,
     clearField,
   } = f;
-  const isProRole = selectedRole === "PROFESSIONAL" || selectedRole === "FORMATEUR" || selectedRole === "VENDEUR";
+  const config = useSystemConfig();
+  const availableRoles = ROLE_OPTIONS.filter((r) => isRoleRegistrationOpen(config, r.value));
+  const roleOptions = availableRoles.length > 0 ? availableRoles : ROLE_OPTIONS.slice(0, 1);
+  const currentRole = roleOptions.some((r) => r.value === selectedRole) ? selectedRole : roleOptions[0].value;
+  const isProRole = currentRole === "PROFESSIONAL" || currentRole === "FORMATEUR" || currentRole === "VENDEUR";
   return (
     <fieldset>
       <legend className={legendClass}>
@@ -73,9 +78,9 @@ export const SecurityFieldset: React.FC<{ f: AuthRegisterFormState }> = ({ f }) 
         <Select
           name="role"
           label="Type d'espace"
-          value={selectedRole}
+          value={currentRole}
           onChange={(e) => setSelectedRole(e.target.value as UserRole)}
-          options={ROLE_OPTIONS}
+          options={roleOptions}
         />
       </div>
 
