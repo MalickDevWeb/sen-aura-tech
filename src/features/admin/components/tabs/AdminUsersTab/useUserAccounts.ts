@@ -4,9 +4,10 @@ import { getSession, viewAsActions } from "@/shared/shell";
 import type { UserRole } from "@/services/api/contract/types";
 import { adminApi, fieldErrorsOf } from "@/services/api/endpoints/admin";
 import type { AdminUserCreateInput } from "@/services/api/contract/domains/admin";
-import { useNotice } from "@/shared/ui";
+import { runBatchAction, useNotice } from "@/shared/ui";
 import { toUserRow, useAdminProfiles, useAdminUsers, type AdminUserRow } from "../../../hooks/useAdminData";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 
 export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUsers"]) {
@@ -136,6 +137,26 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
     void profilesApi.reload();
   };
 
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+
+  const bulkDeleteUsers = (rows: AdminUserRow[], clear: () => void) =>
+    confirmWithPin({
+      title: `Supprimer ${rows.length} compte${rows.length > 1 ? "s" : ""} ?`,
+      message: "Les comptes sélectionnés et leurs profils métier seront déplacés dans la corbeille.",
+      confirmLabel: "Supprimer",
+      onConfirm: async (pin) => {
+        const res = await runBatchAction(rows, (u) => adminApi.deleteUser(String(u.id), pin));
+        if (res.failed > 0) {
+          notify("error", `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        } else {
+          notify("success", `${res.succeeded} compte(s) déplacé(s) dans la corbeille.`);
+        }
+        clear();
+        void usersApi.reload();
+        void profilesApi.reload();
+      },
+    });
+
   return {
     confirm,
     confirmDialog,
@@ -156,6 +177,7 @@ export function useUserAccounts(setAdminUsers: AdminDashboardProps["setAdminUser
     changeRole,
     setStatus,
     deleteUser,
+    bulkDeleteUsers,
     editUser,
     editTarget,
     setEditTarget,

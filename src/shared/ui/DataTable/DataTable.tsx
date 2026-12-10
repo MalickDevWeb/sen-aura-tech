@@ -19,6 +19,8 @@ import { RowActions } from "./RowActions";
 import { DesktopTable } from "./DesktopTable";
 import { MobileCards } from "./MobileCards";
 import { Pager } from "./Pager";
+import { BulkSelectionBar } from "./BulkSelectionBar";
+import { useTableSelection } from "./useTableSelection";
 
 export function DataTable<T>({
   rows,
@@ -35,6 +37,8 @@ export function DataTable<T>({
   filter,
   onFilterChange,
   toolbar,
+  bulkActions,
+  canSelect,
   pageSize,
   loading,
   empty,
@@ -63,6 +67,8 @@ export function DataTable<T>({
   const pageCount = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pageCount - 1);
   const visible = filtered.slice(current * size, current * size + size);
+  const selectable = !!bulkActions?.length;
+  const sel = useTableSelection(selectable, rows, filtered, visible, rowKey, canSelect);
 
   const primary = columns.find((c) => c.primary) ?? columns[0];
   const aside = columns.find((c) => c.aside && c !== primary);
@@ -125,6 +131,12 @@ export function DataTable<T>({
           frameClass={frameClass}
           loading={loading}
           actionsHeader={actionsHeader}
+          selectable={selectable}
+          selectedKeys={sel.selectedKeys}
+          canSelect={canSelect}
+          allVisibleSelected={sel.allVisibleSelected}
+          onToggleAllVisible={sel.toggleAllVisible}
+          onToggleRow={sel.toggleRow}
         />
 
         <MobileCards
@@ -137,6 +149,12 @@ export function DataTable<T>({
           primary={primary}
           aside={aside}
           details={details}
+          selectable={selectable}
+          selectedKeys={sel.selectedKeys}
+          canSelect={canSelect}
+          allVisibleSelected={sel.allVisibleSelected}
+          onToggleAllVisible={sel.toggleAllVisible}
+          onToggleRow={sel.toggleRow}
         />
 
         {pageCount > 1 && (
@@ -174,6 +192,18 @@ export function DataTable<T>({
         </div>
       )}
       {hasFilters && <Chips items={filterItems!} value={activeFilter} onChange={setFilter} />}
+      {selectable && (
+        <BulkSelectionBar
+          selectedRows={sel.selectedRows}
+          totalFilteredCount={sel.selectableFilteredCount}
+          allVisibleSelected={sel.allVisibleSelected}
+          allFilteredSelected={sel.allFilteredSelected}
+          onToggleSelectAllVisible={sel.toggleAllVisible}
+          onSelectAllFiltered={sel.selectAllFiltered}
+          onClear={sel.clearSelection}
+          bulkActions={bulkActions!}
+        />
+      )}
       {body}
     </div>
   );

@@ -3,11 +3,12 @@
  * masquage (PUT), suppression (DELETE). La création / modification passe par ProPortfolioUploadForm.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { Plus, ImageIcon } from "lucide-react";
+import { Eye, EyeOff, Plus, ImageIcon, Trash2 } from "lucide-react";
 import { providerApi } from "@/services/api/endpoints/provider";
 import type { PortfolioItemDTO } from "@/services/api/contract/domains/workspace";
 import { proErrorMessage } from "../../hooks/useProDashboard";
-import { Button, ConfirmDialog, EmptyState, Notice } from "@/shared/ui";
+import { BulkSelectionBar, Button, ConfirmDialog, EmptyState, Notice, runBatchAction } from "@/shared/ui";
+import { useTableSelection } from "@/shared/ui/DataTable/useTableSelection";
 import { TabHeader } from "@/shared/components/workspace";
 import { PortfolioItemCard } from "./PortfolioItemCard";
 
@@ -27,7 +28,41 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
   const [toDelete, setToDelete] = useState<PortfolioItemDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [toggling, setToggling] = useState<string | null>(null);
+  const [bulkDeleteRows, setBulkDeleteRows] = useState<{ rows: PortfolioItemDTO[]; clear: () => void } | null>(null);
   const closeDelete = useCallback(() => setToDelete(null), []);
+  const canSelect = !proId;
+  const sel = useTableSelection(canSelect, portfolio, portfolio, portfolio, (p) => p.id);
+
+  const bulkSetActive = async (rows: PortfolioItemDTO[], isActive: boolean, clear: () => void) => {
+    setError("");
+    const res = await runBatchAction(rows, async (item) => {
+      const r = await providerApi.updatePortfolioItem(item.id, { isActive });
+      if (r.ok && r.data?.portfolio) {
+        const saved = r.data.portfolio;
+        setPortfolio((prev) => prev.map((p) => (p.id === item.id ? saved : p)));
+      }
+      return r;
+    });
+    if (res.failed > 0) setError(`${res.succeeded} modifiée(s), ${res.failed} échec(s) : ${res.firstError}`);
+    clear();
+  };
+
+  const confirmBulkDelete = async () => {
+    if (!bulkDeleteRows) return;
+    setDeleting(true);
+    setError("");
+    const deletedIds = new Set<string>();
+    const res = await runBatchAction(bulkDeleteRows.rows, async (item) => {
+      const r = await providerApi.deletePortfolioItem(item.id);
+      if (r.ok) deletedIds.add(item.id);
+      return r;
+    });
+    if (deletedIds.size > 0) setPortfolio((prev) => prev.filter((p) => !deletedIds.has(p.id)));
+    if (res.failed > 0) setError(`${res.succeeded} supprimée(s), ${res.failed} échec(s) : ${res.firstError}`);
+    setDeleting(false);
+    bulkDeleteRows.clear();
+    setBulkDeleteRows(null);
+  };
 
   const loadPortfolio = useCallback(async () => {
     setLoading(true);
@@ -109,18 +144,45 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
           }
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {portfolio.map((item) => (
-            <PortfolioItemCard
-              key={item.id}
-              item={item}
-              toggling={toggling}
-              onEdit={onEdit}
-              onToggleActive={handleToggleActive}
-              onDelete={setToDelete}
+        <div className="space-y-3">
+          {canSelect && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900">
+              <input type="checkbox" checked={sel.allVisibleSelected} onChange={sel.toggleAllVisible} className="h-4 w-4 rounded border-ink-300 accent-navy-900" />
+              Tout sélectionner ({portfolio.length})
+            </label>
+          )}
+          {canSelect && (
+            <BulkSelectionBar
+              selectedRows={sel.selectedRows}
+              totalFilteredCount={sel.selectableFilteredCount}
+              allVisibleSelected={sel.allVisibleSelected}
+              allFilteredSelected={sel.allFilteredSelected}
+              onToggleSelectAllVisible={sel.toggleAllVisible}
+              onSelectAllFiltered={sel.selectAllFiltered}
+              onClear={sel.clearSelection}
+              bulkActions={[
+                { label: "Masquer", icon: <EyeOff className="h-4 w-4" />, onClick: (r, c) => bulkSetActive(r, false, c) },
+                { label: "Afficher", icon: <Eye className="h-4 w-4" />, onClick: (r, c) => bulkSetActive(r, true, c) },
+                { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: (r, c) => setBulkDeleteRows({ rows: r, clear: c }) },
+              ]}
             />
-          ))}
-        </ul>
+          )}
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {portfolio.map((item) => (
+              <PortfolioItemCard
+                key={item.id}
+                item={item}
+                toggling={toggling}
+                selectable={canSelect}
+                selected={sel.selectedKeys.has(item.id)}
+                onToggleSelect={() => sel.toggleRow(item.id)}
+                onEdit={onEdit}
+                onToggleActive={handleToggleActive}
+                onDelete={setToDelete}
+              />
+            ))}
+          </ul>
+        </div>
       )}
 
       <ConfirmDialog
@@ -131,6 +193,16 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
         message={
           toDelete ? `« ${toDelete.title} » sera retirée de votre profil. Cette action est irréversible.` : undefined
         }
+        confirmLabel="Supprimer"
+        danger
+        loading={deleting}
+      />
+      <ConfirmDialog
+        open={!!bulkDeleteRows}
+        onClose={() => setBulkDeleteRows(null)}
+        onConfirm={confirmBulkDelete}
+        title={`Supprimer ${bulkDeleteRows?.rows.length ?? 0} réalisation(s) ?`}
+        message="Les réalisations sélectionnées seront retirées de votre profil. Cette action est irréversible."
         confirmLabel="Supprimer"
         danger
         loading={deleting}

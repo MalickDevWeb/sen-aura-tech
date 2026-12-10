@@ -6,7 +6,7 @@
 import React, { useMemo, useState } from "react";
 import { getSession, sessionActions } from "@/shared/shell";
 import { getActiveSystemConfig } from "@/config/system-config";
-import { ConfirmDialog, Notice } from "@/shared/ui";
+import { ConfirmDialog, Notice, runBatchAction } from "@/shared/ui";
 import { VendorProductUploadForm } from "../VendorProductUploadForm";
 import { normalizeOrderStatus, useVendorSpace } from "../../hooks/useVendorSpace";
 import { VendeurProfileEditor } from "../VendeurProfileEditor";
@@ -145,6 +145,11 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({
             setQuery={setQuery}
             columns={productColumns}
             actions={productActions}
+            onBulkDelete={async (rows) => {
+              setActionError(null);
+              const res = await runBatchAction(rows, (p) => v.deleteProduct(p.id));
+              if (res.failed > 0) setActionError(`${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+            }}
             setVendeurTab={setVendeurTab}
           />
         ))}

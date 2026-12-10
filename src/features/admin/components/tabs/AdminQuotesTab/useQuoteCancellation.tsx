@@ -6,9 +6,10 @@ import { checkQuoteDeletion, type QuoteStatus } from "@/domains/devis";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { cancelReasonSchema } from "@/services/api/contract/domains/cancel-reason";
-import { ReasonDialog } from "@/shared/ui";
+import { ReasonDialog, runBatchAction } from "@/shared/ui";
 import { sessionData } from "@/shared/shell";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 
 type Notify = (tone: "success" | "error", text: string) => void;
 type Confirm = ReturnType<typeof useAdminConfirm>["confirm"];
@@ -93,6 +94,30 @@ export function useQuoteCancellation(
     });
   };
 
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+
+  const bulkRemove = (rows: QuoteRequestDTO[], clear: () => void) =>
+    confirmWithPin({
+      title: `Supprimer ${rows.length} devis ?`,
+      message: "Les demandes sélectionnées seront déplacées dans la corbeille.",
+      confirmLabel: "Supprimer",
+      onConfirm: async (pin) => {
+        const deletedIds = new Set<string>();
+        const res = await runBatchAction(rows, async (q) => {
+          const r = await quotesApi.remove(q.id, pin);
+          if (r.ok) deletedIds.add(q.id);
+          return r;
+        });
+        if (deletedIds.size > 0) {
+          sessionData.quotes = sessionData.quotes.filter((item) => !deletedIds.has(item.id));
+          setQuotes(quotes.filter((item) => !deletedIds.has(item.id)));
+        }
+        if (res.failed > 0) notify("error", `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        else notify("success", `${res.succeeded} devis déplacé(s) dans la corbeille.`);
+        clear();
+      },
+    });
+
   const cancelDialog = (
     <ReasonDialog
       open={!!target}
@@ -111,5 +136,5 @@ export function useQuoteCancellation(
     />
   );
 
-  return { askCancel: setTarget, remove, cancelDialog };
+  return { askCancel: setTarget, remove, bulkRemove, cancelDialog };
 }

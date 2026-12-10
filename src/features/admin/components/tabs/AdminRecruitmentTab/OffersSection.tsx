@@ -8,7 +8,7 @@ import { OFFER_STATUS_LABELS, offerLifecycle, type OfferTargetStatus } from "@/d
 import { recrutementApi } from "@/services/api/endpoints/recrutement";
 import type { RecruitmentOfferDTO } from "@/services/api/contract/domains/recrutement";
 import { allowIf } from "@/shared/shell";
-import { Button, Card, CardHeader, DataTable, type DataTableAction, useNotice } from "@/shared/ui";
+import { Button, Card, CardHeader, DataTable, type DataTableAction, runBatchAction, useNotice } from "@/shared/ui";
 import { offerColumns } from "./labels";
 import { useOffers } from "./useOffers";
 import { OfferFormDialog } from "./OfferFormDialog";
@@ -66,6 +66,17 @@ export const OffersSection: React.FC<Props> = ({ canCreate, canEdit, onShowCandi
     ),
   ];
 
+  const bulkClose = async (rows: RecruitmentOfferDTO[], clear: () => void) => {
+    const res = await runBatchAction(rows, async (o) => {
+      const r = await recrutementApi.setOfferStatus(o.id, { status: "FERMEE" });
+      if (r.ok && r.data) upsert(r.data.offer);
+      return r;
+    });
+    if (res.failed > 0) notify("error", `${res.succeeded} fermée(s), ${res.failed} échec(s) : ${res.firstError}`);
+    else notify("success", `${res.succeeded} offre(s) fermée(s).`);
+    clear();
+  };
+
   return (
     <Card padding="lg">
       {noticeEl}
@@ -118,6 +129,12 @@ export const OffersSection: React.FC<Props> = ({ canCreate, canEdit, onShowCandi
           })),
         ]}
         actions={actions}
+        canSelect={(o) => offerLifecycle.can(o.status, "FERMEE")}
+        bulkActions={
+          canEdit
+            ? [{ label: "Fermer", icon: <Archive className="h-4 w-4" />, tone: "danger", onClick: bulkClose }]
+            : undefined
+        }
         empty={{
           icon: <Briefcase className="h-5 w-5" />,
           title: "Aucune offre",

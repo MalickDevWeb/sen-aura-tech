@@ -1,6 +1,7 @@
 import { createElement, useRef, type ChangeEvent } from "react";
 import { useAdminConfirm } from "@/features/admin";
-import { useNotice } from "@/shared/ui";
+import { useBulkPinAction } from "@/features/admin/hooks/useBulkPinAction";
+import { runBatchAction, useNotice } from "@/shared/ui";
 import type { AmbassadorProspectDTO } from "@/services/api/contracts";
 import type { AdminActionResult } from "../../../types";
 
@@ -8,6 +9,7 @@ export function useProspectTrash(onDelete: (id: string, pin: string) => Promise<
   const pinRef = useRef("");
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
+  const confirmWithPin = useBulkPinAction(confirm, notify);
   const moveToTrash = (prospect: AmbassadorProspectDTO) => {
     pinRef.current = "";
     confirm({
@@ -52,5 +54,17 @@ export function useProspectTrash(onDelete: (id: string, pin: string) => Promise<
       },
     });
   };
-  return { moveToTrash, confirmDialog, noticeEl };
+  const bulkMoveToTrash = (selected: AmbassadorProspectDTO[], clear: () => void) =>
+    confirmWithPin({
+      title: `Mettre ${selected.length} prospect${selected.length > 1 ? "s" : ""} à la corbeille ?`,
+      message: "Les prospects sélectionnés pourront être restaurés depuis la corbeille.",
+      confirmLabel: "Supprimer",
+      onConfirm: async (pin) => {
+        const res = await runBatchAction(selected, (p) => onDelete(p.id, pin));
+        if (res.failed > 0) notify("error", `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        else notify("success", `${res.succeeded} prospect(s) déplacé(s) dans la corbeille.`);
+        clear();
+      },
+    });
+  return { moveToTrash, bulkMoveToTrash, confirmDialog, noticeEl };
 }

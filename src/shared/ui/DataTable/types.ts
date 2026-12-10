@@ -35,6 +35,14 @@ export interface DataTableFilter<T> {
   match?: (row: T) => boolean;
 }
 
+export interface DataTableBulkAction<T> {
+  label: string;
+  icon?: React.ReactNode;
+  tone?: "default" | "primary" | "danger";
+  onClick: (selectedRows: T[], clearSelection: () => void) => void | Promise<void>;
+  disabled?: (selectedRows: T[]) => boolean;
+}
+
 export interface DataTableEmpty {
   icon?: React.ReactNode;
   title: React.ReactNode;
@@ -65,6 +73,10 @@ export interface DataTableProps<T> {
   onFilterChange?: (id: string) => void;
   /** Boutons à droite de la barre d'outils */
   toolbar?: React.ReactNode;
+  /** Actions groupées (active les cases à cocher et « Tout sélectionner ») */
+  bulkActions?: DataTableBulkAction<T>[];
+  /** Indique si une ligne peut être sélectionnée (défaut : toutes) */
+  canSelect?: (row: T) => boolean;
   /** Nombre de lignes par page ; sans valeur, pas de pagination */
   pageSize?: number;
   loading?: boolean;

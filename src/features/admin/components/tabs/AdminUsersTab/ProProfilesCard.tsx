@@ -1,7 +1,7 @@
 /** Profils professionnels (vendeur, prestataire, formateur) : activation, mise en attente, suspension, suppression. */
 import React from "react";
 import { CheckCircle2, PauseCircle, ShieldOff, Trash2, UserCheck } from "lucide-react";
-import { Badge, Button, Card, CardHeader, StatusBadge, UserAvatar, DataTable, type DataTableColumn } from "@/shared/ui";
+import { Badge, Button, Card, CardHeader, StatusBadge, UserAvatar, DataTable, runBatchAction, type DataTableColumn } from "@/shared/ui";
 import type { useNotice } from "@/shared/ui";
 import { formatCurrency } from "@/config/constants";
 import { timeAgo } from "@/shared/utils/format";
@@ -13,6 +13,7 @@ import {
   type ProfileStatus,
 } from "../../../hooks/useAdminData";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 import { PROFILE_ARCHIVED } from "@/services/api/contract/domains/admin";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 import { allowIf } from "../../../hooks/teamGate";
@@ -38,6 +39,22 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
 }) => {
   const canValidate = useCan("identite.profils", "valider");
   const canDelete = useCan("identite.profils", "supprimer");
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+  const bulkDeleteProfiles = (rows: AdminProfile[], clear: () => void) =>
+    confirmWithPin({
+      title: `Supprimer ${rows.length} profil${rows.length > 1 ? "s" : ""} ?`,
+      message: "Les profils sélectionnés et leurs abonnements seront déplacés dans la corbeille.",
+      confirmLabel: "Supprimer",
+      onConfirm: async (pin) => {
+        const res = await runBatchAction(rows, async (p) => {
+          const err = await profilesApi.remove(p.id, pin);
+          return err ? { ok: false, error: err } : { ok: true };
+        });
+        if (res.failed > 0) notify("error", `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        else notify("success", `${res.succeeded} profil(s) déplacé(s) dans la corbeille.`);
+        clear();
+      },
+    });
   const updateProfile = async (p: AdminProfile, status: ProfileStatus) => {
     const { error, user } = await profilesApi.setStatus(p.id, status);
     if (user) onUserChanged(toUserRow(user));
@@ -138,6 +155,11 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
             { id: "ACTIVE", label: "Actifs", match: (p) => p.status === "ACTIVE" },
             { id: "SUSPENDED", label: "Suspendus", match: (p) => p.status === "SUSPENDED" },
           ]}
+          bulkActions={
+            canDelete
+              ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteProfiles }]
+              : undefined
+          }
           actions={[
             profileNotifyRowAction,
             allowIf(canValidate, {

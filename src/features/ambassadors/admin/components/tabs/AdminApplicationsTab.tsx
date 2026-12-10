@@ -1,12 +1,13 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useCan } from "@/shared/shell";
 import { Eye, Mail, Phone, Trash2, Users } from "lucide-react";
-import { Badge, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
+import { Badge, BulkSelectionBar, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
+import { useTableSelection } from "@/shared/ui/DataTable/useTableSelection";
 import { useAdminConfirm } from "@/features/admin";
 import type { AdminActionResult } from "../../types";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
-import { ApplicationTrashPinField } from "./ApplicationTrashPinField";
+import { ApplicationTrashPinField, useBulkApplicationsTrash } from "./ApplicationTrashPinField";
 import {
   ambassadorRefusedMessage,
   ambassadorSuspendedMessage,
@@ -69,6 +70,9 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
       );
   }, [activeApplications, filter, query]);
 
+  const sel = useTableSelection(canDelete, activeApplications, rows, rows, (a) => a.id);
+  const bulkDeleteApps = useBulkApplicationsTrash(confirm, notify, onDelete);
+
   return (
     <div className="space-y-5">
       {noticeEl}
@@ -99,11 +103,27 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
           }
         />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((app) => (
-            <Card as="li" key={app.id} className="flex flex-col">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+        <div className="space-y-3">
+          {canDelete && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900">
+              <input type="checkbox" checked={sel.allVisibleSelected} onChange={sel.toggleAllVisible} className="h-4 w-4 rounded border-ink-300 accent-navy-900" />
+              Tout sélectionner ({rows.length})
+            </label>
+          )}
+          <BulkSelectionBar
+            selectedRows={sel.selectedRows} totalFilteredCount={sel.selectableFilteredCount}
+            allVisibleSelected={sel.allVisibleSelected} allFilteredSelected={sel.allFilteredSelected}
+            onToggleSelectAllVisible={sel.toggleAllVisible} onSelectAllFiltered={sel.selectAllFiltered} onClear={sel.clearSelection}
+            bulkActions={canDelete ? [{ label: "Mettre dans la corbeille", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteApps }] : []}
+          />
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {rows.map((app) => (
+              <Card as="li" key={app.id} className={`flex flex-col ${sel.selectedKeys.has(app.id) ? "border-gold-400! bg-gold-50/70!" : ""}`}>
+                <div className="flex items-start justify-between gap-3">
+                  {canDelete && (
+                    <input type="checkbox" checked={sel.selectedKeys.has(app.id)} onChange={() => sel.toggleRow(app.id)} aria-label={`Sélectionner ${app.fullName}`} className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-ink-300 accent-navy-900" />
+                  )}
+                  <div className="min-w-0 flex-1">
                   <p className="truncate text-[15.5px] font-bold text-navy-900">{app.fullName}</p>
                   <p className="truncate text-[13px] text-ink-600">
                     {app.profession || "—"} · {app.city || "—"}
@@ -180,8 +200,9 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
                 </div>
               </div>
             </Card>
-          ))}
-        </ul>
+            ))}
+          </ul>
+        </div>
       )}
       {confirmDialog}
     </div>

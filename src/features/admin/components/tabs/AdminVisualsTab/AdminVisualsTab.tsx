@@ -7,7 +7,9 @@ import React, { useState } from "react";
 import { SITE_VISUAL_SLOTS, type SiteVisualSlotDef } from "@/domains/contenu";
 import type { VisualDraftDTO } from "@/services/api/contract/domains/site-visuals";
 import { useCan, useIsSuperAdmin, useSiteVisuals } from "@/shared/shell";
-import { Notice, Tabs } from "@/shared/ui";
+import { Notice, Tabs, runBatchAction, useNotice } from "@/shared/ui";
+import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 import { TabHeader } from "@/shared/components/workspace";
 import { DraftsPanel } from "./DraftsPanel";
 import { PurgeDialog } from "./PurgeDialog";
@@ -41,6 +43,32 @@ export const AdminVisualsTab: React.FC = () => {
   const admin = useVisualsAdmin();
   const [section, setSection] = useState<Section>("visuals");
   const [purging, setPurging] = useState<VisualDraftDTO | null>(null);
+  const { notify, noticeEl } = useNotice();
+  const { confirm, confirmDialog } = useAdminConfirm();
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+
+  const bulkRestore = async (rows: VisualDraftDTO[], clear: () => void) => {
+    const restorable = rows.filter((d) => !!SITE_VISUAL_SLOTS.find((s) => s.key === d.slot));
+    const res = await runBatchAction(restorable, async (d) => {
+      await admin.restore(d);
+      return { ok: true };
+    });
+    if (res.succeeded > 0) notify("success", `${res.succeeded} brouillon(s) remis en ligne.`);
+    clear();
+  };
+
+  const bulkPurge = (rows: VisualDraftDTO[], clear: () => void) =>
+    confirmWithPin({
+      title: `Supprimer définitivement ${rows.length} brouillon${rows.length > 1 ? "s" : ""} ?`,
+      message: "Les brouillons sélectionnés seront supprimés définitivement.",
+      confirmLabel: "Supprimer définitivement",
+      onConfirm: async (pin) => {
+        const res = await runBatchAction(rows, async (d) => admin.purge(d, pin));
+        if (res.failed > 0) notify("error", `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        else notify("success", `${res.succeeded} brouillon(s) supprimé(s) définitivement.`);
+        clear();
+      },
+    });
 
   return (
     <div className="space-y-5">
@@ -57,6 +85,7 @@ export const AdminVisualsTab: React.FC = () => {
         value={section}
         onChange={(id) => setSection(id as Section)}
       />
+      {noticeEl}
       {admin.flash && <Notice tone={admin.flash.tone}>{admin.flash.text}</Notice>}
 
       {section === "visuals" ? (
@@ -94,10 +123,13 @@ export const AdminVisualsTab: React.FC = () => {
           busy={admin.busy}
           onRestore={(d) => void admin.restore(d)}
           onPurge={setPurging}
+          onBulkRestore={bulkRestore}
+          onBulkPurge={bulkPurge}
         />
       )}
 
       <PurgeDialog draft={purging} onClose={() => setPurging(null)} onConfirm={admin.purge} />
+      {confirmDialog}
     </div>
   );
 };

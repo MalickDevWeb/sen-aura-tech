@@ -1,7 +1,7 @@
 /** Onglet « Mes formations » : compteurs + tableau des modules. */
 import React from "react";
 import { BookOpen, GraduationCap, Users } from "lucide-react";
-import { EmptyState, StatCard, DataTable, type DataTableColumn } from "@/shared/ui";
+import { EmptyState, StatCard, DataTable, type DataTableBulkAction, type DataTableColumn } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 
 interface CoursesOverviewProps {
@@ -11,6 +11,7 @@ interface CoursesOverviewProps {
   loading: boolean;
   columns: DataTableColumn<any>[];
   actions: (course: any) => React.ReactNode;
+  bulkActions?: DataTableBulkAction<any>[];
   newModuleButton: React.ReactNode;
   onStudents: () => void;
 }
@@ -22,6 +23,7 @@ export const CoursesOverview: React.FC<CoursesOverviewProps> = ({
   loading,
   columns,
   actions,
+  bulkActions,
   newModuleButton,
   onStudents,
 }) => (
@@ -55,6 +57,7 @@ export const CoursesOverview: React.FC<CoursesOverviewProps> = ({
       columns={columns}
       rowKey={(c) => String(c.id)}
       actions={actions}
+      bulkActions={bulkActions}
       loading={loading}
       empty={
         <EmptyState

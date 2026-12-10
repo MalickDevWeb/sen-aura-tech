@@ -100,6 +100,8 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
           searchPlaceholder="Référence, projet ou client…"
           filter={adminQuoteFilter}
           onFilterChange={setAdminQuoteFilter}
+          canSelect={canDeleteQuote}
+          bulkActions={can.admin ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: cancellation.bulkRemove }] : undefined}
           filters={[
             { id: "ALL", label: "Tous" },
             { id: "EN_ATTENTE", label: "À chiffrer", match: isPending },

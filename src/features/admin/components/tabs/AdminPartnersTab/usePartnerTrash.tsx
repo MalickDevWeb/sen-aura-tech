@@ -3,8 +3,10 @@ import { Trash2 } from "lucide-react";
 import type { PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import { isAnonymizedPartner } from "@/domains/partenaires";
+import { runBatchAction } from "@/shared/ui";
 import type { DataTableAction } from "@/shared/ui/DataTable/types";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 
 type Confirm = ReturnType<typeof useAdminConfirm>["confirm"];
 type Notify = (kind: "error" | "success", message: string) => void;
@@ -49,4 +51,21 @@ export function usePartnerTrash(confirm: Confirm, reload: () => Promise<void>, n
       });
     },
   };
+}
+
+export function useBulkPartnerTrash(confirm: Confirm, reload: () => Promise<void>, notify: Notify) {
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+  return (rows: PartnerDTO[], clear: () => void) =>
+    confirmWithPin({
+      title: `Mettre ${rows.length} partenaire${rows.length > 1 ? "s" : ""} à la corbeille ?`,
+      message: "Les partenaires sélectionnés resteront restaurables depuis la corbeille.",
+      confirmLabel: "Mettre à la corbeille",
+      onConfirm: async (pin) => {
+        const res = await runBatchAction(rows, (p) => partnersApi.moveToTrash(p.id, pin));
+        if (res.failed > 0) notify("error", `${res.succeeded} déplacé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        else notify("success", `${res.succeeded} partenaire(s) placé(s) dans la corbeille.`);
+        clear();
+        await reload();
+      },
+    });
 }
