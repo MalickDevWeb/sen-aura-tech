@@ -9,13 +9,16 @@ import { cloudinaryImage } from "@/shared/utils/media";
 export const PortfolioItemCard: React.FC<{
   item: PortfolioItemDTO;
   toggling: string | null;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
   onEdit?: (item: PortfolioItemDTO) => void;
   onToggleActive: (item: PortfolioItemDTO) => void;
   onDelete: (item: PortfolioItemDTO) => void;
-}> = ({ item, toggling, onEdit, onToggleActive, onDelete }) => {
+}> = ({ item, toggling, selectable, selected, onToggleSelect, onEdit, onToggleActive, onDelete }) => {
   const hidden = item.isActive === false;
   return (
-    <Card as="li" padding="none" className={`flex flex-col overflow-hidden ${hidden ? "opacity-70" : ""}`}>
+    <Card as="li" padding="none" className={`flex flex-col overflow-hidden ${selected ? "border-gold-400!" : ""} ${hidden ? "opacity-70" : ""}`}>
       <div className="relative aspect-[4/3] bg-ink-100">
         {item.mainMediaType === "video" && item.mainMediaUrl ? (
           <video src={item.mainMediaUrl} controls preload="none" playsInline className="h-full w-full object-cover" />
@@ -33,7 +36,16 @@ export const PortfolioItemCard: React.FC<{
             <ImageIcon className="h-8 w-8" aria-hidden="true" />
           </span>
         )}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+          {selectable && (
+            <input
+              type="checkbox"
+              checked={!!selected}
+              onChange={() => onToggleSelect?.()}
+              aria-label={`Sélectionner ${item.title || "cette réalisation"}`}
+              className="h-4 w-4 cursor-pointer rounded border-ink-300 bg-white accent-navy-900 shadow-sm"
+            />
+          )}
           {item.specialty && <Badge tone="navy">{item.specialty}</Badge>}
           {hidden && <Badge tone="neutral">Masquée</Badge>}
         </div>

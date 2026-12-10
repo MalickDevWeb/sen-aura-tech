@@ -1,7 +1,7 @@
 /** Onglet « Produits & stocks » : compteurs, filtre de stock, recherche et tableau des produits. */
-import React from "react";
-import { Boxes, Package, PackageX, Plus, ShoppingBag } from "lucide-react";
-import { Button, Chips, EmptyState, StatCard, inputClass, DataTable, type DataTableColumn } from "@/shared/ui";
+import React, { useState } from "react";
+import { Boxes, Package, PackageX, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Button, Chips, ConfirmDialog, EmptyState, StatCard, inputClass, DataTable, type DataTableColumn } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import type { StockFilter } from "./productColumns";
 
@@ -18,6 +18,7 @@ interface StockOverviewProps {
   setQuery: (query: string) => void;
   columns: DataTableColumn<any>[];
   actions: (product: any) => React.ReactNode;
+  onBulkDelete?: (products: any[]) => Promise<void>;
   setVendeurTab: (tab: string) => void;
 }
 
@@ -34,9 +35,14 @@ export const StockOverview: React.FC<StockOverviewProps> = ({
   setQuery,
   columns,
   actions,
+  onBulkDelete,
   setVendeurTab,
-}) => (
-  <>
+}) => {
+  const [bulkRows, setBulkRows] = useState<{ rows: any[]; clear: () => void } | null>(null);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+
+  return (
+    <>
     <TabHeader
       title="Produits & stocks"
       subtitle="Gérez votre catalogue, vos quantités disponibles et vos médias."
@@ -90,6 +96,11 @@ export const StockOverview: React.FC<StockOverviewProps> = ({
       columns={columns}
       rowKey={(p) => String(p.id)}
       actions={actions}
+      bulkActions={
+        onBulkDelete
+          ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: (r, clear) => setBulkRows({ rows: r, clear }) }]
+          : undefined
+      }
       loading={loading}
       empty={
         <EmptyState
@@ -115,5 +126,23 @@ export const StockOverview: React.FC<StockOverviewProps> = ({
         />
       }
     />
+    <ConfirmDialog
+      open={!!bulkRows}
+      onClose={() => setBulkRows(null)}
+      onConfirm={async () => {
+        if (!bulkRows || !onBulkDelete) return;
+        setBulkDeleting(true);
+        await onBulkDelete(bulkRows.rows);
+        setBulkDeleting(false);
+        bulkRows.clear();
+        setBulkRows(null);
+      }}
+      loading={bulkDeleting}
+      danger
+      title={`Supprimer ${bulkRows?.rows.length ?? 0} produit(s) ?`}
+      message="Les produits sélectionnés seront retirés définitivement du catalogue."
+      confirmLabel="Supprimer"
+    />
   </>
-);
+  );
+};

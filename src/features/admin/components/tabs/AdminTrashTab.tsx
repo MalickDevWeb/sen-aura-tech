@@ -1,9 +1,10 @@
-import React, { createElement, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import type { AdminTrashItemDTO } from "@/services/api/contract/domains/admin";
 import { adminApi } from "@/services/api/endpoints/admin";
-import { Button, Card, CardHeader, EmptyState, useNotice } from "@/shared/ui";
+import { Badge, Button, Card, CardHeader, DataTable, useNotice, type DataTableColumn } from "@/shared/ui";
 import { useAdminConfirm } from "../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../hooks/useBulkPinAction";
 
 const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = {
   USER: "Compte",
@@ -18,9 +19,10 @@ const ENTITY_LABEL: Record<AdminTrashItemDTO["entityType"], string> = {
 export const AdminTrashTab: React.FC = () => {
   const [items, setItems] = useState<AdminTrashItemDTO[]>([]);
   const [loading, setLoading] = useState(true);
-  const pinRef = useRef("");
   const { notify, noticeEl } = useNotice();
   const { confirm, confirmDialog } = useAdminConfirm();
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+
   const reload = useCallback(async () => {
     setLoading(true);
     const res = await adminApi.listTrash();
@@ -28,6 +30,7 @@ export const AdminTrashTab: React.FC = () => {
     else notify("error", res.error || "Corbeille indisponible.");
     setLoading(false);
   }, [notify]);
+
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -45,50 +48,76 @@ export const AdminTrashTab: React.FC = () => {
       },
     });
 
-  const purge = (item: AdminTrashItemDTO) => {
-    pinRef.current = "";
-    return confirm({
+  const purge = (item: AdminTrashItemDTO) =>
+    confirmWithPin({
       title: "Suppression définitive",
       message: `${item.label} sera supprimé définitivement et ne pourra plus être restauré.`,
-      content: createElement(
-        "div",
-        { className: "space-y-2" },
-        createElement(
-          "label",
-          { htmlFor: "admin-trash-pin", className: "block text-sm font-semibold" },
-          "PIN de confirmation (4 chiffres)",
-        ),
-        createElement("input", {
-          id: "admin-trash-pin",
-          type: "text",
-          inputMode: "numeric",
-          autoComplete: "off",
-          autoCorrect: "off",
-          autoCapitalize: "off",
-          spellCheck: false,
-          maxLength: 4,
-          defaultValue: "",
-          onChange: (event: ChangeEvent<HTMLInputElement>) => {
-            const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);
-            event.target.value = nextPin;
-            pinRef.current = nextPin;
-          },
-          className: "w-full rounded-xl border border-ink-200 px-3 py-2 font-mono text-lg tracking-[0.35em]",
-        }),
-      ),
-      danger: true,
       confirmLabel: "Supprimer définitivement",
-      onConfirm: async () => {
-        const currentPin = pinRef.current;
-        if (!/^\d{4}$/.test(currentPin)) return notify("error", "Saisissez le code PIN administrateur (4 chiffres).");
-        const res = await adminApi.purgeTrash(item, currentPin);
-        pinRef.current = "";
+      onConfirm: async (pin) => {
+        const res = await adminApi.purgeTrash(item, pin);
         if (!res.ok) return notify("error", res.error || "Suppression définitive impossible.");
         notify("success", "Élément supprimé définitivement.");
         await reload();
       },
     });
-  };
+
+  const bulkRestore = (rows: AdminTrashItemDTO[], clear: () => void) =>
+    confirm({
+      title: `Restaurer ${rows.length} élément${rows.length > 1 ? "s" : ""} ?`,
+      message: "Les éléments sélectionnés seront replacés dans leur espace d'origine.",
+      confirmLabel: "Restaurer la sélection",
+      onConfirm: async () => {
+        const res = await adminApi.bulkRestoreTrash(rows);
+        if (!res.ok || !res.data) return notify("error", res.error || "Restauration impossible.");
+        const { succeeded, failed } = res.data;
+        if (failed.length > 0) {
+          notify("error", `${succeeded.length} restauré(s), ${failed.length} échec(s) : ${failed[0].error}`);
+        } else {
+          notify("success", `${succeeded.length} élément(s) restauré(s).`);
+        }
+        clear();
+        await reload();
+      },
+    });
+
+  const bulkPurge = (rows: AdminTrashItemDTO[], clear: () => void) =>
+    confirmWithPin({
+      title: `Supprimer définitivement ${rows.length} élément${rows.length > 1 ? "s" : ""} ?`,
+      message: "Ces éléments seront supprimés définitivement et ne pourront plus être restaurés.",
+      confirmLabel: "Supprimer définitivement",
+      onConfirm: async (pin) => {
+        const res = await adminApi.bulkPurgeTrash(rows, pin);
+        if (!res.ok || !res.data) return notify("error", res.error || "Suppression définitive impossible.");
+        const { succeeded, failed } = res.data;
+        if (failed.length > 0) {
+          notify("error", `${succeeded.length} supprimé(s), ${failed.length} échec(s) : ${failed[0].error}`);
+        } else {
+          notify("success", `${succeeded.length} élément(s) supprimé(s) définitivement.`);
+        }
+        clear();
+        await reload();
+      },
+    });
+
+  const columns: DataTableColumn<AdminTrashItemDTO>[] = [
+    {
+      key: "label",
+      header: "Élément",
+      primary: true,
+      render: (item) => <span className="font-semibold text-navy-900">{item.label}</span>,
+    },
+    {
+      key: "entityType",
+      header: "Type",
+      aside: true,
+      render: (item) => <Badge tone="neutral">{ENTITY_LABEL[item.entityType] ?? item.entityType}</Badge>,
+    },
+    {
+      key: "deletedAt",
+      header: "Supprimé le",
+      render: (item) => <span className="text-ink-600">{new Date(item.deletedAt).toLocaleString("fr-FR")}</span>,
+    },
+  ];
 
   return (
     <div className="space-y-5">
@@ -103,42 +132,45 @@ export const AdminTrashTab: React.FC = () => {
           }
         />
         <p className="mb-4 text-sm text-ink-600">
-          Les éléments supprimés peuvent être restaurés ou supprimés définitivement avec votre code PIN administrateur.
+          Sélectionnez un ou plusieurs éléments pour les restaurer ou les supprimer définitivement avec votre code PIN administrateur.
         </p>
-        {items.length === 0 && !loading ? (
-          <EmptyState
-            icon={<Trash2 className="h-5 w-5" />}
-            title="Corbeille vide"
-            text="Les éléments supprimés apparaîtront ici."
-          />
-        ) : (
-          <ul className="divide-y divide-ink-100">
-            {items.map((item) => (
-              <li key={`${item.entityType}:${item.id}`} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-navy-900">{item.label}</p>
-                  <p className="text-sm text-ink-600">
-                    {ENTITY_LABEL[item.entityType] ?? item.entityType} ·{" "}
-                    {new Date(item.deletedAt).toLocaleString("fr-FR")}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    icon={<RotateCcw className="h-4 w-4" />}
-                    onClick={() => restore(item)}
-                  >
-                    Restaurer
-                  </Button>
-                  <Button size="sm" variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => purge(item)}>
-                    Supprimer définitivement
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <DataTable<AdminTrashItemDTO>
+          label="Éléments en corbeille"
+          frame="inset"
+          rows={items}
+          rowKey={(item) => `${item.entityType}:${item.id}`}
+          loading={loading}
+          columns={columns}
+          pageSize={20}
+          searchText={(item) => `${item.label} ${ENTITY_LABEL[item.entityType] ?? item.entityType}`}
+          searchPlaceholder="Rechercher dans la corbeille…"
+          filters={[
+            { id: "ALL", label: "Tous" },
+            { id: "USER", label: "Comptes", match: (i) => i.entityType === "USER" },
+            { id: "PARTNER", label: "Partenaires", match: (i) => i.entityType === "PARTNER" },
+            { id: "PRODUCT", label: "Produits", match: (i) => i.entityType === "PRODUCT" },
+            { id: "COURSE", label: "Formations", match: (i) => i.entityType === "COURSE" },
+            { id: "QUOTE", label: "Devis", match: (i) => i.entityType === "QUOTE" },
+            {
+              id: "AMB",
+              label: "Ambassadeurs",
+              match: (i) => i.entityType === "AMBASSADOR" || i.entityType === "PROSPECT",
+            },
+          ]}
+          bulkActions={[
+            { label: "Restaurer", icon: <RotateCcw className="h-4 w-4" />, onClick: bulkRestore },
+            { label: "Supprimer définitivement", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkPurge },
+          ]}
+          actions={[
+            { label: "Restaurer", icon: <RotateCcw className="h-4 w-4" />, onClick: restore },
+            { label: "Supprimer définitivement", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: purge },
+          ]}
+          empty={{
+            icon: <Trash2 className="h-5 w-5" />,
+            title: "Corbeille vide",
+            text: "Les éléments supprimés apparaîtront ici.",
+          }}
+        />
       </Card>
       {confirmDialog}
     </div>

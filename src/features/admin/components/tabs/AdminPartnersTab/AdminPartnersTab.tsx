@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { useRights, viewAsActions } from "@/shared/shell";
-import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, Trash2, XCircle } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import type { PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { Button, Card, CardHeader, DataTable, Notice, useNotice } from "@/shared/ui";
@@ -17,7 +17,7 @@ import { usePartnerProjectTools } from "./usePartnerProjectTools";
 import { isAnonymizedPartner } from "@/domains/partenaires";
 import { canMove, partnerNotifyRowAction } from "./partnerDecisions";
 import { usePartnerStatus } from "./usePartnerStatus";
-import { usePartnerTrash } from "./usePartnerTrash";
+import { useBulkPartnerTrash, usePartnerTrash } from "./usePartnerTrash";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -51,6 +51,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
 
   const setStatus = usePartnerStatus(setPartners, reload, notify);
   const trashPartner = usePartnerTrash(confirm, reload, notify);
+  const bulkTrashPartners = useBulkPartnerTrash(confirm, reload, notify);
 
   const viewSpace = async (p: PartnerDTO) => {
     if (!p.userId) return;
@@ -115,6 +116,19 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
             { id: "REFUSE", label: "Refusés", match: (p) => p.status === "REFUSE" },
             { id: "ANONYME", label: "Comptes supprimés", match: isAnonymizedPartner },
           ]}
+          canSelect={(p) => !isAnonymizedPartner(p)}
+          bulkActions={
+            can.remove
+              ? [
+                  {
+                    label: "Mettre à la corbeille",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger",
+                    onClick: bulkTrashPartners,
+                  },
+                ]
+              : undefined
+          }
           actions={[
             partnerNotifyRowAction,
             allowIf(can.projects, {

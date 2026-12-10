@@ -14,6 +14,7 @@ interface AmbassadorProspectsTabProps {
   onAddProspect: () => void;
   onEdit: (p: AmbassadorProspectDTO) => void;
   onDelete: (p: AmbassadorProspectDTO) => void;
+  onBulkDelete?: (rows: AmbassadorProspectDTO[], clear: () => void) => void;
   onChangeStatus: (p: AmbassadorProspectDTO, status: string) => void;
 }
 
@@ -33,6 +34,7 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({
   onAddProspect,
   onEdit,
   onDelete,
+  onBulkDelete,
   onChangeStatus,
 }) => {
   const [filter, setFilter] = useState<Filter>("all");
@@ -83,6 +85,8 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({
           label="Mes prospects"
           rows={rows}
           rowKey={(p) => p.id}
+          canSelect={(p) => !SIGNED_PROSPECT_STATUSES.includes(p.status)}
+          bulkActions={onBulkDelete ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: onBulkDelete }] : undefined}
           columns={[
             {
               key: "company",

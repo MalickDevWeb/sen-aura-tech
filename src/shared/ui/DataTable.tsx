@@ -12,11 +12,14 @@
 export type {
   DataTableColumn,
   DataTableAction,
+  DataTableBulkAction,
   DataTableFilter,
   DataTableEmpty,
   DataTableProps,
 } from "./DataTable/types";
 export { DataTable } from "./DataTable/DataTable";
+export { BulkSelectionBar } from "./DataTable/BulkSelectionBar";
+export { runBatchAction } from "./DataTable/bulkHelpers";
 export { CellText, CellMuted } from "./DataTable/Cells";
 /** Pagination seule : listes paginées par le serveur (DataTable sans `pageSize` + Pager sous le tableau). */
 export { Pager } from "./DataTable/Pager";

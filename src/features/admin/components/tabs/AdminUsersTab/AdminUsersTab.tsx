@@ -4,7 +4,7 @@
  * Toutes les écritures passent par `adminApi` ; succès affiché seulement si le serveur a confirmé.
  */
 import React from "react";
-import { KeyRound, Plus, Users } from "lucide-react";
+import { KeyRound, Plus, Trash2, Users } from "lucide-react";
 import { adminUserCreateSchema } from "@/services/api/contract/domains/admin";
 import { useRights } from "@/shared/shell";
 import { Button, Card, CardHeader, DataTable } from "@/shared/ui";
@@ -48,6 +48,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
     changeRole,
     setStatus,
     deleteUser,
+    bulkDeleteUsers,
     editUser,
     editTarget,
     setEditTarget,
@@ -113,6 +114,12 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
             onSearchChange={setUserSearch}
             filter={userRoleFilter}
             onFilterChange={setUserRoleFilter}
+            canSelect={(u) => String(u.id) !== selfId && u.role !== "ADMIN"}
+            bulkActions={
+              can.remove
+                ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteUsers }]
+                : undefined
+            }
             filters={[
               { id: "TOUS", label: "Tous" },
               { id: "A_VALIDER", label: "À valider", match: (u) => isPendingPro(u) },

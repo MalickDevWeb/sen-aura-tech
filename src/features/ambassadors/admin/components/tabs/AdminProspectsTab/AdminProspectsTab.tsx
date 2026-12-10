@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useIsSuperAdmin } from "@/shared/shell";
-import { Plus, ShieldCheck, Target, X } from "lucide-react";
+import { Plus, ShieldCheck, Target, Trash2, X } from "lucide-react";
 import { Button, Card, EmptyState, SearchBar, Select, inputClass, DataTable } from "@/shared/ui";
 import { useProspectTrash } from "./useProspectTrash";
 import type { AdminActionResult } from "../../../types";
@@ -33,7 +33,7 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
   const [query, setQuery] = useState("");
   const [check, setCheck] = useState("");
   const [checkResult, setCheckResult] = useState<{ found?: AmbassadorProspectDTO } | null>(null);
-  const { moveToTrash, confirmDialog, noticeEl } = useProspectTrash(onDeleteProspect);
+  const { moveToTrash, bulkMoveToTrash, confirmDialog, noticeEl } = useProspectTrash(onDeleteProspect);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -163,6 +163,11 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
           rows={rows}
           rowKey={(p) => p.id}
           columns={prospectColumns(onChangeStatus, !canManage)}
+          bulkActions={
+            canManage
+              ? [{ label: "Mettre dans la corbeille", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkMoveToTrash }]
+              : undefined
+          }
           actions={
             canManage
               ? [

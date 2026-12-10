@@ -12,7 +12,7 @@ import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { AcademyStats } from "./AcademyStats";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
-import { useCourseTrash } from "./useCourseTrash";
+import { useBulkCourseActions, useCourseTrash } from "./useCourseTrash";
 
 export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   formateurCourses,
@@ -50,6 +50,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
     setFormateurCourses?.(next);
   };
   const deleteCourse = useCourseTrash(courses, commit, confirm, notify);
+  const { bulkSetStatus, bulkDeleteCourses } = useBulkCourseActions(courses, commit, confirm, notify);
 
   const createCourse = async (_v: Record<string, string>, data: any) => {
     const res = await adminCoursesApi.create(data);
@@ -92,6 +93,17 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
               { id: "ALL", label: "Toutes" },
               { id: "PUB", label: "Publiées", match: isPublished },
               { id: "DRAFT", label: "Brouillons", match: (c) => !isPublished(c) },
+            ]}
+            bulkActions={[
+              ...(can.edit
+                ? [
+                    { label: "Masquer", icon: <EyeOff className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear) },
+                    { label: "Publier", icon: <GraduationCap className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear) },
+                  ]
+                : []),
+              ...(can.remove
+                ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger" as const, onClick: bulkDeleteCourses }]
+                : []),
             ]}
             toolbar={
               can.create && (

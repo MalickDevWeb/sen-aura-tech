@@ -14,9 +14,10 @@ import {
 } from "@/services/api/contract/domains/shop.schemas";
 import type { AdminOrderUpdateDTO } from "@/services/api/contract/domains/shop.types";
 import { validate } from "@/shared/validation";
-import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
+import { Button, Card, CardHeader, DataTable, runBatchAction, useNotice } from "@/shared/ui";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
+import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import {
@@ -43,6 +44,25 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
   const [stockTarget, setStockTarget] = useState<any | null>(null);
   const setProducts = (list: any[]) => setAdminProducts?.(list);
   const deleteProduct = useProductTrash(adminProducts, setProducts, confirm, notify);
+  const confirmWithPin = useBulkPinAction(confirm, notify);
+  const bulkDeleteProducts = (rows: any[], clear: () => void) =>
+    confirmWithPin({
+      title: `Supprimer ${rows.length} produit${rows.length > 1 ? "s" : ""} ?`,
+      message: "Les produits sélectionnés seront déplacés dans la corbeille.",
+      confirmLabel: "Supprimer",
+      onConfirm: async (pin) => {
+        const deletedIds = new Set<string>();
+        const res = await runBatchAction(rows, async (p) => {
+          const r = await shopApi.adminDeleteProduct(String(p.id), pin);
+          if (r.ok) deletedIds.add(String(p.id));
+          return r;
+        });
+        if (deletedIds.size > 0) setProducts(adminProducts.filter((item) => !deletedIds.has(String(item.id))));
+        if (res.failed > 0) notify("error", `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+        else notify("success", `${res.succeeded} produit(s) déplacé(s) dans la corbeille.`);
+        clear();
+      },
+    });
   const can = useRights({
     readProducts: ["commerce.produits", "lire"],
     create: ["commerce.produits", "creer"],
@@ -101,6 +121,11 @@ export const AdminShopTab: React.FC<AdminDashboardProps> = ({
               { id: "IN", label: "En stock", match: (p) => p.stock > 0 },
               { id: "OUT", label: "En rupture", match: (p) => !(p.stock > 0) },
             ]}
+            bulkActions={
+              can.remove
+                ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteProducts }]
+                : undefined
+            }
             toolbar={
               can.create && (
                 <Button

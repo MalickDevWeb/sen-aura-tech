@@ -4,6 +4,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { trainerApi, type TrainerCourseDTO, type TrainerEnrollmentDTO } from "@/services/api/endpoints/trainer";
+import { runBatchAction } from "@/shared/ui";
 import { normalizeCourse } from "../../utils/courseHelpers";
 
 export function useTrainerCourses(
@@ -92,6 +93,25 @@ export function useTrainerCourses(
     }
   };
 
+  const bulkSetStatus = async (rows: TrainerCourseDTO[], status: "PUBLIE" | "BROUILLON") => {
+    setError(null);
+    const res = await runBatchAction(rows, async (c) => {
+      const r = await trainerApi.updateCourse(c.id, { status });
+      if (r.ok && r.data?.course) upsertCourse(r.data.course);
+      return r;
+    });
+    if (res.failed > 0) setError(`${res.succeeded} modifiée(s), ${res.failed} échec(s) : ${res.firstError}`);
+    else setInfo(`${res.succeeded} formation(s) ${status === "PUBLIE" ? "publiée(s)" : "masquée(s)"}.`);
+  };
+
+  const bulkDelete = async (rows: TrainerCourseDTO[]) => {
+    setError(null);
+    const res = await runBatchAction(rows, (c) => trainerApi.deleteCourse(c.id));
+    if (res.failed > 0) setError(`${res.succeeded} supprimée(s), ${res.failed} échec(s) : ${res.firstError}`);
+    else setInfo(`${res.succeeded} formation(s) supprimée(s) ou archivée(s).`);
+    void loadCourses();
+  };
+
   const learners = useMemo(() => new Set(enrollments.map((e) => e.userId || e.studentName)).size, [enrollments]);
 
   return {
@@ -107,6 +127,8 @@ export function useTrainerCourses(
     deleting,
     confirmDelete,
     togglePublish,
+    bulkSetStatus,
+    bulkDelete,
     error,
     setError,
     info,

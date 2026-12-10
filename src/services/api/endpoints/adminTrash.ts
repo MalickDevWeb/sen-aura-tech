@@ -68,4 +68,20 @@ export const adminTrashApi = {
       shape({ purged: f.optBool(), message: f.optStr() }),
     );
   },
+  bulkRestoreTrash(items: Pick<AdminTrashItemDTO, "entityType" | "id">[]) {
+    return request<{
+      succeeded: Array<{ entityType: string; id: string }>;
+      failed: Array<{ entityType: string; id: string; error: string }>;
+    }>("POST", "/api/admin/trash/bulk-restore", {
+      body: { items: items.map((i) => ({ entityType: i.entityType, id: i.id })) },
+    });
+  },
+  bulkPurgeTrash(items: Pick<AdminTrashItemDTO, "entityType" | "id">[], confirmationPin: string) {
+    return request<{
+      succeeded: Array<{ entityType: string; id: string }>;
+      failed: Array<{ entityType: string; id: string; error: string }>;
+    }>("POST", "/api/admin/trash/bulk-purge", {
+      body: { items: items.map((i) => ({ entityType: i.entityType, id: i.id })), confirmationPin },
+    });
+  },
 };
