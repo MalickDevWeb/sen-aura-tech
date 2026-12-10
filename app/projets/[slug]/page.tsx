@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import App from "@/app/App";
 import { metadataForProject } from "@/app/router/seo";
-import { getPublicProject } from "@/features/projects";
+import { getPublicProject } from "@/features/projects/server";
 
 interface ProjectRouteProps {
   params: Promise<{ slug: string }>;
