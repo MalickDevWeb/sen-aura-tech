@@ -55,6 +55,7 @@ export async function hydrateSystemConfigFromServer(): Promise<void> {
     const res = await configApi.get<SystemConfig>();
     if (!res.ok || !res.data?.config) return; // rien en base : on garde le cache / les valeurs par défaut
     const config = normalizeSystemConfig(res.data.config);
+    if (JSON.stringify(config) === JSON.stringify(currentConfig)) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     } catch {}

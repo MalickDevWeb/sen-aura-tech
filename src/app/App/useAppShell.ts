@@ -46,6 +46,23 @@ export function useAppShell(initialTab: string, config: ReturnType<typeof useSys
     void store.restoreSession().finally(() => setAuthChecked(true));
     void hydrateSystemConfigFromServer(); // réglages admin (maintenance, textes…) pour tous les visiteurs
     void hydrateSiteVisuals(); // visuels remplacés depuis l'administration (photos, GIF)
+
+    // Revalide la config et les visuels au retour sur l'onglet (limité à 1 fois / 15s) pour éviter d'avoir à rafraîchir (F5).
+    let lastRevalidateAt = Date.now();
+    const revalidateOnFocus = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastRevalidateAt < 15_000) return;
+      lastRevalidateAt = now;
+      void hydrateSystemConfigFromServer();
+      void hydrateSiteVisuals();
+    };
+    window.addEventListener("focus", revalidateOnFocus);
+    document.addEventListener("visibilitychange", revalidateOnFocus);
+    return () => {
+      window.removeEventListener("focus", revalidateOnFocus);
+      document.removeEventListener("visibilitychange", revalidateOnFocus);
+    };
   }, []);
 
   const urlReady = useRef(false); // l'URL initiale doit être lue avant d'être réécrite

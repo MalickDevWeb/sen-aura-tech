@@ -17,11 +17,19 @@ function publish(next: Map<string, SiteVisualDTO>) {
   listeners.forEach((l) => l());
 }
 
-/** Charge les visuels publiés (démarrage de l'application, pour tous les visiteurs). */
+/** Charge les visuels publiés (démarrage de l'application et retour sur l'onglet). */
 export async function hydrateSiteVisuals(): Promise<void> {
   if (typeof window === "undefined") return;
   const res = await siteVisualsApi.list().catch(() => null);
-  if (res?.ok && res.data) publish(new Map(res.data.visuals.map((v) => [v.slot, v])));
+  if (!res?.ok || !res.data) return;
+  const next = new Map(res.data.visuals.map((v) => [v.slot, v]));
+  const unchanged =
+    next.size === visuals.size &&
+    Array.from(next.entries()).every(([slot, v]) => {
+      const prev = visuals.get(slot);
+      return prev?.url === v.url && prev?.alt === v.alt;
+    });
+  if (!unchanged) publish(next);
 }
 
 /** Après un remplacement ou une restauration : le site l'affiche aussitôt. */
