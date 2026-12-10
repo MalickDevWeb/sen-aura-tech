@@ -1,7 +1,7 @@
 /** Navigation publique du site (en-tête, menu mobile, pied de page). */
 import { isTabOpen, useSystemConfig } from "@/config/system-config";
 import type { LucideIcon } from "lucide-react";
-import { GraduationCap, Handshake, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, UserPlus, Users } from "lucide-react";
+import { GraduationCap, Handshake, Heart, Info, Laptop, LayoutGrid, Megaphone, Rocket, Settings, ShieldCheck, ShoppingCart, UserPlus, Users } from "lucide-react";
 import { DEFAULT_BUSINESS_WHATSAPP, whatsappLink } from "@/services/notifications/contact";
 
 export interface NavLink {
@@ -29,6 +29,8 @@ export const SECTION_ICONS: Record<string, LucideIcon> = {
   ambassadeur: Megaphone,
   rejoindre: UserPlus,
   une_semaine_une_solution: Rocket,
+  projects: Rocket,
+  donations: Heart,
 };
 
 /**
@@ -85,6 +87,8 @@ export const MAIN_NAV: NavEntry[] = [
   { label: "Accueil", tab: "home", showFrom: "2xl" },
   { label: "À propos", children: ABOUT_LINKS },
   { label: "Nos Services", children: [SERVICES_OVERVIEW_LINK, ...SERVICE_LINKS] },
+  { label: "Projets", tab: "projects", showFrom: "xl", icon: SECTION_ICONS.projects },
+  { label: "Dons", tab: "donations", showFrom: "xl", icon: SECTION_ICONS.donations },
   // Pas de « Contact » ici : le bouton doré « Nous Contacter » de l'en-tête y mène déjà (pas de doublon).
   // Sous 1280 px, les pastilles Academy et Marketplace se masquent : elles restent dans le menu « Nos Services ».
   { label: "Academy", tab: "academy", featured: true, showFrom: "xl", icon: SECTION_ICONS.academy },
@@ -97,6 +101,8 @@ export const FOOTER_LINKS: NavLink[] = [
   { tab: "a_propos", label: "À propos" },
   { tab: "services", label: "Nos Services" },
   { tab: "rejoindre", label: "Nous rejoindre" },
+  { tab: "projects", label: "Projets" },
+  { tab: "donations", label: "Dons" },
   { tab: "contact", label: "Contact" },
 ];
 

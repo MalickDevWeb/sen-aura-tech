@@ -4,7 +4,7 @@ import { Input, Select, Textarea } from "@/shared/ui";
 import type { FieldDef, FieldValue } from "../types";
 import { fieldError } from "../validation";
 import { ListInput, MultiChoice, NumberInput, ToggleRow } from "./basic-inputs";
-import { DateTimeInput, ImageInput } from "./media-inputs";
+import { DateTimeInput, ImageInput, ImageListInput } from "./media-inputs";
 import { CustomizeButton } from "./CustomizeButton";
 
 /* ---------------- Rendu d'un champ décrit par le schéma ---------------- */
@@ -99,6 +99,17 @@ export const FieldControl: React.FC<{ def: FieldDef; value: FieldValue; onChange
           invalid={error}
         />
       );
+    case "images":
+      return (
+        <ImageListInput
+          label={label}
+          hint={def.hint}
+          value={Array.isArray(value) ? value : []}
+          onChange={onChange}
+          folder={def.folder}
+          maxItems={def.maxItems}
+        />
+      );
     case "list":
       return (
         <ListInput
@@ -125,7 +136,12 @@ export const FieldGrid: React.FC<{
       <div
         key={def.path}
         className={
-          def.wide || def.kind === "image" || def.kind === "multi" || def.kind === "list" || def.kind === "textarea"
+          def.wide ||
+          def.kind === "image" ||
+          def.kind === "images" ||
+          def.kind === "multi" ||
+          def.kind === "list" ||
+          def.kind === "textarea"
             ? "sm:col-span-2"
             : ""
         }

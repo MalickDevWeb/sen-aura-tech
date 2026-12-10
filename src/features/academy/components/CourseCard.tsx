@@ -63,6 +63,11 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen
           <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {course.duration}
         </span>
       )}
+      {course.priceFCFA <= 0 && (
+        <span className="absolute right-2 top-2 rounded-full bg-success-500 px-2.5 py-1 text-[11px] font-extrabold text-white">
+          GRATUIT
+        </span>
+      )}
     </button>
 
     <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-4">

@@ -15,6 +15,7 @@ export const PAYMENT_PURPOSES = [
   "SUBSCRIPTION",
   "QUOTE",
   "SERVICE",
+  "DONATION",
 ] as const;
 export type PaymentPurposeCode = (typeof PAYMENT_PURPOSES)[number];
 
@@ -71,6 +72,8 @@ export interface PaymentDTO {
   payerId?: string;
   payerName: string;
   payerPhone?: string;
+  donorEmail?: string;
+  projectSlug?: string;
   amountFCFA: number;
   method?: PaymentOperator;
   status: PaymentRecordStatus;
@@ -83,6 +86,25 @@ export interface PaymentDTO {
   refunds: RefundDTO[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DonationCreateInput {
+  donationId: string;
+  amountFCFA: number;
+  donorName: string;
+  phone: string;
+  email?: string;
+  projectSlug?: string;
+}
+
+export interface DonationProjectTotalDTO {
+  projectSlug: string;
+  totalFCFA: number;
+}
+
+export interface DonationStatsDTO {
+  totalFCFA: number;
+  projects: DonationProjectTotalDTO[];
 }
 
 /** Étape suivante après l'initiation (DemarrageDto). */

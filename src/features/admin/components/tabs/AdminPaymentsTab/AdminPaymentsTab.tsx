@@ -10,12 +10,14 @@ import { PaymentsSection } from "./PaymentsSection";
 import { PayoutsSection } from "./PayoutsSection";
 import { PaymentMethodsSection } from "./PaymentMethodsSection";
 import { InvoicesSection } from "./InvoicesSection";
+import { DonationsSection } from "./DonationsSection";
 
-type Section = "payments" | "invoices" | "payouts" | "methods";
+type Section = "payments" | "donations" | "invoices" | "payouts" | "methods";
 
 /** Sections et droit de lecture de chacune (moyens de paiement : ressource réservée au super-administrateur). */
 const SECTIONS: { id: Section; label: string; need: RightSpec }[] = [
   { id: "payments", label: "Encaissements", need: ["paiements.paiements", "lire"] },
+  { id: "donations", label: "Dons", need: ["paiements.paiements", "lire"] },
   { id: "invoices", label: "Factures", need: ["documents.factures", "lire"] },
   { id: "payouts", label: "Reversements", need: ["paiements.reversements", "lire"] },
   { id: "methods", label: "Moyens de paiement", need: ["paiements.moyens", "lire"] },
@@ -33,6 +35,7 @@ export const AdminPaymentsTab: React.FC = () => {
       />
       {sections.length > 1 && <Tabs<Section> items={sections} value={section ?? "payments"} onChange={setSection} />}
       {section === "payments" && <PaymentsSection />}
+      {section === "donations" && <DonationsSection />}
       {section === "invoices" && <InvoicesSection />}
       {section === "payouts" && <PayoutsSection />}
       {section === "methods" && <PaymentMethodsSection />}

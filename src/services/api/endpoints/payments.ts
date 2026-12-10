@@ -3,7 +3,11 @@
  * Réponses passées par ../mappers/payments.ts. L'en-tête Idempotency-Key est ajouté par le transport.
  */
 import type { CancelReasonInput } from "../contract/domains/cancel-reason";
-import type { PaymentInitiateInput, PaymentMethodUpdateInput } from "../contract/domains/payments.schemas";
+import type {
+  DonationCreateInput,
+  PaymentInitiateInput,
+  PaymentMethodUpdateInput,
+} from "../contract/domains/payments.schemas";
 import { request } from "../transport";
 import { f, mapped, shape } from "../mappers/core";
 import {
@@ -21,6 +25,15 @@ const enc = encodeURIComponent;
 
 const onePayment = shape({ payment: f.obj(toPayment) });
 const paymentList = shape({ count: f.num(), payments: f.list(toPayment) });
+const donationStats = shape({
+  totalFCFA: f.num(),
+  projects: f.list(
+    shape({
+      projectSlug: f.str(),
+      totalFCFA: f.num(),
+    }),
+  ),
+});
 
 export interface AdminPaymentsFilter {
   status?: string;
@@ -30,6 +43,14 @@ export interface AdminPaymentsFilter {
 }
 
 export const paymentsApi = {
+  /** Crée le don attendu ; le règlement passe ensuite par le flux partagé d'initiation. */
+  createDonation(input: DonationCreateInput) {
+    return mapped(request("POST", `${P}/dons`, { body: input }), shape({ payment: f.obj(toPayment) }));
+  },
+  /** Totaux publics nets des remboursements, sans données personnelles. */
+  donationStats() {
+    return mapped(request("GET", `${P}/dons/stats`, { slowRetry: true }), donationStats);
+  },
   /** Moyens proposés au payeur (activés par l'admin), sans aucun secret. */
   async methods() {
     const res = await mapped(request("GET", `${P}/moyens`), shape({ methods: f.list(toPaymentMethodPublic) }));

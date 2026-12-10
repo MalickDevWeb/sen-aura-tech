@@ -152,6 +152,13 @@ export interface NotificationsConfig {
   highValueAlertThresholdFCFA: number;
 }
 
+export interface DonationsConfig {
+  title: string;
+  description: string;
+  useOfFunds: string;
+  goalFCFA: number;
+}
+
 export interface SystemConfig {
   version: string;
   lastUpdated: string;
@@ -183,6 +190,7 @@ export interface SystemConfig {
   academy: AcademyConfig;
   security: SecurityConfig;
   notifications: NotificationsConfig;
+  donations: DonationsConfig;
   homeShowcase: HomeShowcaseConfig;
   modules: ModulesConfig;
   homeSections: HomeSectionsConfig;

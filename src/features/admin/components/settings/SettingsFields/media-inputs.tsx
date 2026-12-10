@@ -3,6 +3,7 @@ import React, { useRef, useState } from "react";
 import { ImageIcon, Upload, X } from "lucide-react";
 import { Button, Input, inputClass } from "@/shared/ui";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
+export { ImageListInput } from "./image-list-input";
 
 /* ---------------- Date et heure ---------------- */
 function toLocalInput(value: string): string {

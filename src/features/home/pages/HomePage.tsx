@@ -4,6 +4,7 @@ import { useHomeSection } from "../useHomeSection";
 import { HomeHero, HeroStat } from "../components/HomeHero";
 import { HomeServices } from "../components/HomeServices";
 import { HomeMobileApp } from "../components/HomeMobile/HomeMobileApp";
+import { HomeHighlights } from "../components/HomeHighlights";
 import { HomeCtaBand } from "../components/HomeCtaBand";
 import { HomeAbout, HomeFaq, HomeSpaces, HomeSteps, HomeTestimonials, HomeWhy } from "../components/HomeSections";
 import type { SpaceAction } from "../content";
@@ -102,6 +103,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenQuoteModal
           </>
         )}
       </div>
+      <HomeHighlights />
     </>
   );
 };

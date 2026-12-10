@@ -34,12 +34,17 @@ export interface ShowcaseCourseItem {
   rating?: number;
 }
 
+export type ShowcaseProjectType = "FAR" | "APPLICATION" | "FORMATION" | "EDUCATION" | "AUTRE";
+
 export interface ShowcaseProgramItem {
   id: string;
+  slug?: string;
   weekNumber: number;
   title: string;
   codename: string;
+  type?: ShowcaseProjectType;
   category: string;
+  summary?: string;
   problemStatement: string;
   solutionDelivered: string;
   technologies: string[];
@@ -47,6 +52,12 @@ export interface ShowcaseProgramItem {
   status: "LIVRÉ & OPÉRATIONNEL" | "EN COURS DE SPRINT" | "PROCHAIN SPRINT";
   impactMetric: string;
   demoUrl?: string;
+  videoUrl?: string;
+  appUrl?: string;
+  websiteUrl?: string;
+  githubUrl?: string;
+  gallery?: string[];
+  donationGoalFCFA?: number;
   image: string;
   githubOpenSource?: boolean;
   active: boolean;

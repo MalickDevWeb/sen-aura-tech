@@ -19,6 +19,7 @@ export const PAYMENT_PURPOSE_LABELS: Record<PaymentDTO["purpose"], string> = {
   SUBSCRIPTION: "Abonnement",
   QUOTE: "Devis",
   SERVICE: "Prestation",
+  DONATION: "Don",
 };
 
 export const CONFIRMED_BY_LABELS: Record<NonNullable<PaymentDTO["confirmedBy"]>, string> = {

@@ -27,6 +27,7 @@ export const TAB_MODULES: Partial<Record<string, ModuleKey>> = {
   ambassadeur: "ambassadeurs",
   ecosystem: "partenaires",
   une_semaine_une_solution: "weeklyApps",
+  projects: "weeklyApps",
 };
 
 /** Rôle métier → module dont il dépend (absent = toujours disponible). */

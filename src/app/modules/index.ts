@@ -16,6 +16,8 @@ import { shopModule } from "@/features/shop/module";
 import { partnersModule } from "@/features/partners/module";
 import { ambassadorsModule } from "@/features/ambassadors/module";
 import { weeklyAppsModule } from "@/features/weekly-apps/module";
+import { projectsModule } from "@/features/projects/module";
+import { donationsModule } from "@/features/donations/module";
 import { paymentsModule } from "@/features/payments/module";
 import { documentsModule } from "@/features/documents/module";
 import { communityModule } from "@/features/community/module";
@@ -32,6 +34,8 @@ export const APP_MODULES = [
   partnersModule,
   ambassadorsModule,
   weeklyAppsModule,
+  projectsModule,
+  donationsModule,
   paymentsModule,
   documentsModule,
   communityModule,

@@ -36,22 +36,21 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
 
   const submit = () => {
     if (!editing) return;
-    const missing = def.fields.filter((f) => f.required && !String(getAt(editing.item, f.path) ?? "").trim());
+    const item = def.prepareSave ? def.prepareSave(editing.item, list) : editing.item;
+    const missing = def.fields.filter((f) => f.required && !String(getAt(item, f.path) ?? "").trim());
     if (missing.length) {
       setError(`Champ obligatoire : ${missing.map((f) => f.label).join(", ")}.`);
       return;
     }
-    const invalid = def.fields
-      .map((f) => ({ f, err: fieldError(f, getAt(editing.item, f.path)) }))
-      .filter((x) => x.err);
+    const invalid = def.fields.map((f) => ({ f, err: fieldError(f, getAt(item, f.path)) })).filter((x) => x.err);
     if (invalid.length) {
       setError(`À corriger : ${invalid.map((x) => `${x.f.label} (${x.err})`).join(" ; ")}`);
       document.querySelector<HTMLElement>(`[name="${CSS.escape(invalid[0].f.path)}"]`)?.focus();
       return;
     }
     const next = [...list];
-    if (editing.index === null) next.push(editing.item);
-    else next[editing.index] = editing.item;
+    if (editing.index === null) next.push(item);
+    else next[editing.index] = item;
     commit(next);
     setEditing(null);
   };
