@@ -29,8 +29,37 @@ export const TAB_MODULES: Partial<Record<string, ModuleKey>> = {
   une_semaine_une_solution: "weeklyApps",
 };
 
+/** Rôle métier → module dont il dépend (absent = toujours disponible). */
+export const ROLE_MODULES: Partial<Record<string, ModuleKey>> = {
+  FORMATEUR: "academy",
+  VENDEUR: "boutique",
+  PROFESSIONAL: "marketplace",
+  AMBASSADOR: "ambassadeurs",
+};
+
 export function isModuleOn(config: Pick<SystemConfig, "modules"> | null | undefined, key: ModuleKey): boolean {
   return config?.modules?.[key] !== false;
+}
+
+/** Un espace / rôle est-il actif dans la configuration (module activé) ? */
+export function isRoleAvailable(config: Pick<SystemConfig, "modules"> | null | undefined, role: string): boolean {
+  const key = ROLE_MODULES[role];
+  return !key || isModuleOn(config, key);
+}
+
+/** Un rôle est-il ouvert à l'inscription (module activé + interrupteur d'inscription ouvert) ? */
+export function isRoleRegistrationOpen(
+  config: Pick<SystemConfig, "modules" | "security"> | null | undefined,
+  role: string,
+): boolean {
+  if (!isRoleAvailable(config, role)) return false;
+  const sec = config?.security;
+  if (!sec) return true;
+  if (role === "CLIENT") return sec.allowClientRegistrations !== false;
+  if (role === "FORMATEUR") return sec.allowFormateurRegistrations !== false;
+  if (role === "PROFESSIONAL" || role === "VENDEUR") return sec.allowProRegistrations !== false;
+  if (role === "AMBASSADOR") return sec.allowAmbassadorRegistrations !== false;
+  return true;
 }
 
 /** Une page est-elle ouverte aux visiteurs ? (les pages sans service associé le sont toujours) */
