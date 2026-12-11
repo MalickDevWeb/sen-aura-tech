@@ -10,6 +10,7 @@ process.env.API_BACKEND_URL = "https://api-test.senauratech.com";
 const src = fileURLToPath(new URL("../src/", import.meta.url));
 const jiti = createJiti(import.meta.url, { alias: { "@/": src, "@": src } });
 const { getPublicProject } = await jiti.import("@/features/projects/server.ts");
+const { projectSlugMatches } = await jiti.import("@/config/system-config/project-utils.ts");
 const originalFetch = globalThis.fetch;
 let published = false;
 let calls = 0;
@@ -43,6 +44,7 @@ try {
   published = true;
   const project = await getPublicProject("jamm-ak-xeewal");
   assert.equal(project?.title, "Jàmm ak Xéewal", "newly published projects should be visible on the next request");
+  assert.equal(projectSlugMatches(project.project, "jamm-ak-xeewal"), true, "encoded and accented slugs must resolve consistently");
   assert.equal(calls, 2, "each project lookup should fetch the current public configuration");
   assert.deepEqual(cacheModes, ["no-store", "no-store"], "project lookup must not use a stale Next.js data cache");
   globalThis.fetch = async () => {
