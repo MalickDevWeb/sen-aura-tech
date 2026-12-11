@@ -12,6 +12,7 @@ const toBusinessCategory = mapper<BusinessCategory>({
   label: f.str(),
   keywords: f.strList(),
   aliases: f.strList(),
+  parentId: f.optStr(),
   createdByUserId: f.optStr(),
   createdByRole: f.optOneOf(["VENDEUR", "FORMATEUR", "ADMIN"] as const),
   createdAt: f.optStr(),
@@ -30,9 +31,9 @@ export const configApi = {
 };
 
 export const categoryApi = {
-  create(scope: CategoryScope, label: string) {
+  create(scope: CategoryScope, label: string, parentId?: string) {
     return mapped(
-      request("POST", "/api/v1/contenu/categories", { body: { scope, label } }),
+      request("POST", "/api/v1/contenu/categories", { body: { scope, label, parentId } }),
       shape({ category: f.obj(toBusinessCategory) }),
     );
   },

@@ -1,6 +1,6 @@
 /** Étape 1 : titre, pôle, niveau, programme et modules. */
 import React from "react";
-import { categoryOptions, useSystemConfig } from "@/config/system-config";
+import { hierarchicalCategoryOptions, useSystemConfig } from "@/config/system-config";
 import { CategoryManager } from "@/shared/components/CategoryManager";
 import { Input, Select, Textarea } from "@/shared/ui";
 import { FormSection, TagListInput } from "@/shared/components/workspace/SpaceKit";
@@ -29,7 +29,7 @@ export const CourseModuleSection: React.FC<{ f: CourseUploadFormState }> = ({ f 
           name="category"
           value={f.category}
           onChange={f.change("category", f.setCategory)}
-          options={categoryOptions(config.categories.academy, f.category)}
+          options={hierarchicalCategoryOptions(config.categories.academy, f.category)}
           error={f.fieldError("category")}
         />
         <div className="mt-3">

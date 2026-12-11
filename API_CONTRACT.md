@@ -150,7 +150,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Contenu du site & médias → `content-service`
 - **Accès** : ADMIN, VENDEUR, FORMATEUR
-- **Requête** : { scope: CategoryScope, label: string }
+- **Requête** : { scope: CategoryScope, label: string, parentId?: string }
 - **Réponse** : { category: BusinessCategory }
 - **Erreurs** : 400 Domaine ou libellé invalide ; 401 Pas de session valide ; 403 Rôle non autorisé dans ce domaine ou session en lecture seule ; 409 Catégorie déjà présente dans ce domaine
 - **Notes** : ADMIN peut gérer tous les domaines ; VENDEUR peut créer dans products/vendors ; FORMATEUR dans academy. Les catégories et leur propriétaire sont conservés dans la configuration persistée du site.

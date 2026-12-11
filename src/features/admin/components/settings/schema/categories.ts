@@ -19,6 +19,7 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
   newItem: () => ({ id: "", label: "", keywords: [], aliases: [] }),
   prepare: (item: BusinessCategory) => ({
     ...item,
+    parentId: item.parentId ?? "",
     keywords: Array.isArray(item.keywords) ? item.keywords : [],
     aliases: Array.isArray(item.aliases) ? item.aliases : [],
   }),
@@ -29,7 +30,7 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
     let id = item.id || slugify(item.label) || scope;
     let suffix = 2;
     while (items.some((category) => category.id === id && category !== previous)) id = `${scope}-${suffix++}`;
-    return { ...item, id, aliases };
+    return { ...item, id, aliases, parentId: item.parentId || undefined };
   },
   summary: (item: BusinessCategory) => ({
     title: item.label || "Sans nom",
@@ -38,6 +39,29 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
   }),
   fields: [
     { kind: "text", path: "label", label: "Nom affiché", required: true },
+    {
+      kind: "select",
+      path: "parentId",
+      label: "Catégorie parente",
+      options: [{ value: "", label: "Aucune — catégorie principale" }],
+    },
+    { kind: "list", path: "keywords", label: "Mots-clés de recherche", hint: "Un mot-clé par ligne." },
+    { kind: "list", path: "aliases", label: "Anciens libellés", hint: "Les anciens libellés restent reconnus." },
+  ],
+  fieldsFor: (config) => [
+    { kind: "text", path: "label", label: "Nom affiché", required: true },
+    {
+      kind: "select",
+      path: "parentId",
+      label: "Catégorie parente",
+      options: [
+        { value: "", label: "Aucune — catégorie principale" },
+        ...config.categories[scope].filter((category) => !category.parentId).map((category) => ({
+          value: category.id,
+          label: category.label,
+        })),
+      ],
+    },
     { kind: "list", path: "keywords", label: "Mots-clés de recherche", hint: "Un mot-clé par ligne." },
     { kind: "list", path: "aliases", label: "Anciens libellés", hint: "Les anciens libellés restent reconnus." },
   ],
