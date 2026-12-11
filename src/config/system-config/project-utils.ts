@@ -29,6 +29,14 @@ export function projectSlug(project: ShowcaseProgramItem): string {
   return project.slug?.trim() || slugifyProjectName(project.title) || slugifyProjectName(project.id);
 }
 
+export function projectSlugMatches(project: ShowcaseProgramItem, requestedSlug: string): boolean {
+  let decoded = requestedSlug;
+  try {
+    decoded = decodeURIComponent(requestedSlug);
+  } catch {}
+  return slugifyProjectName(projectSlug(project)) === slugifyProjectName(decoded);
+}
+
 export function uniqueProjectSlug(project: ShowcaseProgramItem, projects: ShowcaseProgramItem[]): string {
   const base = slugifyProjectName(project.slug?.trim() || project.title) || "projet";
   const existing = new Set(

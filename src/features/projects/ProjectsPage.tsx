@@ -1,24 +1,30 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FolderOpen, Search } from "lucide-react";
-import { useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
+import {
+  hydrateSystemConfigFromServer,
+  useSystemConfig,
+  type ShowcaseProgramItem,
+} from "@/config/system-config";
 import {
   isPublicProject,
   projectTypeLabel,
-  projectSlug,
+  projectSlugMatches,
   sortProjectsByPriority,
 } from "@/config/system-config/project-utils";
 import { Button, Chips, Container, EmptyState, PageHero, SectionHeading } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectDetail } from "./ProjectDetail";
+import { PageLoadingFallback } from "@/app/App/PageLoadingFallback";
 
 const ALL = "__all";
 
 export const ProjectsPage: React.FC<{ initialProject?: ShowcaseProgramItem }> = ({ initialProject }) => {
   const config = useSystemConfig();
+  const [hydrating, setHydrating] = useState(!initialProject);
   const pathname = usePathname() ?? "";
   const siteNav = useSiteNav();
   const slug = pathname.split("/").filter(Boolean)[1];
@@ -27,11 +33,23 @@ export const ProjectsPage: React.FC<{ initialProject?: ShowcaseProgramItem }> = 
     [config.homeShowcase?.weeklySolutions?.items],
   );
   const project = slug
-    ? projects.find((candidate) => projectSlug(candidate) === slug) ||
-      (initialProject && projectSlug(initialProject) === slug ? initialProject : null)
+    ? projects.find((candidate) => projectSlugMatches(candidate, slug)) ||
+      (initialProject && projectSlugMatches(initialProject, slug) ? initialProject : null)
     : null;
   const [query, setQuery] = useState("");
   const [type, setType] = useState(ALL);
+
+  useEffect(() => {
+    if (initialProject) return;
+    let active = true;
+    setHydrating(true);
+    void hydrateSystemConfigFromServer().finally(() => {
+      if (active) setHydrating(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialProject]);
 
   const filters = useMemo(() => {
     const types = Array.from(new Set(projects.map((item) => item.type ?? "APPLICATION")));
@@ -62,6 +80,9 @@ export const ProjectsPage: React.FC<{ initialProject?: ShowcaseProgramItem }> = 
   });
 
   if (slug) {
+    if (!project && hydrating) {
+      return <PageLoadingFallback />;
+    }
     if (!project) {
       return (
         <Container className="py-16">
