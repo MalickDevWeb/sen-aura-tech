@@ -88,6 +88,16 @@ export function saveSystemConfig(newConfig: SystemConfig, updatedBy = "Super Adm
   return finalConfig;
 }
 
+/** Met à jour le cache après une mutation confirmée par une API non-administrateur. */
+export function acceptServerSystemConfig(config: SystemConfig): void {
+  try {
+    if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  } catch (err) {
+    console.error("Failed to cache server configuration:", err);
+  }
+  notifyConfig(config);
+}
+
 export function resetSystemConfigToDefaults(): SystemConfig {
   return saveSystemConfig(DEFAULT_SYSTEM_CONFIG, "Super Admin (Restauration Usine)");
 }

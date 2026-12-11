@@ -52,6 +52,7 @@ export const toQuoteRequest = mapper<QuoteRequestDTO>({
   userRegion: f.optStr(),
   pole: f.oneOf(POLES, "SOLUTIONS_NUMERIQUES"),
   serviceTitle: f.str(),
+  projectType: f.optStr(),
   description: f.str(),
   region: f.str(),
   budgetFCFA: f.optNum(),

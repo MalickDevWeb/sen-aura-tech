@@ -2,6 +2,7 @@
 import type { HomeSectionsConfig, ModulesConfig } from "./modules";
 import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
+import type { CategoriesConfig } from "./categories";
 
 // ============================================================================
 // SYSTEM CONFIGURATION & SUPER ADMIN MANAGEMENT ENGINE - SEN AURA TECH
@@ -191,6 +192,7 @@ export interface SystemConfig {
   security: SecurityConfig;
   notifications: NotificationsConfig;
   donations: DonationsConfig;
+  categories: CategoriesConfig;
   homeShowcase: HomeShowcaseConfig;
   modules: ModulesConfig;
   homeSections: HomeSectionsConfig;

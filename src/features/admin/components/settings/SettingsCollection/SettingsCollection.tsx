@@ -7,6 +7,7 @@ import { ImageIcon, Plus } from "lucide-react";
 import { Button, ConfirmDialog, Dialog, EmptyState } from "@/shared/ui";
 import { getAt, setAt } from "../configPath";
 import { FieldGrid } from "../SettingsFields";
+import type { SystemConfig } from "@/config/system-config";
 import type { CollectionDef, FieldValue } from "../types";
 import { fieldError } from "../validation";
 import { CollectionItem } from "./CollectionItem";
@@ -14,11 +15,13 @@ import { isOn } from "./helpers";
 
 interface Props {
   def: CollectionDef;
+  config: SystemConfig;
   items: FieldValue[];
   onChange: (items: FieldValue[]) => void;
 }
-export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) => {
+export const SettingsCollection: React.FC<Props> = ({ def, config, items, onChange }) => {
   const list = Array.isArray(items) ? items : [];
+  const fields = def.fieldsFor?.(config) ?? def.fields;
   const [editing, setEditing] = useState<{ index: number | null; item: FieldValue } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<number | null>(null);
@@ -27,7 +30,7 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
 
   const openNew = () => {
     setError(null);
-    setEditing({ index: null, item: def.newItem(list) });
+    setEditing({ index: null, item: def.newItemFor?.(list, config) ?? def.newItem(list) });
   };
   const openEdit = (index: number) => {
     setError(null);
@@ -37,12 +40,12 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
   const submit = () => {
     if (!editing) return;
     const item = def.prepareSave ? def.prepareSave(editing.item, list) : editing.item;
-    const missing = def.fields.filter((f) => f.required && !String(getAt(item, f.path) ?? "").trim());
+    const missing = fields.filter((f) => f.required && !String(getAt(item, f.path) ?? "").trim());
     if (missing.length) {
       setError(`Champ obligatoire : ${missing.map((f) => f.label).join(", ")}.`);
       return;
     }
-    const invalid = def.fields.map((f) => ({ f, err: fieldError(f, getAt(item, f.path)) })).filter((x) => x.err);
+    const invalid = fields.map((f) => ({ f, err: fieldError(f, getAt(item, f.path)) })).filter((x) => x.err);
     if (invalid.length) {
       setError(`À corriger : ${invalid.map((x) => `${x.f.label} (${x.err})`).join(" ; ")}`);
       document.querySelector<HTMLElement>(`[name="${CSS.escape(invalid[0].f.path)}"]`)?.focus();
@@ -129,7 +132,7 @@ export const SettingsCollection: React.FC<Props> = ({ def, items, onChange }) =>
             }}
           >
             <FieldGrid
-              fields={def.fields}
+              fields={fields}
               read={(f) => getAt(editing.item, f.path)}
               write={(f, v) => setEditing((cur) => (cur ? { ...cur, item: setAt(cur.item, f.path, v) } : cur))}
             />

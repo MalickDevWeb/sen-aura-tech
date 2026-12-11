@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { FolderOpen, Search } from "lucide-react";
 import { useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
 import {
-  PROJECT_TYPE_LABELS,
   isPublicProject,
+  projectTypeLabel,
   projectSlug,
   sortProjectsByPriority,
 } from "@/config/system-config/project-utils";
@@ -39,10 +39,10 @@ export const ProjectsPage: React.FC<{ initialProject?: ShowcaseProgramItem }> = 
       { id: ALL, label: `Tous les projets (${projects.length})` },
       ...types.map((value) => ({
         id: value,
-        label: `${PROJECT_TYPE_LABELS[value as keyof typeof PROJECT_TYPE_LABELS]} (${projects.filter((item) => (item.type ?? "APPLICATION") === value).length})`,
+        label: `${projectTypeLabel(value, config.categories.projectTypes)} (${projects.filter((item) => (item.type ?? "APPLICATION") === value).length})`,
       })),
     ];
-  }, [projects]);
+  }, [projects, config.categories.projectTypes]);
 
   const visible = projects.filter((item) => {
     const matchesType = type === ALL || (item.type ?? "APPLICATION") === type;

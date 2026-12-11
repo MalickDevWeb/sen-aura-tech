@@ -16,6 +16,7 @@ import {
   DEFAULT_SECURITY,
 } from "./defaults-business";
 import { DEFAULT_ECOSYSTEM, DEFAULT_HOME_SHOWCASE } from "./defaults-showcase";
+import { DEFAULT_CATEGORIES } from "./categories";
 
 export { HERO_SUBTITLE, LEGACY_HERO_SUBTITLE } from "./defaults-showcase";
 
@@ -41,6 +42,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   security: DEFAULT_SECURITY,
   notifications: DEFAULT_NOTIFICATIONS,
   donations: DEFAULT_DONATIONS,
+  categories: DEFAULT_CATEGORIES,
   homeShowcase: DEFAULT_HOME_SHOWCASE,
   modules: DEFAULT_MODULES,
   homeSections: DEFAULT_HOME_SECTIONS,

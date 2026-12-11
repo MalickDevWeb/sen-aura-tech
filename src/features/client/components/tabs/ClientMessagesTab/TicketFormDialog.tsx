@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, Dialog, Input, Notice, Select, Textarea } from "@/shared/ui";
-import { CATEGORIES, type TicketFormState } from "./useTicketForm";
+import type { TicketFormState } from "./useTicketForm";
 
 /** Fenêtre de création d'un ticket de support. */
 export const TicketFormDialog: React.FC<{ state: TicketFormState }> = ({ state }) => {
@@ -31,7 +31,7 @@ export const TicketFormDialog: React.FC<{ state: TicketFormState }> = ({ state }
         <Select
           label="Catégorie"
           name="category"
-          options={CATEGORIES}
+          options={state.categoryOptions}
           value={category}
           error={form.errors.category}
           onChange={(e) => {

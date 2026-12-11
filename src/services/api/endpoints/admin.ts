@@ -58,7 +58,7 @@ export const adminApi = {
   },
   updateConfirmationPin(currentPin: string, newPin: string) {
     return mapped(
-      request("POST", "/api/admin/confirmation-pin", { body: { currentPin, newPin } }),
+      request("POST", "/api/v1/identite/admin/comptes/pin-confirmation", { body: { currentPin, newPin } }),
       shape({ message: f.str() }),
     );
   },

@@ -10,6 +10,7 @@ import { vendorApi } from "@/services/api/endpoints/vendor";
 import { vendorProductCreateSchema, vendorProductUpdateSchema } from "@/services/api/contract/domains/shop.schemas";
 import type { ProductInputDTO } from "@/services/api/contract/domains/shop.types";
 import { useValidatedForm } from "@/shared/validation";
+import { categoryOptions as optionsForCategories, useSystemConfig } from "@/config/system-config";
 import { productPrice } from "../../hooks/useVendorSpace";
 import { useProductMedia } from "./useProductMedia";
 
@@ -31,11 +32,14 @@ const CATEGORIES = [
 const specOf = (p: any, key: string) => (p?.specs && typeof p.specs[key] === "string" ? p.specs[key] : "");
 
 export function useVendorProductForm(product: any, onProductCreated: (product: any) => void) {
+  const config = useSystemConfig();
   const editing = !!product?.id;
   const media = useProductMedia(product);
   const { mainMediaUrl } = media;
   const [title, setTitle] = useState<string>(product?.name || product?.title || "");
-  const [category, setCategory] = useState<string>(product?.category || CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(
+    product?.category || config.categories.products[0]?.label || CATEGORIES[0],
+  );
   const [brand, setBrand] = useState<string>(product?.brand || "");
   const [price, setPrice] = useState<string>(product ? String(productPrice(product) || "") : "");
   const [stock, setStock] = useState<string>(product ? String(product.stock ?? 0) : "1");
@@ -56,10 +60,7 @@ export function useVendorProductForm(product: any, onProductCreated: (product: a
     status: "publishing",
   });
 
-  const categoryOptions = (CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]).map((c) => ({
-    value: c,
-    label: c,
-  }));
+  const categoryOptions = optionsForCategories(config.categories.products, category);
 
   const reset = () => {
     media.resetMedia();

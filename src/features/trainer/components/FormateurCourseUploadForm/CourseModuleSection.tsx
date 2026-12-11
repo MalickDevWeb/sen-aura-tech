@@ -1,11 +1,15 @@
 /** Étape 1 : titre, pôle, niveau, programme et modules. */
 import React from "react";
+import { categoryOptions, useSystemConfig } from "@/config/system-config";
+import { CategoryManager } from "@/shared/components/CategoryManager";
 import { Input, Select, Textarea } from "@/shared/ui";
 import { FormSection, TagListInput } from "@/shared/components/workspace/SpaceKit";
-import { COURSE_CATEGORIES, LEVELS, withCurrent } from "./constants";
+import { LEVELS, withCurrent } from "./constants";
 import type { CourseUploadFormState } from "./useCourseUploadForm";
 
-export const CourseModuleSection: React.FC<{ f: CourseUploadFormState }> = ({ f }) => (
+export const CourseModuleSection: React.FC<{ f: CourseUploadFormState }> = ({ f }) => {
+  const config = useSystemConfig();
+  return (
   <FormSection step={1} title="Le module" description="Titre, pôle et niveau tels qu'affichés sur l'Academy.">
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Input
@@ -19,14 +23,19 @@ export const CourseModuleSection: React.FC<{ f: CourseUploadFormState }> = ({ f 
         placeholder="Ex. Dimensionnement d'une installation solaire autonome"
         error={f.fieldError("title")}
       />
-      <Select
-        label="Pôle / spécialité"
-        name="category"
-        value={f.category}
-        onChange={f.change("category", f.setCategory)}
-        options={withCurrent(COURSE_CATEGORIES, f.category)}
-        error={f.fieldError("category")}
-      />
+      <div>
+        <Select
+          label="Pôle / spécialité"
+          name="category"
+          value={f.category}
+          onChange={f.change("category", f.setCategory)}
+          options={categoryOptions(config.categories.academy, f.category)}
+          error={f.fieldError("category")}
+        />
+        <div className="mt-3">
+          <CategoryManager scope="academy" onCreated={(created) => f.setCategory(created.label)} />
+        </div>
+      </div>
       <Select
         label="Niveau"
         name="level"
@@ -62,4 +71,5 @@ export const CourseModuleSection: React.FC<{ f: CourseUploadFormState }> = ({ f 
       </div>
     </div>
   </FormSection>
-);
+  );
+};

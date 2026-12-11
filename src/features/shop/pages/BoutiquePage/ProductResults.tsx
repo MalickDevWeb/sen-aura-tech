@@ -4,9 +4,10 @@ import { Button } from "@/shared/ui";
 import { InlineSelect } from "@/shared/components/catalog";
 import { FAVORITES_FILTER, type ProductSort } from "../../hooks/useBoutique";
 import type { ProductCardLayout } from "../../components/BoutiqueProductCard";
-import { PRODUCT_SORTS, type PRODUCT_CATEGORIES } from "../../constants/categories";
+import { PRODUCT_SORTS } from "../../constants/categories";
 import type { ProductDTO } from "@/services/api/contract/types";
 import type { BoutiqueFilters } from "./types";
+import type { CategoryGroup } from "@/shared/components/catalog";
 
 const GRID = "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
 
@@ -43,7 +44,7 @@ export const ProductResults: React.FC<{
   loading: boolean;
   products: ProductDTO[];
   filteredProducts: ProductDTO[];
-  activeCat: (typeof PRODUCT_CATEGORIES)[number] | undefined;
+  activeCat: CategoryGroup | undefined;
   card: (prod: ProductDTO, layout: ProductCardLayout) => React.ReactNode;
   onAskProduct: () => void;
   /** Chargement échoué (aucun produit affiché) : message et bouton « Réessayer » au lieu du catalogue vide. */

@@ -90,7 +90,9 @@ export interface CollectionDef {
   empty: { title: string; text?: string };
   /** Champs du formulaire d'édition (chemins relatifs à l'élément) */
   fields: FieldDef[];
+  fieldsFor?: (config: SystemConfig) => FieldDef[];
   newItem: (items: FieldValue[]) => FieldValue;
+  newItemFor?: (items: FieldValue[], config: SystemConfig) => FieldValue;
   summary: (item: FieldValue) => CollectionSummary;
   flags?: CollectionFlag[];
   reorder?: boolean;

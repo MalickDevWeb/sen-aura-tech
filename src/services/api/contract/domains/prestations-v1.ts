@@ -16,7 +16,6 @@ import type { EndpointSpec } from "../endpoints";
 import type { BookingDTO } from "../types";
 import type { ProMissionDTO } from "./workspace/dtos";
 import { amountFCFA, futureDate, longText, oneOf, personName, phoneSN, shortText, z } from "@/shared/validation";
-import { PRO_CATEGORIES } from "./workspace/dtos";
 
 const OWNER = "d-client-prestataire" as const;
 
@@ -61,7 +60,7 @@ export interface ClientBookingDTO extends BookingDTO {
 /** POST /api/v1/prestations/admin/missions */
 export const missionPublishSchema = z.object({
   devisId: optRef("Le devis"),
-  category: oneOf(PRO_CATEGORIES, "La spécialité"),
+  category: shortText("La spécialité", { min: 2, max: 80 }),
   title: shortText("L'intitulé", { min: 2, max: 150 }),
   description: longText("La description", { min: 10, max: 3000 }),
   clientId: optRef("Le compte client"),

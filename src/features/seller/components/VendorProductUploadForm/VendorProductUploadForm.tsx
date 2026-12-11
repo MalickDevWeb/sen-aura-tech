@@ -10,6 +10,7 @@ import { Send } from "lucide-react";
 import PublishingProcessModal from "@/shared/components/PublishingProcessModal";
 import { Button, Input, Select, Textarea, Notice } from "@/shared/ui";
 import { FormSection } from "@/shared/components/workspace/SpaceKit";
+import { CategoryManager } from "@/shared/components/CategoryManager";
 import { useVendorProductForm } from "./useVendorProductForm";
 import { ProductMediaSection } from "./ProductMediaSection";
 import { ProductPricingSection } from "./ProductPricingSection";
@@ -72,6 +73,9 @@ export const VendorProductUploadForm: React.FC<VendorProductUploadFormProps> = (
                 options={categoryOptions}
                 error={errors.category}
               />
+              <div className="sm:col-span-2">
+                <CategoryManager scope="products" onCreated={(created) => setCategory(created.label)} />
+              </div>
               <Input
                 label="Marque / fabricant"
                 name="brand"

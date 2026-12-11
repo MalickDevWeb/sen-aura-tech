@@ -4,13 +4,14 @@ import { Save } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/constants";
 import { Button, Card, CardHeader, Input, PhoneInput, Select, Textarea } from "@/shared/ui";
 import { SkillsField } from "./SkillsField";
-import { CATEGORIES, type ProProfileEditorState } from "./useProProfileEditor";
+import type { ProProfileEditorState } from "./useProProfileEditor";
 
 export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }) => {
   const {
     fullName,
     setFullName,
     category,
+    categoryOptions,
     setCategory,
     region,
     setRegion,
@@ -52,7 +53,7 @@ export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }
           <Select
             label="Spécialité principale"
             name="category"
-            options={CATEGORIES}
+            options={categoryOptions}
             value={category}
             error={errors.category}
             onChange={(e) => {

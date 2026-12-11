@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, Github, Image as ImageIcon, Play, Target } from "lucide-react";
-import type { ShowcaseProgramItem } from "@/config/system-config";
-import { PROJECT_TYPE_LABELS, projectSlug } from "@/config/system-config/project-utils";
+import { useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
+import { projectTypeLabel, projectSlug } from "@/config/system-config/project-utils";
 import { Badge, Button, Container, buttonClass } from "@/shared/ui";
 import { solutionImages } from "@/features/weekly-apps";
 
@@ -46,6 +46,7 @@ const PROJECT_LINKS = [
 ] as const;
 
 export const ProjectDetail: React.FC<{ project: ShowcaseProgramItem }> = ({ project }) => {
+  const config = useSystemConfig();
   const [activeImage, setActiveImage] = useState(0);
   useEffect(() => setActiveImage(0), [project.id]);
 
@@ -68,7 +69,7 @@ export const ProjectDetail: React.FC<{ project: ShowcaseProgramItem }> = ({ proj
       <header className="max-w-4xl">
         <div className="flex flex-wrap gap-2">
           {project.type === "FAR" && <Badge tone="gold">Projet FAR</Badge>}
-          <Badge tone="navy">{PROJECT_TYPE_LABELS[project.type ?? "APPLICATION"]}</Badge>
+          <Badge tone="navy">{projectTypeLabel(project.type, config.categories.projectTypes)}</Badge>
           {project.category && <Badge tone="neutral">{project.category}</Badge>}
           {project.impactMetric && <Badge tone="gold">{project.impactMetric}</Badge>}
         </div>

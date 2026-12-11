@@ -2,16 +2,16 @@ import type React from "react";
 import { useCallback, useState } from "react";
 import { ticketsApi } from "@/services/api/endpoints/tickets";
 import { ticketCreateSchema } from "@/services/api/contract/domains/quotes";
-import { CLIENT_TICKET_CATEGORIES } from "@/services/api/contract/domains/workspace";
 import { useValidatedForm } from "@/shared/validation";
-
-export const CATEGORIES = CLIENT_TICKET_CATEGORIES.map((c) => ({ value: c, label: c }));
+import { categoryOptions as optionsForCategories, useSystemConfig } from "@/config/system-config";
 
 /** État et envoi du formulaire « Nouveau ticket » de l'onglet Messages & support. */
 export const useTicketForm = (onTicketCreated?: () => void) => {
+  const config = useSystemConfig();
   const [formOpen, setFormOpen] = useState(false);
   const [subject, setSubject] = useState("");
-  const [category, setCategory] = useState<string>(CATEGORIES[0].value);
+  const [category, setCategory] = useState<string>(config.categories.support[0]?.label || "Autre demande");
+  const categoryOptions = optionsForCategories(config.categories.support, category);
   const [description, setDescription] = useState("");
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState("");
@@ -58,6 +58,7 @@ export const useTicketForm = (onTicketCreated?: () => void) => {
     subject,
     setSubject,
     category,
+    categoryOptions,
     setCategory,
     description,
     setDescription,

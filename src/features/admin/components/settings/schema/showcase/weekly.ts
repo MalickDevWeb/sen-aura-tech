@@ -1,8 +1,9 @@
 /** Paramètres : « 1 semaine = 1 application ». */
 import { Flame } from "lucide-react";
+import { DEFAULT_CATEGORIES } from "@/config/system-config";
 import type { SectionDef } from "../../types";
 import { weeklyProjectsCollection } from "./weekly-project-collection";
-export { WEEKLY_CATEGORIES } from "./weekly-project-fields";
+export const WEEKLY_CATEGORIES = DEFAULT_CATEGORIES.projects.map(({ label }) => label);
 
 export const weeklySolutionsSection: SectionDef = {
   id: "weekly_solutions",
