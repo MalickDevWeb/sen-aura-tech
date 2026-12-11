@@ -35,7 +35,44 @@ export interface MediaSignatureDTO {
   maxBytes: number;
 }
 
+export const INTEGRATIONS_PATH = "/api/v1/techniques/admin/integrations";
+
 export const TECHNIQUES_V1_ENDPOINTS: EndpointSpec[] = [
+  {
+    id: "admin.integrations.status",
+    method: "GET",
+    path: INTEGRATIONS_PATH,
+    auth: ["ADMIN"],
+    response: "{ encryptionReady: boolean, configuredProviders: string[] }",
+    permission: { resource: "techniques.integrations", action: "lire" },
+    status: "done",
+    owner: "socle",
+  },
+  {
+    id: "admin.integrations.save",
+    method: "PUT",
+    path: `${INTEGRATIONS_PATH}/{fournisseur}`,
+    auth: ["ADMIN"],
+    request: "{ configuration: object } — valeurs validées côté serveur et chiffrées en base",
+    response: "{ fournisseur: string, configured: boolean } — aucune clé renvoyée",
+    errors: [
+      { status: 400, when: "Fournisseur ou configuration invalide" },
+      { status: 503, when: "INTEGRATIONS_MASTER_KEY absente" },
+    ],
+    permission: { resource: "techniques.integrations", action: "modifier" },
+    status: "done",
+    owner: "socle",
+  },
+  {
+    id: "admin.integrations.delete",
+    method: "DELETE",
+    path: `${INTEGRATIONS_PATH}/{fournisseur}`,
+    auth: ["ADMIN"],
+    response: "{ fournisseur: string, deleted: boolean }",
+    permission: { resource: "techniques.integrations", action: "modifier" },
+    status: "done",
+    owner: "socle",
+  },
   {
     id: "nouveau.techniques.medias.signer",
     method: "POST",
