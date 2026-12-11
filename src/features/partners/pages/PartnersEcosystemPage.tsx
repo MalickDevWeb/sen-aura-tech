@@ -12,8 +12,8 @@ import { RegisterPartnerModal } from "../components/RegisterPartnerModal";
 import { SubmitImpactModal } from "../components/SubmitImpactModal";
 import { PartnerDirectory } from "../components/PartnerDirectory";
 import { PartnerVerification } from "../components/PartnerVerification";
-import { EcosystemAmbassadors, EcosystemNav, EcosystemPartners, EcosystemStats } from "../components/EcosystemSections";
-import { isModuleOn, useModulePage, useSystemConfig } from "@/config/system-config";
+import { EcosystemNav, EcosystemPartners, EcosystemStats } from "../components/EcosystemSections";
+import { useModulePage } from "@/config/system-config";
 import { useSiteBanner } from "@/shared/shell";
 
 interface PartnersEcosystemPageProps {
@@ -27,7 +27,7 @@ type OpenDialog = "register" | "impact" | "cv" | "whatsapp" | null;
 /** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
 const BANNER = {
   src: "/images/banners/partenaires-large.webp",
-  alt: "SEN AURA TECH, Partenaires & Écosystème : grandissons ensemble, réussissons ensemble ! Partenaires rémunérés au résultat, ambassadeurs vérifiés, SEN AURA LAB et communauté tech. Devenez partenaire.",
+  alt: "SEN AURA TECH, Partenaires & Écosystème : grandissons ensemble, réussissons ensemble ! Partenaires rémunérés au résultat, SEN AURA LAB et communauté tech. Devenez partenaire.",
   width: 2172,
   height: 724,
 };
@@ -37,8 +37,6 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
   const { navigate, openQuote: siteOpenQuote } = useSiteNav();
   const openQuote = onOpenQuoteModal ?? siteOpenQuote;
   const [dialog, setDialog] = useState<OpenDialog>(null);
-  const config = useSystemConfig();
-  const showAmbassadors = config.ecosystem?.showAmbassadors !== false && isModuleOn(config, "ambassadeurs");
   const close = useCallback(() => setDialog(null), []);
 
   const page = useModulePage("partenaires");
@@ -49,7 +47,7 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         title={page.title || "Partenaires & Écosystème"}
         subtitle={
           page.subtitle ||
-          "Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, des ambassadeurs vérifiés, un laboratoire d'innovation et une communauté tech engagée."
+          "Le réseau SEN AURA TECH : des partenaires rémunérés au résultat, un laboratoire d'innovation et une communauté tech engagée."
         }
         // Photo choisie dans Paramètres → Pages : elle remplace la bannière de marque
         image={page.image || undefined}
@@ -81,7 +79,6 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         <EcosystemNav
           items={[
             { id: "eco-partenaires", label: "Nos partenaires" },
-            ...(showAmbassadors ? [{ id: "eco-ambassadeurs", label: "Nos ambassadeurs" }] : []),
             { id: "eco-programme-section", label: "Devenir partenaire" },
             { id: "eco-lab", label: "SEN AURA LAB" },
             { id: "eco-communaute", label: "Communauté" },
@@ -92,8 +89,6 @@ export const PartnersEcosystemPage: React.FC<PartnersEcosystemPageProps> = ({ on
         <EcosystemStats />
 
         <EcosystemPartners onBecomePartner={() => setDialog("register")} />
-
-        <EcosystemAmbassadors onJoin={() => navigate("ambassadeur")} />
 
         <div id="eco-programme-section" className="scroll-mt-32">
           <PartnersProgramme

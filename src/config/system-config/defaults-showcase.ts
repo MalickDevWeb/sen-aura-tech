@@ -80,6 +80,4 @@ export const DEFAULT_ECOSYSTEM: SystemConfig["ecosystem"] = {
   partnersSubtitle:
     "Entreprises, institutions et experts qui construisent avec nous l'écosystème numérique sénégalais.",
   partners: [],
-  showAmbassadors: true,
-  ambassadorsTitle: "Nos ambassadeurs",
 };

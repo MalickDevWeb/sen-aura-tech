@@ -36,8 +36,11 @@ const PAGES: PageDef[] = [
   {
     key: "partenaires",
     label: "Partenaires",
-    hero: { title: "Partenaires & Écosystème", subtitle: "Le réseau SEN AURA TECH…" },
-    links: [{ label: "Logos des partenaires et ambassadeurs", section: "ecosystem" }],
+    hero: {
+      title: "Partenaires & Écosystème",
+      subtitle: "Le réseau des partenaires, un laboratoire d'innovation et une communauté tech engagée.",
+    },
+    links: [{ label: "Partenaires", section: "ecosystem" }],
   },
   {
     key: "weeklyApps",

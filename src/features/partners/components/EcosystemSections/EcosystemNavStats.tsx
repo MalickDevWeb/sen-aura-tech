@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { BadgeCheck, Handshake, MapPin, Sparkles } from "lucide-react";
-import { isModuleOn, useSystemConfig } from "@/config/system-config";
+import { Handshake, Sparkles } from "lucide-react";
+import { useSystemConfig } from "@/config/system-config";
 import { RevealItem } from "@/shared/ui";
-import type { AmbassadorPublicCardDTO } from "@/services/api/contract/domains/ambassadors";
-import { ambassadorsApi } from "@/services/api/endpoints/ambassadors";
 
 /* ---------------- Navigation interne (section en cours mise en avant) ---------------- */
 
@@ -50,21 +48,13 @@ export const EcosystemNav: React.FC<{ items: { id: string; label: string }[] }> 
   );
 };
 
-/* ---------------- Chiffres du réseau (données réelles uniquement) ---------------- */
+/* ---------------- Chiffres des partenaires ---------------- */
 
 export const EcosystemStats: React.FC = () => {
   const config = useSystemConfig();
-  const [amb, setAmb] = useState<AmbassadorPublicCardDTO[]>([]);
-  useEffect(() => {
-    if (isModuleOn(config, "ambassadeurs"))
-      void ambassadorsApi.directory().then((r) => r.ok && setAmb(r.data?.ambassadors || []));
-  }, [config]);
   const partners = (config.ecosystem?.partners || []).filter((p) => p.active !== false && p.name?.trim()).length;
-  const cities = new Set(amb.map((a) => a.city).filter(Boolean)).size;
   const stats = [
     { value: partners, label: partners > 1 ? "partenaires officiels" : "partenaire officiel", icon: Handshake },
-    { value: amb.length, label: amb.length > 1 ? "ambassadeurs vérifiés" : "ambassadeur vérifié", icon: BadgeCheck },
-    { value: cities, label: cities > 1 ? "villes couvertes" : "ville couverte", icon: MapPin },
     { value: 5, label: "façons de nous rejoindre", icon: Sparkles },
   ].filter((x) => x.value > 0);
   return (
