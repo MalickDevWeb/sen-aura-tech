@@ -34,7 +34,7 @@ export interface ShowcaseCourseItem {
   rating?: number;
 }
 
-export type ShowcaseProjectType = "FAR" | "APPLICATION" | "FORMATION" | "EDUCATION" | "AUTRE";
+export type ShowcaseProjectType = string;
 
 export interface ShowcaseProgramItem {
   id: string;

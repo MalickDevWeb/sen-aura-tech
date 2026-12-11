@@ -5,7 +5,7 @@ import type { PoleType } from "@/services/api/contract/types";
 import { formatSenegalPhone, sanitizeSenegalPhoneInput } from "@/shared/utils/phoneValidator";
 import { Input, PhoneInput, PriceDisplay, Select, Textarea } from "@/shared/ui";
 import { FormNotice } from "@/shared/components/forms/FormBlocks";
-import { POLES, PROJECT_TYPES, TIMEFRAMES } from "./constants";
+import { POLES, TIMEFRAMES } from "./constants";
 import type { QuoteFormState } from "./useQuoteForm";
 
 /** Étape 1 : pôle, intitulé, nature et description du projet. */
@@ -18,6 +18,7 @@ export const QuoteStepProject: React.FC<{ q: QuoteFormState }> = ({ q }) => {
     setServiceTitle,
     projectType,
     setProjectType,
+    projectTypeOptions,
     description,
     setDescription,
     errors,
@@ -51,7 +52,7 @@ export const QuoteStepProject: React.FC<{ q: QuoteFormState }> = ({ q }) => {
         name="projectType"
         error={errors.projectType}
         value={projectType}
-        options={PROJECT_TYPES.map((t) => ({ value: t, label: t }))}
+        options={projectTypeOptions}
         onChange={(e) => setProjectType(e.target.value)}
       />
       <Textarea

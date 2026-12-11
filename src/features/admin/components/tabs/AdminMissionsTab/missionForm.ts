@@ -15,14 +15,18 @@ export function tomorrow(): string {
 }
 
 /** `fromQuote` : mission issue d'un devis déjà payé par le client → pas de prix client (forcé à 0 par le serveur). */
-export function missionFields(providers: ProfessionalDTO[], fromQuote = false): AdminField[] {
+export function missionFields(
+  providers: ProfessionalDTO[],
+  fromQuote = false,
+  categories: readonly string[] = PRO_CATEGORIES,
+): AdminField[] {
   return [
     {
       name: "category",
       label: "Spécialité",
       type: "select",
       required: true,
-      options: PRO_CATEGORIES.map((c) => ({ value: c, label: c })),
+      options: categories.map((c) => ({ value: c, label: c })),
     },
     {
       name: "proId",

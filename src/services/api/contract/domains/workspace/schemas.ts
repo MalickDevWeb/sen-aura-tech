@@ -15,7 +15,7 @@ import {
  */
 export const proProfileSchema = z.object({
   fullName: shortText("Le nom", { min: 2, max: 120 }),
-  category: oneOf(PRO_CATEGORIES, "La spécialité"),
+  category: shortText("La spécialité", { min: 2, max: 80 }),
   region: shortText("La région", { min: 2, max: 60 }),
   phone: phoneSN("Le téléphone"),
   avatar: emptyToUndefined(mediaUrl("La photo de profil")),

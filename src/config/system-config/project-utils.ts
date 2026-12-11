@@ -1,12 +1,20 @@
 import type { ShowcaseProgramItem } from "./types-showcase";
 
-export const PROJECT_TYPE_LABELS: Record<NonNullable<ShowcaseProgramItem["type"]>, string> = {
+export const PROJECT_TYPE_LABELS: Record<string, string> = {
   FAR: "Projet FAR",
   APPLICATION: "Application",
   FORMATION: "Formation",
   EDUCATION: "Éducation",
   AUTRE: "Autre",
 };
+
+export function projectTypeLabel(
+  type: ShowcaseProgramItem["type"],
+  categories: readonly { id: string; label: string }[],
+): string {
+  const value = type ?? "APPLICATION";
+  return categories.find((category) => category.id === value)?.label ?? PROJECT_TYPE_LABELS[value] ?? value;
+}
 
 export function slugifyProjectName(value: string): string {
   return value

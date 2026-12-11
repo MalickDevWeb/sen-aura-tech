@@ -65,12 +65,6 @@ export const POLE_OPTIONS_MAP: Record<PoleType, string[]> = {
   ],
 };
 
-export const PROJECT_TYPES = [
-  "Création / Nouveau Projet",
-  "Refonte & Évolution",
-  "Maintenance & Audit",
-  "Déploiement Clé en Main",
-];
 export const TIMEFRAMES = ["Urgent (< 1 semaine)", "Standard (1 à 2 semaines)", "Moyen terme (1 mois)", "Flexible"];
 export const STEPS = ["Projet", "Détails", "Contact", "Récapitulatif"];
 export const DEFAULT_TIMEFRAME = "Standard (1 à 2 semaines)";

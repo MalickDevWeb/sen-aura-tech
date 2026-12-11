@@ -97,6 +97,7 @@ const SettingsGroup: React.FC<{
         <div className={group.fields?.length ? "mt-5" : ""}>
           <SettingsCollection
             def={group.collection}
+            config={config}
             items={getAt(config, group.collection.path)}
             onChange={(items) => onChange(setAt(config, group.collection!.path, items))}
           />

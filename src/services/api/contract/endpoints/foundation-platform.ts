@@ -26,6 +26,44 @@ export const FOUNDATION_PLATFORM: EndpointSpec[] = [
     owner: "socle",
   },
   {
+    id: "categories.create",
+    method: "POST",
+    path: "/api/v1/contenu/categories",
+    auth: ["ADMIN", "VENDEUR", "FORMATEUR"],
+    request: "{ scope: CategoryScope, label: string }",
+    response: "{ category: BusinessCategory }",
+    errors: [
+      { status: 400, when: "Domaine ou libellé invalide" },
+      E401,
+      { status: 403, when: "Rôle non autorisé dans ce domaine ou session en lecture seule" },
+      { status: 409, when: "Catégorie déjà présente dans ce domaine" },
+    ],
+    notes:
+      "ADMIN peut gérer tous les domaines ; VENDEUR peut créer dans products/vendors ; FORMATEUR dans academy. " +
+      "Les catégories et leur propriétaire sont conservés dans la configuration persistée du site.",
+    status: "done",
+    owner: "socle",
+    usedBy: ["shared/components/CategoryManager.tsx"],
+  },
+  {
+    id: "categories.delete",
+    method: "DELETE",
+    path: "/api/v1/contenu/categories/{scope}/{id}",
+    auth: ["ADMIN", "VENDEUR", "FORMATEUR"],
+    request: "scope et id dans le chemin",
+    response: "{ id: string, scope: CategoryScope }",
+    errors: [
+      E401,
+      { status: 403, when: "Rôle non autorisé dans ce domaine ou catégorie appartenant à un autre compte" },
+      { status: 404, when: "Catégorie introuvable" },
+    ],
+    notes:
+      "ADMIN peut supprimer dans tous les domaines ; VENDEUR et FORMATEUR ne peuvent supprimer que leurs propres catégories.",
+    status: "done",
+    owner: "socle",
+    usedBy: ["shared/components/CategoryManager.tsx"],
+  },
+  {
     id: "health.get",
     method: "GET",
     path: "/api/health",

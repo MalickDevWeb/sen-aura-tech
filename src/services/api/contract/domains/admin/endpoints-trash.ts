@@ -7,7 +7,7 @@ export const ADMIN_TRASH_ENDPOINTS: EndpointSpec[] = [
   {
     id: "admin.confirmationPin.update",
     method: "POST",
-    path: "/api/admin/confirmation-pin",
+    path: "/api/v1/identite/admin/comptes/pin-confirmation",
     auth: ADMIN,
     request: "{ currentPin: 4 chiffres, newPin: 4 chiffres distinct du PIN de connexion }",
     response: "{ message }",

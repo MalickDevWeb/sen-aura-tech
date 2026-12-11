@@ -1,6 +1,7 @@
 import type React from "react";
 import { getSession, quoteDraft } from "@/shared/shell";
 import { useEffect, useState } from "react";
+import { categoryOptions, useSystemConfig } from "@/config/system-config";
 import type { PoleType } from "@/services/api/contract/types";
 import { quoteContactSchema, quoteDetailsSchema, quoteProjectSchema } from "@/services/api/contract/domains/quotes";
 import { validate, type FieldErrors } from "@/shared/validation";
@@ -10,7 +11,6 @@ import { sendQuoteRequest } from "../../services/quoteSubmission";
 import {
   DEFAULT_TIMEFRAME,
   POLE_OPTIONS_MAP,
-  PROJECT_TYPES,
   STEPS,
   STEP_FIELDS,
   STEP_SCHEMAS,
@@ -31,10 +31,12 @@ export function useQuoteForm({
   defaultServiceTitle: string;
   onOpenAuthModal?: () => void;
 }) {
+  const config = useSystemConfig();
+  const configuredProjectTypes = config.categories.quoteTypes;
   const [step, setStep] = useState(0);
   const [pole, setPole] = useState<PoleType>(defaultPole);
   const [serviceTitle, setServiceTitle] = useState(defaultServiceTitle);
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
+  const [projectType, setProjectType] = useState(configuredProjectTypes[0]?.label ?? "");
   const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME);
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [budget, setBudget] = useState("");
@@ -58,6 +60,7 @@ export function useQuoteForm({
     const hasDraft = Boolean(draft && draft.serviceTitle);
     setPole((hasDraft && draft?.pole) || defaultPole);
     setServiceTitle((hasDraft && draft?.serviceTitle) || defaultServiceTitle);
+    setProjectType((hasDraft && draft?.projectType) || configuredProjectTypes[0]?.label || "");
     setDescription((hasDraft && draft?.description) || "");
     setBudget(hasDraft && draft?.budgetFCFA ? String(draft.budgetFCFA) : "");
     setRegion((hasDraft && draft?.region) || (isAuthenticated() && user.region) || "Dakar");
@@ -70,9 +73,13 @@ export function useQuoteForm({
     setErrors({});
     setSubmitError(null);
     setQuoteCreated(null);
-  }, [isOpen, defaultPole, defaultServiceTitle]);
+  }, [isOpen, defaultPole, defaultServiceTitle, configuredProjectTypes]);
 
   const loggedIn = isAuthenticated();
+  const projectTypeOptions = categoryOptions(configuredProjectTypes, projectType).map(({ value, label }) => ({
+    value,
+    label,
+  }));
   const availableOptions = POLE_OPTIONS_MAP[pole] || POLE_OPTIONS_MAP.SOLUTIONS_NUMERIQUES;
   const budgetFCFA = budget && Number.isFinite(Number(budget)) ? Number(budget) : undefined;
   const values = {
@@ -168,6 +175,7 @@ export function useQuoteForm({
     setServiceTitle,
     projectType,
     setProjectType,
+    projectTypeOptions,
     timeframe,
     setTimeframe,
     selectedOptions,

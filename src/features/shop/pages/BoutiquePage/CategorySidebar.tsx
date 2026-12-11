@@ -1,17 +1,18 @@
 import React from "react";
 import { ArrowRight, Boxes, Headset, Heart, LayoutGrid } from "lucide-react";
 import { Button, ICON_STROKE, IconTile } from "@/shared/ui";
-import { PRODUCT_CATEGORIES } from "../../constants/categories";
 import { FAVORITES_FILTER } from "../../hooks/useBoutique";
 import type { BoutiqueFilters, BoutiqueState } from "./types";
+import type { CategoryGroup } from "@/shared/components/catalog";
 
 /** Catégories (ordinateur) avec compteurs, et contact WhatsApp pour un produit introuvable. */
 export const CategorySidebar: React.FC<{
   filters: BoutiqueFilters;
   categoryCounts: BoutiqueState["categoryCounts"];
+  categories: CategoryGroup[];
   productsCount: number;
   onAskProduct: () => void;
-}> = ({ filters, categoryCounts, productsCount, onAskProduct }) => (
+}> = ({ filters, categoryCounts, categories, productsCount, onAskProduct }) => (
   <aside aria-labelledby="shop-categories" className="hidden self-start lg:sticky lg:top-24 lg:block">
     <div className="rounded-2xl border border-ink-100 bg-white p-3">
       <h2
@@ -25,7 +26,7 @@ export const CategorySidebar: React.FC<{
         {[
           { id: "", label: "Tous les produits", icon: Boxes },
           { id: FAVORITES_FILTER, label: "Mes favoris", icon: Heart },
-          ...PRODUCT_CATEGORIES,
+          ...categories,
         ].map((c) => {
           const Icon = c.icon;
           const active = filters.selectedCat === c.id;

@@ -21,6 +21,8 @@ export type {
   DonationsConfig,
   SystemConfig,
 } from "./system-config/types";
+export type { CategoriesConfig, CategoryScope, BusinessCategory } from "./system-config/categories";
+export { DEFAULT_CATEGORIES, categoryOptions, categoryGroups } from "./system-config/categories";
 export type {
   ShowcaseProItem,
   ShowcaseProductItem,
@@ -60,6 +62,7 @@ export {
   getLastConfigSync,
   hydrateSystemConfigFromServer,
   saveSystemConfig,
+  acceptServerSystemConfig,
   resetSystemConfigToDefaults,
   subscribeSystemConfig,
   getActiveSystemConfig,

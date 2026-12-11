@@ -6,6 +6,7 @@
  */
 import React, { useState } from "react";
 import { useCan } from "@/shared/shell";
+import { useSystemConfig } from "@/config/system-config";
 import { Ban, Briefcase, OctagonX, PlusCircle, RefreshCw } from "lucide-react";
 import {
   missionPublishSchema,
@@ -35,6 +36,7 @@ const STOP = {
 } as const;
 
 export const PublishedMissionsCard: React.FC = () => {
+  const config = useSystemConfig();
   const { missions, quotes, providers, loading, error, reload, publish, stop } = usePublishedMissions();
   const [stopping, setStopping] = useState<{ mission: MissionDTO; kind: MissionStopKind } | null>(null);
   const { notify, noticeEl } = useNotice();
@@ -135,7 +137,7 @@ export const PublishedMissionsCard: React.FC = () => {
             ? `À partir du devis ${quote.id} : vérifiez les informations reprises puis complétez spécialité, rémunération et date. Le devis est déjà payé par le client : aucun prix client n'est demandé.`
             : "Sans destinataire, la mission est proposée à tous les prestataires de la spécialité."
         }
-        fields={missionFields(providers, !!quote)}
+        fields={missionFields(providers, !!quote, config.categories.providers.map((category) => category.label))}
         initial={missionInitial(quote)}
         schema={missionPublishSchema}
         submitLabel="Publier la mission"

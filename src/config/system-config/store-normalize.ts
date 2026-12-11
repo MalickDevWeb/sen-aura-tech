@@ -82,6 +82,16 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
     academy: { ...DEFAULT_SYSTEM_CONFIG.academy, ...parsed.academy },
     security: { ...DEFAULT_SYSTEM_CONFIG.security, ...parsed.security },
     notifications: { ...DEFAULT_SYSTEM_CONFIG.notifications, ...parsed.notifications },
+    categories: {
+      ...DEFAULT_SYSTEM_CONFIG.categories,
+      ...(parsed.categories || {}),
+      ...Object.fromEntries(
+        Object.entries(DEFAULT_SYSTEM_CONFIG.categories).map(([scope, defaults]) => [
+          scope,
+          Array.isArray(parsed.categories?.[scope]) ? parsed.categories[scope] : defaults,
+        ]),
+      ),
+    },
     modules: { ...DEFAULT_MODULES, ...(parsed.modules || {}) },
     modulePages: normalizeModulePages(parsed.modulePages),
     ecosystem: {

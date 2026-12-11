@@ -29,6 +29,7 @@ export interface QuoteRequestDTO {
   userRegion?: string;
   pole: PoleType;
   serviceTitle: string;
+  projectType?: string;
   description: string;
   region: string;
   budgetFCFA?: number;

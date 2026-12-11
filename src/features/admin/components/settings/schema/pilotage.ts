@@ -1,7 +1,35 @@
 /** Sections « Pilotage » : services ouverts aux visiteurs et sections de la page d'accueil. */
 import { Eye, Handshake, LayoutList, Power } from "lucide-react";
-import type { EcosystemPartnerItem } from "@/config/system-config";
-import type { GroupDef, SectionDef } from "../types";
+import type { EcosystemPartnerItem, SystemConfig } from "@/config/system-config";
+import type { FieldDef, GroupDef, SectionDef } from "../types";
+
+const newEcosystemPartner = (category: string): EcosystemPartnerItem => ({
+  id: `pt-${Date.now()}`,
+  name: "",
+  logo: "",
+  category,
+  website: "",
+  description: "",
+  active: true,
+});
+
+const ecosystemPartnerFields: FieldDef[] = [
+  { kind: "text", path: "name", label: "Nom", required: true },
+  { kind: "select", path: "category", label: "Type de partenaire", options: [] },
+  { kind: "image", path: "logo", label: "Logo", folder: "sen_aura_tech_showcase" },
+  { kind: "text", type: "url", path: "website", label: "Site web", placeholder: "https://" },
+  { kind: "textarea", path: "description", label: "Description courte", rows: 2 },
+];
+
+const ecosystemPartnerFieldsFor = (config: SystemConfig): FieldDef[] =>
+  ecosystemPartnerFields.map((field) =>
+    field.kind === "select" && field.path === "category"
+      ? {
+          ...field,
+          options: config.categories.partnerTypes.map(({ label }) => ({ value: label, label })),
+        }
+      : field,
+  );
 
 export const modulesSection: SectionDef = {
   id: "modules",
@@ -154,40 +182,16 @@ export const ecosystemSection: SectionDef = {
         },
         reorder: true,
         flags: [{ key: "active", onLabel: "Affiché", offLabel: "Masqué", icon: Eye, defaultOn: true }],
-        newItem: (): EcosystemPartnerItem => ({
-          id: `pt-${Date.now()}`,
-          name: "",
-          logo: "",
-          category: "Partenaire technologique",
-          website: "",
-          description: "",
-          active: true,
-        }),
+        newItem: (): EcosystemPartnerItem => newEcosystemPartner("Partenaire technologique"),
+        newItemFor: (_items, config) => newEcosystemPartner(config.categories.partnerTypes[0]?.label ?? ""),
         summary: (p: EcosystemPartnerItem) => ({
           title: p.name || "Sans nom",
           subtitle: p.description,
           image: p.logo || undefined,
           meta: p.category,
         }),
-        fields: [
-          { kind: "text", path: "name", label: "Nom", required: true },
-          {
-            kind: "select",
-            path: "category",
-            label: "Type de partenaire",
-            options: [
-              { value: "Partenaire technologique", label: "Partenaire technologique" },
-              { value: "Institution", label: "Institution" },
-              { value: "Client de référence", label: "Client de référence" },
-              { value: "Formation & université", label: "Formation & université" },
-              { value: "Revendeur / intégrateur", label: "Revendeur / intégrateur" },
-              { value: "Média & communauté", label: "Média & communauté" },
-            ],
-          },
-          { kind: "image", path: "logo", label: "Logo", folder: "sen_aura_tech_showcase" },
-          { kind: "text", type: "url", path: "website", label: "Site web", placeholder: "https://" },
-          { kind: "textarea", path: "description", label: "Description courte", rows: 2 },
-        ],
+        fields: ecosystemPartnerFields,
+        fieldsFor: ecosystemPartnerFieldsFor,
       },
     },
   ],

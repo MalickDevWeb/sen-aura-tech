@@ -1,25 +1,5 @@
-import type { ShowcaseProgramItem } from "@/config/system-config";
+import type { ShowcaseProgramItem, SystemConfig } from "@/config/system-config";
 import type { FieldDef } from "../../types";
-
-export const WEEKLY_CATEGORIES = [
-  "Santé & Citoyen",
-  "E-Commerce & FinTech",
-  "Artisanat & Services",
-  "IA & Automatisation",
-  "AgriTech & Logistique",
-  "Éducation & EdTech",
-  "Sécurité & IoT",
-  "Immobilier & Cadastre",
-  "Transport & Mobilité",
-];
-
-export const PROJECT_TYPES = [
-  { value: "FAR", label: "FAR" },
-  { value: "APPLICATION", label: "Application" },
-  { value: "FORMATION", label: "Formation" },
-  { value: "EDUCATION", label: "Éducation" },
-  { value: "AUTRE", label: "Autre" },
-];
 
 const WEEKLY_STATUSES: ShowcaseProgramItem["status"][] = [
   "LIVRÉ & OPÉRATIONNEL",
@@ -56,13 +36,13 @@ export const WEEKLY_PROJECT_FIELDS: FieldDef[] = [
     shape: "wide",
   },
   { kind: "text", path: "title", label: "Titre du projet", required: true },
-  { kind: "select", path: "type", label: "Type de projet", required: true, options: PROJECT_TYPES },
+  { kind: "select", path: "type", label: "Type de projet", required: true, options: [] },
   {
     kind: "select",
     path: "category",
     label: "Catégorie",
     required: true,
-    options: WEEKLY_CATEGORIES.map((category) => ({ value: category, label: category })),
+    options: [],
   },
   { kind: "textarea", path: "summary", label: "Description courte", rows: 2, wide: true },
   { kind: "text", path: "codename", label: "Nom de code" },
@@ -139,3 +119,21 @@ export const WEEKLY_PROJECT_FIELDS: FieldDef[] = [
   { kind: "toggle", path: "featured", label: "En vedette" },
   { kind: "toggle", path: "githubOpenSource", label: "Code open source" },
 ];
+
+export const weeklyProjectFieldsFor = (config: SystemConfig): FieldDef[] =>
+  WEEKLY_PROJECT_FIELDS.map((field) => {
+    if (field.kind !== "select") return field;
+    if (field.path === "type") {
+      return {
+        ...field,
+        options: config.categories.projectTypes.map(({ id, label }) => ({ value: id, label })),
+      };
+    }
+    if (field.path === "category") {
+      return {
+        ...field,
+        options: config.categories.projects.map(({ label }) => ({ value: label, label })),
+      };
+    }
+    return field;
+  });

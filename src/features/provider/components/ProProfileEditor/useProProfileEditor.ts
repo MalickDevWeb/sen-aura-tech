@@ -4,11 +4,10 @@ import { getSession, sessionData } from "@/shared/shell";
 import { useCallback, useEffect, useState } from "react";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
 import { providerApi } from "@/services/api/endpoints/provider";
-import { PRO_CATEGORIES, proProfileSchema, type ProProfileDTO } from "@/services/api/contract/domains/workspace";
+import { proProfileSchema, type ProProfileDTO } from "@/services/api/contract/domains/workspace";
 import { useValidatedForm } from "@/shared/validation";
+import { categoryOptions, useSystemConfig } from "@/config/system-config";
 import { proErrorMessage } from "../../hooks/useProDashboard";
-
-export const CATEGORIES = PRO_CATEGORIES.map((c) => ({ value: c, label: c }));
 
 const localPhone = (p?: string) =>
   (p || "")
@@ -17,12 +16,13 @@ const localPhone = (p?: string) =>
     .trim();
 
 export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) {
+  const config = useSystemConfig();
   const user = getSession().user;
 
   const [profile, setProfile] = useState<ProProfileDTO | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [fullName, setFullName] = useState(user.fullName || "");
-  const [category, setCategory] = useState<string>(CATEGORIES[0].value);
+  const [category, setCategory] = useState<string>(config.categories.providers[0]?.label || "");
   const [region, setRegion] = useState(user.region || "Dakar");
   const [phone, setPhone] = useState(localPhone(user.phone));
   const [hourlyRate, setHourlyRate] = useState("");
@@ -162,6 +162,7 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
     fullName,
     setFullName,
     category,
+    categoryOptions: categoryOptions(config.categories.providers, category),
     setCategory,
     region,
     setRegion,

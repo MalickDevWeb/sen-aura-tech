@@ -6,11 +6,13 @@
 import React from "react";
 import { Save, ShieldCheck } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/constants";
+import { categoryOptions, useSystemConfig } from "@/config/system-config";
 import CloudinaryDropzone from "@/shared/components/CloudinaryDropzone";
+import { CategoryManager } from "@/shared/components/CategoryManager";
 import { Badge, Button, Input, PhoneInput, Select, Textarea, Notice } from "@/shared/ui";
 import { FormSection, TagListInput, ToggleField } from "@/shared/components/workspace/SpaceKit";
 import { TabHeader } from "@/shared/components/workspace";
-import { VENDEUR_CATEGORIES, useVendeurProfileForm } from "./useVendeurProfileForm";
+import { useVendeurProfileForm } from "./useVendeurProfileForm";
 import { ShopPreview, ShopRating } from "./ShopPreview";
 
 interface VendeurProfileEditorProps {
@@ -20,6 +22,7 @@ interface VendeurProfileEditorProps {
 
 export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSaved }) => {
   const form = useVendeurProfileForm(onSaved);
+  const config = useSystemConfig();
   const { loading, shopName, setShopName, category, setCategory, region, setRegion, phone, setPhone } = form;
   const { address, setAddress, description, setDescription, guarantees, setGuarantees, isOpen, setIsOpen } = form;
   const { logo, setLogo, saving, notice, setNotice, errors, clearError, handleSave, publicRating } = form;
@@ -83,8 +86,11 @@ export const VendeurProfileEditor: React.FC<VendeurProfileEditorProps> = ({ onSa
                   error={errors.category}
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  options={VENDEUR_CATEGORIES.map((c) => ({ value: c, label: c }))}
+                  options={categoryOptions(config.categories.vendors, category)}
                 />
+                <div className="sm:col-span-2">
+                  <CategoryManager scope="vendors" onCreated={(created) => setCategory(created.label)} />
+                </div>
                 <ToggleField
                   label="Statut de la boutique"
                   checked={isOpen}

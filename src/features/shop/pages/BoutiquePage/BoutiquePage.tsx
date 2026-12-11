@@ -10,7 +10,6 @@ import { FAVORITES_FILTER, useBoutique } from "../../hooks/useBoutique";
 import { BoutiqueProductCard, type ProductCardLayout } from "../../components/BoutiqueProductCard";
 import { BoutiqueProductDetail } from "../../components/BoutiqueProductDetail";
 import { BoutiqueExpressOrderModal } from "../../components/BoutiqueExpressOrderModal";
-import { PRODUCT_CATEGORIES } from "../../constants/categories";
 import type { ProductDTO } from "@/services/api/contract/types";
 import type { CheckoutResponseDTO } from "@/services/api/contract/domains/shop.types";
 import { PAYMENT_LABELS } from "../../services/order.service";
@@ -37,7 +36,7 @@ const BANNER = {
 };
 
 export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
-  const { products, filteredProducts, loading, loadError, retry, categoryCounts, filters, cartState, modals } =
+  const { products, filteredProducts, loading, loadError, retry, categoryCounts, categories, filters, cartState, modals } =
     useBoutique();
   const nav = useSiteNav();
   const openCart = onOpenCart ?? nav.openCart;
@@ -59,13 +58,13 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
   const categoryItems = [
     { id: "", label: "Toutes" },
     { id: FAVORITES_FILTER, label: "Favoris", icon: <Heart className="h-4 w-4" aria-hidden="true" /> },
-    ...PRODUCT_CATEGORIES.map((c) => {
+    ...categories.map((c) => {
       const Icon = c.icon;
       return { id: c.id, label: c.label, icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
     }),
   ];
 
-  const activeCat = PRODUCT_CATEGORIES.find((c) => c.id === filters.selectedCat);
+  const activeCat = categories.find((c) => c.id === filters.selectedCat);
   const browsing = !filters.searchQuery.trim() && !filters.selectedCat;
   // « Meilleures ventes » seulement quand le catalogue est grand (sinon ce sont les mêmes produits que la grille)
   const bestSellers =
@@ -115,6 +114,7 @@ export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
         <CategorySidebar
           filters={filters}
           categoryCounts={categoryCounts}
+          categories={categories}
           productsCount={products.length}
           onAskProduct={askProduct}
         />

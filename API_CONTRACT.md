@@ -38,7 +38,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 | Domaine | Futur service | Préfixes | Routes |
 | --- | --- | --- | --- |
-| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 41 |
+| Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 42 |
 | Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 20 |
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 36 |
@@ -47,11 +47,11 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 24 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 26 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
-⚠️ Routes sans domaine : `POST /api/admin/confirmation-pin`, `GET /api/admin/trash/ambassadors`, `POST /api/admin/trash/ambassadors/:id/restore`, `GET /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`, `POST /api/admin/trash/bulk-purge`
+⚠️ Routes sans domaine : `GET /api/admin/trash/ambassadors`, `POST /api/admin/trash/ambassadors/:id/restore`, `GET /api/admin/trash`, `POST /api/admin/trash/:id/restore`, `DELETE /api/admin/trash/:id`, `POST /api/admin/trash/bulk-purge`
 
 ## Socle — contrat figé
 
@@ -145,6 +145,24 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Requête** : { config: SystemConfig }
 - **Réponse** : { updatedAt: string }
 - **Erreurs** : 400 Config absente ou non objet ; 413 > 1 Mo ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture)
+
+### `POST /api/v1/contenu/categories`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN, VENDEUR, FORMATEUR
+- **Requête** : { scope: CategoryScope, label: string }
+- **Réponse** : { category: BusinessCategory }
+- **Erreurs** : 400 Domaine ou libellé invalide ; 401 Pas de session valide ; 403 Rôle non autorisé dans ce domaine ou session en lecture seule ; 409 Catégorie déjà présente dans ce domaine
+- **Notes** : ADMIN peut gérer tous les domaines ; VENDEUR peut créer dans products/vendors ; FORMATEUR dans academy. Les catégories et leur propriétaire sont conservés dans la configuration persistée du site.
+
+### `DELETE /api/v1/contenu/categories/{scope}/{id}`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN, VENDEUR, FORMATEUR
+- **Requête** : scope et id dans le chemin
+- **Réponse** : { id: string, scope: CategoryScope }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle non autorisé dans ce domaine ou catégorie appartenant à un autre compte ; 404 Catégorie introuvable
+- **Notes** : ADMIN peut supprimer dans tous les domaines ; VENDEUR et FORMATEUR ne peuvent supprimer que leurs propres catégories.
 
 ### `GET /api/health`
 
@@ -1239,9 +1257,9 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN (dont jeton « Voir comme ») ; 404 Cible introuvable
 - **Notes** : Déplace le profil et ses abonnements dans la corbeille après confirmation PIN ; le compte est conservé.
 
-### `POST /api/admin/confirmation-pin`
+### `POST /api/v1/identite/admin/comptes/pin-confirmation`
 
-- **Domaine** : non répertorié
+- **Domaine** : Identité & accès → `identity-service`
 - **Accès** : ADMIN
 - **Requête** : { currentPin: 4 chiffres, newPin: 4 chiffres distinct du PIN de connexion }
 - **Réponse** : { message }
