@@ -20,9 +20,16 @@ import { GlobalOverlays } from "./GlobalOverlays";
 import { ModulePanelsProvider } from "@/shared/shell";
 import { PwaProvider } from "@/shared/pwa";
 import { moduleRegistry } from "../modules";
+import type { ShowcaseProgramItem } from "@/config/system-config";
 
 /** `initialTab` : page à afficher dès le rendu serveur (fourni par la page Next.js selon l'adresse). */
-export default function App({ initialTab = "home" }: { initialTab?: string }) {
+export default function App({
+  initialTab = "home",
+  initialProject,
+}: {
+  initialTab?: string;
+  initialProject?: ShowcaseProgramItem;
+}) {
   const config = useSystemConfig();
   const { currency, setCurrency } = useCurrencyPreference();
   const a = useAppShell(initialTab, config);
@@ -124,6 +131,7 @@ export default function App({ initialTab = "home" }: { initialTab?: string }) {
                     currency={currency}
                     handleOpenQuoteModal={handleOpenQuoteModal}
                     setIsAiDrawerOpen={setIsAiDrawerOpen}
+                    initialProject={initialProject}
                   />
                 </Suspense>
               </PublicLayout>

@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: ProjectRouteProps): Promise<M
 
 export default async function ProjectRoute({ params }: ProjectRouteProps) {
   const { slug } = await params;
-  if (!(await getPublicProject(slug))) notFound();
-  return <App initialTab="projects" />;
+  const project = await getPublicProject(slug);
+  if (!project) notFound();
+  return <App initialTab="projects" initialProject={project.project} />;
 }
