@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "@/index.css";
 import { THEME_INIT_SCRIPT } from "@/shared/state/theme-script";
 import { SITE_URL } from "@/app/router/seo";
+import { structuredDataForSite } from "@/app/router/structured-data";
 
 // Polices de la charte, hébergées avec le site (paquets @fontsource-variable) : aucun téléchargement chez Google
 // au moment du build ni à l'affichage. Exposées en variables CSS (voir src/styles/tokens.css).
@@ -76,6 +77,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* Thème clair/sombre appliqué avant le rendu (pas de clignotement) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredDataForSite()).replace(/</g, "\\u003c") }}
+        />
       </head>
       <body>{children}</body>
     </html>
