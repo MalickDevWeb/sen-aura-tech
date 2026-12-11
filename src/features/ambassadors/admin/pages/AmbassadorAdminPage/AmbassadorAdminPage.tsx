@@ -111,6 +111,7 @@ export const AmbassadorAdminPage: React.FC = () => {
           isLoading={isLoading}
           onSuspend={setSuspendingApp}
           onReactivate={setValidatingApp}
+          onDelete={deleteApplication}
           notify={notify}
         />
       )}

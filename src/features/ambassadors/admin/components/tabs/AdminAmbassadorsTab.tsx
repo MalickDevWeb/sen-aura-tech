@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useCan } from "@/shared/shell";
-import { Ban, Download, FileDown, RotateCcw, Users } from "lucide-react";
+import { Ban, Download, FileDown, RotateCcw, Trash2, Users } from "lucide-react";
 import { Badge, Button, Card, Chips, EmptyState, SearchBar } from "@/shared/ui";
 import type { AmbassadorApplicationDTO } from "@/services/api/contracts";
 import { ambassadorLink } from "@/services/api/endpoints/ambassadors";
@@ -8,12 +8,16 @@ import { AmbassadorQr, downloadAmbassadorQrPdf, downloadAmbassadorQrPng } from "
 import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
 import { CopyLinkButton } from "../../../portal/components/CopyLinkButton";
 import { formatDate } from "@/shared/utils/format";
+import { useAdminConfirm } from "@/features/admin";
+import type { AdminActionResult } from "../../types";
+import { ApplicationTrashPinField } from "./ApplicationTrashPinField";
 
 interface AdminAmbassadorsTabProps {
   applications: AmbassadorApplicationDTO[];
   isLoading: boolean;
   onSuspend: (app: AmbassadorApplicationDTO) => void;
   onReactivate: (app: AmbassadorApplicationDTO) => void;
+  onDelete: (id: string, confirmationPin: string) => Promise<AdminActionResult>;
   notify: (tone: "success" | "error", text: string) => void;
 }
 
@@ -21,14 +25,17 @@ type Filter = "VALIDE" | "SUSPENDU" | "ALL";
 
 /** Carte d'un ambassadeur : matricule, QR code personnel (aperçu + téléchargement PNG/PDF), lien, suspension. */
 const AmbassadorRow: React.FC<
-  { app: AmbassadorApplicationDTO } & Omit<AdminAmbassadorsTabProps, "applications" | "isLoading">
-> = ({ app, onSuspend, onReactivate, notify }) => {
+  { app: AmbassadorApplicationDTO } &
+    Omit<AdminAmbassadorsTabProps, "applications" | "isLoading" | "onDelete"> &
+    { onTrash: (app: AmbassadorApplicationDTO) => void }
+> = ({ app, onSuspend, onReactivate, onTrash, notify }) => {
   const qrRef = useRef<HTMLCanvasElement>(null);
   const code = app.ambassadorCode!;
   const link = ambassadorLink(code);
   const input = () => ({ canvas: qrRef.current, matricule: code, fullName: app.fullName, link });
   const validatedAt = app.validatedAt;
   const canDecide = useCan("ambassadeurs.candidatures", "valider");
+  const canDelete = useCan("ambassadeurs.candidatures", "supprimer");
 
   return (
     <Card as="li" className="flex flex-col gap-4 sm:flex-row">
@@ -78,6 +85,16 @@ const AmbassadorRow: React.FC<
             PDF
           </Button>
           <CopyLinkButton value={link} label="Lien" variant="ghost" size="sm" />
+          {canDelete && (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Trash2 className="h-4 w-4" />}
+              onClick={() => onTrash(app)}
+            >
+              Corbeille
+            </Button>
+          )}
           {canDecide &&
             (app.status === "VALIDE" ? (
               <Button size="sm" variant="ghost" icon={<Ban className="h-4 w-4" />} onClick={() => onSuspend(app)}>
@@ -103,6 +120,27 @@ const AmbassadorRow: React.FC<
 export const AdminAmbassadorsTab: React.FC<AdminAmbassadorsTabProps> = ({ applications, isLoading, ...actions }) => {
   const [filter, setFilter] = useState<Filter>("VALIDE");
   const [query, setQuery] = useState("");
+  const { confirm, confirmDialog } = useAdminConfirm();
+  const confirmationPinRef = useRef("");
+  const onTrash = (app: AmbassadorApplicationDTO) => {
+    confirmationPinRef.current = "";
+    confirm({
+      title: "Mettre cet ambassadeur dans la corbeille ?",
+      message: `La candidature de ${app.fullName} pourra être restaurée depuis la corbeille. Son matricule sera désactivé tant qu'elle est archivée.`,
+      content: <ApplicationTrashPinField pinRef={confirmationPinRef} />,
+      danger: true,
+      confirmLabel: "Mettre dans la corbeille",
+      onConfirm: async () => {
+        const pin = confirmationPinRef.current;
+        if (!/^\d{4}$/.test(pin)) {
+          actions.notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+          return;
+        }
+        const result = await actions.onDelete(app.id, pin);
+        if (!result.ok) actions.notify("error", result.error || "Déplacement dans la corbeille impossible.");
+      },
+    });
+  };
   const all = applications.filter((a) => (a.status === "VALIDE" || a.status === "SUSPENDU") && a.ambassadorCode);
   const count = (f: Filter) => (f === "ALL" ? all.length : all.filter((a) => a.status === f).length);
 
@@ -137,10 +175,11 @@ export const AdminAmbassadorsTab: React.FC<AdminAmbassadorsTabProps> = ({ applic
       ) : (
         <ul className="grid gap-4 xl:grid-cols-2">
           {rows.map((app) => (
-            <AmbassadorRow key={app.id} app={app} {...actions} />
+            <AmbassadorRow key={app.id} app={app} {...actions} onTrash={onTrash} />
           ))}
         </ul>
       )}
+      {confirmDialog}
     </div>
   );
 };
