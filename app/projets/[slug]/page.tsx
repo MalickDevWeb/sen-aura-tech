@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import App from "@/app/App";
 import { metadataForProject } from "@/app/router/seo";
 import { getPublicProject } from "@/features/projects/server";
@@ -19,6 +18,5 @@ export async function generateMetadata({ params }: ProjectRouteProps): Promise<M
 export default async function ProjectRoute({ params }: ProjectRouteProps) {
   const { slug } = await params;
   const project = await getPublicProject(slug);
-  if (!project) notFound();
-  return <App initialTab="projects" initialProject={project.project} />;
+  return <App initialTab="projects" initialProject={project?.project} />;
 }

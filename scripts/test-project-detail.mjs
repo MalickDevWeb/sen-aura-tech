@@ -45,6 +45,10 @@ try {
   assert.equal(project?.title, "Jàmm ak Xéewal", "newly published projects should be visible on the next request");
   assert.equal(calls, 2, "each project lookup should fetch the current public configuration");
   assert.deepEqual(cacheModes, ["no-store", "no-store"], "project lookup must not use a stale Next.js data cache");
+  globalThis.fetch = async () => {
+    throw new Error("backend temporarily unavailable");
+  };
+  assert.equal(await getPublicProject("jamm-ak-xeewal"), null, "a temporary backend failure must not crash the project route");
   console.log("Project detail freshness checks passed");
 } finally {
   globalThis.fetch = originalFetch;
