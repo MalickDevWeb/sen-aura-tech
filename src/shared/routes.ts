@@ -55,6 +55,7 @@ const INVOICE_VERIFY_RE = /^\/factures\/([^/]+)\/verification$/;
 export function tabForPath(pathname: string): string | null {
   const clean = pathname.replace(/\/+$/, "") || "/";
   if (INVOICE_VERIFY_RE.test(clean)) return "verification_facture";
+  if (/^\/projets\/[^/]+$/.test(clean)) return "projects";
   return PATH_TABS[clean] ?? null;
 }
 
