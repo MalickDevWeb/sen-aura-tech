@@ -4,7 +4,7 @@ import type { BusinessCategory, CategoryScope } from "@/config/system-config";
 import { acceptServerSystemConfig, getActiveSystemConfig, useSystemConfig } from "@/config/system-config";
 import { categoryApi } from "@/services/api/endpoints/config";
 import { getSession } from "@/shared/shell";
-import { Button, ConfirmDialog, Input } from "@/shared/ui";
+import { Button, ConfirmDialog, Input, Select } from "@/shared/ui";
 
 interface Props {
   scope: CategoryScope;
@@ -15,6 +15,7 @@ export const CategoryManager: React.FC<Props> = ({ scope, onCreated }) => {
   const config = useSystemConfig();
   const accountId = getSession().user.id;
   const [label, setLabel] = useState("");
+  const [parentId, setParentId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<BusinessCategory | null>(null);
@@ -28,7 +29,7 @@ export const CategoryManager: React.FC<Props> = ({ scope, onCreated }) => {
     }
     setBusy(true);
     setError("");
-    const result = await categoryApi.create(scope, name);
+    const result = await categoryApi.create(scope, name, parentId || undefined);
     setBusy(false);
     if (!result.ok || !result.data?.category) {
       setError(result.error || "La catégorie n'a pas pu être créée.");
@@ -71,6 +72,17 @@ export const CategoryManager: React.FC<Props> = ({ scope, onCreated }) => {
   return (
     <div className="space-y-2">
       <div className="flex items-end gap-2">
+        <Select
+          label="Catégorie parente"
+          value={parentId}
+          onChange={(event) => setParentId(event.target.value)}
+          options={[
+            { value: "", label: "Aucune — catégorie principale" },
+            ...config.categories[scope]
+              .filter((category) => !category.parentId)
+              .map((category) => ({ value: category.id, label: category.label })),
+          ]}
+        />
         <Input
           label="Ajouter ma catégorie"
           value={label}

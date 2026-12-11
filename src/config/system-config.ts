@@ -22,7 +22,14 @@ export type {
   SystemConfig,
 } from "./system-config/types";
 export type { CategoriesConfig, CategoryScope, BusinessCategory } from "./system-config/categories";
-export { DEFAULT_CATEGORIES, categoryOptions, categoryGroups } from "./system-config/categories";
+export {
+  DEFAULT_CATEGORIES,
+  categoryOptions,
+  categoryGroups,
+  topLevelCategories,
+  childCategories,
+  hierarchicalCategoryOptions,
+} from "./system-config/categories";
 export type {
   ShowcaseProItem,
   ShowcaseProductItem,

@@ -30,7 +30,7 @@ export const FOUNDATION_PLATFORM: EndpointSpec[] = [
     method: "POST",
     path: "/api/v1/contenu/categories",
     auth: ["ADMIN", "VENDEUR", "FORMATEUR"],
-    request: "{ scope: CategoryScope, label: string }",
+    request: "{ scope: CategoryScope, label: string, parentId?: string }",
     response: "{ category: BusinessCategory }",
     errors: [
       { status: 400, when: "Domaine ou libellé invalide" },

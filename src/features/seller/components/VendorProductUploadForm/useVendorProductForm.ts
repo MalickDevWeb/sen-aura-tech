@@ -10,7 +10,7 @@ import { vendorApi } from "@/services/api/endpoints/vendor";
 import { vendorProductCreateSchema, vendorProductUpdateSchema } from "@/services/api/contract/domains/shop.schemas";
 import type { ProductInputDTO } from "@/services/api/contract/domains/shop.types";
 import { useValidatedForm } from "@/shared/validation";
-import { categoryOptions as optionsForCategories, useSystemConfig } from "@/config/system-config";
+import { hierarchicalCategoryOptions, useSystemConfig } from "@/config/system-config";
 import { productPrice } from "../../hooks/useVendorSpace";
 import { useProductMedia } from "./useProductMedia";
 
@@ -60,7 +60,7 @@ export function useVendorProductForm(product: any, onProductCreated: (product: a
     status: "publishing",
   });
 
-  const categoryOptions = optionsForCategories(config.categories.products, category);
+  const categoryOptions = hierarchicalCategoryOptions(config.categories.products, category);
 
   const reset = () => {
     media.resetMedia();
