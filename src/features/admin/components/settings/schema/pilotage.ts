@@ -130,9 +130,9 @@ export const homeSectionsSection: SectionDef = {
 
 export const ecosystemSection: SectionDef = {
   id: "ecosystem",
-  label: "Partenaires & ambassadeurs",
+  label: "Partenaires",
   icon: Handshake,
-  description: "Page « Partenaires & écosystème » : logos des partenaires et liste des ambassadeurs.",
+  description: "Page « Partenaires & écosystème » : logos et informations des partenaires.",
   roots: ["ecosystem"],
   groups: [
     {
@@ -189,13 +189,6 @@ export const ecosystemSection: SectionDef = {
           { kind: "textarea", path: "description", label: "Description courte", rows: 2 },
         ],
       },
-    },
-    {
-      title: "Section « Nos ambassadeurs »",
-      description:
-        "Liste les ambassadeurs validés (nom, ville, matricule, photo) avec un lien vers leur carte vérifiée. Jamais de téléphone ni d'e-mail.",
-      toggle: { kind: "toggle", path: "ecosystem.showAmbassadors", label: "Afficher" },
-      fields: [{ kind: "text", path: "ecosystem.ambassadorsTitle", label: "Titre" }],
     },
   ],
 };

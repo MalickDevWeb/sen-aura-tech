@@ -85,9 +85,6 @@ export interface EcosystemConfig {
   partnersTitle: string;
   partnersSubtitle: string;
   partners: EcosystemPartnerItem[];
-  /** Section « Nos ambassadeurs » (ambassadeurs validés, données publiques uniquement) */
-  showAmbassadors: boolean;
-  ambassadorsTitle: string;
 }
 
 export interface TestimonialItem {
