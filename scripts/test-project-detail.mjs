@@ -11,6 +11,7 @@ const src = fileURLToPath(new URL("../src/", import.meta.url));
 const jiti = createJiti(import.meta.url, { alias: { "@/": src, "@": src } });
 const { getPublicProject } = await jiti.import("@/features/projects/server.ts");
 const { projectSlugMatches } = await jiti.import("@/config/system-config/project-utils.ts");
+const { tabForPath } = await jiti.import("@/shared/routes.ts");
 const originalFetch = globalThis.fetch;
 let published = false;
 let calls = 0;
@@ -40,6 +41,7 @@ globalThis.fetch = async (input, options) => {
 };
 
 try {
+  assert.equal(tabForPath("/projets/jamm-ak-xeewal"), "projects", "project detail deep links must stay on the projects tab");
   assert.equal(await getPublicProject("jamm-ak-xeewal"), null, "unpublished listing should remain unavailable");
   published = true;
   const project = await getPublicProject("jamm-ak-xeewal");
