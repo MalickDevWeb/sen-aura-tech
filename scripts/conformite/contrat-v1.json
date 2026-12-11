@@ -3946,6 +3946,121 @@
    "erreurs": []
   },
   {
+   "id": "admin.integrations.status",
+   "contexte": "techniques",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/techniques/admin/integrations"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "techniques.integrations",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "encryptionReady",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "configuredProviders",
+     "type": "[string]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": []
+  },
+  {
+   "id": "admin.integrations.save",
+   "contexte": "techniques",
+   "methode": "PUT",
+   "chemins": [
+    "/api/v1/techniques/admin/integrations/{fournisseur}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "techniques.integrations",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "entree": [
+    {
+     "champ": "configuration",
+     "type": "object",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "sortie": [
+    {
+     "champ": "fournisseur",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "configured",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Fournisseur d'intégration ou configuration invalide."
+    },
+    {
+     "http": 503,
+     "message": "Le chiffrement des intégrations n'est pas configuré sur le serveur."
+    }
+   ]
+  },
+  {
+   "id": "admin.integrations.delete",
+   "contexte": "techniques",
+   "methode": "DELETE",
+   "chemins": [
+    "/api/v1/techniques/admin/integrations/{fournisseur}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "techniques.integrations",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "fournisseur",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "deleted",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Fournisseur d'intégration non pris en charge."
+    }
+   ]
+  },
+  {
    "id": "media.upload",
    "contexte": "techniques",
    "methode": "POST",

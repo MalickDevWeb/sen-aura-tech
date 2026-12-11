@@ -47,7 +47,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 21 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 24 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
@@ -1569,6 +1569,29 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Requête** : submissionSchema { answerText?, link? (https), quizAnswers? }
 - **Réponse** : { submission: SubmissionDTO } (201) — quiz corrigé immédiatement (seuil de réussite Academy)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Quiz déjà passé, ou travail déjà corrigé
+
+### `GET /api/v1/techniques/admin/integrations`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `techniques.integrations` : lire
+- **Réponse** : { encryptionReady: boolean, configuredProviders: string[] }
+
+### `PUT /api/v1/techniques/admin/integrations/{fournisseur}`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `techniques.integrations` : modifier
+- **Requête** : { configuration: object } — valeurs validées côté serveur et chiffrées en base
+- **Réponse** : { fournisseur: string, configured: boolean } — aucune clé renvoyée
+- **Erreurs** : 400 Fournisseur ou configuration invalide ; 503 INTEGRATIONS_MASTER_KEY absente
+
+### `DELETE /api/v1/techniques/admin/integrations/{fournisseur}`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `techniques.integrations` : modifier
+- **Réponse** : { fournisseur: string, deleted: boolean }
 
 ### `POST /api/v1/techniques/medias/signatures`
 

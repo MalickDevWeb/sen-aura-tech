@@ -108,4 +108,7 @@ export const ROUTE_PERMISSIONS: Record<string, [resource: string, action: TeamAc
   "tickets.list": ["support.tickets", "lire"],
   "tickets.status": ["support.tickets", "modifier"],
   "notifications.whatsapp": ["techniques.notifications", "creer"],
+  "admin.integrations.status": ["techniques.integrations", "lire"],
+  "admin.integrations.save": ["techniques.integrations", "modifier"],
+  "admin.integrations.delete": ["techniques.integrations", "modifier"],
 };
