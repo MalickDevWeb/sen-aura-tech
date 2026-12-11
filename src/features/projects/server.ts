@@ -27,7 +27,7 @@ export async function getPublicProject(slug: string): Promise<PublicProjectMetad
   const base = serviceBaseUrl("/api/config") || process.env.API_BACKEND_URL || "https://api-sat-rust.onrender.com";
   const response = await fetch(`${base.replace(/\/+$/, "")}/api/config`, {
     headers: { Accept: "application/json" },
-    next: { revalidate: 300 },
+    cache: "no-store",
   });
   if (!response.ok) {
     throw new Error(`Impossible de charger la configuration publique (${response.status}).`);
