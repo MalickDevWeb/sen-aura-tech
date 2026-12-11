@@ -17,7 +17,7 @@ import { ProjectDetail } from "./ProjectDetail";
 
 const ALL = "__all";
 
-export const ProjectsPage: React.FC = () => {
+export const ProjectsPage: React.FC<{ initialProject?: ShowcaseProgramItem }> = ({ initialProject }) => {
   const config = useSystemConfig();
   const pathname = usePathname() ?? "";
   const siteNav = useSiteNav();
@@ -26,7 +26,10 @@ export const ProjectsPage: React.FC = () => {
     () => sortProjectsByPriority((config.homeShowcase?.weeklySolutions?.items ?? []).filter(isPublicProject)),
     [config.homeShowcase?.weeklySolutions?.items],
   );
-  const project = slug ? projects.find((candidate) => projectSlug(candidate) === slug) : null;
+  const project = slug
+    ? projects.find((candidate) => projectSlug(candidate) === slug) ||
+      (initialProject && projectSlug(initialProject) === slug ? initialProject : null)
+    : null;
   const [query, setQuery] = useState("");
   const [type, setType] = useState(ALL);
 

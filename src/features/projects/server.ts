@@ -1,4 +1,5 @@
 import { serviceBaseUrl } from "@/services/api/contexts";
+import type { ShowcaseProgramItem } from "@/config/system-config";
 
 export interface PublicProjectMetadata {
   id: string;
@@ -6,6 +7,7 @@ export interface PublicProjectMetadata {
   title: string;
   description: string;
   image?: string;
+  project: ShowcaseProgramItem;
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -52,12 +54,19 @@ export async function getPublicProject(slug: string): Promise<PublicProjectMetad
       (typeof item.summary === "string" && item.summary.trim()) ||
       (typeof item.problemStatement === "string" && item.problemStatement.trim()) ||
       `Découvrez le projet ${item.title}, une réalisation de SEN AURA TECH.`;
+    const project = {
+      ...item,
+      id: item.id,
+      slug: publicSlug,
+      title: item.title,
+    } as unknown as ShowcaseProgramItem;
     return {
       id: item.id,
       slug: publicSlug,
       title: item.title,
       description,
       image: typeof item.image === "string" && item.image.trim() ? item.image : undefined,
+      project,
     };
   }
   return null;

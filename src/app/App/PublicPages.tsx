@@ -1,6 +1,7 @@
 import React from "react";
 import { HomePage } from "@/features/home";
 import type { PoleType } from "@/services/api/contracts";
+import type { ShowcaseProgramItem } from "@/config/system-config";
 import { TAB_MODULES, isModuleOn, type useSystemConfig } from "@/config/system-config";
 import { ServiceClosedPage } from "@/shared/components/ServiceClosedPage";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
@@ -14,6 +15,7 @@ interface PublicPagesProps {
   currency: "FCFA" | "EUR";
   handleOpenQuoteModal: (pole?: PoleType, title?: string) => void;
   setIsAiDrawerOpen: (open: boolean) => void;
+  initialProject?: ShowcaseProgramItem;
 }
 
 /**
@@ -28,6 +30,7 @@ export const PublicPages: React.FC<PublicPagesProps> = ({
   currency,
   handleOpenQuoteModal,
   setIsAiDrawerOpen,
+  initialProject,
 }) => {
   const session = getSession();
   const isAdmin = session.isLoggedIn && session.user.role === "ADMIN";
@@ -68,7 +71,15 @@ export const PublicPages: React.FC<PublicPagesProps> = ({
 
   const page = moduleRegistry.pageForTab(activeTab);
   if (!page) return <NotFoundPage onNavigateHome={() => setActiveTab("home")} />;
-  const Page = lazyPage(page.load);
+  const Page = lazyPage(page.load) as React.ComponentType<{ initialProject?: ShowcaseProgramItem }>;
+  if (activeTab === "projects" && initialProject) {
+    return (
+      <>
+        {closedBanner}
+        <Page initialProject={initialProject} />
+      </>
+    );
+  }
   return (
     <>
       {closedBanner}
