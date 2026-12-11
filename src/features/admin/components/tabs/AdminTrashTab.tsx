@@ -47,7 +47,9 @@ export const AdminTrashTab: React.FC = () => {
     });
 
   const peutPurger = (item: AdminTrashItemDTO) =>
-    item.entityType === "USER" || (item.entityType === "COURSE" && purgeCoursesEnabled);
+    item.entityType === "USER"
+      || item.entityType === "AMBASSADOR"
+      || (item.entityType === "COURSE" && purgeCoursesEnabled);
 
   const purge = (item: AdminTrashItemDTO) =>
     confirmWithPin({

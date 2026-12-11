@@ -17,9 +17,10 @@ const RESTORE_PATHS: Record<AdminTrashItemDTO["entityType"], (itemId: string) =>
 
 const PURGE_PATHS: Partial<Record<AdminTrashItemDTO["entityType"], (itemId: string) => string>> = {
   USER: (itemId) => `/api/admin/trash/${id(itemId)}`,
+  AMBASSADOR: (itemId) => `/api/admin/trash/ambassadors/${id(itemId)}`,
 };
 
-const PURGEABLE_ENTITY_TYPES = new Set<AdminTrashItemDTO["entityType"]>(["USER", "COURSE"]);
+const PURGEABLE_ENTITY_TYPES = new Set<AdminTrashItemDTO["entityType"]>(["USER", "COURSE", "AMBASSADOR"]);
 
 const purgeIndisponible = () => ({
   ok: false,
