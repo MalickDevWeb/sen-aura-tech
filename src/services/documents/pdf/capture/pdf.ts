@@ -1,7 +1,10 @@
 /** Capture d'un élément en PDF sur fond clair, avec document vectoriel de secours (s'il a des données). */
 import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import { EMPTY_IMAGE } from "../../emptyImage";
 import { archivePdfInBackground } from "../archive";
-import { capturePdfCanvas } from "./lightCanvas";
+import { sanitizeClonedDocForCanvas, sanitizeMainDocumentStylesForHtml2Canvas } from "../colors";
+import { capturePdfPng } from "./lightPng";
 import { buildFallbackPdf, type PdfFallbackData } from "./fallbackPdf";
 
 /** Capture un élément HTML pour le PDF, puis utilise un document vectoriel si la capture échoue. */
@@ -35,11 +38,20 @@ export async function downloadElementAsPDF(
       );
   };
 
-  // Capture a light-themed clone so the PDF is independent of the application's theme.
+  // Capture with the original html-to-image renderer, temporarily switching to the light theme.
   try {
-    const canvas = await capturePdfCanvas(element, 2.0);
-    const dataUrl = canvas.toDataURL("image/png", 1.0);
-    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+    const dataUrl = await capturePdfPng(element, {
+      quality: 0.98,
+      pixelRatio: 2.0,
+      backgroundColor: "#ffffff",
+      imagePlaceholder: EMPTY_IMAGE,
+      skipFonts: false,
+    });
+
+    const imgWidth = pdfWidth;
+    const elemWidth = element.offsetWidth || 800;
+    const elemHeight = element.offsetHeight || 600;
+    const imgHeight = (elemHeight * pdfWidth) / elemWidth;
 
     const pdf = new jsPDF({
       orientation,
@@ -50,29 +62,75 @@ export async function downloadElementAsPDF(
     let heightLeft = imgHeight;
     let position = 0;
 
-    pdf.addImage(dataUrl, "PNG", 0, position, pdfWidth, imgHeight);
+    pdf.addImage(dataUrl, "PNG", 0, position, imgWidth, imgHeight);
     heightLeft -= pdfHeight;
 
     while (heightLeft > 0) {
       position = heightLeft - imgHeight;
       pdf.addPage();
-      pdf.addImage(dataUrl, "PNG", 0, position, pdfWidth, imgHeight);
+      pdf.addImage(dataUrl, "PNG", 0, position, imgWidth, imgHeight);
       heightLeft -= pdfHeight;
     }
 
     saveAndArchive(pdf);
     return true;
   } catch {
-    // Sans données de secours, produire une page générique serait un faux succès.
-    if (!options?.fallbackData) return false;
+    let restoreStyles: (() => void) | null = null;
     try {
-      const pdf = buildFallbackPdf(orientation, format, options.fallbackData);
+      restoreStyles = sanitizeMainDocumentStylesForHtml2Canvas();
+
+      const canvas = await html2canvas(element, {
+        scale: 2.0,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        onclone: (clonedDoc) => {
+          sanitizeClonedDocForCanvas(clonedDoc, true);
+        },
+      });
+
+      restoreStyles();
+      restoreStyles = null;
+
+      const imgData = canvas.toDataURL("image/png", 1.0);
+      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      const pdf = new jsPDF({
+        orientation,
+        unit: "mm",
+        format,
+      });
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
 
       saveAndArchive(pdf);
       return true;
     } catch (fallbackErr) {
-      console.error("Critical PDF Fallback error:", fallbackErr);
-      return false;
+      restoreStyles?.();
+      if (!options?.fallbackData) {
+        console.error("PDF capture failed:", fallbackErr);
+        return false;
+      }
+      try {
+        const pdf = buildFallbackPdf(orientation, format, options.fallbackData);
+        saveAndArchive(pdf);
+        return true;
+      } catch (vectorFallbackErr) {
+        console.error("Critical PDF Fallback error:", vectorFallbackErr);
+        return false;
+      }
     }
   }
 }

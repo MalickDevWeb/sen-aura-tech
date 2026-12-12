@@ -1,7 +1,8 @@
 /**
- * PDF fidèle au document : la copie capturée force le thème clair, quel que soit celui de l'application.
+ * PDF fidèle à l'écran : le document est capturé avec le thème clair, sans changer le thème enregistré.
  */
-import { capturePdfCanvas } from "./pdf/capture/lightCanvas";
+import { EMPTY_IMAGE } from "./emptyImage";
+import { capturePdfPng } from "./pdf/capture/lightPng";
 
 export interface DomPdfOptions {
   fileName: string;
@@ -20,13 +21,18 @@ export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions)
   const height = node.offsetHeight;
   // Polices du document chargées avant la photo (sinon une police de secours pourrait apparaître).
   await document.fonts?.ready;
-  const canvas = await capturePdfCanvas(node, 2.5, (captureRoot) => {
-    captureRoot.style.boxShadow = "none";
-    captureRoot.style.borderRadius = "0";
-    captureRoot.style.margin = "0";
-    captureRoot.style.transform = "none";
-  });
-  const dataUrl = canvas.toDataURL("image/png", 1.0);
+  const options = {
+    pixelRatio: 2.5,
+    cacheBust: true,
+    backgroundColor: "#ffffff",
+    imagePlaceholder: EMPTY_IMAGE,
+    width,
+    height,
+    style: { boxShadow: "none", borderRadius: "0", margin: "0", transform: "none" },
+  };
+  if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent))
+    await capturePdfPng(node, options).catch(() => undefined);
+  const dataUrl = await capturePdfPng(node, options);
 
   const orientation =
     opts.orientation === "auto" || !opts.orientation ? (width >= height ? "landscape" : "portrait") : opts.orientation;
