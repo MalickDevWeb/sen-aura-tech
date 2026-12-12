@@ -20,6 +20,7 @@ export const AdminRecruitmentTab: React.FC<AdminDashboardProps> = ({ setAdminTab
     ...useRights({
       readCvs: ["contenu.talents", "lire"],
       decide: ["contenu.talents", "modifier"],
+      deleteCv: ["contenu.talents", "supprimer"],
       readOffers: ["contenu.recrutement", "lire"],
       createOffer: ["contenu.recrutement", "creer"],
       editOffer: ["contenu.recrutement", "modifier"],
@@ -75,6 +76,7 @@ export const AdminRecruitmentTab: React.FC<AdminDashboardProps> = ({ setAdminTab
       {section === "submissions" && (
         <SubmissionsSection
           canDecide={can.decide}
+          canDelete={can.deleteCv}
           canReadOffers={can.readOffers}
           offerId={offerFilter}
           onOfferIdChange={setOfferFilter}

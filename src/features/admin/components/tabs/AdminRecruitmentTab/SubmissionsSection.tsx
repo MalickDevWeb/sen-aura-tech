@@ -3,7 +3,7 @@
  * du serveur (20 par page), panneau de détail avec décision (statut + note interne) si le rôle le permet.
  */
 import React, { useMemo, useState } from "react";
-import { Eye, Inbox, RefreshCw } from "lucide-react";
+import { Eye, Inbox, RefreshCw, Trash2 } from "lucide-react";
 import type { CvPurpose, CvStatus } from "@/domains/contenu";
 import type { CvSubmissionDTO } from "@/services/api/contract/domains/recrutement";
 import { Button, Card, CardHeader, DataTable, Notice, Pager, Select } from "@/shared/ui";
@@ -11,19 +11,28 @@ import { PURPOSE_OPTIONS, STATUS_OPTIONS, submissionColumns } from "./labels";
 import { useSubmissions } from "./useSubmissions";
 import { useOffers } from "./useOffers";
 import { SubmissionDrawer } from "./SubmissionDrawer";
+import { useSubmissionTrash } from "./useSubmissionTrash";
 
 interface Props {
   canDecide: boolean;
+  canDelete: boolean;
   /** Le rôle lit-il la liste des offres (contenu.recrutement) ? Sinon, filtre sur les offres des lignes affichées. */
   canReadOffers: boolean;
   offerId?: string;
   onOfferIdChange: (offerId: string | undefined) => void;
 }
 
-export const SubmissionsSection: React.FC<Props> = ({ canDecide, canReadOffers, offerId, onOfferIdChange }) => {
+export const SubmissionsSection: React.FC<Props> = ({
+  canDecide,
+  canDelete,
+  canReadOffers,
+  offerId,
+  onOfferIdChange,
+}) => {
   const list = useSubmissions(offerId);
   const { offers } = useOffers(canReadOffers);
   const [openId, setOpenId] = useState<string | null>(null);
+  const trash = useSubmissionTrash(list.remove, setOpenId);
 
   // Offres connues : liste de l'équipe, complétée par celles des candidatures affichées.
   const offerOptions = useMemo(() => {
@@ -81,6 +90,7 @@ export const SubmissionsSection: React.FC<Props> = ({ canDecide, canReadOffers, 
         }
       />
       {list.error && <Notice tone="error">Candidatures indisponibles : {list.error}</Notice>}
+      {trash.noticeEl}
       <div className="space-y-4">
         <DataTable
           label="Candidatures reçues"
@@ -95,7 +105,29 @@ export const SubmissionsSection: React.FC<Props> = ({ canDecide, canReadOffers, 
           toolbar={filters}
           actions={[
             { label: "Ouvrir", icon: <Eye className="h-4 w-4" />, onClick: (c: CvSubmissionDTO) => setOpenId(c.id) },
+            ...(canDelete
+              ? [
+                  {
+                    label: "Supprimer",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger" as const,
+                    onClick: trash.removeOne,
+                  },
+                ]
+              : []),
           ]}
+          bulkActions={
+            canDelete
+              ? [
+                  {
+                    label: "Supprimer définitivement",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger",
+                    onClick: trash.removeMany,
+                  },
+                ]
+              : undefined
+          }
           empty={{
             icon: <Inbox className="h-5 w-5" />,
             title: narrowed ? "Aucun résultat" : "Aucune candidature",
@@ -115,7 +147,18 @@ export const SubmissionsSection: React.FC<Props> = ({ canDecide, canReadOffers, 
           />
         )}
       </div>
-      <SubmissionDrawer id={openId} canDecide={canDecide} onClose={() => setOpenId(null)} onDecided={list.replace} />
+      <SubmissionDrawer
+        id={openId}
+        canDecide={canDecide}
+        canDelete={canDelete}
+        onClose={() => setOpenId(null)}
+        onDecided={list.replace}
+        onDeleted={(id) => {
+          list.remove(id);
+          setOpenId(null);
+        }}
+      />
+      {trash.confirmDialog}
     </Card>
   );
 };

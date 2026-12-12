@@ -65,4 +65,11 @@ export const recrutementApi = {
   decide(id: string, input: CvDecisionInput) {
     return withErrors(mapped(request("PUT", `${CVS}/${enc(id)}/statut`, { body: input }), toOneCvSubmission));
   },
+  /** DELETE …/admin/candidatures-cv/:id — suppression définitive avec PIN de confirmation. */
+  deleteSubmission(id: string, confirmationPin: string) {
+    return mapped(
+      request("DELETE", `${CVS}/${enc(id)}`, { body: { pin: confirmationPin } }),
+      (raw: unknown) => raw as { deleted: boolean },
+    );
+  },
 };
