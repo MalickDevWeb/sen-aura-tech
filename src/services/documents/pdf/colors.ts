@@ -130,8 +130,26 @@ export function sanitizeMainDocumentStylesForHtml2Canvas(): () => void {
  * Cleans all cloned DOM elements, style tags, and inline styles before html2canvas renders
  * to guarantee that no unsupported oklch() CSS color functions reach html2canvas.
  */
-export function sanitizeClonedDocForCanvas(clonedDoc: Document) {
+export function sanitizeClonedDocForCanvas(clonedDoc: Document, forceLightTheme = false) {
   try {
+    if (forceLightTheme) {
+      const root = clonedDoc.documentElement;
+      root.setAttribute("data-theme", "light");
+      root.style.setProperty("color-scheme", "light");
+      root.style.setProperty("background", "#ffffff");
+      clonedDoc.querySelectorAll<HTMLElement>("[data-theme]").forEach((el) => {
+        el.setAttribute("data-theme", "light");
+      });
+
+      const body = clonedDoc.body;
+      if (body) {
+        body.setAttribute("data-theme", "light");
+        body.style.setProperty("background", "#ffffff");
+        body.style.setProperty("color", "#0f172a");
+        body.style.setProperty("color-scheme", "light");
+      }
+    }
+
     // 1. Sanitize all <style> blocks
     const styleEls = clonedDoc.querySelectorAll("style");
     styleEls.forEach((s) => {

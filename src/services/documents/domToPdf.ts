@@ -1,8 +1,8 @@
 /**
- * PDF fidèle à l'écran : le document affiché (facture, certificat…) est photographié en haute définition
- * puis posé sur des pages A4. Ce que l'utilisateur télécharge est exactement ce qu'il voit.
+ * PDF fidèle à l'écran : le document est capturé avec le thème clair, sans changer le thème enregistré.
  */
 import { EMPTY_IMAGE } from "./emptyImage";
+import { capturePdfPng } from "./pdf/capture/lightPng";
 
 export interface DomPdfOptions {
   fileName: string;
@@ -15,7 +15,7 @@ export interface DomPdfOptions {
 }
 
 export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions): Promise<Blob> {
-  const [{ toPng }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+  const { jsPDF } = await import("jspdf");
   // Taille réelle du document (fixe) : l'aperçu réduit à l'écran n'influence jamais le PDF.
   const width = node.offsetWidth;
   const height = node.offsetHeight;
@@ -25,15 +25,14 @@ export async function exportElementToPdf(node: HTMLElement, opts: DomPdfOptions)
     pixelRatio: 2.5,
     cacheBust: true,
     backgroundColor: "#ffffff",
-    // Image illisible (logo hors ligne…) : remplacée par une image vide, le document s'exporte quand même
     imagePlaceholder: EMPTY_IMAGE,
     width,
     height,
     style: { boxShadow: "none", borderRadius: "0", margin: "0", transform: "none" },
   };
-  // Safari (iPhone, iPad, Mac) omet parfois polices et images au premier passage : un passage à blanc les prépare.
-  if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await toPng(node, options).catch(() => undefined);
-  const dataUrl = await toPng(node, options);
+  if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent))
+    await capturePdfPng(node, options).catch(() => undefined);
+  const dataUrl = await capturePdfPng(node, options);
 
   const orientation =
     opts.orientation === "auto" || !opts.orientation ? (width >= height ? "landscape" : "portrait") : opts.orientation;

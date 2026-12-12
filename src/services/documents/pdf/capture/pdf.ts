@@ -1,16 +1,13 @@
-/** Capture d'un élément en PDF : html-to-image, puis html2canvas, puis document vectoriel de secours (s'il a des données). */
+/** Capture d'un élément en PDF sur fond clair, avec document vectoriel de secours (s'il a des données). */
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import { toPng } from "html-to-image";
-import { archivePdfInBackground } from "../archive";
 import { EMPTY_IMAGE } from "../../emptyImage";
+import { archivePdfInBackground } from "../archive";
 import { sanitizeClonedDocForCanvas, sanitizeMainDocumentStylesForHtml2Canvas } from "../colors";
+import { capturePdfPng } from "./lightPng";
 import { buildFallbackPdf, type PdfFallbackData } from "./fallbackPdf";
 
-/**
- * Robustly renders an HTML element to a PDF document using html2canvas with full color sanitization
- * and direct jsPDF fallback if html2canvas encounters rendering limitations.
- */
+/** Capture un élément HTML pour le PDF, puis utilise un document vectoriel si la capture échoue. */
 export async function downloadElementAsPDF(
   element: HTMLElement,
   fileName: string,
@@ -41,9 +38,9 @@ export async function downloadElementAsPDF(
       );
   };
 
-  // 1. Primary Strategy: html-to-image (Native SVG foreignObject rendering - 100% Tailwind v4 & oklch compatible)
+  // Capture with the original html-to-image renderer, temporarily switching to the light theme.
   try {
-    const dataUrl = await toPng(element, {
+    const dataUrl = await capturePdfPng(element, {
       quality: 0.98,
       pixelRatio: 2.0,
       backgroundColor: "#ffffff",
@@ -78,7 +75,6 @@ export async function downloadElementAsPDF(
     saveAndArchive(pdf);
     return true;
   } catch {
-    // 2. Secondary Strategy: html2canvas with full color sanitization
     let restoreStyles: (() => void) | null = null;
     try {
       restoreStyles = sanitizeMainDocumentStylesForHtml2Canvas();
@@ -90,14 +86,14 @@ export async function downloadElementAsPDF(
         backgroundColor: "#ffffff",
         logging: false,
         onclone: (clonedDoc) => {
-          sanitizeClonedDocForCanvas(clonedDoc);
+          sanitizeClonedDocForCanvas(clonedDoc, true);
         },
       });
 
-      if (restoreStyles) restoreStyles();
+      restoreStyles();
+      restoreStyles = null;
 
       const imgData = canvas.toDataURL("image/png", 1.0);
-      const imgWidth = pdfWidth;
       const imgHeight = (canvas.height * pdfWidth) / canvas.width;
 
       const pdf = new jsPDF({
@@ -109,31 +105,30 @@ export async function downloadElementAsPDF(
       let heightLeft = imgHeight;
       let position = 0;
 
-      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
       heightLeft -= pdfHeight;
 
       while (heightLeft > 0) {
         position = heightLeft - imgHeight;
         pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
         heightLeft -= pdfHeight;
       }
 
       saveAndArchive(pdf);
       return true;
-    } catch {
-      if (restoreStyles) restoreStyles();
-
-      // 3. Fallback Strategy: Direct jsPDF Vector Document — seulement avec des données à y mettre.
-      // Sans elles, ce serait une page générique sans le document : un faux succès. On dit l'échec.
-      if (!options?.fallbackData) return false;
+    } catch (fallbackErr) {
+      restoreStyles?.();
+      if (!options?.fallbackData) {
+        console.error("PDF capture failed:", fallbackErr);
+        return false;
+      }
       try {
         const pdf = buildFallbackPdf(orientation, format, options.fallbackData);
-
         saveAndArchive(pdf);
         return true;
-      } catch (fallbackErr) {
-        console.error("Critical PDF Fallback error:", fallbackErr);
+      } catch (vectorFallbackErr) {
+        console.error("Critical PDF Fallback error:", vectorFallbackErr);
         return false;
       }
     }
