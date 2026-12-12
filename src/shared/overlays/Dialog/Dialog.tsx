@@ -22,6 +22,8 @@ export interface DialogProps {
   labelledBy?: string;
   /** Bouton fermer clair, pour un contenu sur fond marine */
   closeTone?: "default" | "light";
+  /** Force le thème de la fenêtre sans modifier celui de l'application. */
+  theme?: "app" | "light";
   children: React.ReactNode;
 }
 
@@ -36,6 +38,7 @@ export const Dialog: React.FC<DialogProps> = ({
   ariaLabel,
   labelledBy,
   closeTone = "default",
+  theme = "app",
   children,
 }) => {
   const panel = useRef<HTMLDivElement>(null);
@@ -53,6 +56,7 @@ export const Dialog: React.FC<DialogProps> = ({
         aria-labelledby={title ? titleId : labelledBy}
         aria-label={!title && !labelledBy ? ariaLabel : undefined}
         tabIndex={-1}
+        data-theme={theme === "light" ? "light" : undefined}
         className={`no-scrollbar relative max-h-[92dvh] w-full overscroll-contain focus:outline-none ${WIDTH[size]} overflow-y-auto rounded-t-3xl bg-white shadow-raised sm:rounded-3xl`}
       >
         <button

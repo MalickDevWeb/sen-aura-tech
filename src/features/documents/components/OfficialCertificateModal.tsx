@@ -121,6 +121,7 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
       open={open}
       onClose={handleClose}
       size="xl"
+      theme="light"
       title="Certificat de réussite"
       description={preview ? "Aperçu — certificat non encore délivré" : `N° ${id}`}
     >

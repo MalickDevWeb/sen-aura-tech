@@ -46,6 +46,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
       open={isOpen}
       onClose={handleClose}
       size="xl"
+      theme="light"
       title={contextConfig.headerTitle.charAt(0) + contextConfig.headerTitle.slice(1).toLowerCase()}
       description={
         <span className="flex flex-wrap items-center gap-2">
