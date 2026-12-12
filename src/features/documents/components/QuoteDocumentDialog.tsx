@@ -121,6 +121,7 @@ export const QuoteDocumentDialog: React.FC<{ quote: QuoteDocumentData | null; on
       open
       onClose={onClose}
       size="xl"
+      theme="light"
       title="Devis"
       description={`Réf. ${ref}`}
       footer={

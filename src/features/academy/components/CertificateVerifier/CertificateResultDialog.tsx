@@ -48,6 +48,7 @@ export const CertificateResultDialog: React.FC<{ result: VerificationResult | nu
       open={!!result}
       onClose={onClose}
       size={c ? "xl" : "md"}
+      theme="light"
       title={c ? "Certificat authentique" : "Certificat introuvable"}
       description={`Numéro ${result?.number ?? ""}`}
       footer={
