@@ -122,4 +122,14 @@ export const RECRUTEMENT_ENDPOINTS: EndpointSpec[] = [
     errors: [E400, E401, E403_ROLE, E404_CV, E409_MOVE],
     notes: "Cycle : cvLifecycle (@/domains/contenu). Statut identique : seule la note change.",
   }),
+  spec({
+    id: "nouveau.contenu.supprimerCandidatureCv",
+    method: "DELETE",
+    path: `${CVS}/:id`,
+    auth: ["ADMIN"],
+    request: "{ pin: Code PIN de confirmation administrateur (4 chiffres) }",
+    response: "{ deleted: true }",
+    errors: [E400, E401, E403_ROLE, E404_CV],
+    notes: "Suppression définitive, incluant le fichier CV lié. Réservée au super-administrateur.",
+  }),
 ];

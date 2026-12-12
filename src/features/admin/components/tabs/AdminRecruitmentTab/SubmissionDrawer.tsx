@@ -3,7 +3,7 @@
  * (statut permis par cvLifecycle + note interne, cvDecisionSchema) si le rôle a contenu.talents:modifier.
  */
 import React, { useEffect, useState } from "react";
-import { BriefcaseBusiness, Save, ShieldCheck, UserRound } from "lucide-react";
+import { BriefcaseBusiness, ShieldCheck, UserRound } from "lucide-react";
 import { CV_STATUS_LABELS, cvLifecycle, type CvStatus } from "@/domains/contenu";
 import { recrutementApi } from "@/services/api/endpoints/recrutement";
 import { cvDecisionSchema, type CvSubmissionDTO } from "@/services/api/contract/domains/recrutement";
@@ -12,12 +12,15 @@ import { useValidatedForm } from "@/shared/validation";
 import { SubmissionDetails } from "./SubmissionDetails";
 import { candidatureMessage } from "@/services/notifications";
 import { WhatsAppNotifyButton } from "@/shared/components/WhatsAppNotifyButton";
+import { SubmissionActions } from "./SubmissionActions";
 
 interface Props {
   id: string | null;
   canDecide: boolean;
+  canDelete: boolean;
   onClose: () => void;
   onDecided: (cv: CvSubmissionDTO) => void;
+  onDeleted: (id: string) => void;
 }
 
 /** Statuts proposés : le statut courant (sauf NOUVELLE, qui n'est jamais une décision) et ceux que le cycle permet. */
@@ -26,7 +29,14 @@ const choices = (current: CvStatus) =>
     .filter((s) => s !== "NOUVELLE")
     .map((s) => ({ value: s, label: CV_STATUS_LABELS[s] }));
 
-export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDecided }) => {
+export const SubmissionDrawer: React.FC<Props> = ({
+  id,
+  canDecide,
+  canDelete,
+  onClose,
+  onDecided,
+  onDeleted,
+}) => {
   const [cv, setCv] = useState<CvSubmissionDTO | null>(null);
   const [cvLink, setCvLink] = useState<string | undefined>();
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -84,8 +94,10 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
       setResult({ tone: "success", text: `Candidature passée au statut « ${CV_STATUS_LABELS[data.status]} ».` });
     });
 
+
   return (
-    <Drawer
+    <>
+      <Drawer
       open={!!id}
       onClose={onClose}
       size="xl"
@@ -106,15 +118,16 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
         </div>
       }
       footer={
-        canDecide && cv ? (
-          <Button
-            className="w-full sm:ml-auto sm:max-w-sm"
-            icon={<Save className="h-4 w-4" />}
-            loading={busy}
-            onClick={() => void save()}
-          >
-            Enregistrer la décision
-          </Button>
+        cv ? (
+          <SubmissionActions
+            cv={cv}
+            busy={busy}
+            canDecide={canDecide}
+            canDelete={canDelete}
+            onSave={() => void save()}
+            onDeleted={onDeleted}
+            onError={(message) => setResult({ tone: "error", text: message })}
+          />
         ) : undefined
       }
     >
@@ -188,6 +201,7 @@ export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, onClose, onDe
           </section>
         </div>
       )}
-    </Drawer>
+      </Drawer>
+    </>
   );
 };

@@ -45,6 +45,12 @@ export function useSubmissions(offerId: string | undefined) {
 
   const replace = (row: CvSubmissionDTO) =>
     setData((d) => ({ ...d, submissions: d.submissions.map((c) => (c.id === row.id ? row : c)) }));
+  const remove = (id: string) =>
+    setData((d) => ({
+      ...d,
+      total: Math.max(0, d.total - (d.submissions.some((c) => c.id === id) ? 1 : 0)),
+      submissions: d.submissions.filter((c) => c.id !== id),
+    }));
 
   return {
     ...data,
@@ -52,6 +58,7 @@ export function useSubmissions(offerId: string | undefined) {
     error,
     reload,
     replace,
+    remove,
     purpose,
     setPurpose: resetting(setPurposeState),
     status,

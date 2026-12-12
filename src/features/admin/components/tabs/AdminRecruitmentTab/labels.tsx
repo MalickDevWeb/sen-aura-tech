@@ -44,12 +44,26 @@ export const submissionColumns: DataTableColumn<CvSubmissionDTO>[] = [
     key: "candidate",
     header: "Candidat",
     primary: true,
-    render: (c) => (
-      <span className="block min-w-0 max-w-[16rem]">
-        <span className="block truncate font-semibold text-navy-900">{c.fullName}</span>
-        <span className="block truncate text-[12.5px] text-ink-600">{c.email}</span>
-      </span>
-    ),
+    render: (c) => {
+      const initials = c.fullName
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase();
+      return (
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-[12px] font-extrabold text-gold-400 ring-4 ring-ink-50">
+            {initials}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[14px] font-bold text-navy-900">{c.fullName}</span>
+            <span className="block truncate text-[12.5px] text-ink-600">{c.email}</span>
+          </span>
+        </span>
+      );
+    },
   },
   {
     key: "purpose",
