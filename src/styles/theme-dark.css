@@ -13,10 +13,13 @@
    Variante `dark:` disponible pour les cas particuliers (images, ombres).
    ========================================================================== */
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (
+  &:where([data-theme="dark"], [data-theme="dark"] *):not([data-theme="light"], [data-theme="light"] *)
+);
 
 /* --- Rôles : les utilitaires lisent ces variables (thème clair = valeurs de la charte) --- */
-@theme {
+/* Les alias restent locaux pour qu'une surface claire imbriquée remplace le thème sombre parent. */
+@theme inline {
   /* Fonds */
   --background-color-white: var(--sat-bg-white);
   --background-color-ink-50: var(--sat-bg-ink-50);
