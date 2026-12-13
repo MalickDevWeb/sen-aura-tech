@@ -24,6 +24,67 @@ check(
 check(!matchesQuery("plombier à Dakar", "Papa", "Électricité", "Dakar"), "… mais pas un électricien");
 check(matchesQuery("ip", "Caméra IP") && !matchesQuery("cam", "Routeur"), "mots courts et saisie partielle inchangés");
 
+// Réseaux : seuls les liens HTTPS actifs apparaissent; les communautés ne sont pas des profils sameAs SEO
+const { activeSocialLinks, normalizeSocialLinks } = await jiti.import("@/config/system-config/social-links.ts");
+const { structuredDataForSite } = await jiti.import("@/app/router/structured-data.ts");
+const socialLinks = [
+  {
+    id: "instagram",
+    name: "Instagram",
+    url: "https://instagram.com/senauratech",
+    platform: "instagram",
+    kind: "profile",
+    enabled: true,
+  },
+  {
+    id: "hidden",
+    name: "Threads",
+    url: "https://threads.net/@senauratech",
+    platform: "threads",
+    kind: "profile",
+    enabled: false,
+  },
+  { id: "empty", name: "Discord", url: "", platform: "discord", kind: "community", enabled: true },
+  {
+    id: "group",
+    name: "Groupe WhatsApp",
+    url: "https://chat.whatsapp.com/example",
+    platform: "whatsapp",
+    kind: "community",
+    enabled: true,
+  },
+  { id: "unsafe", name: "Bad link", url: "javascript:alert(1)", platform: "other", kind: "profile", enabled: true },
+];
+check(
+  activeSocialLinks(socialLinks)
+    .map((link) => link.id)
+    .join() === "instagram,group",
+  "liens sociaux : désactivés, vides et non-HTTPS masqués",
+);
+const graph = structuredDataForSite(socialLinks)["@graph"];
+const organization = graph.find((entry) => entry["@type"] === "Organization");
+check(
+  organization.sameAs.join() === "https://instagram.com/senauratech",
+  "SEO : sameAs ne contient que les profils officiels actifs",
+);
+const migratedSocials = normalizeSocialLinks(undefined, {
+  linkedin: "",
+  x: "",
+  twitter: "https://x.com/senauratech",
+  instagram: "",
+  youtube: "",
+  facebook: "",
+  tiktok: "",
+  whatsappGroup: "https://chat.whatsapp.com/example",
+  whatsappChannel: "https://chat.whatsapp.com/example",
+  telegramChannel: "",
+});
+check(
+  migratedSocials.find((link) => link.id === "x")?.url === "https://x.com/senauratech" &&
+    migratedSocials.find((link) => link.id === "whatsapp-channel")?.url === "",
+  "migration : anciens réglages conservés sans dupliquer le groupe WhatsApp",
+);
+
 // Fenêtres : la page ne défile plus dessous (html ET body), fenêtres empilées relâchées à la dernière fermeture
 const lenisAppels = [];
 globalThis.document = { documentElement: { style: { overflow: "" } }, body: { style: { overflow: "auto" } } };

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { SatLogo } from "./SatLogo";
 import Image from "next/image";
-import { Download, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Youtube } from "lucide-react";
-import { isTabOpen, useSystemConfig } from "@/config/system-config";
+import { Download, Facebook, Instagram, Link2, Linkedin, Mail, MapPin, MessageCircle, Phone, Send, Youtube } from "lucide-react";
+import { activeSocialLinks, isTabOpen, useSystemConfig } from "@/config/system-config";
 import { usePwa } from "@/shared/pwa";
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./site-nav";
 import { email as emailRule, validate, z } from "@/shared/validation";
@@ -21,9 +21,6 @@ const XIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-/** Lien social affiché seulement s'il est renseigné (https) dans Paramètres → Réseaux sociaux. */
-const safeUrl = (url?: string) => (url && /^https:\/\//i.test(url.trim()) ? url.trim() : "");
-
 const LEGAL_LINKS = [
   { tab: "mentions_legales", label: "Mentions légales" },
   { tab: "confidentialite", label: "Confidentialité" },
@@ -39,18 +36,24 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
   const year = new Date().getFullYear();
   const { canInstall, promptInstall } = usePwa();
   const config = useSystemConfig();
-  const { branding, contacts, socials: social } = config;
+  const { branding, contacts, socials } = config;
   const footerLinks = FOOTER_LINKS.filter((link) => isTabOpen(config, link.tab));
   const name = branding?.name || "SEN AURA TECH";
   const slogan = (branding?.slogan || "").replace(/^[^—]*—\s*/, "") || "Le digital au service des entreprises, des compétences et des opportunités au Sénégal.";
-  const socials = [
-    { href: safeUrl(social?.facebook) || SOCIAL_LINKS.facebook, label: "Facebook", Icon: Facebook },
-    { href: safeUrl(social?.youtube) || SOCIAL_LINKS.youtube, label: "YouTube", Icon: Youtube },
-    { href: safeUrl(social?.linkedin) || SOCIAL_LINKS.linkedin, label: "LinkedIn", Icon: Linkedin },
-    { href: safeUrl(social?.tiktok) || SOCIAL_LINKS.tiktok, label: "TikTok", Icon: TikTokIcon },
-    { href: safeUrl(social?.instagram), label: "Instagram", Icon: Instagram },
-    { href: safeUrl(social?.x || social?.twitter), label: "X", Icon: XIcon },
-  ].filter((s) => s.href);
+  const icons: Record<string, React.FC<{ className?: string }>> = {
+    facebook: Facebook,
+    instagram: Instagram,
+    linkedin: Linkedin,
+    x: XIcon,
+    youtube: Youtube,
+    tiktok: TikTokIcon,
+    whatsapp: MessageCircle,
+  };
+  const socialItems = activeSocialLinks(socials.links).map((link) => ({
+    href: link.url,
+    label: link.name,
+    Icon: icons[link.platform] ?? Link2,
+  }));
   const contactEmail = contacts?.email || "";
   const contactPhone = contacts?.whatsapp || contacts?.phone || "";
   const [email, setEmail] = useState("");
@@ -117,7 +120,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
         <div>
           <p className="text-[14px] font-bold">Suivez-nous</p>
           <ul className="mt-3 flex items-center gap-2.5">
-            {socials.map(({ href, label, Icon }) => (
+            {socialItems.map(({ href, label, Icon }) => (
               <li key={label}>
                 <a
                   href={href}

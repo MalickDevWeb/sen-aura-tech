@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { configApi } from "@/services/api/endpoints/config";
 import { DEFAULT_SYSTEM_CONFIG } from "./defaults";
 import { STORAGE_KEY, normalizeSystemConfig } from "./store-normalize";
+import { syncSocialLinksToLegacy } from "./social-links";
 import type { SystemConfig } from "./types";
 
 // ----------------------------------------------------------------------------
@@ -72,7 +73,7 @@ async function pushSystemConfig(config: SystemConfig): Promise<boolean> {
 
 export function saveSystemConfig(newConfig: SystemConfig, updatedBy = "Super Admin"): SystemConfig {
   const finalConfig: SystemConfig = {
-    ...newConfig,
+    ...syncSocialLinksToLegacy(newConfig),
     lastUpdated: new Date().toISOString(),
     updatedBy,
   };
@@ -90,6 +91,7 @@ export function saveSystemConfig(newConfig: SystemConfig, updatedBy = "Super Adm
 
 /** Met à jour le cache après une mutation confirmée par une API non-administrateur. */
 export function acceptServerSystemConfig(config: SystemConfig): void {
+  config = syncSocialLinksToLegacy(config);
   try {
     if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   } catch (err) {

@@ -3,6 +3,7 @@ import type { HomeSectionsConfig, ModulesConfig } from "./modules";
 import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
 import type { CategoriesConfig } from "./categories";
+import type { SocialLinkConfig } from "./social-links";
 
 // ============================================================================
 // SYSTEM CONFIGURATION & SUPER ADMIN MANAGEMENT ENGINE - SEN AURA TECH
@@ -31,6 +32,7 @@ export interface ContactConfig {
 }
 
 export interface SocialsConfig {
+  links: SocialLinkConfig[];
   linkedin: string;
   twitter: string;
   x: string;

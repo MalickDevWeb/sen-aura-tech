@@ -21,6 +21,14 @@ export type {
   DonationsConfig,
   SystemConfig,
 } from "./system-config/types";
+export type { SocialLinkConfig, SocialLinkKind } from "./system-config/social-links";
+export {
+  activeSocialLinks,
+  isPublicSocialUrl,
+  legacySocialLinks,
+  normalizeSocialLinks,
+  SOCIAL_PLATFORM_OPTIONS,
+} from "./system-config/social-links";
 export type { CategoriesConfig, CategoryScope, BusinessCategory } from "./system-config/categories";
 export {
   DEFAULT_CATEGORIES,
