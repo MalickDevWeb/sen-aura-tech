@@ -44,11 +44,7 @@ export const BRAND_CONFIG = {
     welcome: "Bienvenue sur la communauté officielle SEN-AURA-TECH !",
     get whatsappGroupLink() {
       const cfg = getActiveSystemConfig();
-      return (
-        cfg.socials.whatsappGroup ||
-        cfg.homeShowcase.community.whatsappGroupLink ||
-        "https://chat.whatsapp.com/LK5n8rhjbtfD4RVMeeZmon?s=cl&p=a&ilr=4"
-      );
+      return cfg.socials.whatsappGroup || cfg.homeShowcase.community.whatsappGroupLink || "";
     },
     intro:
       "SEN-AURA-TECH est une communauté dédiée au numérique, à l'informatique, à l'innovation et aux opportunités professionnelles au Sénégal.",

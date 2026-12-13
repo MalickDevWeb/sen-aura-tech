@@ -1,8 +1,8 @@
 /** Sections « Contacts » et « Réseaux sociaux ». */
 import { Phone, Share2 } from "lucide-react";
-import type { SystemConfig } from "@/config/system-config";
 import { setAt } from "../../configPath";
 import type { SectionDef } from "../../types";
+import { socialLinksCollection } from "./social-links-collection";
 
 export const contactsSection: SectionDef = {
   id: "contacts",
@@ -30,51 +30,24 @@ export const contactsSection: SectionDef = {
   ],
 };
 
-/** Le lien du groupe WhatsApp alimente aussi la chaîne et le bloc Communauté. */
-const setWhatsappGroup = (cfg: SystemConfig, v: string) =>
-  setAt(
-    setAt(setAt(cfg, "socials.whatsappGroup", v), "socials.whatsappChannel", v),
-    "homeShowcase.community.whatsappGroupLink",
-    v,
-  );
-
 export const socialsSection: SectionDef = {
   id: "socials",
   label: "Réseaux sociaux",
   icon: Share2,
-  description: "Liens repris dans l'en-tête, le pied de page, la Communauté et l'Academy.",
+  description:
+    "Ajoutez et gérez librement les réseaux, profils officiels et liens de communauté. Seuls les liens HTTPS actifs apparaissent sur le site.",
   roots: ["socials", "homeShowcase.community"],
   groups: [
     {
-      title: "Profils officiels",
-      fields: [
-        { kind: "text", type: "url", path: "socials.linkedin", label: "LinkedIn" },
-        {
-          kind: "text",
-          type: "url",
-          path: "socials.twitter",
-          label: "X (Twitter)",
-          apply: (cfg, v) => setAt(setAt(cfg, "socials.twitter", v), "socials.x", v),
-        },
-        { kind: "text", type: "url", path: "socials.instagram", label: "Instagram" },
-        { kind: "text", type: "url", path: "socials.youtube", label: "YouTube" },
-        { kind: "text", type: "url", path: "socials.facebook", label: "Facebook" },
-      ],
+      title: "Réseaux et communautés",
+      description:
+        "Choisissez Profil officiel pour les comptes de la marque. Les profils actifs sont inclus dans les données SEO; les groupes et chaînes restent des liens communautaires.",
+      collection: socialLinksCollection,
     },
     {
-      title: "Communauté WhatsApp",
-      description:
-        "Le lien permet de rejoindre le groupe officiel ; il sert aussi à générer le QR code quand aucune image n'est fournie.",
+      title: "QR code de la communauté WhatsApp",
+      description: "Si aucune image n'est fournie, le QR code est généré à partir du lien actif du groupe WhatsApp.",
       fields: [
-        {
-          kind: "text",
-          type: "url",
-          path: "socials.whatsappGroup",
-          label: "Lien du groupe WhatsApp",
-          placeholder: "https://chat.whatsapp.com/…",
-          wide: true,
-          apply: setWhatsappGroup,
-        },
         {
           kind: "image",
           path: "socials.whatsappQrCodeImage",

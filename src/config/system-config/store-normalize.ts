@@ -9,6 +9,7 @@ import {
 } from "./modules";
 import { normalizeModulePages } from "./module-pages";
 import type { SystemConfig } from "./types";
+import { normalizeSocialLinks, syncSocialLinksToLegacy } from "./social-links";
 
 /** Clé du cache local de la configuration (localStorage). */
 export const STORAGE_KEY = "senauratech_superadmin_system_config_v2";
@@ -61,13 +62,20 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
       : parsed.leadership || DEFAULT_SYSTEM_CONFIG.leadership;
 
   // Deep merge with default to ensure any new keys exist
-  return {
+  const normalized: SystemConfig = {
     ...DEFAULT_SYSTEM_CONFIG,
     ...parsed,
     branding: { ...DEFAULT_SYSTEM_CONFIG.branding, ...parsed.branding },
     contacts: { ...DEFAULT_SYSTEM_CONFIG.contacts, ...parsed.contacts },
     legal: { ...DEFAULT_SYSTEM_CONFIG.legal, ...parsed.legal },
-    socials: { ...DEFAULT_SYSTEM_CONFIG.socials, ...parsed.socials },
+    socials: {
+      ...DEFAULT_SYSTEM_CONFIG.socials,
+      ...parsed.socials,
+      links: normalizeSocialLinks(parsed.socials?.links, {
+        ...DEFAULT_SYSTEM_CONFIG.socials,
+        ...parsed.socials,
+      }),
+    },
     leadership: {
       ...DEFAULT_SYSTEM_CONFIG.leadership,
       ...(loadedLeadership || {}),
@@ -143,4 +151,5 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
       },
     },
   };
+  return syncSocialLinksToLegacy(normalized);
 }

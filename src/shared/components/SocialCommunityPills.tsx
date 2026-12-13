@@ -3,7 +3,8 @@
  * (liens issus de la configuration système) + barre de liens réutilisable.
  */
 import React from "react";
-import { useSystemConfig } from "@/config/system-config";
+import { Link2 } from "lucide-react";
+import { activeSocialLinks, useSystemConfig } from "@/config/system-config";
 
 type IconProps = { className?: string };
 
@@ -61,23 +62,23 @@ export interface SocialChannel {
 
 /** Canaux officiels, liens lus dans la configuration système (modifiable par l'administration). */
 export function useDynamicSocialChannels(): SocialChannel[] {
-  const { socials, homeShowcase } = useSystemConfig();
-  const channels: SocialChannel[] = [
-    {
-      id: "whatsapp",
-      name: "WhatsApp",
-      hint: "Communauté & emplois",
-      url: socials.whatsappGroup || homeShowcase.community.whatsappGroupLink,
-      icon: WhatsAppIcon,
-    },
-    { id: "linkedin", name: "LinkedIn", hint: "Emplois & B2B", url: socials.linkedin, icon: LinkedInIcon },
-    { id: "facebook", name: "Facebook", hint: "Actualités", url: socials.facebook, icon: FacebookIcon },
-    { id: "youtube", name: "YouTube", hint: "Tutoriels", url: socials.youtube, icon: YouTubeIcon },
-    { id: "instagram", name: "Instagram", hint: "Coulisses", url: socials.instagram, icon: InstagramIcon },
-    { id: "tiktok", name: "TikTok", hint: "Vidéos courtes", url: socials.tiktok, icon: TikTokIcon },
-    { id: "x", name: "X", hint: "Fil d'actualité", url: socials.x || socials.twitter, icon: XTwitterIcon },
-  ];
-  return channels.filter((c) => !!c.url);
+  const { socials } = useSystemConfig();
+  const icons: Record<string, React.FC<IconProps>> = {
+    facebook: FacebookIcon,
+    instagram: InstagramIcon,
+    linkedin: LinkedInIcon,
+    x: XTwitterIcon,
+    youtube: YouTubeIcon,
+    tiktok: TikTokIcon,
+    whatsapp: WhatsAppIcon,
+  };
+  return activeSocialLinks(socials.links).map((link) => ({
+    id: link.id,
+    name: link.name,
+    hint: link.kind === "community" ? "Communauté" : "Profil officiel",
+    url: link.url,
+    icon: icons[link.platform] ?? Link2,
+  }));
 }
 
 interface SocialPillsBarProps {

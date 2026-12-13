@@ -1,5 +1,6 @@
 /** Configuration d'usine : identité (marque, contacts, mentions légales, réseaux sociaux). */
 import type { SystemConfig } from "./types";
+import { legacySocialLinks } from "./social-links";
 
 export const DEFAULT_BRANDING: SystemConfig["branding"] = {
   name: "SEN AURA TECH",
@@ -41,7 +42,7 @@ export const DEFAULT_LEGAL: SystemConfig["legal"] = {
   hostName: "Vercel Inc.",
   hostAddress: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
 };
-export const DEFAULT_SOCIALS: SystemConfig["socials"] = {
+const DEFAULT_SOCIALS_BASE = {
   linkedin: "https://www.linkedin.com/in/senauratech",
   twitter: "https://x.com/senauratech",
   x: "https://x.com/senauratech",
@@ -53,4 +54,9 @@ export const DEFAULT_SOCIALS: SystemConfig["socials"] = {
   whatsappChannel: "https://chat.whatsapp.com/LK5n8rhjbtfD4RVMeeZmon?s=cl&p=a&ilr=4",
   telegramChannel: "https://t.me/senauratech",
   whatsappQrCodeImage: "",
+};
+
+export const DEFAULT_SOCIALS: SystemConfig["socials"] = {
+  ...DEFAULT_SOCIALS_BASE,
+  links: legacySocialLinks(DEFAULT_SOCIALS_BASE),
 };
