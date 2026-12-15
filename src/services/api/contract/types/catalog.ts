@@ -6,6 +6,7 @@ export type {
   QuoteItemDTO,
   QuoteRequestDTO,
   ProfessionalDTO,
+  ServiceOfferDTO,
   BookingDTO,
 } from "./catalog/services";
 export type { ProductDTO, CourseDTO, CartItemDTO, OrderDTO, TicketDTO } from "./catalog/commerce";

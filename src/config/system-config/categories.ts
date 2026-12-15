@@ -15,6 +15,7 @@ export type CategoryScope =
 export interface BusinessCategory extends Omit<CategoryGroup, "icon"> {
   aliases?: string[];
   parentId?: string;
+  active?: boolean;
   createdByUserId?: string;
   createdByRole?: "VENDEUR" | "FORMATEUR" | "ADMIN";
   createdAt?: string;
@@ -36,6 +37,7 @@ export const DEFAULT_CATEGORIES: CategoriesConfig = {
     ["accessoires", "Accessoires"],
   ]),
   providers: categories([
+    ["tailleur", "Tailleur", ["couture", "tailleur", "confection"]],
     ["reseau-fibre", "Réseau & Fibre"],
     ["videosurveillance", "Vidéosurveillance"],
     ["electricite", "Électricité"],
@@ -106,13 +108,15 @@ export const DEFAULT_CATEGORIES: CategoriesConfig = {
 };
 
 export const categoryOptions = (items: BusinessCategory[], current?: string) => {
-  const options = items.map(({ label }) => ({ value: label, label }));
+  const options = items.filter((category) => category.active !== false).map(({ label }) => ({ value: label, label }));
   return current && !options.some((option) => option.value === current)
     ? [{ value: current, label: current }, ...options]
     : options;
 };
 
 export const topLevelCategories = (items: BusinessCategory[]) => items.filter((category) => !category.parentId);
+
+export const activeCategories = (items: BusinessCategory[]) => items.filter((category) => category.active !== false);
 
 export const childCategories = (items: BusinessCategory[], parentId: string) =>
   items.filter((category) => category.parentId === parentId);
@@ -137,6 +141,6 @@ export const hierarchicalCategoryOptions = (items: BusinessCategory[], current?:
 
 export const categoryGroups = (items: BusinessCategory[]): CategoryGroup[] =>
   items.map(({ id, label, keywords, aliases }) => {
-    const allKeywords = [...(keywords ?? []), ...(aliases ?? [])];
+    const allKeywords = [label, ...(keywords ?? []), ...(aliases ?? [])];
     return { id, label, keywords: allKeywords.length ? allKeywords : undefined, icon: Package };
   });

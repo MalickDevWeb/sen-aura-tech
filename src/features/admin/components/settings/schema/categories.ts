@@ -1,4 +1,4 @@
-import { Tags } from "lucide-react";
+import { Eye, Tags } from "lucide-react";
 import type { BusinessCategory, CategoriesConfig, CategoryScope } from "@/config/system-config";
 import type { CollectionDef, SectionDef } from "../types";
 
@@ -16,10 +16,11 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
   addLabel: `Ajouter une catégorie ${label.toLowerCase()}`,
   empty: { title: "Aucune catégorie", text: "Ajoutez une catégorie pour la rendre disponible." },
   reorder: true,
-  newItem: () => ({ id: "", label: "", keywords: [], aliases: [] }),
+  newItem: () => ({ id: "", label: "", keywords: [], aliases: [], active: true }),
   prepare: (item: BusinessCategory) => ({
     ...item,
     parentId: item.parentId ?? "",
+    active: item.active !== false,
     keywords: Array.isArray(item.keywords) ? item.keywords : [],
     aliases: Array.isArray(item.aliases) ? item.aliases : [],
   }),
@@ -38,8 +39,10 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
     subtitle: item.keywords?.join(", "),
     meta: item.createdByRole ? `Créée par ${item.createdByRole}` : "Catégorie administrateur",
   }),
+  flags: [{ key: "active", onLabel: "Activée", offLabel: "Désactivée", icon: Eye, defaultOn: true }],
   fields: [
     { kind: "text", path: "label", label: "Nom affiché", required: true },
+    { kind: "toggle", path: "active", label: "Catégorie activée" },
     {
       kind: "select",
       path: "parentId",
@@ -51,6 +54,7 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
   ],
   fieldsFor: (config) => [
     { kind: "text", path: "label", label: "Nom affiché", required: true },
+    { kind: "toggle", path: "active", label: "Catégorie activée" },
     {
       kind: "select",
       path: "parentId",

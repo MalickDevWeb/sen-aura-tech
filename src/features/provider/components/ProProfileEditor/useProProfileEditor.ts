@@ -5,8 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import { uploadToCloudinary } from "@/services/api/cloudinary";
 import { providerApi } from "@/services/api/endpoints/provider";
 import { proProfileSchema, type ProProfileDTO } from "@/services/api/contract/domains/workspace";
+import type { ServiceOfferDTO } from "@/services/api/contract/types";
 import { useValidatedForm } from "@/shared/validation";
-import { categoryOptions, useSystemConfig } from "@/config/system-config";
+import { activeCategories, categoryOptions, useSystemConfig } from "@/config/system-config";
 import { proErrorMessage } from "../../hooks/useProDashboard";
 
 const localPhone = (p?: string) =>
@@ -22,10 +23,11 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
   const [profile, setProfile] = useState<ProProfileDTO | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [fullName, setFullName] = useState(user.fullName || "");
-  const [category, setCategory] = useState<string>(config.categories.providers[0]?.label || "");
+  const [category, setCategory] = useState<string>(activeCategories(config.categories.providers)[0]?.label || "");
   const [region, setRegion] = useState(user.region || "Dakar");
   const [phone, setPhone] = useState(localPhone(user.phone));
   const [hourlyRate, setHourlyRate] = useState("");
+  const [serviceOffers, setServiceOffers] = useState<ServiceOfferDTO[]>([]);
   const [bio, setBio] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [zones, setZones] = useState<string[]>([]);
@@ -38,7 +40,6 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
   const form = useValidatedForm(proProfileSchema);
   const { errors, clearError } = form;
 
-  /** Reprend dans le formulaire la fiche renvoyée par le serveur. */
   const applyProfile = useCallback((p: ProProfileDTO) => {
     setProfile(p);
     setFullName(p.fullName);
@@ -46,6 +47,7 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
     if (p.region) setRegion(p.region);
     if (p.phone) setPhone(localPhone(p.phone));
     setHourlyRate(p.hourlyRateFCFA ? String(p.hourlyRateFCFA) : "");
+    setServiceOffers(p.serviceOffers ?? []);
     setBio(p.bio);
     setSkills(p.skills);
     setZones(p.coverageAreas);
@@ -66,12 +68,10 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
     };
   }, [applyProfile]);
 
-  // Note, avis et certification : gérés par la plateforme (jamais modifiables depuis ce formulaire).
   const certified = !!profile?.verified;
   const rating = profile?.rating ?? 0;
   const reviews = profile?.reviewsCount ?? 0;
 
-  /** Garde la fiche publique de la session (Marketplace) alignée sur la réponse du serveur. */
   const syncLocalProvider = (p: ProProfileDTO) => {
     const idx = sessionData.providers.findIndex((x: any) => x.id === p.id);
     if (idx >= 0) sessionData.providers[idx] = { ...sessionData.providers[idx], ...p };
@@ -94,7 +94,6 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
     }
   };
 
-  /** Zones : enregistrées immédiatement si la fiche existe, sinon avec la fiche. */
   const saveZones = async (next: string[]): Promise<string | null> => {
     if (!profile?.exists) {
       setZones(next);
@@ -130,6 +129,7 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
         phone,
         avatar,
         hourlyRateFCFA: hourlyRate,
+        serviceOffers,
         skills,
         bio,
         coverageAreas: zones,
@@ -170,6 +170,8 @@ export function useProProfileEditor(onSaved?: (profile: ProProfileDTO) => void) 
     setPhone,
     hourlyRate,
     setHourlyRate,
+    serviceOffers,
+    setServiceOffers,
     bio,
     setBio,
     skills,

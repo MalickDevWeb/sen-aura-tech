@@ -2,7 +2,14 @@
  * Mappeurs du commerce : produits, panier / commandes, espace vendeur, Marketplace des pros.
  * Contrat : contract/types.ts (formes de base) et contract/domains/shop.types.ts.
  */
-import type { BookingDTO, CartItemDTO, OrderDTO, ProductDTO, ProfessionalDTO } from "../contract/types";
+import type {
+  BookingDTO,
+  CartItemDTO,
+  OrderDTO,
+  ProductDTO,
+  ProfessionalDTO,
+  ServiceOfferDTO,
+} from "../contract/types";
 import type {
   CheckoutPaymentMethod,
   CheckoutResponseDTO,
@@ -151,6 +158,18 @@ export const toCheckoutResponse = mapper<CheckoutResponseDTO>({
 
 /* ---------------- Marketplace des pros ---------------- */
 
+const toServiceOffer = mapper<ServiceOfferDTO>({
+  id: f.str(),
+  title: f.str(),
+  description: f.str(),
+  pricingMode: f.oneOf(["HOURLY", "FIXED", "FROM", "QUOTE"] as const, "QUOTE"),
+  amountFCFA: f.optNum(),
+  photos: f.strList(),
+  videos: f.strList(),
+  isActive: f.bool(true),
+  isArchived: f.bool(),
+});
+
 export const toProfessional = mapper<ProfessionalDTO>({
   id: f.str(),
   fullName: f.str("Professionnel").from("name"),
@@ -166,6 +185,7 @@ export const toProfessional = mapper<ProfessionalDTO>({
   bio: f.str(),
   completedJobs: f.num(),
   available: f.bool(true),
+  serviceOffers: f.list(toServiceOffer),
 });
 
 export const toBooking = mapper<BookingDTO>({

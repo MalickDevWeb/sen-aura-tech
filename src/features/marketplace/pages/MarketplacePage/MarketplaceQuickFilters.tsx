@@ -1,18 +1,19 @@
 import React from "react";
 import { BadgeCheck, CalendarCheck, ShieldCheck } from "lucide-react";
 import { Chips } from "@/shared/ui";
-import { METIERS } from "../../constants/metiers";
+import type { CategoryGroup } from "@/shared/components/catalog";
 
 /** Filtres rapides : puces des métiers et garanties de la Marketplace. */
-export const MarketplaceQuickFilters: React.FC<{ value: string; onChange: (id: string) => void }> = ({
-  value,
-  onChange,
-}) => {
+export const MarketplaceQuickFilters: React.FC<{
+  value: string;
+  onChange: (id: string) => void;
+  categories: CategoryGroup[];
+}> = ({ value, onChange, categories }) => {
   const metierItems = [
     { id: "", label: "Tous" },
-    ...METIERS.map((m) => {
-      const Icon = m.icon;
-      return { id: m.id, label: m.label, icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
+    ...categories.map((category) => {
+      const Icon = category.icon;
+      return { id: category.id, label: category.label, icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
     }),
   ];
 

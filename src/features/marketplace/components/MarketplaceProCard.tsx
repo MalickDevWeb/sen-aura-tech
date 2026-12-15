@@ -1,8 +1,16 @@
 import React from "react";
+import Image from "next/image";
 import { BadgeCheck, CalendarCheck, MapPin } from "lucide-react";
-import type { ProfessionalDTO } from "@/services/api/contract/types";
+import type { ProfessionalDTO, ServiceOfferDTO } from "@/services/api/contract/types";
 import { Badge, Button, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
 import { CatalogCard } from "@/shared/components/catalog";
+
+const PRICING_LABELS: Record<ServiceOfferDTO["pricingMode"], string> = {
+  HOURLY: "/ h",
+  FIXED: "Forfait",
+  FROM: "À partir de",
+  QUOTE: "Sur devis",
+};
 
 interface MarketplaceProCardProps {
   pro: ProfessionalDTO;
@@ -64,6 +72,45 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
         {pro.completedJobs > 0 && <span className="hidden sm:inline">· {pro.completedJobs} missions</span>}
       </p>
       <Rating value={pro.rating} count={pro.reviewsCount} className="mt-1.5 text-[12px]" />
+      {pro.serviceOffers
+        ?.filter((offer) => offer.isActive && !offer.isArchived)
+        .slice(0, 2)
+        .map((offer) => (
+          <div key={offer.id} className="mt-2 border-t border-ink-100 pt-2 text-left sm:text-center">
+            <p className="truncate text-xs font-semibold text-navy-900">{offer.title}</p>
+            <p className="text-xs text-ink-600">
+              {offer.amountFCFA !== undefined && offer.pricingMode !== "QUOTE" && (
+                <>
+                  {PRICING_LABELS[offer.pricingMode] === "À partir de" && "À partir de "}
+                  <PriceDisplay amountFcfa={offer.amountFCFA} className="text-xs" />
+                  {PRICING_LABELS[offer.pricingMode] === "/ h" ? " / h" : ""}
+                </>
+              )}
+              {offer.pricingMode === "QUOTE" && "Sur devis"}
+              {offer.pricingMode === "FIXED" && " — Forfait"}
+            </p>
+            {offer.photos.length > 0 && (
+              <div className="mt-2 flex gap-1.5 sm:justify-center">
+                {offer.photos.slice(0, 3).map((photo) => (
+                  <Image
+                    key={photo}
+                    src={photo}
+                    alt={offer.title}
+                    width={72}
+                    height={54}
+                    unoptimized
+                    className="h-12 w-16 rounded-md object-cover"
+                  />
+                ))}
+              </div>
+            )}
+            {offer.videos[0] && (
+              <video controls preload="none" className="mt-2 max-h-32 w-full rounded-md">
+                <source src={offer.videos[0]} />
+              </video>
+            )}
+          </div>
+        ))}
       {pro.skills.length > 0 && (
         <div className="mt-3 hidden flex-wrap justify-center gap-1.5 sm:flex">
           {pro.skills.slice(0, 2).map((s) => (
@@ -78,7 +125,7 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
           )}
         </div>
       )}
-      {pro.hourlyRateFCFA > 0 && (
+      {!pro.serviceOffers?.some((offer) => offer.isActive && !offer.isArchived) && pro.hourlyRateFCFA > 0 && (
         <p className="mt-3 hidden border-t border-ink-100 pt-3 text-[13px] text-ink-600 sm:block">
           À partir de <PriceDisplay amountFcfa={pro.hourlyRateFCFA} className="text-[14px]" /> / h
         </p>

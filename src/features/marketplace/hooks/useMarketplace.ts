@@ -4,7 +4,7 @@ import { useSiteSearch } from "@/shared/hooks/useSiteSearch";
 import { marketplaceService } from "../services/marketplace.service";
 import type { ProfessionalDTO } from "@/services/api/contract/types";
 import { countByGroup, groupOf, matchesQuery } from "@/shared/components/catalog";
-import { METIERS } from "../constants/metiers";
+import { categoryGroups, activeCategories, useSystemConfig } from "@/config/system-config";
 
 const tomorrow = () => {
   const d = new Date();
@@ -13,6 +13,11 @@ const tomorrow = () => {
 };
 
 export const useMarketplace = () => {
+  const config = useSystemConfig();
+  const providerCategories = useMemo(
+    () => categoryGroups(activeCategories(config.categories.providers)),
+    [config.categories.providers],
+  );
   /** "" = tous */
   const [selectedMetier, setSelectedMetier] = useState<string>("");
   const [selectedRegion, setSelectedRegion] = useState<string>("");
@@ -40,20 +45,29 @@ export const useMarketplace = () => {
     const min = Number(minRating) || 0;
     return pros
       .filter((p) => {
-        if (selectedMetier && groupOf(p.category, METIERS) !== selectedMetier) return false;
+        if (selectedMetier && groupOf(p.category, providerCategories) !== selectedMetier) return false;
         if (selectedRegion && p.region !== selectedRegion) return false;
         if (min && (Number(p.rating) || 0) < min) return false;
         return matchesQuery(searchQuery, p.fullName, p.category, p.region, ...(p.skills || []));
       })
       .sort((a, b) => {
         if (sortBy === "rating") return b.rating - a.rating || b.reviewsCount - a.reviewsCount;
-        if (sortBy === "price-asc") return a.hourlyRateFCFA - b.hourlyRateFCFA;
+        if (sortBy === "price-asc")
+          return (a.hourlyRateFCFA ?? Number.MAX_SAFE_INTEGER) - (b.hourlyRateFCFA ?? Number.MAX_SAFE_INTEGER);
         if (sortBy === "jobs") return b.completedJobs - a.completedJobs;
         return Number(b.verified) - Number(a.verified) || b.rating - a.rating;
       });
-  }, [pros, selectedMetier, selectedRegion, minRating, searchQuery, sortBy]);
+  }, [pros, providerCategories, selectedMetier, selectedRegion, minRating, searchQuery, sortBy]);
 
-  const metierCounts = useMemo(() => countByGroup(pros, (p) => p.category, METIERS), [pros]);
+  const allCategoryCounts = useMemo(
+    () => countByGroup(pros, (p) => p.category, providerCategories),
+    [pros, providerCategories],
+  );
+  const categories = useMemo(
+    () => providerCategories.filter((category) => (allCategoryCounts[category.id] ?? 0) > 0),
+    [providerCategories, allCategoryCounts],
+  );
+  const metierCounts = allCategoryCounts;
   const regionsInData = useMemo(() => Array.from(new Set(pros.map((p) => p.region).filter(Boolean))), [pros]);
 
   const resetFilters = () => {
@@ -73,6 +87,7 @@ export const useMarketplace = () => {
     loadError: pros.length === 0 ? error : null,
     retry,
     metierCounts,
+    categories,
     regionsInData,
     filters: {
       selectedMetier,

@@ -19,6 +19,7 @@ export type {
   QuoteItemDTO,
   QuoteRequestDTO,
   ProfessionalDTO,
+  ServiceOfferDTO,
   BookingDTO,
   ProductDTO,
   CourseDTO,

@@ -32,6 +32,7 @@ export {
 export type { CategoriesConfig, CategoryScope, BusinessCategory } from "./system-config/categories";
 export {
   DEFAULT_CATEGORIES,
+  activeCategories,
   categoryOptions,
   categoryGroups,
   topLevelCategories,

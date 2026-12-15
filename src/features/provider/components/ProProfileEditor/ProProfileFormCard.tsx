@@ -4,6 +4,7 @@ import { Save } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/constants";
 import { Button, Card, CardHeader, Input, PhoneInput, Select, Textarea } from "@/shared/ui";
 import { SkillsField } from "./SkillsField";
+import { ServiceOffersEditor } from "./ServiceOffersEditor";
 import type { ProProfileEditorState } from "./useProProfileEditor";
 
 export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }) => {
@@ -19,6 +20,8 @@ export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }
     setPhone,
     hourlyRate,
     setHourlyRate,
+    serviceOffers,
+    setServiceOffers,
     bio,
     setBio,
     skills,
@@ -89,7 +92,6 @@ export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }
           <Input
             label="Tarif horaire (FCFA)"
             name="hourlyRateFCFA"
-            required
             type="number"
             inputMode="numeric"
             min={500}
@@ -100,7 +102,7 @@ export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }
               setHourlyRate(e.target.value);
               clearError("hourlyRateFCFA");
             }}
-            placeholder="Ex : 15000"
+            placeholder="Facultatif — ex. 15000"
           />
           <div>
             <p className="mb-1 text-[13px] font-semibold text-navy-900">Disponibilité</p>
@@ -124,6 +126,8 @@ export const ProProfileFormCard: React.FC<{ f: ProProfileEditorState }> = ({ f }
             clearError("skills");
           }}
         />
+
+        <ServiceOffersEditor offers={serviceOffers} onChange={setServiceOffers} />
 
         <Textarea
           label="Présentation"
