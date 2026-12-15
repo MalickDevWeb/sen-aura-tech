@@ -137,7 +137,11 @@ export const PublishedMissionsCard: React.FC = () => {
             ? `À partir du devis ${quote.id} : vérifiez les informations reprises puis complétez spécialité, rémunération et date. Le devis est déjà payé par le client : aucun prix client n'est demandé.`
             : "Sans destinataire, la mission est proposée à tous les prestataires de la spécialité."
         }
-        fields={missionFields(providers, !!quote, config.categories.providers.map((category) => category.label))}
+        fields={missionFields(
+          providers,
+          !!quote,
+          config.categories.providers.map((category) => category.label),
+        )}
         initial={missionInitial(quote)}
         schema={missionPublishSchema}
         submitLabel="Publier la mission"

@@ -16,15 +16,7 @@ interface Props {
   onError: (message: string) => void;
 }
 
-export const SubmissionActions: React.FC<Props> = ({
-  cv,
-  busy,
-  canDecide,
-  canDelete,
-  onSave,
-  onDeleted,
-  onError,
-}) => {
+export const SubmissionActions: React.FC<Props> = ({ cv, busy, canDecide, canDelete, onSave, onDeleted, onError }) => {
   const { confirm, confirmDialog } = useAdminConfirm();
   const pinRef = useRef("");
 
@@ -60,7 +52,12 @@ export const SubmissionActions: React.FC<Props> = ({
           </Button>
         )}
         {canDecide && (
-          <Button className="w-full sm:w-auto sm:min-w-64" icon={<Save className="h-4 w-4" />} loading={busy} onClick={onSave}>
+          <Button
+            className="w-full sm:w-auto sm:min-w-64"
+            icon={<Save className="h-4 w-4" />}
+            loading={busy}
+            onClick={onSave}
+          >
             Enregistrer la décision
           </Button>
         )}

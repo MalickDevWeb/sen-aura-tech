@@ -25,9 +25,9 @@ type Filter = "VALIDE" | "SUSPENDU" | "ALL";
 
 /** Carte d'un ambassadeur : matricule, QR code personnel (aperçu + téléchargement PNG/PDF), lien, suspension. */
 const AmbassadorRow: React.FC<
-  { app: AmbassadorApplicationDTO } &
-    Omit<AdminAmbassadorsTabProps, "applications" | "isLoading" | "onDelete"> &
-    { onTrash: (app: AmbassadorApplicationDTO) => void }
+  { app: AmbassadorApplicationDTO } & Omit<AdminAmbassadorsTabProps, "applications" | "isLoading" | "onDelete"> & {
+      onTrash: (app: AmbassadorApplicationDTO) => void;
+    }
 > = ({ app, onSuspend, onReactivate, onTrash, notify }) => {
   const qrRef = useRef<HTMLCanvasElement>(null);
   const code = app.ambassadorCode!;
@@ -86,12 +86,7 @@ const AmbassadorRow: React.FC<
           </Button>
           <CopyLinkButton value={link} label="Lien" variant="ghost" size="sm" />
           {canDelete && (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<Trash2 className="h-4 w-4" />}
-              onClick={() => onTrash(app)}
-            >
+            <Button size="sm" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => onTrash(app)}>
               Corbeille
             </Button>
           )}

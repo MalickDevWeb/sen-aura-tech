@@ -21,8 +21,7 @@ export function detectEnvironment(): EnvInfo {
   const ua = nav.userAgent || "";
   const platform = nav.platform || "";
   const touch = nav.maxTouchPoints || 0;
-  const isStandalone =
-    window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
 
   let os: Platform = "unknown";
   if (/android/i.test(ua)) os = "android";

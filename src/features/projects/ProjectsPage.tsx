@@ -3,11 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FolderOpen, Search } from "lucide-react";
-import {
-  hydrateSystemConfigFromServer,
-  useSystemConfig,
-  type ShowcaseProgramItem,
-} from "@/config/system-config";
+import { hydrateSystemConfigFromServer, useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
 import {
   isPublicProject,
   projectTypeLabel,

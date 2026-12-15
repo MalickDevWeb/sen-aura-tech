@@ -148,7 +148,8 @@ export const VendeurDashboard: React.FC<VendeurDashboardProps> = ({
             onBulkDelete={async (rows) => {
               setActionError(null);
               const res = await runBatchAction(rows, (p) => v.deleteProduct(p.id));
-              if (res.failed > 0) setActionError(`${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
+              if (res.failed > 0)
+                setActionError(`${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`);
             }}
             setVendeurTab={setVendeurTab}
           />

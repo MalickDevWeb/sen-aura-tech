@@ -1,27 +1,13 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useCan } from "@/shared/shell";
-import { Eye, Mail, Phone, Trash2, Users } from "lucide-react";
-import { Badge, BulkSelectionBar, Button, Card, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
+import { Trash2, Users } from "lucide-react";
+import { BulkSelectionBar, Button, Chips, EmptyState, SearchBar, useNotice } from "@/shared/ui";
 import { useTableSelection } from "@/shared/ui/DataTable/useTableSelection";
 import { useAdminConfirm } from "@/features/admin";
 import type { AdminActionResult } from "../../types";
 import { AmbassadorApplicationDTO } from "@/services/api/contracts";
-import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
 import { ApplicationTrashPinField, useBulkApplicationsTrash } from "./ApplicationTrashPinField";
-import {
-  ambassadorRefusedMessage,
-  ambassadorSuspendedMessage,
-  ambassadorValidatedMessage,
-} from "@/services/notifications";
-import { WhatsAppNotifyButton } from "@/shared/components/WhatsAppNotifyButton";
-
-/** Message « Prévenir sur WhatsApp » selon la décision prise ; vide tant que la candidature est à l'étude. */
-function decisionMessage(app: AmbassadorApplicationDTO): string {
-  if (app.status === "VALIDE") return ambassadorValidatedMessage(app.fullName, app.ambassadorCode);
-  if (app.status === "REFUSE") return ambassadorRefusedMessage(app.fullName, app.feedbackNotes);
-  if (app.status === "SUSPENDU") return ambassadorSuspendedMessage(app.fullName, app.ambassadorCode, app.feedbackNotes);
-  return "";
-}
+import { AmbassadorApplicationCard } from "./AmbassadorApplicationCard";
 
 interface AdminApplicationsTabProps {
   applications: AmbassadorApplicationDTO[];
@@ -72,6 +58,23 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
 
   const sel = useTableSelection(canDelete, activeApplications, rows, rows, (a) => a.id);
   const bulkDeleteApps = useBulkApplicationsTrash(confirm, notify, onDelete);
+  const trashApplication = (app: AmbassadorApplicationDTO) => {
+    confirmationPinRef.current = "";
+    confirm({
+      title: "Mettre cette candidature dans la corbeille ?",
+      message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
+      content: <ApplicationTrashPinField pinRef={confirmationPinRef} />,
+      danger: true,
+      confirmLabel: "Mettre dans la corbeille",
+      onConfirm: async () => {
+        const pin = confirmationPinRef.current;
+        if (!/^\d{4}$/.test(pin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+        const result = await onDelete(app.id, pin);
+        if (!result.ok) notify("error", result.error || "Déplacement dans la corbeille impossible.");
+        else confirmationPinRef.current = "";
+      },
+    });
+  };
 
   return (
     <div className="space-y-5">
@@ -106,100 +109,50 @@ export const AdminApplicationsTab: React.FC<AdminApplicationsTabProps> = ({
         <div className="space-y-3">
           {canDelete && (
             <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900">
-              <input type="checkbox" checked={sel.allVisibleSelected} onChange={sel.toggleAllVisible} className="h-4 w-4 rounded border-ink-300 accent-navy-900" />
+              <input
+                type="checkbox"
+                checked={sel.allVisibleSelected}
+                onChange={sel.toggleAllVisible}
+                className="h-4 w-4 rounded border-ink-300 accent-navy-900"
+              />
               Tout sélectionner ({rows.length})
             </label>
           )}
           <BulkSelectionBar
-            selectedRows={sel.selectedRows} totalFilteredCount={sel.selectableFilteredCount}
-            allVisibleSelected={sel.allVisibleSelected} allFilteredSelected={sel.allFilteredSelected}
-            onToggleSelectAllVisible={sel.toggleAllVisible} onSelectAllFiltered={sel.selectAllFiltered} onClear={sel.clearSelection}
-            bulkActions={canDelete ? [{ label: "Mettre dans la corbeille", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteApps }] : []}
+            selectedRows={sel.selectedRows}
+            totalFilteredCount={sel.selectableFilteredCount}
+            allVisibleSelected={sel.allVisibleSelected}
+            allFilteredSelected={sel.allFilteredSelected}
+            onToggleSelectAllVisible={sel.toggleAllVisible}
+            onSelectAllFiltered={sel.selectAllFiltered}
+            onClear={sel.clearSelection}
+            bulkActions={
+              canDelete
+                ? [
+                    {
+                      label: "Mettre dans la corbeille",
+                      icon: <Trash2 className="h-4 w-4" />,
+                      tone: "danger",
+                      onClick: bulkDeleteApps,
+                    },
+                  ]
+                : []
+            }
           />
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rows.map((app) => (
-              <Card as="li" key={app.id} className={`flex flex-col ${sel.selectedKeys.has(app.id) ? "border-gold-400! bg-gold-50/70!" : ""}`}>
-                <div className="flex items-start justify-between gap-3">
-                  {canDelete && (
-                    <input type="checkbox" checked={sel.selectedKeys.has(app.id)} onChange={() => sel.toggleRow(app.id)} aria-label={`Sélectionner ${app.fullName}`} className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-ink-300 accent-navy-900" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15.5px] font-bold text-navy-900">{app.fullName}</p>
-                  <p className="truncate text-[13px] text-ink-600">
-                    {app.profession || "—"} · {app.city || "—"}
-                  </p>
-                </div>
-                <AmbassadorStatusBadge status={app.status} />
-              </div>
-              <ul className="mt-3 space-y-1.5 text-[13px] text-ink-700">
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-                  {app.phone}
-                </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-                  <span className="truncate">{app.email}</span>
-                </li>
-              </ul>
-              {app.motivation && (
-                <p className="mt-3 line-clamp-2 text-[13px] italic text-ink-600">« {app.motivation} »</p>
-              )}
-              {app.status === "VALIDE" && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {app.ambassadorCode && <Badge tone="navy">{app.ambassadorCode}</Badge>}
-                  <Badge tone="gold">
-                    {app.tier || "—"} · {app.commissionRatePercent ?? "—"} %
-                  </Badge>
-                </div>
-              )}
-              <div className="mt-auto pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
-                  <Button size="sm" variant="ghost" onClick={() => onDetails(app)} icon={<Eye className="h-4 w-4" />}>
-                    Dossier
-                  </Button>
-                  {canDecide && app.status === "EN_ATTENTE" && (
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => onReject(app)}>
-                        Refuser
-                      </Button>
-                      <Button size="sm" onClick={() => onValidate(app)}>
-                        Valider
-                      </Button>
-                    </div>
-                  )}
-                  <WhatsAppNotifyButton phone={app.phone} message={decisionMessage(app)} />
-                  {canDelete && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Mettre la candidature de ${app.fullName} dans la corbeille`}
-                      icon={<Trash2 className="h-4 w-4" />}
-                      onClick={() => {
-                        confirmationPinRef.current = "";
-                        confirm({
-                          title: "Mettre cette candidature dans la corbeille ?",
-                          message: `La candidature de ${app.fullName} pourra être restaurée ou supprimée définitivement depuis la corbeille.`,
-                          content: <ApplicationTrashPinField pinRef={confirmationPinRef} />,
-                          danger: true,
-                          confirmLabel: "Mettre dans la corbeille",
-                          onConfirm: async () => {
-                            const pin = confirmationPinRef.current;
-                            if (!/^\d{4}$/.test(pin))
-                              return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
-                            const result = await onDelete(app.id, pin);
-                            if (!result.ok)
-                              notify("error", result.error || "Déplacement dans la corbeille impossible.");
-                            else {
-                              confirmationPinRef.current = "";
-                            }
-                          },
-                        });
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-            </Card>
+              <AmbassadorApplicationCard
+                key={app.id}
+                application={app}
+                selected={sel.selectedKeys.has(app.id)}
+                canDelete={canDelete}
+                canDecide={canDecide}
+                onSelect={() => sel.toggleRow(app.id)}
+                onDetails={() => onDetails(app)}
+                onReject={() => onReject(app)}
+                onValidate={() => onValidate(app)}
+                onTrash={() => trashApplication(app)}
+              />
             ))}
           </ul>
         </div>

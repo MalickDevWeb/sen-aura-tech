@@ -79,69 +79,69 @@ export default function App({
     <PwaProvider>
       <SmoothScrollProvider>
         <AppErrorBoundary>
-        {/* Contexte global : pages, tableau de bord, panier et fenêtres y ont tous accès */}
-        <SiteNavProvider
-          value={{
-            activeTab,
-            navigate: setActiveTab,
-            openQuote: handleOpenQuoteModal,
-            openCart: () => setIsCartOpen(true),
-            openAuth: (opts?: { toDashboard?: boolean }) =>
-              opts?.toDashboard ? openAuthToDashboard() : openAuthFromPage(),
-            currency,
-            setCurrency,
-          }}
-        >
-          {/* Panneaux prêtés entre modules (« Mes documents » dans l'espace client, aperçus de l'accueil mobile) */}
-          <ModulePanelsProvider registry={moduleRegistry}>
-            {isBackoffice && !authChecked ? (
-              <PageLoadingFallback />
-            ) : isBackoffice ? (
-              <PrivateLayout
-                onNavigateToPublic={() => setActiveTab("home")}
-                currency={currency}
-                setCurrency={setCurrency}
-                onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-              >
-                <Suspense fallback={<PageLoadingFallback />}>
-                  <DashboardView
-                    currency={currency}
-                    onNavigate={(tab) => setActiveTab(tab)}
-                    onOpenQuoteModal={() => handleOpenQuoteModal()}
-                    onOpenAuthModal={openAuthToDashboard}
-                  />
-                </Suspense>
-              </PrivateLayout>
-            ) : (
-              <PublicLayout
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                currency={currency}
-                setCurrency={setCurrency}
-                onOpenCart={() => setIsCartOpen(true)}
-                onOpenQuoteModal={() => handleOpenQuoteModal()}
-                onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
-                onOpenAuthModal={openAuthToDashboard}
-              >
-                <Suspense fallback={<PageLoadingFallback />}>
-                  <PublicPages
-                    activeTab={activeTab}
-                    setActiveTab={setActiveTab}
-                    config={config}
-                    currency={currency}
-                    handleOpenQuoteModal={handleOpenQuoteModal}
-                    setIsAiDrawerOpen={setIsAiDrawerOpen}
-                    initialProject={initialProject}
-                  />
-                </Suspense>
-              </PublicLayout>
-            )}
-          </ModulePanelsProvider>
+          {/* Contexte global : pages, tableau de bord, panier et fenêtres y ont tous accès */}
+          <SiteNavProvider
+            value={{
+              activeTab,
+              navigate: setActiveTab,
+              openQuote: handleOpenQuoteModal,
+              openCart: () => setIsCartOpen(true),
+              openAuth: (opts?: { toDashboard?: boolean }) =>
+                opts?.toDashboard ? openAuthToDashboard() : openAuthFromPage(),
+              currency,
+              setCurrency,
+            }}
+          >
+            {/* Panneaux prêtés entre modules (« Mes documents » dans l'espace client, aperçus de l'accueil mobile) */}
+            <ModulePanelsProvider registry={moduleRegistry}>
+              {isBackoffice && !authChecked ? (
+                <PageLoadingFallback />
+              ) : isBackoffice ? (
+                <PrivateLayout
+                  onNavigateToPublic={() => setActiveTab("home")}
+                  currency={currency}
+                  setCurrency={setCurrency}
+                  onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
+                >
+                  <Suspense fallback={<PageLoadingFallback />}>
+                    <DashboardView
+                      currency={currency}
+                      onNavigate={(tab) => setActiveTab(tab)}
+                      onOpenQuoteModal={() => handleOpenQuoteModal()}
+                      onOpenAuthModal={openAuthToDashboard}
+                    />
+                  </Suspense>
+                </PrivateLayout>
+              ) : (
+                <PublicLayout
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
+                  currency={currency}
+                  setCurrency={setCurrency}
+                  onOpenCart={() => setIsCartOpen(true)}
+                  onOpenQuoteModal={() => handleOpenQuoteModal()}
+                  onOpenAiDrawer={() => setIsAiDrawerOpen(true)}
+                  onOpenAuthModal={openAuthToDashboard}
+                >
+                  <Suspense fallback={<PageLoadingFallback />}>
+                    <PublicPages
+                      activeTab={activeTab}
+                      setActiveTab={setActiveTab}
+                      config={config}
+                      currency={currency}
+                      handleOpenQuoteModal={handleOpenQuoteModal}
+                      setIsAiDrawerOpen={setIsAiDrawerOpen}
+                      initialProject={initialProject}
+                    />
+                  </Suspense>
+                </PublicLayout>
+              )}
+            </ModulePanelsProvider>
 
-          <GlobalOverlays a={a} config={config} currency={currency} />
-        </SiteNavProvider>
-      </AppErrorBoundary>
-    </SmoothScrollProvider>
+            <GlobalOverlays a={a} config={config} currency={currency} />
+          </SiteNavProvider>
+        </AppErrorBoundary>
+      </SmoothScrollProvider>
     </PwaProvider>
   );
 }

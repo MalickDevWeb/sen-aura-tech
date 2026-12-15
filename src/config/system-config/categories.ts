@@ -112,8 +112,7 @@ export const categoryOptions = (items: BusinessCategory[], current?: string) => 
     : options;
 };
 
-export const topLevelCategories = (items: BusinessCategory[]) =>
-  items.filter((category) => !category.parentId);
+export const topLevelCategories = (items: BusinessCategory[]) => items.filter((category) => !category.parentId);
 
 export const childCategories = (items: BusinessCategory[], parentId: string) =>
   items.filter((category) => category.parentId === parentId);
@@ -126,7 +125,9 @@ export const hierarchicalCategoryOptions = (items: BusinessCategory[], current?:
       : [{ value: parent.label, label: parent.label }];
   });
   const uncategorized = items
-    .filter((category) => category.parentId && !topLevelCategories(items).some((parent) => parent.id === category.parentId))
+    .filter(
+      (category) => category.parentId && !topLevelCategories(items).some((parent) => parent.id === category.parentId),
+    )
     .map((category) => ({ value: category.label, label: category.label }));
   const combined = [...options, ...uncategorized];
   return current && !combined.some((option) => option.value === current)

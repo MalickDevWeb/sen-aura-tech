@@ -1,10 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { Pencil, Plus, Target, Trash2 } from "lucide-react";
-import { Button, Card, Chips, EmptyState, SearchBar, DataTable, PriceDisplay } from "@/shared/ui";
+import { Plus, Target, Trash2 } from "lucide-react";
+import { Button, Card, Chips, EmptyState, SearchBar, DataTable } from "@/shared/ui";
 import { AmbassadorProspectDTO } from "@/services/api/contracts";
-import { OPEN_PROSPECT_STATUSES, PROSPECT_STATUSES, SIGNED_PROSPECT_STATUSES } from "../../../constants/program";
-import { AmbassadorStatusBadge } from "../../../components/AmbassadorStatusBadge";
-import { formatDate } from "@/shared/utils/format";
+import { OPEN_PROSPECT_STATUSES, SIGNED_PROSPECT_STATUSES } from "../../../constants/program";
+import { prospectColumns } from "./prospectColumns";
 
 type Filter = "all" | "open" | "signed" | "lost";
 
@@ -17,9 +16,6 @@ interface AmbassadorProspectsTabProps {
   onBulkDelete?: (rows: AmbassadorProspectDTO[], clear: () => void) => void;
   onChangeStatus: (p: AmbassadorProspectDTO, status: string) => void;
 }
-
-/** Étapes qu'un ambassadeur peut choisir lui-même (« Projet signé » et « Payé » : équipe SEN AURA TECH). */
-const SELF_STATUSES = PROSPECT_STATUSES.filter((s) => !SIGNED_PROSPECT_STATUSES.includes(s.value));
 
 const MATCH: Record<Filter, (p: AmbassadorProspectDTO) => boolean> = {
   all: () => true,
@@ -86,101 +82,12 @@ export const AmbassadorProspectsTab: React.FC<AmbassadorProspectsTabProps> = ({
           rows={rows}
           rowKey={(p) => p.id}
           canSelect={(p) => !SIGNED_PROSPECT_STATUSES.includes(p.status)}
-          bulkActions={onBulkDelete ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: onBulkDelete }] : undefined}
-          columns={[
-            {
-              key: "company",
-              header: "Entreprise",
-              render: (p) => (
-                <div className="min-w-0">
-                  <p className="font-semibold text-navy-900">{p.companyName}</p>
-                  <p className="text-[12.5px] text-ink-600">
-                    {p.contactName} · {p.phone}
-                  </p>
-                </div>
-              ),
-            },
-            {
-              key: "need",
-              header: "Besoin",
-              render: (p) => <span className="line-clamp-2 max-w-xs text-ink-700">{p.clientNeed || "—"}</span>,
-              hideOnMobile: true,
-            },
-            {
-              key: "sector",
-              header: "Secteur",
-              render: (p) => (
-                <span className="text-ink-700">{[p.sector, p.city].filter(Boolean).join(" · ") || "—"}</span>
-              ),
-            },
-            {
-              key: "budget",
-              header: "Budget estimé",
-              align: "right",
-              render: (p) => (
-                <PriceDisplay variant="amount" amountFcfa={p.estimatedBudgetFCFA} className="whitespace-nowrap" />
-              ),
-            },
-            {
-              key: "date",
-              header: "Déclaré le",
-              render: (p) => <span className="whitespace-nowrap text-ink-600">{formatDate(p.createdAt) || "—"}</span>,
-            },
-            {
-              key: "code",
-              header: "Code",
-              render: (p) => <span className="whitespace-nowrap text-[12.5px] text-ink-600">{p.id}</span>,
-              hideOnMobile: true,
-            },
-            {
-              key: "status",
-              header: "Étape",
-              render: (p) =>
-                SIGNED_PROSPECT_STATUSES.includes(p.status) ? (
-                  <AmbassadorStatusBadge status={p.status} />
-                ) : (
-                  <select
-                    aria-label={`Étape de ${p.companyName}`}
-                    value={p.status}
-                    onChange={(e) => onChangeStatus(p, e.target.value)}
-                    className="h-9 w-full min-w-0 max-w-[13rem] rounded-lg border border-ink-200 bg-surface px-2 text-[12.5px] text-navy-900 focus:border-navy-900 focus:outline-none"
-                  >
-                    {SELF_STATUSES.map((s) => (
-                      <option key={s.value} value={s.value}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
-                ),
-            },
-            {
-              key: "actions",
-              header: "Actions",
-              align: "right",
-              render: (p) => (
-                <div className="flex justify-end gap-1">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => onEdit(p)}
-                    aria-label={`Modifier ${p.companyName}`}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  {!SIGNED_PROSPECT_STATUSES.includes(p.status) && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => onDelete(p)}
-                      aria-label={`Supprimer ${p.companyName}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              ),
-            },
-          ]}
+          bulkActions={
+            onBulkDelete
+              ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: onBulkDelete }]
+              : undefined
+          }
+          columns={prospectColumns({ onEdit, onDelete, onChangeStatus })}
           empty={
             <EmptyState
               icon={<Target className="h-5 w-5" />}

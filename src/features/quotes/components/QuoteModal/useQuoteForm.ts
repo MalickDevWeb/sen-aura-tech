@@ -8,14 +8,7 @@ import { validate, type FieldErrors } from "@/shared/validation";
 import { formatSenegalPhone } from "@/shared/utils/phoneValidator";
 import { useStableHandler } from "@/shared/hooks/useStableHandler";
 import { sendQuoteRequest } from "../../services/quoteSubmission";
-import {
-  DEFAULT_TIMEFRAME,
-  POLE_OPTIONS_MAP,
-  STEPS,
-  STEP_FIELDS,
-  STEP_SCHEMAS,
-  isAuthenticated,
-} from "./constants";
+import { DEFAULT_TIMEFRAME, POLE_OPTIONS_MAP, STEPS, STEP_FIELDS, STEP_SCHEMAS, isAuthenticated } from "./constants";
 
 /** État de la demande de devis : saisie, brouillon, validation par étape et envoi. */
 export function useQuoteForm({

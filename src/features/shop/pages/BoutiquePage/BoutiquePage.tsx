@@ -36,8 +36,18 @@ const BANNER = {
 };
 
 export const BoutiquePage: React.FC<BoutiquePageProps> = ({ onOpenCart }) => {
-  const { products, filteredProducts, loading, loadError, retry, categoryCounts, categories, filters, cartState, modals } =
-    useBoutique();
+  const {
+    products,
+    filteredProducts,
+    loading,
+    loadError,
+    retry,
+    categoryCounts,
+    categories,
+    filters,
+    cartState,
+    modals,
+  } = useBoutique();
   const nav = useSiteNav();
   const openCart = onOpenCart ?? nav.openCart;
 

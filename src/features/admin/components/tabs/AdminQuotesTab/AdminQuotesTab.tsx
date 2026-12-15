@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { quoteActions, sessionData, useRights } from "@/shared/shell";
-import { Ban, ClipboardCheck, Eye, FileText, MessageCircle, Plus, Sparkles, Trash2 } from "lucide-react";
+import { FileText, Plus, Trash2 } from "lucide-react";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { quoteSubmitSchema } from "@/services/api/contract/domains/quotes";
@@ -8,13 +8,13 @@ import { Button, Card, CardHeader, DataTable, useNotice } from "@/shared/ui";
 import { AdminQuoteProposalModal } from "../../AdminQuoteProposalModal";
 import { AdminFormDialog } from "../../AdminFormDialog";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
-import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { quoteColumns } from "./columns";
-import { NEW_QUOTE_FIELDS, canStartReview, isPending, isValidated, quoteNotifyButton, waLink } from "./helpers";
+import { NEW_QUOTE_FIELDS, isPending, isValidated, quoteNotifyButton } from "./helpers";
 import { QuoteDetailDialog } from "./QuoteDetailDialog";
-import { canCancelQuote, canDeleteQuote, useQuoteCancellation } from "./useQuoteCancellation";
+import { canDeleteQuote, useQuoteCancellation } from "./useQuoteCancellation";
 import { useMemberQuotes } from "./useMemberQuotes";
+import { quoteActions as buildQuoteActions } from "./quoteActions";
 
 export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
   adminQuotes,
@@ -42,6 +42,13 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
   // Doublons d'identifiant possibles entre store et API : on n'affiche chaque devis qu'une fois.
   const quotes = adminQuotes.filter((q, i, all) => all.findIndex((x) => x.id === q.id) === i);
   const cancellation = useQuoteCancellation(adminQuotes, setAdminQuotes, notify, confirm);
+  const actions = buildQuoteActions({
+    can,
+    cancellation,
+    setSelectedQuoteForProposal,
+    setDetail,
+    startReview: (quote) => void startReview(quote),
+  });
 
   const recordDecision = (q: QuoteRequestDTO, decision: "ACCEPTE" | "REFUSE") =>
     confirm({
@@ -101,7 +108,18 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
           filter={adminQuoteFilter}
           onFilterChange={setAdminQuoteFilter}
           canSelect={canDeleteQuote}
-          bulkActions={can.admin ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: cancellation.bulkRemove }] : undefined}
+          bulkActions={
+            can.admin
+              ? [
+                  {
+                    label: "Supprimer",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger",
+                    onClick: cancellation.bulkRemove,
+                  },
+                ]
+              : undefined
+          }
           filters={[
             { id: "ALL", label: "Tous" },
             { id: "EN_ATTENTE", label: "À chiffrer", match: isPending },
@@ -126,43 +144,7 @@ export const AdminQuotesTab: React.FC<AdminDashboardProps> = ({
               </Button>
             )
           }
-          actions={[
-            allowIf(can.edit, {
-              label: (q) => (isPending(q) ? "Chiffrer" : "Modifier"),
-              icon: <Sparkles className="h-4 w-4" />,
-              tone: "primary",
-              hidden: (q) => q.status === "ANNULE",
-              onClick: (q) => setSelectedQuoteForProposal(q),
-            }),
-            allowIf(can.edit, {
-              label: "Mettre en étude",
-              icon: <ClipboardCheck className="h-4 w-4" />,
-              hidden: (q) => !canStartReview(q),
-              onClick: (q) => void startReview(q),
-            }),
-            { label: "Détail", icon: <Eye className="h-4 w-4" />, onClick: (q) => setDetail(q) },
-            {
-              label: "WhatsApp",
-              icon: <MessageCircle className="h-4 w-4" />,
-              href: waLink,
-              hidden: (q) => !q.userPhone,
-              onClick: () => {},
-            },
-            allowIf(can.cancel, {
-              label: "Annuler ce devis accepté",
-              icon: <Ban className="h-4 w-4" />,
-              tone: "danger",
-              hidden: (q) => !canCancelQuote(q),
-              onClick: (q) => cancellation.askCancel(q),
-            }),
-            allowIf(can.admin, {
-              label: "Supprimer",
-              icon: <Trash2 className="h-4 w-4" />,
-              tone: "danger",
-              hidden: (q) => !canDeleteQuote(q),
-              onClick: cancellation.remove,
-            }),
-          ]}
+          actions={actions}
           empty={{
             icon: <FileText className="h-5 w-5" />,
             title: "Aucun devis",

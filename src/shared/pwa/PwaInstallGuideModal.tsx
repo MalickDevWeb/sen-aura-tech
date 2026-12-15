@@ -69,9 +69,7 @@ export const PwaInstallGuideModal: React.FC = () => {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-900">
                 <MoreVertical className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span>
-                Ouvrez le menu de votre navigateur (icône en haut à droite).
-              </span>
+              <span>Ouvrez le menu de votre navigateur (icône en haut à droite).</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold-100 text-navy-900">

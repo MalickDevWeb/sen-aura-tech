@@ -1,10 +1,8 @@
 /** Profils professionnels (vendeur, prestataire, formateur) : activation, mise en attente, suspension, suppression. */
 import React from "react";
 import { CheckCircle2, PauseCircle, ShieldOff, Trash2, UserCheck } from "lucide-react";
-import { Badge, Button, Card, CardHeader, StatusBadge, UserAvatar, DataTable, runBatchAction, type DataTableColumn } from "@/shared/ui";
+import { Button, Card, CardHeader, DataTable, runBatchAction } from "@/shared/ui";
 import type { useNotice } from "@/shared/ui";
-import { formatCurrency } from "@/config/constants";
-import { timeAgo } from "@/shared/utils/format";
 import {
   toUserRow,
   type useAdminProfiles,
@@ -18,8 +16,9 @@ import { PROFILE_ARCHIVED } from "@/services/api/contract/domains/admin";
 import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 import { allowIf } from "../../../hooks/teamGate";
 import { useCan } from "@/shared/shell";
-import { PROFILE_STATUS, SUBSCRIPTION_STATUS, profileNotifyButton, profileNotifyRowAction } from "./profileHelpers";
+import { profileNotifyButton, profileNotifyRowAction } from "./profileHelpers";
 import { useProfileTrash } from "./useProfileTrash";
+import { profileColumns } from "./profileColumns";
 
 interface ProProfilesCardProps {
   profilesApi: ReturnType<typeof useAdminProfiles>;
@@ -73,50 +72,6 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
   };
   const deleteProfile = useProfileTrash(profilesApi.remove, confirm, notify);
 
-  const profileColumns: DataTableColumn<AdminProfile>[] = [
-    {
-      key: "holder",
-      header: "Titulaire",
-      primary: true,
-      render: (p) => (
-        <span className="flex min-w-0 items-center gap-3">
-          <UserAvatar name={p.full_name || p.display_name || ""} size={36} />
-          <span className="min-w-0">
-            <span className="block truncate font-semibold text-navy-900">
-              {p.full_name || p.display_name || "Sans nom"}
-            </span>
-            <span className="block truncate text-[12.5px] text-ink-600">
-              {[p.company_name || p.academy_name || p.profession, p.phone].filter(Boolean).join(" · ") || "—"}
-            </span>
-          </span>
-        </span>
-      ),
-    },
-    {
-      key: "type",
-      header: "Profil",
-      render: (p) => <Badge tone="navy">{ROLE_LABELS[p.profile_type] ?? p.profile_type}</Badge>,
-    },
-    {
-      key: "plan",
-      header: "Abonnement",
-      render: (p) => {
-        const s = p.subscriptions[0];
-        if (!s) return <span className="text-ink-500">—</span>;
-        return (
-          <span>
-            <span className="block font-semibold">{s.plan_name}</span>
-            <span className="block text-[12.5px] text-ink-600">
-              {formatCurrency(s.price_fcfa, currency)} · {SUBSCRIPTION_STATUS[s.status] ?? "statut inconnu"}
-            </span>
-          </span>
-        );
-      },
-    },
-    { key: "date", header: "Demande", render: (p) => timeAgo(p.created_at) || "—", hideOnMobile: false },
-    { key: "status", header: "Statut", render: (p) => <StatusBadge status={PROFILE_STATUS[p.status] ?? p.status} /> },
-  ];
-
   return (
     <Card padding="lg">
       <CardHeader
@@ -144,7 +99,7 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
           rows={profilesApi.profiles}
           loading={profilesApi.loading}
           rowKey={(p) => p.id}
-          columns={profileColumns}
+          columns={profileColumns(currency)}
           searchText={(p) =>
             `${p.full_name ?? ""} ${p.display_name ?? ""} ${p.company_name ?? ""} ${p.phone ?? ""} ${p.email ?? ""}`
           }
@@ -157,7 +112,14 @@ export const ProProfilesCard: React.FC<ProProfilesCardProps> = ({
           ]}
           bulkActions={
             canDelete
-              ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteProfiles }]
+              ? [
+                  {
+                    label: "Supprimer",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger",
+                    onClick: bulkDeleteProfiles,
+                  },
+                ]
               : undefined
           }
           actions={[
