@@ -10,7 +10,7 @@ import { Button, Card, CardHeader, DataTable, Notice, Pager, Select } from "@/sh
 import { PURPOSE_OPTIONS, STATUS_OPTIONS, submissionColumns } from "./labels";
 import { useSubmissions } from "./useSubmissions";
 import { useOffers } from "./useOffers";
-import { SubmissionDrawer } from "./SubmissionDrawer";
+import { SubmissionDetailPage } from "./SubmissionDetailPage";
 import { useSubmissionTrash } from "./useSubmissionTrash";
 
 interface Props {
@@ -44,6 +44,22 @@ export const SubmissionsSection: React.FC<Props> = ({
 
   const pageCount = Math.max(1, Math.ceil(list.total / list.pageSize));
   const narrowed = !!(list.purpose || list.status || offerId || list.search.trim());
+  if (openId) {
+    return (
+      <SubmissionDetailPage
+        id={openId}
+        canDecide={canDecide}
+        canDelete={canDelete}
+        onClose={() => setOpenId(null)}
+        onDecided={list.replace}
+        onDeleted={(id) => {
+          list.remove(id);
+          setOpenId(null);
+        }}
+      />
+    );
+  }
+
   const filters = (
     <>
       <Select
@@ -147,17 +163,6 @@ export const SubmissionsSection: React.FC<Props> = ({
           />
         )}
       </div>
-      <SubmissionDrawer
-        id={openId}
-        canDecide={canDecide}
-        canDelete={canDelete}
-        onClose={() => setOpenId(null)}
-        onDecided={list.replace}
-        onDeleted={(id) => {
-          list.remove(id);
-          setOpenId(null);
-        }}
-      />
       {trash.confirmDialog}
     </Card>
   );
