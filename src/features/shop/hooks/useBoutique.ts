@@ -6,7 +6,7 @@ import { boutiqueService } from "../services/boutique.service";
 import type { ProductDTO } from "@/services/api/contract/types";
 import { countByGroup, groupOf, matchesQuery } from "@/shared/components/catalog";
 import { useFavorites } from "./useFavorites";
-import { categoryGroups, useSystemConfig } from "@/config/system-config";
+import { activeCategories, categoryGroups, useSystemConfig } from "@/config/system-config";
 
 /** Filtre « Mes favoris » (rangé avec les catégories : même sélection, même barre). */
 export const FAVORITES_FILTER = "favoris";
@@ -15,7 +15,11 @@ export type ProductSort = "featured" | "price-asc" | "price-desc" | "stock";
 
 export const useBoutique = () => {
   const config = useSystemConfig();
-  const categories = useMemo(() => categoryGroups(config.categories.products), [config.categories.products]);
+  const activeProductCategories = useMemo(
+    () => activeCategories(config.categories.products),
+    [config.categories.products],
+  );
+  const configuredProductGroups = useMemo(() => categoryGroups(activeProductCategories), [activeProductCategories]);
   /** "" = toutes les catégories */
   const [selectedCat, setSelectedCat] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -65,6 +69,14 @@ export const useBoutique = () => {
 
   const list = useMemo(() => (products || []).filter(Boolean), [products]);
   const { favoriteIds } = useFavorites();
+  const configuredCategoryCounts = useMemo(
+    () => countByGroup(list, (product) => product.category, configuredProductGroups),
+    [list, configuredProductGroups],
+  );
+  const categories = useMemo(
+    () => configuredProductGroups.filter((category) => (configuredCategoryCounts[category.id] ?? 0) > 0),
+    [configuredProductGroups, configuredCategoryCounts],
+  );
 
   const filteredProducts = useMemo(
     () =>
@@ -86,10 +98,10 @@ export const useBoutique = () => {
 
   const categoryCounts = useMemo(
     () => ({
-      ...countByGroup(list, (p) => p.category, categories),
+      ...configuredCategoryCounts,
       [FAVORITES_FILTER]: list.filter((p) => favoriteIds.includes(p.id)).length,
     }),
-    [list, favoriteIds, categories],
+    [list, favoriteIds, configuredCategoryCounts],
   );
 
   const handleAddToCart = (product: ProductDTO, quantity = 1) => {

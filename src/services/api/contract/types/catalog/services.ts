@@ -60,28 +60,31 @@ export interface QuoteRequestDTO {
 export interface ProfessionalDTO {
   id: string;
   fullName: string;
-  category:
-    | "Plomberie"
-    | "Électricité"
-    | "Développement Software"
-    | "Réseau & Fibre"
-    | "Vidéosurveillance"
-    | "Mécanique Auto"
-    | "Comptabilité"
-    | "Droit / Juridique"
-    | "Architecture"
-    | "Climatisation";
+  category: string;
   region: string;
   phone: string;
   avatar: string;
   rating: number;
   reviewsCount: number;
   hourlyRateFCFA: number;
+  serviceOffers?: ServiceOfferDTO[];
   verified: boolean;
   skills: string[];
   bio: string;
   completedJobs: number;
   available: boolean;
+}
+
+export interface ServiceOfferDTO {
+  id: string;
+  title: string;
+  description: string;
+  pricingMode: "HOURLY" | "FIXED" | "FROM" | "QUOTE";
+  amountFCFA?: number;
+  photos: string[];
+  videos: string[];
+  isActive: boolean;
+  isArchived: boolean;
 }
 
 export interface BookingDTO {

@@ -14,6 +14,56 @@ const check = (cond, label) => {
   if (!cond) failed++;
 };
 
+/* ---------------- Catégories et offres prestataires ---------------- */
+const categories = await jiti.import("@/config/system-config/categories.ts");
+const workspace = await jiti.import("@/services/api/contract/domains/workspace/schemas.ts");
+const providerGroups = categories.categoryGroups([
+  { id: "tailleur", label: "Tailleur", active: true },
+  { id: "disabled", label: "Désactivée", active: false },
+]);
+check(
+  categories
+    .activeCategories([
+      { id: "tailleur", label: "Tailleur" },
+      { id: "disabled", label: "Désactivée", active: false },
+    ])
+    .map((item) => item.id)
+    .join() === "tailleur",
+  "catégorie désactivée exclue des choix publics, activation par défaut conservée",
+);
+check(
+  providerGroups.length === 2 && providerGroups[0].keywords.includes("Tailleur"),
+  "catégorie prestataire dynamique utilisable dans le filtre",
+);
+const quoteOffer = {
+  id: "offre-quote",
+  title: "Confection de boubou",
+  pricingMode: "QUOTE",
+  photos: [],
+  videos: [],
+  isActive: true,
+  isArchived: false,
+};
+check(
+  workspace.proProfileUpdateSchema.safeParse({ hourlyRateFCFA: "", serviceOffers: [quoteOffer] }).success,
+  "tarif horaire vide accepté et offre sur devis sans montant",
+);
+check(
+  !workspace.proProfileUpdateSchema.safeParse({
+    serviceOffers: [{ ...quoteOffer, pricingMode: "FIXED" }],
+  }).success,
+  "offre forfaitaire sans montant refusée",
+);
+const offersWithArchive = Array.from({ length: 11 }, (_, i) => ({
+  ...quoteOffer,
+  id: `offre-${i}`,
+  isArchived: i === 10,
+}));
+check(
+  workspace.proProfileUpdateSchema.safeParse({ serviceOffers: offersWithArchive }).success,
+  "offre archivée exclue du quota de dix prestations actives",
+);
+
 /* ---------------- Noyau partagé ---------------- */
 const k = await jiti.import("@/shared/domain/index.ts");
 console.log("Noyau partagé");

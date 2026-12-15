@@ -30,8 +30,10 @@ export type {
   PortfolioItemDTO,
   PortfolioInputDTO,
 } from "./workspace/dtos";
+export type { ServiceOfferDTO } from "../types";
 export {
   WORKSPACE_LIMITS,
+  SERVICE_PRICING_MODES,
   PRO_CATEGORIES,
   PRO_PAYOUT_METHODS,
   PRO_MISSION_STEPS,

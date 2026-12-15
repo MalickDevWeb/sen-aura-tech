@@ -9,7 +9,7 @@ import { useMarketplace } from "../../hooks/useMarketplace";
 import { useBookingForm } from "../../hooks/useBookingForm";
 import { MarketplaceProCard } from "../../components/MarketplaceProCard";
 import { MarketplaceBookingModal } from "../../components/MarketplaceBookingModal";
-import { METIERS, PRO_SORTS, RATING_FILTERS } from "../../constants/metiers";
+import { PRO_SORTS, RATING_FILTERS } from "../../constants/metiers";
 import { MarketplaceQuickFilters } from "./MarketplaceQuickFilters";
 
 /** Bannière de marque ; remplaçable depuis Administration → Visuels du site. */
@@ -22,7 +22,7 @@ const BANNER = {
 
 /** `currency` reste accepté pour App.tsx ; les prix suivent la devise de l'en-tête via PriceDisplay. */
 export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
-  const { pros, filteredPros, loading, loadError, retry, metierCounts, regionsInData, filters, booking } =
+  const { pros, filteredPros, loading, loadError, retry, metierCounts, categories, regionsInData, filters, booking } =
     useMarketplace();
   const { openQuote, openAuth } = useSiteNav();
   const banner = useSiteBanner("banniere.marketplace", BANNER);
@@ -66,7 +66,13 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
             </select>
           ),
         }}
-        quickFilters={<MarketplaceQuickFilters value={filters.selectedMetier} onChange={filters.setSelectedMetier} />}
+        quickFilters={
+          <MarketplaceQuickFilters
+            value={filters.selectedMetier}
+            onChange={filters.setSelectedMetier}
+            categories={categories}
+          />
+        }
         filterGroups={[
           {
             id: "metier",
@@ -75,12 +81,12 @@ export const MarketplacePage: React.FC<{ currency?: "FCFA" | "EUR" }> = () => {
             searchPlaceholder: "Rechercher un métier…",
             value: filters.selectedMetier,
             onChange: filters.setSelectedMetier,
-            options: METIERS.map((m) => {
-              const Icon = m.icon;
+            options: categories.map((category) => {
+              const Icon = category.icon;
               return {
-                value: m.id,
-                label: m.label,
-                count: metierCounts[m.id] ?? 0,
+                value: category.id,
+                label: category.label,
+                count: metierCounts[category.id] ?? 0,
                 icon: <Icon className="h-4 w-4" aria-hidden="true" />,
               };
             }),

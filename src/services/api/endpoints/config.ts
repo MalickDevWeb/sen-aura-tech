@@ -10,6 +10,7 @@ import type { BusinessCategory, CategoryScope } from "@/config/system-config";
 const toBusinessCategory = mapper<BusinessCategory>({
   id: f.str(),
   label: f.str(),
+  active: f.optBool(),
   keywords: f.strList(),
   aliases: f.strList(),
   parentId: f.optStr(),

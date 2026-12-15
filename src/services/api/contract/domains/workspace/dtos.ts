@@ -1,5 +1,5 @@
 /** Contrat API, espaces client et prestataire : formes des réponses (DTO) et limites. */
-import type { CourseDTO, OrderDTO, ProfessionalDTO, TicketDTO } from "../../types";
+import type { CourseDTO, OrderDTO, ProfessionalDTO, ServiceOfferDTO, TicketDTO } from "../../types";
 import { amountFCFA, z } from "@/shared/validation";
 import type { OrderCancellationFields } from "../shop/commerce-v1";
 
@@ -102,6 +102,7 @@ export interface ProProfileUpdateDTO {
   phone?: string;
   avatar?: string;
   hourlyRateFCFA?: number;
+  serviceOffers?: ServiceOfferDTO[];
   skills?: string[];
   bio?: string;
   coverageAreas?: string[];
@@ -192,11 +193,15 @@ export const WORKSPACE_LIMITS = {
   maxPayoutFCFA: 5_000_000,
   maxPortfolioItems: 30,
   maxGalleryImages: 3,
+  maxServiceOffers: 10,
+  maxServiceOfferPhotos: 5,
   minHourlyRateFCFA: 500,
   maxHourlyRateFCFA: 1_000_000,
   maxSkills: 20,
   maxCoverageAreas: 30,
 } as const;
+
+export const SERVICE_PRICING_MODES = ["HOURLY", "FIXED", "FROM", "QUOTE"] as const;
 
 /* ================================================================== */
 /* Schémas de validation (formulaires ET backend, mêmes règles)        */
