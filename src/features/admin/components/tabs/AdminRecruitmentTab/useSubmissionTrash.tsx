@@ -5,10 +5,7 @@ import { recrutementApi } from "@/services/api/endpoints/recrutement";
 import type { CvSubmissionDTO } from "@/services/api/contract/domains/recrutement";
 import { useNotice } from "@/shared/ui";
 
-export function useSubmissionTrash(
-  remove: (id: string) => void,
-  setOpenId: (id: string | null) => void,
-) {
+export function useSubmissionTrash(remove: (id: string) => void, setOpenId: (id: string | null) => void) {
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
   const pinRef = useRef("");
@@ -66,7 +63,11 @@ export function useSubmissionTrash(
         clear();
         const failed = selected.length - succeeded;
         if (failed > 0) notify("error", `${succeeded} supprimée(s), ${failed} échec(s) : ${firstError}`);
-        else notify("success", `${succeeded} candidature${succeeded > 1 ? "s" : ""} supprimée${succeeded > 1 ? "s" : ""}.`);
+        else
+          notify(
+            "success",
+            `${succeeded} candidature${succeeded > 1 ? "s" : ""} supprimée${succeeded > 1 ? "s" : ""}.`,
+          );
       },
     });
   };

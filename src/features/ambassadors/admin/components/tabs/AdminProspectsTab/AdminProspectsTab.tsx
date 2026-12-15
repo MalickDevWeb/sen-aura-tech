@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { useIsSuperAdmin } from "@/shared/shell";
-import { Plus, ShieldCheck, Target, Trash2, X } from "lucide-react";
-import { Button, Card, EmptyState, SearchBar, Select, inputClass, DataTable } from "@/shared/ui";
+import { Plus, Target, Trash2 } from "lucide-react";
+import { Button, Card, EmptyState, SearchBar, Select, DataTable } from "@/shared/ui";
 import { useProspectTrash } from "./useProspectTrash";
 import type { AdminActionResult } from "../../../types";
 import type { AmbassadorProspectDTO } from "@/services/api/contracts";
 import { PROSPECT_STATUSES } from "../../../../constants/program";
-import { formatDate } from "@/shared/utils/format";
 import { prospectColumns } from "./columns";
+import { ProspectPriorCheck } from "./ProspectPriorCheck";
 
 interface AdminProspectsTabProps {
   prospects: AmbassadorProspectDTO[];
@@ -16,8 +16,6 @@ interface AdminProspectsTabProps {
   onChangeStatus: (id: string, status: string) => void;
   onDeleteProspect: (id: string, confirmationPin: string) => Promise<AdminActionResult>;
 }
-
-const norm = (s?: string) => (s || "").toLowerCase().replace(/\s+/g, "");
 
 /** Pipeline des prospects du réseau : vérification d'antériorité, filtre, changement d'étape. */
 export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
@@ -31,8 +29,6 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
   // Création et changement d'étape d'un prospect : pas de permission d'équipe dans le contrat (super-administrateur)
   const canManage = useIsSuperAdmin();
   const [query, setQuery] = useState("");
-  const [check, setCheck] = useState("");
-  const [checkResult, setCheckResult] = useState<{ found?: AmbassadorProspectDTO } | null>(null);
   const { moveToTrash, bulkMoveToTrash, confirmDialog, noticeEl } = useProspectTrash(onDeleteProspect);
 
   const rows = useMemo(() => {
@@ -49,83 +45,10 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [prospects, status, query]);
 
-  const runCheck = () => {
-    const q = norm(check);
-    if (!q) return;
-    setCheckResult({
-      found: prospects.find(
-        (p) => norm(p.companyName).includes(q) || norm(p.phone).includes(q) || norm(p.contactName).includes(q),
-      ),
-    });
-  };
-
   return (
     <div className="space-y-5">
       {noticeEl}
-      <div className="rounded-2xl border border-navy-100 bg-navy-50 p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-500">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-[15px] font-bold text-navy-900">Vérifier l'antériorité d'un prospect</p>
-              <p className="text-[13px] text-ink-600">
-                Un prospect reste attribué au premier ambassadeur qui l'a déclaré.
-              </p>
-            </div>
-          </div>
-          <form
-            className="flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              runCheck();
-            }}
-          >
-            <input
-              aria-label="Entreprise, contact ou téléphone à vérifier"
-              value={check}
-              onChange={(e) => {
-                setCheck(e.target.value);
-                setCheckResult(null);
-              }}
-              placeholder="Entreprise ou téléphone…"
-              className={`${inputClass} lg:w-64`}
-            />
-            <Button type="submit" className="shrink-0">
-              Vérifier
-            </Button>
-          </form>
-        </div>
-        {checkResult && (
-          <div
-            role="status"
-            className={`mt-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[13.5px] text-navy-900 ${checkResult.found ? "border-danger-500/30 bg-white" : "border-success-500/30 bg-white"}`}
-          >
-            <span>
-              {checkResult.found ? (
-                <>
-                  <strong>Déjà enregistré :</strong> {checkResult.found.companyName} est attribué à{" "}
-                  <strong>{checkResult.found.ambassadorName || checkResult.found.ambassadorCode}</strong>
-                  {checkResult.found.createdAt && <> depuis le {formatDate(checkResult.found.createdAt)}</>}.
-                </>
-              ) : (
-                <>
-                  <strong>Aucune antériorité :</strong> ce prospect est libre et peut être déclaré.
-                </>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={() => setCheckResult(null)}
-              aria-label="Fermer le résultat"
-              className="rounded-full p-1 text-ink-500 hover:bg-ink-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-      </div>
+      <ProspectPriorCheck prospects={prospects} />
 
       <Card>
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -165,7 +88,14 @@ export const AdminProspectsTab: React.FC<AdminProspectsTabProps> = ({
           columns={prospectColumns(onChangeStatus, !canManage)}
           bulkActions={
             canManage
-              ? [{ label: "Mettre dans la corbeille", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkMoveToTrash }]
+              ? [
+                  {
+                    label: "Mettre dans la corbeille",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger",
+                    onClick: bulkMoveToTrash,
+                  },
+                ]
               : undefined
           }
           actions={

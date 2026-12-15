@@ -30,10 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   try {
-    const base =
-      serviceBaseUrl("/api/config") ||
-      process.env.API_BACKEND_URL ||
-      "https://api-sat-rust.onrender.com";
+    const base = serviceBaseUrl("/api/config") || process.env.API_BACKEND_URL || "https://api-sat-rust.onrender.com";
     const response = await fetch(`${base.replace(/\/+$/, "")}/api/config`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
@@ -52,9 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!item || item.active === false || item.isPublished === false) continue;
       if (typeof item.title !== "string" || typeof item.id !== "string") continue;
       const explicitSlug =
-        typeof item.slug === "string" && item.slug.trim()
-          ? item.slug.trim()
-          : slugify(item.title) || slugify(item.id);
+        typeof item.slug === "string" && item.slug.trim() ? item.slug.trim() : slugify(item.title) || slugify(item.id);
       if (!explicitSlug || seen.has(explicitSlug)) continue;
       seen.add(explicitSlug);
       urls.push({

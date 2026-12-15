@@ -88,7 +88,8 @@ export function useBulkCourseActions(
   const bulkDeleteCourses = (rows: any[], clear: () => void) =>
     confirmWithPin({
       title: `Supprimer ${rows.length} formation${rows.length > 1 ? "s" : ""} ?`,
-      message: "Les formations sélectionnées seront déplacées dans la corbeille (ou archivées si elles ont des inscrits).",
+      message:
+        "Les formations sélectionnées seront déplacées dans la corbeille (ou archivées si elles ont des inscrits).",
       confirmLabel: "Supprimer",
       onConfirm: async (pin) => {
         const removed = new Set<string>();
@@ -98,7 +99,8 @@ export function useBulkCourseActions(
           return r;
         });
         if (removed.size > 0) commit(courses.filter((item) => !removed.has(String(item.id))));
-        if (res.failed > 0) notify("error", `${res.succeeded} supprimée(s), ${res.failed} échec(s) : ${res.firstError}`);
+        if (res.failed > 0)
+          notify("error", `${res.succeeded} supprimée(s), ${res.failed} échec(s) : ${res.firstError}`);
         else notify("success", `${res.succeeded} formation(s) supprimée(s) ou archivée(s).`);
         clear();
       },

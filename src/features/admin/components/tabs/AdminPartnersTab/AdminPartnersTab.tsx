@@ -5,19 +5,18 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { useRights, viewAsActions } from "@/shared/shell";
-import { CheckCircle2, Eye, FolderKanban, Handshake, PauseCircle, PlusCircle, RefreshCw, Trash2, XCircle } from "lucide-react";
+import { Handshake, PlusCircle, RefreshCw, Trash2 } from "lucide-react";
 import { partnersApi } from "@/services/api/endpoints/partners";
 import type { PartnerDTO } from "@/services/api/contract/domains/quotes";
 import { Button, Card, CardHeader, DataTable, Notice, useNotice } from "@/shared/ui";
 import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
-import { allowIf } from "../../../hooks/teamGate";
 import type { AdminDashboardProps } from "../../../types";
 import { partnerColumns as columns } from "./columns";
 import { usePartnerProjectTools } from "./usePartnerProjectTools";
 import { isAnonymizedPartner } from "@/domains/partenaires";
-import { canMove, partnerNotifyRowAction } from "./partnerDecisions";
 import { usePartnerStatus } from "./usePartnerStatus";
 import { useBulkPartnerTrash, usePartnerTrash } from "./usePartnerTrash";
+import { partnerActions } from "./partnerActions";
 
 export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const { notify, noticeEl } = useNotice();
@@ -52,13 +51,20 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
   const setStatus = usePartnerStatus(setPartners, reload, notify);
   const trashPartner = usePartnerTrash(confirm, reload, notify);
   const bulkTrashPartners = useBulkPartnerTrash(confirm, reload, notify);
+  const actions = partnerActions({
+    can,
+    projects,
+    confirm,
+    setStatus,
+    trashPartner,
+    viewSpace: async (p) => {
+      if (!p.userId) return;
+      const res = await viewAsActions.start(p.userId, { tab: "partners" });
+      if (!res.ok) notify("error", `Impossible d'ouvrir l'espace de ${p.contactName} : ${res.error}`);
+      else window.scrollTo({ top: 0 });
+    },
+  });
 
-  const viewSpace = async (p: PartnerDTO) => {
-    if (!p.userId) return;
-    const res = await viewAsActions.start(p.userId, { tab: "partners" });
-    if (!res.ok) notify("error", `Impossible d'ouvrir l'espace de ${p.contactName} : ${res.error}`);
-    else window.scrollTo({ top: 0 });
-  };
   // Sans « partenaires.partenaires : lire », ni liste ni actions (les projets se gèrent depuis une fiche partenaire).
   if (!can.read) return <Notice tone="info">Votre rôle ne donne pas accès à la liste des partenaires.</Notice>;
   return (
@@ -129,69 +135,7 @@ export const AdminPartnersTab: React.FC<AdminDashboardProps> = () => {
                 ]
               : undefined
           }
-          actions={[
-            partnerNotifyRowAction,
-            allowIf(can.projects, {
-              label: "Projets & commissions",
-              icon: <FolderKanban className="h-4 w-4" />,
-              hidden: (p) => p.status !== "VALIDE" && p.status !== "SUSPENDU",
-              onClick: projects.openProjects,
-            }),
-            allowIf(can.viewAs, {
-              label: "Voir son espace",
-              icon: <Eye className="h-4 w-4" />,
-              hidden: (p) => !p.userId || p.status !== "VALIDE",
-              onClick: viewSpace,
-            }),
-            allowIf(can.decide, {
-              label: (p0) => (p0.status === "SUSPENDU" ? "Réactiver" : "Valider"),
-              icon: <CheckCircle2 className="h-4 w-4" />,
-              hidden: (p) => !canMove(p, "VALIDE"),
-              onClick: (p) =>
-                setStatus(
-                  p,
-                  "VALIDE",
-                  p.status === "SUSPENDU"
-                    ? `Badge de ${p.companyName} réactivé.`
-                    : `${p.companyName} est désormais partenaire validé.`,
-                ),
-            }),
-            allowIf(can.decide, {
-              label: "Suspendre le badge",
-              icon: <PauseCircle className="h-4 w-4" />,
-              tone: "danger",
-              hidden: (p) => !canMove(p, "SUSPENDU"),
-              onClick: (p) =>
-                confirm({
-                  title: "Suspendre ce partenaire ?",
-                  message: `Le badge de ${p.companyName} sera affiché « suspendu, non valable » à toute personne qui le scanne.`,
-                  confirmLabel: "Suspendre",
-                  danger: true,
-                  onConfirm: () => setStatus(p, "SUSPENDU", `Badge de ${p.companyName} suspendu.`),
-                }),
-            }),
-            allowIf(can.remove, trashPartner),
-            allowIf(can.decide, {
-              label: "Remettre en attente",
-              icon: <PauseCircle className="h-4 w-4" />,
-              hidden: (p) => !canMove(p, "EN_ATTENTE"),
-              onClick: (p) => setStatus(p, "EN_ATTENTE", `${p.companyName} remis en attente.`),
-            }),
-            allowIf(can.decide, {
-              label: "Refuser",
-              icon: <XCircle className="h-4 w-4" />,
-              tone: "danger",
-              hidden: (p) => !canMove(p, "REFUSE"),
-              onClick: (p) =>
-                confirm({
-                  title: "Refuser ce partenaire ?",
-                  message: `La demande de ${p.companyName} sera marquée comme refusée.`,
-                  confirmLabel: "Refuser",
-                  danger: true,
-                  onConfirm: () => setStatus(p, "REFUSE", `Demande de ${p.companyName} refusée.`),
-                }),
-            }),
-          ]}
+          actions={actions}
           empty={{
             icon: <Handshake className="h-5 w-5" />,
             title: "Aucun partenaire",

@@ -53,7 +53,12 @@ export const DraftsPanel: React.FC<{
     <div className="space-y-3">
       {selectable && (
         <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900">
-          <input type="checkbox" checked={sel.allVisibleSelected} onChange={sel.toggleAllVisible} className="h-4 w-4 rounded border-ink-300 accent-navy-900" />
+          <input
+            type="checkbox"
+            checked={sel.allVisibleSelected}
+            onChange={sel.toggleAllVisible}
+            className="h-4 w-4 rounded border-ink-300 accent-navy-900"
+          />
           Tout sélectionner ({drafts.length})
         </label>
       )}
@@ -71,7 +76,14 @@ export const DraftsPanel: React.FC<{
               ? [{ label: "Remettre en ligne", icon: <RotateCcw className="h-4 w-4" />, onClick: onBulkRestore }]
               : []),
             ...(isAdmin && onBulkPurge
-              ? [{ label: "Supprimer définitivement", icon: <Trash2 className="h-4 w-4" />, tone: "danger" as const, onClick: onBulkPurge }]
+              ? [
+                  {
+                    label: "Supprimer définitivement",
+                    icon: <Trash2 className="h-4 w-4" />,
+                    tone: "danger" as const,
+                    onClick: onBulkPurge,
+                  },
+                ]
               : []),
           ]}
         />
@@ -81,7 +93,9 @@ export const DraftsPanel: React.FC<{
           const slot = siteVisualSlot(d.slot);
           return (
             <li key={d.id}>
-              <article className={`${cardClass} flex h-full flex-col overflow-hidden ${sel.selectedKeys.has(d.id) ? "border-gold-400!" : ""}`}>
+              <article
+                className={`${cardClass} flex h-full flex-col overflow-hidden ${sel.selectedKeys.has(d.id) ? "border-gold-400!" : ""}`}
+              >
                 <VisualPreview src={d.url} ratio={slot?.ratio ?? "16:9"} alt={`Brouillon : ${slot?.label ?? d.slot}`} />
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -95,42 +109,42 @@ export const DraftsPanel: React.FC<{
                       />
                     )}
                     <Badge tone={d.reason === "RETIRE" ? "warning" : "info"}>
-                    {VISUAL_DRAFT_REASON_LABELS[d.reason]}
-                  </Badge>
-                  <span className="text-[12px] text-ink-500">{formatDate(d.createdAt, { withTime: true })}</span>
+                      {VISUAL_DRAFT_REASON_LABELS[d.reason]}
+                    </Badge>
+                    <span className="text-[12px] text-ink-500">{formatDate(d.createdAt, { withTime: true })}</span>
+                  </div>
+                  <h3 className="text-[15px] font-bold leading-snug text-navy-900">{slot?.label ?? d.slot}</h3>
+                  <p className="text-[12.5px] text-ink-600">{slot?.page ?? "Emplacement retiré du site"}</p>
+                  <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                    {canEdit && slot && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        icon={<RotateCcw className="h-4 w-4" />}
+                        loading={busy === d.id}
+                        onClick={() => onRestore(d)}
+                      >
+                        Remettre en ligne
+                      </Button>
+                    )}
+                    {isAdmin && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-danger-500"
+                        icon={<Trash2 className="h-4 w-4" />}
+                        disabled={busy === d.id}
+                        onClick={() => onPurge(d)}
+                      >
+                        Supprimer définitivement
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <h3 className="text-[15px] font-bold leading-snug text-navy-900">{slot?.label ?? d.slot}</h3>
-                <p className="text-[12.5px] text-ink-600">{slot?.page ?? "Emplacement retiré du site"}</p>
-                <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                  {canEdit && slot && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      icon={<RotateCcw className="h-4 w-4" />}
-                      loading={busy === d.id}
-                      onClick={() => onRestore(d)}
-                    >
-                      Remettre en ligne
-                    </Button>
-                  )}
-                  {isAdmin && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-danger-500"
-                      icon={<Trash2 className="h-4 w-4" />}
-                      disabled={busy === d.id}
-                      onClick={() => onPurge(d)}
-                    >
-                      Supprimer définitivement
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </article>
-          </li>
-        );
-      })}
+              </article>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

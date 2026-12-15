@@ -8,10 +8,7 @@ type NotifyFn = ReturnType<typeof useNotice>["notify"];
  * Demande une seule fois le code PIN administrateur (4 chiffres) dans une modale de confirmation,
  * puis exécute une action groupée (suppression / purge / mise en corbeille).
  */
-export function useBulkPinAction(
-  confirm: ReturnType<typeof useAdminConfirm>["confirm"],
-  notify: NotifyFn,
-) {
+export function useBulkPinAction(confirm: ReturnType<typeof useAdminConfirm>["confirm"], notify: NotifyFn) {
   const pinRef = useRef("");
 
   return useCallback(

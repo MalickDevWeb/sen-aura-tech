@@ -29,14 +29,7 @@ const choices = (current: CvStatus) =>
     .filter((s) => s !== "NOUVELLE")
     .map((s) => ({ value: s, label: CV_STATUS_LABELS[s] }));
 
-export const SubmissionDrawer: React.FC<Props> = ({
-  id,
-  canDecide,
-  canDelete,
-  onClose,
-  onDecided,
-  onDeleted,
-}) => {
+export const SubmissionDrawer: React.FC<Props> = ({ id, canDecide, canDelete, onClose, onDecided, onDeleted }) => {
   const [cv, setCv] = useState<CvSubmissionDTO | null>(null);
   const [cvLink, setCvLink] = useState<string | undefined>();
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -94,113 +87,112 @@ export const SubmissionDrawer: React.FC<Props> = ({
       setResult({ tone: "success", text: `Candidature passée au statut « ${CV_STATUS_LABELS[data.status]} ».` });
     });
 
-
   return (
     <>
       <Drawer
-      open={!!id}
-      onClose={onClose}
-      size="xl"
-      title={
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-sm font-extrabold text-gold-400">
-            {initials || <UserRound className="h-5 w-5" />}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[17px] font-extrabold text-navy-900">
-              {cv?.fullName ?? "Dossier de candidature"}
+        open={!!id}
+        onClose={onClose}
+        size="xl"
+        title={
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-sm font-extrabold text-gold-400">
+              {initials || <UserRound className="h-5 w-5" />}
             </span>
-            <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-ink-500">
-              <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
-              {cv ? `Candidature · ${cv.id}` : "Chargement du dossier"}
+            <span className="min-w-0">
+              <span className="block truncate text-[17px] font-extrabold text-navy-900">
+                {cv?.fullName ?? "Dossier de candidature"}
+              </span>
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-ink-500">
+                <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
+                {cv ? `Candidature · ${cv.id}` : "Chargement du dossier"}
+              </span>
             </span>
-          </span>
-        </div>
-      }
-      footer={
-        cv ? (
-          <SubmissionActions
-            cv={cv}
-            busy={busy}
-            canDecide={canDecide}
-            canDelete={canDelete}
-            onSave={() => void save()}
-            onDeleted={onDeleted}
-            onError={(message) => setResult({ tone: "error", text: message })}
-          />
-        ) : undefined
-      }
-    >
-      {loadError && <Notice tone="error">{loadError}</Notice>}
-      {!cv && !loadError && <p className="text-[14px] text-ink-600">Chargement…</p>}
-      {cv && (
-        <div className="space-y-6">
-          <SubmissionDetails cv={cv} cvLink={cvLink} />
-          <section className="rounded-3xl border border-ink-100 bg-ink-50/60 p-5 sm:p-6">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
-                  <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-[15px] font-bold text-navy-900">Décision de l’équipe</h3>
-                  <p className="text-xs text-ink-500">Suivi et retour sur la candidature</p>
+          </div>
+        }
+        footer={
+          cv ? (
+            <SubmissionActions
+              cv={cv}
+              busy={busy}
+              canDecide={canDecide}
+              canDelete={canDelete}
+              onSave={() => void save()}
+              onDeleted={onDeleted}
+              onError={(message) => setResult({ tone: "error", text: message })}
+            />
+          ) : undefined
+        }
+      >
+        {loadError && <Notice tone="error">{loadError}</Notice>}
+        {!cv && !loadError && <p className="text-[14px] text-ink-600">Chargement…</p>}
+        {cv && (
+          <div className="space-y-6">
+            <SubmissionDetails cv={cv} cvLink={cvLink} />
+            <section className="rounded-3xl border border-ink-100 bg-ink-50/60 p-5 sm:p-6">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
+                    <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-[15px] font-bold text-navy-900">Décision de l’équipe</h3>
+                    <p className="text-xs text-ink-500">Suivi et retour sur la candidature</p>
+                  </div>
                 </div>
+                {canDecide && (
+                  <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-ink-600 ring-1 ring-ink-100">
+                    Espace privé
+                  </span>
+                )}
               </div>
-              {canDecide && (
-                <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-ink-600 ring-1 ring-ink-100">
-                  Espace privé
-                </span>
-              )}
-            </div>
-            {canDecide ? (
-              <div className="grid gap-4 lg:grid-cols-2">
-                <Select
-                  label="Statut"
-                  name="status"
-                  value={status}
-                  disabled={busy}
-                  error={errors.status}
-                  options={choices(cv.status)}
-                  onChange={(e) => setStatus(e.target.value as CvStatus)}
-                />
-                <div>
-                  <Textarea
-                    label="Note interne"
-                    name="internalNote"
-                    rows={5}
-                    maxLength={2000}
+              {canDecide ? (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <Select
+                    label="Statut"
+                    name="status"
+                    value={status}
                     disabled={busy}
-                    error={errors.internalNote}
-                    hint="Visible uniquement par l’équipe."
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
+                    error={errors.status}
+                    options={choices(cv.status)}
+                    onChange={(e) => setStatus(e.target.value as CvStatus)}
                   />
+                  <div>
+                    <Textarea
+                      label="Note interne"
+                      name="internalNote"
+                      rows={5}
+                      maxLength={2000}
+                      disabled={busy}
+                      error={errors.internalNote}
+                      hint="Visible uniquement par l’équipe."
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  </div>
                 </div>
+              ) : (
+                // Lecture seule : le rôle consulte les candidatures sans décider (contenu.talents : modifier absent).
+                <dl className="space-y-2 text-[14px]">
+                  <div>
+                    <dt className="font-semibold text-navy-900">Statut</dt>
+                    <dd className="text-ink-700">{CV_STATUS_LABELS[cv.status] ?? cv.status}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-navy-900">Note interne</dt>
+                    <dd className="whitespace-pre-line text-ink-700">{note || "—"}</dd>
+                  </div>
+                </dl>
+              )}
+              {result && <Notice tone={result.tone}>{result.text}</Notice>}
+              <div className="mt-5">
+                <WhatsAppNotifyButton
+                  phone={cv.phone}
+                  message={candidatureMessage(cv.fullName, cv.status, cv.offerTitle)}
+                />
               </div>
-            ) : (
-              // Lecture seule : le rôle consulte les candidatures sans décider (contenu.talents : modifier absent).
-              <dl className="space-y-2 text-[14px]">
-                <div>
-                  <dt className="font-semibold text-navy-900">Statut</dt>
-                  <dd className="text-ink-700">{CV_STATUS_LABELS[cv.status] ?? cv.status}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-navy-900">Note interne</dt>
-                  <dd className="whitespace-pre-line text-ink-700">{note || "—"}</dd>
-                </div>
-              </dl>
-            )}
-            {result && <Notice tone={result.tone}>{result.text}</Notice>}
-            <div className="mt-5">
-              <WhatsAppNotifyButton
-                phone={cv.phone}
-                message={candidatureMessage(cv.fullName, cv.status, cv.offerTitle)}
-              />
-            </div>
-          </section>
-        </div>
-      )}
+            </section>
+          </div>
+        )}
       </Drawer>
     </>
   );

@@ -22,9 +22,7 @@ export async function hydrateSiteVisuals(): Promise<void> {
   if (typeof window === "undefined") return;
   const res = await siteVisualsApi.list().catch(() => null);
   if (!res?.ok || !res.data) return;
-  const next = new Map<string, SiteVisualDTO>(
-    res.data.visuals.map((v): [string, SiteVisualDTO] => [v.slot, v]),
-  );
+  const next = new Map<string, SiteVisualDTO>(res.data.visuals.map((v): [string, SiteVisualDTO] => [v.slot, v]));
   const unchanged =
     next.size === visuals.size &&
     Array.from(next.entries()).every(([slot, v]) => {

@@ -7,10 +7,11 @@ import { Eye, EyeOff, Plus, ImageIcon, Trash2 } from "lucide-react";
 import { providerApi } from "@/services/api/endpoints/provider";
 import type { PortfolioItemDTO } from "@/services/api/contract/domains/workspace";
 import { proErrorMessage } from "../../hooks/useProDashboard";
-import { BulkSelectionBar, Button, ConfirmDialog, EmptyState, Notice, runBatchAction } from "@/shared/ui";
+import { BulkSelectionBar, Button, EmptyState, Notice, runBatchAction } from "@/shared/ui";
 import { useTableSelection } from "@/shared/ui/DataTable/useTableSelection";
 import { TabHeader } from "@/shared/components/workspace";
 import { PortfolioItemCard } from "./PortfolioItemCard";
+import { PortfolioDeleteDialogs } from "./PortfolioDeleteDialogs";
 
 interface ProPortfolioManagerProps {
   /** Autre prestataire (vue publique / admin). Absent ou = soi : ses propres réalisations, masquées comprises. */
@@ -147,7 +148,12 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
         <div className="space-y-3">
           {canSelect && (
             <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900">
-              <input type="checkbox" checked={sel.allVisibleSelected} onChange={sel.toggleAllVisible} className="h-4 w-4 rounded border-ink-300 accent-navy-900" />
+              <input
+                type="checkbox"
+                checked={sel.allVisibleSelected}
+                onChange={sel.toggleAllVisible}
+                className="h-4 w-4 rounded border-ink-300 accent-navy-900"
+              />
               Tout sélectionner ({portfolio.length})
             </label>
           )}
@@ -161,9 +167,18 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
               onSelectAllFiltered={sel.selectAllFiltered}
               onClear={sel.clearSelection}
               bulkActions={[
-                { label: "Masquer", icon: <EyeOff className="h-4 w-4" />, onClick: (r, c) => bulkSetActive(r, false, c) },
+                {
+                  label: "Masquer",
+                  icon: <EyeOff className="h-4 w-4" />,
+                  onClick: (r, c) => bulkSetActive(r, false, c),
+                },
                 { label: "Afficher", icon: <Eye className="h-4 w-4" />, onClick: (r, c) => bulkSetActive(r, true, c) },
-                { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: (r, c) => setBulkDeleteRows({ rows: r, clear: c }) },
+                {
+                  label: "Supprimer",
+                  icon: <Trash2 className="h-4 w-4" />,
+                  tone: "danger",
+                  onClick: (r, c) => setBulkDeleteRows({ rows: r, clear: c }),
+                },
               ]}
             />
           )}
@@ -185,27 +200,14 @@ export const ProPortfolioManager: React.FC<ProPortfolioManagerProps> = ({ proId,
         </div>
       )}
 
-      <ConfirmDialog
-        open={!!toDelete}
-        onClose={closeDelete}
-        onConfirm={handleDelete}
-        title="Supprimer cette réalisation ?"
-        message={
-          toDelete ? `« ${toDelete.title} » sera retirée de votre profil. Cette action est irréversible.` : undefined
-        }
-        confirmLabel="Supprimer"
-        danger
-        loading={deleting}
-      />
-      <ConfirmDialog
-        open={!!bulkDeleteRows}
-        onClose={() => setBulkDeleteRows(null)}
-        onConfirm={confirmBulkDelete}
-        title={`Supprimer ${bulkDeleteRows?.rows.length ?? 0} réalisation(s) ?`}
-        message="Les réalisations sélectionnées seront retirées de votre profil. Cette action est irréversible."
-        confirmLabel="Supprimer"
-        danger
-        loading={deleting}
+      <PortfolioDeleteDialogs
+        toDelete={toDelete}
+        bulkDeleteRows={bulkDeleteRows}
+        deleting={deleting}
+        closeDelete={closeDelete}
+        closeBulkDelete={() => setBulkDeleteRows(null)}
+        onDelete={handleDelete}
+        onBulkDelete={confirmBulkDelete}
       />
     </div>
   );

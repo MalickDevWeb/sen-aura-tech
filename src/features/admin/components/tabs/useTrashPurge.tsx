@@ -14,16 +14,11 @@ interface TrashPurgeOptions {
   reload: () => Promise<void>;
 }
 
-export function useTrashPurge({
-  purgeCoursesEnabled,
-  notify,
-  confirmWithPin,
-  reload,
-}: TrashPurgeOptions) {
+export function useTrashPurge({ purgeCoursesEnabled, notify, confirmWithPin, reload }: TrashPurgeOptions) {
   const peutPurger = (item: AdminTrashItemDTO) =>
-    (item.entityType === "USER" && item.id !== getSession().user.id)
-    || item.entityType === "AMBASSADOR"
-    || (item.entityType === "COURSE" && purgeCoursesEnabled);
+    (item.entityType === "USER" && item.id !== getSession().user.id) ||
+    item.entityType === "AMBASSADOR" ||
+    (item.entityType === "COURSE" && purgeCoursesEnabled);
 
   const purge = (item: AdminTrashItemDTO) =>
     confirmWithPin({
@@ -62,7 +57,10 @@ export function useTrashPurge({
         const res = await adminApi.bulkPurgeTrash(allowed, pin);
         if (!res.ok || !res.data) return notify("error", res.error || "Suppression définitive impossible.");
         if (res.data.failed.length) {
-          notify("error", `${res.data.succeeded.length} supprimé(s), ${res.data.failed.length} échec(s) : ${res.data.failed[0].error}`);
+          notify(
+            "error",
+            `${res.data.succeeded.length} supprimé(s), ${res.data.failed.length} échec(s) : ${res.data.failed[0].error}`,
+          );
         } else {
           notify("success", `${res.data.succeeded.length} élément(s) supprimé(s) définitivement.`);
         }

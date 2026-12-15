@@ -111,7 +111,11 @@ export const CategoryManager: React.FC<Props> = ({ scope, onCreated }) => {
           ))}
         </ul>
       )}
-      {error && <p role="alert" className="text-sm text-danger-500">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger-500">
+          {error}
+        </p>
+      )}
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}

@@ -41,18 +41,30 @@ globalThis.fetch = async (input, options) => {
 };
 
 try {
-  assert.equal(tabForPath("/projets/jamm-ak-xeewal"), "projects", "project detail deep links must stay on the projects tab");
+  assert.equal(
+    tabForPath("/projets/jamm-ak-xeewal"),
+    "projects",
+    "project detail deep links must stay on the projects tab",
+  );
   assert.equal(await getPublicProject("jamm-ak-xeewal"), null, "unpublished listing should remain unavailable");
   published = true;
   const project = await getPublicProject("jamm-ak-xeewal");
   assert.equal(project?.title, "Jàmm ak Xéewal", "newly published projects should be visible on the next request");
-  assert.equal(projectSlugMatches(project.project, "jamm-ak-xeewal"), true, "encoded and accented slugs must resolve consistently");
+  assert.equal(
+    projectSlugMatches(project.project, "jamm-ak-xeewal"),
+    true,
+    "encoded and accented slugs must resolve consistently",
+  );
   assert.equal(calls, 2, "each project lookup should fetch the current public configuration");
   assert.deepEqual(cacheModes, ["no-store", "no-store"], "project lookup must not use a stale Next.js data cache");
   globalThis.fetch = async () => {
     throw new Error("backend temporarily unavailable");
   };
-  assert.equal(await getPublicProject("jamm-ak-xeewal"), null, "a temporary backend failure must not crash the project route");
+  assert.equal(
+    await getPublicProject("jamm-ak-xeewal"),
+    null,
+    "a temporary backend failure must not crash the project route",
+  );
   console.log("Project detail freshness checks passed");
 } finally {
   globalThis.fetch = originalFetch;

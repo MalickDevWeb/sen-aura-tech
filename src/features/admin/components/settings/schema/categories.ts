@@ -25,8 +25,9 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
   }),
   prepareSave: (item: BusinessCategory, items: BusinessCategory[]) => {
     const previous = items.find((category) => category.id === item.id);
-    const aliases = [...new Set([...(item.aliases ?? []), ...(previous && previous.label !== item.label ? [previous.label] : [])])]
-      .filter((alias) => alias.trim() && alias.trim().toLocaleLowerCase() !== item.label.trim().toLocaleLowerCase());
+    const aliases = [
+      ...new Set([...(item.aliases ?? []), ...(previous && previous.label !== item.label ? [previous.label] : [])]),
+    ].filter((alias) => alias.trim() && alias.trim().toLocaleLowerCase() !== item.label.trim().toLocaleLowerCase());
     let id = item.id || slugify(item.label) || scope;
     let suffix = 2;
     while (items.some((category) => category.id === id && category !== previous)) id = `${scope}-${suffix++}`;
@@ -56,10 +57,12 @@ const categoryCollection = (scope: CategoryScope, label: string): CollectionDef 
       label: "Catégorie parente",
       options: [
         { value: "", label: "Aucune — catégorie principale" },
-        ...config.categories[scope].filter((category) => !category.parentId).map((category) => ({
-          value: category.id,
-          label: category.label,
-        })),
+        ...config.categories[scope]
+          .filter((category) => !category.parentId)
+          .map((category) => ({
+            value: category.id,
+            label: category.label,
+          })),
       ],
     },
     { kind: "list", path: "keywords", label: "Mots-clés de recherche", hint: "Un mot-clé par ligne." },

@@ -11,7 +11,11 @@ import { useBulkPinAction } from "../../../hooks/useBulkPinAction";
 type Confirm = ReturnType<typeof useAdminConfirm>["confirm"];
 type Notify = (kind: "error" | "success", message: string) => void;
 
-export function usePartnerTrash(confirm: Confirm, reload: () => Promise<void>, notify: Notify): DataTableAction<PartnerDTO> {
+export function usePartnerTrash(
+  confirm: Confirm,
+  reload: () => Promise<void>,
+  notify: Notify,
+): DataTableAction<PartnerDTO> {
   const pinRef = useRef("");
   return {
     label: "Mettre à la corbeille",
@@ -23,11 +27,23 @@ export function usePartnerTrash(confirm: Confirm, reload: () => Promise<void>, n
       confirm({
         title: "Mettre ce partenaire à la corbeille ?",
         message: `${partner.companyName} restera restaurable depuis la corbeille.`,
-        content: createElement("div", { className: "space-y-2" },
-          createElement("label", { htmlFor: "partner-trash-pin", className: "block text-sm font-semibold" }, "PIN de confirmation (4 chiffres)"),
+        content: createElement(
+          "div",
+          { className: "space-y-2" },
+          createElement(
+            "label",
+            { htmlFor: "partner-trash-pin", className: "block text-sm font-semibold" },
+            "PIN de confirmation (4 chiffres)",
+          ),
           createElement("input", {
-            id: "partner-trash-pin", type: "text", inputMode: "numeric", autoComplete: "off", autoCorrect: "off",
-            autoCapitalize: "off", spellCheck: false, maxLength: 4,
+            id: "partner-trash-pin",
+            type: "text",
+            inputMode: "numeric",
+            autoComplete: "off",
+            autoCorrect: "off",
+            autoCapitalize: "off",
+            spellCheck: false,
+            maxLength: 4,
             defaultValue: "",
             onChange: (event: ChangeEvent<HTMLInputElement>) => {
               const nextPin = event.target.value.replace(/\D/g, "").slice(0, 4);

@@ -13,8 +13,9 @@ import { AmbassadorKitTab } from "../../components/tabs/AmbassadorKitTab";
 import { AmbassadorLeaderboardTab } from "../../components/tabs/AmbassadorLeaderboardTab";
 import { AmbassadorAddProspectModal } from "../../components/modals/AmbassadorAddProspectModal";
 import { AmbassadorWithdrawModal } from "../../components/modals/AmbassadorWithdrawModal";
-import { ConfirmDialog, Notice, runBatchAction, useNotice } from "@/shared/ui";
+import { Notice, runBatchAction, useNotice } from "@/shared/ui";
 import { AccountStatusCard } from "./AccountStatusCard";
+import { ProspectDeleteDialogs } from "./BulkDeleteProspectsDialog";
 
 export interface AmbassadorDashboardPageProps {
   /** Conservé pour compatibilité ; les montants suivent la devise de l'en-tête (PriceDisplay). */
@@ -178,31 +179,28 @@ export const AmbassadorDashboardPage: React.FC<AmbassadorDashboardPageProps> = (
           fetchAmbassadorData();
         }}
       />
-      <ConfirmDialog
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        onConfirm={confirmDelete}
-        title="Supprimer ce prospect ?"
-        message={
-          deleting
-            ? `« ${deleting.companyName} » ne sera plus protégé à votre matricule : un autre ambassadeur pourra le déclarer.`
-            : ""
-        }
-        confirmLabel="Supprimer"
-        danger
+      <ProspectDeleteDialogs
+        deleting={deleting}
+        bulkOpen={!!bulkDeleting}
         loading={deleteBusy}
-      />
-      <ConfirmDialog
-        open={!!bulkDeleting} onClose={() => setBulkDeleting(null)} danger loading={deleteBusy}
-        title={`Supprimer ${bulkDeleting?.rows.length ?? 0} prospect(s) ?`}
-        message="Les prospects sélectionnés ne seront plus protégés à votre matricule." confirmLabel="Supprimer"
-        onConfirm={async () => {
+        bulkCount={bulkDeleting?.rows.length ?? 0}
+        onCloseDelete={() => setDeleting(null)}
+        onCloseBulk={() => setBulkDeleting(null)}
+        onConfirmDelete={confirmDelete}
+        onConfirmBulkDelete={async () => {
           if (!bulkDeleting) return;
           setDeleteBusy(true);
           const res = await runBatchAction(bulkDeleting.rows, (p) => ambassadorsApi.deleteProspect(p.id));
           setDeleteBusy(false);
-          notify(res.failed > 0 ? "error" : "success", res.failed > 0 ? `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}` : `${res.succeeded} prospect(s) supprimé(s).`);
-          bulkDeleting.clear(); setBulkDeleting(null); fetchAmbassadorData();
+          notify(
+            res.failed > 0 ? "error" : "success",
+            res.failed > 0
+              ? `${res.succeeded} supprimé(s), ${res.failed} échec(s) : ${res.firstError}`
+              : `${res.succeeded} prospect(s) supprimé(s).`,
+          );
+          bulkDeleting.clear();
+          setBulkDeleting(null);
+          fetchAmbassadorData();
         }}
       />
     </div>

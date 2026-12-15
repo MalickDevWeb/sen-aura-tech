@@ -97,12 +97,27 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
             bulkActions={[
               ...(can.edit
                 ? [
-                    { label: "Masquer", icon: <EyeOff className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear) },
-                    { label: "Publier", icon: <GraduationCap className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear) },
+                    {
+                      label: "Masquer",
+                      icon: <EyeOff className="h-4 w-4" />,
+                      onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear),
+                    },
+                    {
+                      label: "Publier",
+                      icon: <GraduationCap className="h-4 w-4" />,
+                      onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear),
+                    },
                   ]
                 : []),
               ...(can.remove
-                ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger" as const, onClick: bulkDeleteCourses }]
+                ? [
+                    {
+                      label: "Supprimer",
+                      icon: <Trash2 className="h-4 w-4" />,
+                      tone: "danger" as const,
+                      onClick: bulkDeleteCourses,
+                    },
+                  ]
                 : []),
             ]}
             toolbar={

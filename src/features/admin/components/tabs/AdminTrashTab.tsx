@@ -106,8 +106,8 @@ export const AdminTrashTab: React.FC = () => {
           }
         />
         <p className="mb-4 text-sm text-ink-600">
-          Restaurez les éléments sélectionnés. Les comptes sont anonymisés définitivement. Les formations ne sont effacées
-          que si le réglage de purge est actif et qu’aucune inscription ni devoir ne les référence.
+          Restaurez les éléments sélectionnés. Les comptes sont anonymisés définitivement. Les formations ne sont
+          effacées que si le réglage de purge est actif et qu’aucune inscription ni devoir ne les référence.
         </p>
         <DataTable<AdminTrashItemDTO>
           label="Éléments en corbeille"

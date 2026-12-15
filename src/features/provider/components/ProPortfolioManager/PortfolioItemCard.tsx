@@ -18,7 +18,11 @@ export const PortfolioItemCard: React.FC<{
 }> = ({ item, toggling, selectable, selected, onToggleSelect, onEdit, onToggleActive, onDelete }) => {
   const hidden = item.isActive === false;
   return (
-    <Card as="li" padding="none" className={`flex flex-col overflow-hidden ${selected ? "border-gold-400!" : ""} ${hidden ? "opacity-70" : ""}`}>
+    <Card
+      as="li"
+      padding="none"
+      className={`flex flex-col overflow-hidden ${selected ? "border-gold-400!" : ""} ${hidden ? "opacity-70" : ""}`}
+    >
       <div className="relative aspect-[4/3] bg-ink-100">
         {item.mainMediaType === "video" && item.mainMediaUrl ? (
           <video src={item.mainMediaUrl} controls preload="none" playsInline className="h-full w-full object-cover" />

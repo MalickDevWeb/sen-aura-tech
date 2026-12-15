@@ -77,22 +77,24 @@ export function MobileCards<T>({
                 <div className="min-w-0 flex-1 text-[14px] text-navy-900">{primary.render(row)}</div>
                 {aside && <div className="shrink-0">{aside.render(row)}</div>}
               </div>
-            {details.length > 0 && (
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-ink-100 pt-3">
-                {details.map((c) => (
-                  <div key={c.key} className="min-w-0">
-                    <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-500">{c.header}</dt>
-                    <dd className="mt-0.5 min-w-0 break-words text-[13.5px] text-navy-900">{c.render(row)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {rowActions && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3">{rowActions}</div>
-            )}
-          </li>
-        );
-      })}
+              {details.length > 0 && (
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-ink-100 pt-3">
+                  {details.map((c) => (
+                    <div key={c.key} className="min-w-0">
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-500">
+                        {c.header}
+                      </dt>
+                      <dd className="mt-0.5 min-w-0 break-words text-[13.5px] text-navy-900">{c.render(row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {rowActions && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3">{rowActions}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

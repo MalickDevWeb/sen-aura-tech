@@ -5,19 +5,18 @@
  */
 import React from "react";
 import { KeyRound, Plus, Trash2, Users } from "lucide-react";
-import { adminUserCreateSchema } from "@/services/api/contract/domains/admin";
 import { useRights } from "@/shared/shell";
 import { Button, Card, CardHeader, DataTable } from "@/shared/ui";
-import { AdminFormDialog } from "../../AdminFormDialog";
 import type { AdminUserRow } from "../../../hooks/useAdminData";
 import { ROLE_OPTIONS, type AdminDashboardProps } from "../../../types";
 import { AccountDialogs } from "./AccountDialogs";
 import { AccountEditDialog } from "./AccountEditDialog";
 import { ProProfilesCard } from "./ProProfilesCard";
 import { userActions } from "./userActions";
-import { NEW_USER_FIELDS, isPendingPro, userColumns as buildUserColumns } from "./userColumns";
+import { isPendingPro, userColumns as buildUserColumns } from "./userColumns";
 import { UsersHeaderActions } from "./UsersHeaderActions";
 import { useUserAccounts } from "./useUserAccounts";
+import { CreateUserDialog } from "./CreateUserDialog";
 
 export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
   setAdminUsers,
@@ -117,7 +116,14 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
             canSelect={(u) => String(u.id) !== selfId && u.role !== "ADMIN"}
             bulkActions={
               can.remove
-                ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: bulkDeleteUsers }]
+                ? [
+                    {
+                      label: "Supprimer",
+                      icon: <Trash2 className="h-4 w-4" />,
+                      tone: "danger",
+                      onClick: bulkDeleteUsers,
+                    },
+                  ]
                 : undefined
             }
             filters={[
@@ -185,16 +191,7 @@ export const AdminUsersTab: React.FC<AdminDashboardProps> = ({
       )}
 
       <AccountEditDialog user={editTarget} onClose={() => setEditTarget(null)} onSubmit={saveUser} />
-      <AdminFormDialog
-        open={creating}
-        onClose={() => setCreating(false)}
-        title="Nouveau compte"
-        description="Un code PIN initial est généré par le serveur ; communiquez-le à l'utilisateur de façon sécurisée."
-        fields={NEW_USER_FIELDS}
-        schema={adminUserCreateSchema}
-        submitLabel="Créer le compte"
-        onSubmit={createUser}
-      />
+      <CreateUserDialog open={creating} onClose={() => setCreating(false)} onSubmit={createUser} />
       <AccountDialogs
         createdPin={createdPin}
         setCreatedPin={setCreatedPin}

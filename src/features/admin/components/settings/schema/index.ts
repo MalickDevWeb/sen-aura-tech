@@ -14,7 +14,10 @@ export interface SectionGroup {
 }
 
 export const SETTINGS_GROUPS: SectionGroup[] = [
-  { label: "Pilotage", sections: [securitySection, modulesSection, modulePagesSection, homeSectionsSection, categoriesSection] },
+  {
+    label: "Pilotage",
+    sections: [securitySection, modulesSection, modulePagesSection, homeSectionsSection, categoriesSection],
+  },
   { label: "Identité", sections: [brandingSection, contactsSection, legalSection, socialsSection] },
   {
     label: "Site public",

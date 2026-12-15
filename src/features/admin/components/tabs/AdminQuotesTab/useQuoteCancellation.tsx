@@ -77,8 +77,7 @@ export function useQuoteCancellation(
       danger: true,
       onConfirm: async () => {
         const currentPin = confirmationPinRef.current;
-        if (!/^\d{4}$/.test(currentPin))
-          return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
+        if (!/^\d{4}$/.test(currentPin)) return notify("error", "Saisissez le PIN de confirmation (4 chiffres).");
         const res = await quotesApi.remove(q.id, currentPin);
         confirmationPinRef.current = "";
         if (res.status === 409) {
