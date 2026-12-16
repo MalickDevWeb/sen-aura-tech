@@ -12,12 +12,12 @@ export const PROFESSIONAL_METADATA: ProfileMetadata = {
   targetAudience:
     "Informaticiens, architectes, comptables, consultants, électriciens, plombiers, designers, juristes, médecins, coachs, etc.",
   coreFeatures: [
-    "Création et personnalisation d'un profil professionnel certifié",
+    "Création et personnalisation d'un profil professionnel soumis à validation par l'équipe",
     "Présentation détaillée des services et tarifs",
     "Publication de réalisations / portfolio en photos HD",
     "Gestion et réponse aux demandes de devis clients",
     "Gestion des rendez-vous et calendrier d'interventions",
-    "Paiement garanti des prestations via le séquestre plateforme",
+    "Suivi des paiements et des reversements selon les modalités affichées par la plateforme",
     "Gestion des avis et notations clients vérifiés",
     "Tableau de bord et statistiques d'activité",
   ],
@@ -36,9 +36,9 @@ export const FORMATEUR_METADATA: ProfileMetadata = {
     "Publication de formations multimédias (vidéos HD, PDF, supports)",
     "Gestion structurée des cours, modules et leçons",
     "Création de Quiz interactifs et examens finaux",
-    "Délivrance de certificats officiels avec QR Code sécurisé",
+    "Délivrance de certificats numériques vérifiables par QR code",
     "Gestion et suivi de progression des étudiants",
-    "Paiement automatique des inscriptions via Wave / OM",
+    "Suivi des inscriptions et des paiements, avec confirmation selon le mode configuré",
     "Statistiques d'engagement, complétion et revenus",
   ],
 };

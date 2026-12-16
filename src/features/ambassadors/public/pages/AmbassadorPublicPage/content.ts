@@ -26,7 +26,7 @@ export const STEPS = [
   { title: "Candidatez", text: "Remplissez le formulaire en 4 étapes : coordonnées, expérience, réseau et motivation.", Icon: Send },
   { title: "Recevez votre matricule", text: "Après validation, vous obtenez votre matricule, votre lien personnel, votre QR code et le kit marketing.", Icon: FileCheck2 },
   { title: "Déclarez vos prospects", text: "Enregistrez chaque entreprise intéressée dans votre espace : elle est horodatée et attribuée à vous.", Icon: UserPlus },
-  { title: "Touchez vos commissions", text: "Quand le projet est signé et payé, votre commission est validée. Demandez votre retrait en un clic.", Icon: Wallet },
+  { title: "Touchez vos commissions", text: "Après encaissement confirmé de l'acompte du client, votre commission est validée. Demandez ensuite votre retrait.", Icon: Wallet },
 ];
 
 export const BENEFITS = [
@@ -43,10 +43,10 @@ export const FAQ = [
     q: "Qui peut devenir ambassadeur ?",
     a: "Toute personne disposant d'un réseau professionnel : commerciaux, consultants, entrepreneurs, techniciens, enseignants, étudiants… Aucune compétence technique n'est requise : nos équipes s'occupent de l'étude et de la réalisation.",
   },
-  { q: "L'inscription est-elle payante ?", a: "Non. La candidature et l'accès à l'espace ambassadeur sont gratuits. Vous êtes rémunéré uniquement à la commission sur les projets signés." },
+  { q: "L'inscription est-elle payante ?", a: "Non. La candidature et l'accès à l'espace ambassadeur sont gratuits. Une commission est calculée sur les projets apportés selon le barème en vigueur." },
   {
     q: "Comment ma commission est-elle calculée ?",
-    a: "Elle est calculée sur le montant du projet signé, selon le barème ci-dessus (de 10 % à 20 %). Elle est validée dès que le client a réglé son acompte, et apparaît alors dans votre espace.",
+    a: "Elle est calculée sur le montant du projet signé, selon le barème ci-dessus (de 10 % à 20 %). Elle est validée après encaissement confirmé de l'acompte du client et apparaît alors dans votre espace.",
   },
   {
     q: "Comment suis-je payé ?",

@@ -8,12 +8,12 @@ export const AMBASSADOR_METADATA: ProfileMetadata = {
   emoji: "🤝",
   badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
   requiresSubscription: false,
-  description: "Programme d'apport d'affaires avec commissions garanties sur les projets signés.",
+  description: "Programme d'apport d'affaires avec commissions selon le barème en vigueur et les conditions du projet.",
   targetAudience: "Commerciaux, apporteurs d'affaires, consultants terrain.",
   coreFeatures: [
     "Code Ambassadeur unique et lien de parrainage",
     "Suivi des prospects et contrats signés",
-    "Calcul des commissions (5% à 15%)",
+    "Calcul des commissions (10 % à 20 % selon le montant du projet)",
     "Portefeuille de commissions avec versements Wave / OM",
   ],
 };
