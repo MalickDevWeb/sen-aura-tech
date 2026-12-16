@@ -87,7 +87,21 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
     paymentGateways: { ...DEFAULT_SYSTEM_CONFIG.paymentGateways, ...parsed.paymentGateways },
     logistics: { ...DEFAULT_SYSTEM_CONFIG.logistics, ...parsed.logistics },
     promotions: { ...DEFAULT_SYSTEM_CONFIG.promotions, ...parsed.promotions },
-    academy: { ...DEFAULT_SYSTEM_CONFIG.academy, ...parsed.academy },
+    academy: {
+      ...DEFAULT_SYSTEM_CONFIG.academy,
+      ...parsed.academy,
+      bootcamps: {
+        ...DEFAULT_SYSTEM_CONFIG.academy.bootcamps,
+        ...(parsed.academy?.bootcamps || {}),
+        perks: Array.isArray(parsed.academy?.bootcamps?.perks)
+          ? parsed.academy.bootcamps.perks
+          : DEFAULT_SYSTEM_CONFIG.academy.bootcamps.perks,
+        // Une liste enregistrée (même vide) est respectée : l'admin doit pouvoir retirer tous les bootcamps
+        items: Array.isArray(parsed.academy?.bootcamps?.items)
+          ? parsed.academy.bootcamps.items
+          : DEFAULT_SYSTEM_CONFIG.academy.bootcamps.items,
+      },
+    },
     security: { ...DEFAULT_SYSTEM_CONFIG.security, ...parsed.security },
     notifications: { ...DEFAULT_SYSTEM_CONFIG.notifications, ...parsed.notifications },
     categories: {

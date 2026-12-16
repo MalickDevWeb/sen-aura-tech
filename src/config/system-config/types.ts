@@ -122,6 +122,22 @@ export interface PromoConfig {
   promoBannerMessage: string;
 }
 
+export interface BootcampItem {
+  id: string;
+  title: string;
+  duration: string;
+  tag: string;
+  desc: string;
+  active?: boolean;
+}
+
+export interface BootcampsSectionConfig {
+  title: string;
+  subtitle: string;
+  perks: string[];
+  items: BootcampItem[];
+}
+
 export interface AcademyConfig {
   certificateSignerName: string;
   certificateSignerRole: string;
@@ -129,6 +145,7 @@ export interface AcademyConfig {
   autoIssueCertificatesOn100Percent: boolean;
   allowFreePreview: boolean;
   passingScorePercent: number;
+  bootcamps: BootcampsSectionConfig;
 }
 
 export interface SecurityConfig {
