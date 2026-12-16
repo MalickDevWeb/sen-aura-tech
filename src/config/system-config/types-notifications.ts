@@ -1,7 +1,13 @@
 export interface NotificationsConfig {
   notifyAdminOnQuote: boolean;
+  notifyAdminOnQuoteRequest?: boolean;
   notifyAdminOnOrder: boolean;
+  notifyAdminOnOrderPaid?: boolean;
   notifyAdminOnAmbassador: boolean;
+  notifyAdminOnAmbassadorProspect?: boolean;
+  notifyAdminOnAcademyEnrollment?: boolean;
+  notifyAdminOnCertificate?: boolean;
+  notifyAdminOnAccountCreated?: boolean;
   notifyAdminOnCv: boolean;
   notifyAdminOnPartner?: boolean;
   notifyAdminOnSupport?: boolean;
