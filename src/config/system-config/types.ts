@@ -172,6 +172,27 @@ export interface NotificationsConfig {
   highValueAlertThresholdFCFA: number;
 }
 
+export interface AdminDocumentFolder {
+  id: string;
+  name: string;
+}
+
+export interface AdminDocumentItem {
+  id: string;
+  folderId: string;
+  title: string;
+  description?: string;
+  fileName: string;
+  url: string;
+  sizeBytes?: number;
+  updatedAt: string;
+}
+
+export interface AdminDocumentsConfig {
+  folders: AdminDocumentFolder[];
+  items: AdminDocumentItem[];
+}
+
 export interface DonationsConfig {
   title: string;
   description: string;
@@ -218,4 +239,6 @@ export interface SystemConfig {
   ecosystem: EcosystemConfig;
   /** Contenus des pages des services (bandeau, message de fermeture) */
   modulePages: ModulePagesConfig;
+  /** Coffre-fort de documents & dossiers PDF de l'administration */
+  adminDocuments: AdminDocumentsConfig;
 }

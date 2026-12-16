@@ -20,6 +20,9 @@ export type {
   AcademyConfig,
   SecurityConfig,
   NotificationsConfig,
+  AdminDocumentFolder,
+  AdminDocumentItem,
+  AdminDocumentsConfig,
   DonationsConfig,
   SystemConfig,
 } from "./system-config/types";
