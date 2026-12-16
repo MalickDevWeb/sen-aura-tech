@@ -138,8 +138,14 @@ export const DEFAULT_SECURITY: SystemConfig["security"] = {
 };
 export const DEFAULT_NOTIFICATIONS: SystemConfig["notifications"] = {
   notifyAdminOnQuote: true,
+  notifyAdminOnQuoteRequest: true,
   notifyAdminOnOrder: true,
+  notifyAdminOnOrderPaid: true,
   notifyAdminOnAmbassador: true,
+  notifyAdminOnAmbassadorProspect: true,
+  notifyAdminOnAcademyEnrollment: true,
+  notifyAdminOnCertificate: true,
+  notifyAdminOnAccountCreated: true,
   notifyAdminOnCv: true,
   notifyAdminOnPartner: true,
   notifyAdminOnSupport: true,

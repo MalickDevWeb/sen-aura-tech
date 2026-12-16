@@ -1,8 +1,9 @@
 /** Sections « Plateforme » : Academy, Notifications, Sécurité et maintenance. */
-import { Bell, Eye, GraduationCap, HandHeart, ShieldCheck } from "lucide-react";
+import { Eye, GraduationCap, HandHeart, ShieldCheck } from "lucide-react";
 import type { BootcampItem } from "@/config/system-config";
 import type { CollectionDef, SectionDef } from "../types";
 import { NOT_WIRED } from "./business";
+export { notificationsSection } from "./notifications";
 
 const newBootcamp = (): BootcampItem => ({
   id: `bootcamp-${Date.now()}`,
@@ -85,56 +86,6 @@ export const academySection: SectionDef = {
           label: "Délivrance automatique",
           hint: "Certificat généré à 100 % de progression.",
         },
-      ],
-    },
-  ],
-};
-
-export const notificationsSection: SectionDef = {
-  id: "notifications",
-  label: "Notifications (Brevo)",
-  icon: Bell,
-  description: "Configurez qui reçoit les e-mails via Brevo et quels événements déclenchent un envoi.",
-  roots: ["notifications"],
-  groups: [
-    {
-      title: "Destinataires (entre qui et qui)",
-      description: "Définissez les adresses de l'équipe qui reçoivent les alertes et si les clients reçoivent leurs confirmations.",
-      fields: [
-        {
-          kind: "text",
-          type: "email",
-          path: "notifications.adminNotificationEmail",
-          label: "E-mail principal de l'équipe / direction",
-          wide: true,
-        },
-        {
-          kind: "text",
-          path: "notifications.extraNotificationEmails",
-          label: "Autres destinataires en copie (séparés par virgule)",
-          placeholder: "ex. commercial@senauratech.com, technique@senauratech.com",
-          wide: true,
-        },
-        {
-          kind: "toggle",
-          path: "notifications.notifyClientByEmail",
-          label: "Envoyer aussi les e-mails aux clients, pros, ambassadeurs et apprenants",
-          hint: "Désactivez si vous souhaitez uniquement recevoir les alertes internes.",
-        },
-      ],
-    },
-    {
-      title: "Événements déclencheurs",
-      description: "Choisissez exactement ce qui nécessite l'envoi d'un e-mail automatique.",
-      fields: [
-        { kind: "toggle", path: "notifications.notifyAdminOnQuote", label: "Nouveau devis, projet ou proposition" },
-        { kind: "toggle", path: "notifications.notifyAdminOnOrder", label: "Nouvelle commande boutique / paiement" },
-        { kind: "toggle", path: "notifications.notifyAdminOnAmbassador", label: "Ambassadeurs (candidature, validation, commission)" },
-        { kind: "toggle", path: "notifications.notifyAdminOnCv", label: "Recrutement / nouveau CV" },
-        { kind: "toggle", path: "notifications.notifyAdminOnPartner", label: "Partenaires (candidature, projet payé)" },
-        { kind: "toggle", path: "notifications.notifyAdminOnSupport", label: "Support (nouveau ticket / message)" },
-        { kind: "toggle", path: "notifications.notifyAdminOnMission", label: "Missions & interventions (annulation / suivi)" },
-        { kind: "toggle", path: "notifications.notifyAdminOnDelegation", label: "Équipe & délégations de droits" },
       ],
     },
   ],

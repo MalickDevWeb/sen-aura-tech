@@ -8,6 +8,7 @@ const TOPIC_OPTIONS = [
   { id: "quotes", label: "Devis & Projets" },
   { id: "orders", label: "Commandes Boutique" },
   { id: "ambassadors", label: "Ambassadeurs" },
+  { id: "academy", label: "Academy & Certificats" },
   { id: "recruitment", label: "Recrutement & CV" },
   { id: "partners", label: "Partenaires" },
   { id: "missions", label: "Missions & Pros" },
