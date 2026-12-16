@@ -121,32 +121,7 @@ export const DEFAULT_ACADEMY: SystemConfig["academy"] = {
     title: "Bootcamps intensifs",
     subtitle: "12 à 16 semaines d'immersion, avec des projets d'entreprises sénégalaises et un accès direct aux recruteurs.",
     perks: ["Projets réels d'entreprises", "Mentorat quotidien", "Demo Day avec des recruteurs"],
-    items: [
-      {
-        id: "bootcamp-fullstack-nextjs",
-        title: "Bootcamp Web Fullstack Next.js",
-        duration: "12 semaines",
-        tag: "Code & Cloud",
-        desc: "De zéro à développeur opérationnel, prêt pour l'embauche.",
-        active: true,
-      },
-      {
-        id: "bootcamp-ia-agents",
-        title: "Bootcamp IA générative & Agents",
-        duration: "14 semaines",
-        tag: "IA & RAG",
-        desc: "API Gemini, LangChain, n8n et fine-tuning sur des cas réels.",
-        active: true,
-      },
-      {
-        id: "bootcamp-devops-cloud",
-        title: "Bootcamp DevOps & Cloud",
-        duration: "16 semaines",
-        tag: "DevOps",
-        desc: "Docker, Kubernetes, CI/CD et infrastructures haute disponibilité.",
-        active: true,
-      },
-    ],
+    items: [],
   },
 };
 export const DEFAULT_SECURITY: SystemConfig["security"] = {
