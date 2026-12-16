@@ -13,6 +13,7 @@ import { DocumentCard } from "./DocumentCard";
 import { DocumentDialog } from "./DocumentDialog";
 import { FolderDialog, PreviewDialog } from "./DocumentModals";
 import { FolderBar } from "./FolderBar";
+import { ShareDialog } from "./ShareDialog";
 
 const ALL = "__all";
 
@@ -36,6 +37,7 @@ export const AdminDocumentsTab: React.FC = () => {
   const [editingDoc, setEditingDoc] = useState<AdminDocumentItem | null>(null);
   const [docDialogOpen, setDocDialogOpen] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<AdminDocumentItem | null>(null);
+  const [shareDoc, setShareDoc] = useState<AdminDocumentItem | null>(null);
   const [folderDialog, setFolderDialog] = useState<{ open: boolean; editing: AdminDocumentFolder | null }>({
     open: false,
     editing: null,
@@ -162,6 +164,7 @@ export const AdminDocumentsTab: React.FC = () => {
               doc={doc}
               folderName={folderMap.get(doc.folderId) || doc.folderId}
               onPreview={setPreviewDoc}
+              onShare={setShareDoc}
               onEdit={(d) => { setEditingDoc(d); setDocDialogOpen(true); }}
               onDelete={handleDeleteDoc}
             />
@@ -191,6 +194,7 @@ export const AdminDocumentsTab: React.FC = () => {
         onSubmit={handleSaveFolder}
       />
       <PreviewDialog doc={previewDoc} onClose={() => setPreviewDoc(null)} />
+      <ShareDialog doc={shareDoc} onClose={() => setShareDoc(null)} />
       {confirmDialog}
     </div>
   );
