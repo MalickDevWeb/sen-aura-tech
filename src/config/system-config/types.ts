@@ -4,9 +4,11 @@ import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
 import type { AdminDocumentsConfig } from "./types-documents";
 import type { BootcampsSectionConfig } from "./types-academy";
+import type { NotificationsConfig } from "./types-notifications";
 import type { CategoriesConfig } from "./categories";
 import type { SocialLinkConfig } from "./social-links";
 
+export type { NotificationsConfig } from "./types-notifications";
 export type { AdminDocumentFolder, AdminDocumentItem, AdminDocumentsConfig } from "./types-documents";
 export type { BootcampItem, BootcampsSectionConfig } from "./types-academy";
 
@@ -148,17 +150,6 @@ export interface SecurityConfig {
   requireAdminApprovalForPros: boolean;
   requireOtpForLargeOrders: boolean;
   otpThresholdFCFA: number;
-}
-
-export interface NotificationsConfig {
-  notifyAdminOnQuote: boolean;
-  notifyAdminOnOrder: boolean;
-  notifyAdminOnAmbassador: boolean;
-  notifyAdminOnCv: boolean;
-  adminNotificationEmail: string;
-  sendCustomerSmsConfirmation: boolean;
-  sendCustomerEmailInvoice: boolean;
-  highValueAlertThresholdFCFA: number;
 }
 
 export interface DonationsConfig {

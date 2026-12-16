@@ -9,6 +9,7 @@ import {
   type IntegrationStatus,
   type ProviderId,
 } from "./integrationProviders";
+import { TestEmailCard } from "./TestEmailCard";
 
 export const IntegrationsSection: React.FC = () => {
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
@@ -158,6 +159,8 @@ export const IntegrationsSection: React.FC = () => {
           );
         })}
       </div>
+
+      <TestEmailCard />
     </div>
   );
 };
