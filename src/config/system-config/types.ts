@@ -2,8 +2,11 @@
 import type { HomeSectionsConfig, ModulesConfig } from "./modules";
 import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
+import type { BootcampsSectionConfig } from "./types-academy";
 import type { CategoriesConfig } from "./categories";
 import type { SocialLinkConfig } from "./social-links";
+
+export type { BootcampItem, BootcampsSectionConfig } from "./types-academy";
 
 // ============================================================================
 // SYSTEM CONFIGURATION & SUPER ADMIN MANAGEMENT ENGINE - SEN AURA TECH
@@ -120,22 +123,6 @@ export interface PromoConfig {
   firstOrderDiscountPercent: number;
   studentAcademyDiscountPercent: number;
   promoBannerMessage: string;
-}
-
-export interface BootcampItem {
-  id: string;
-  title: string;
-  duration: string;
-  tag: string;
-  desc: string;
-  active?: boolean;
-}
-
-export interface BootcampsSectionConfig {
-  title: string;
-  subtitle: string;
-  perks: string[];
-  items: BootcampItem[];
 }
 
 export interface AcademyConfig {
