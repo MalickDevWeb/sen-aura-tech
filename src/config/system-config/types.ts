@@ -2,13 +2,14 @@
 import type { HomeSectionsConfig, ModulesConfig } from "./modules";
 import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
+import type { AdminDocumentsConfig } from "./types-documents";
 import type { BootcampsSectionConfig } from "./types-academy";
 import type { NotificationsConfig } from "./types-notifications";
 import type { CategoriesConfig } from "./categories";
 import type { SocialLinkConfig } from "./social-links";
 
 export type { NotificationsConfig } from "./types-notifications";
-
+export type { AdminDocumentFolder, AdminDocumentItem, AdminDocumentsConfig } from "./types-documents";
 export type { BootcampItem, BootcampsSectionConfig } from "./types-academy";
 
 // ============================================================================
@@ -149,27 +150,6 @@ export interface SecurityConfig {
   requireAdminApprovalForPros: boolean;
   requireOtpForLargeOrders: boolean;
   otpThresholdFCFA: number;
-}
-
-export interface AdminDocumentFolder {
-  id: string;
-  name: string;
-}
-
-export interface AdminDocumentItem {
-  id: string;
-  folderId: string;
-  title: string;
-  description?: string;
-  fileName: string;
-  url: string;
-  sizeBytes?: number;
-  updatedAt: string;
-}
-
-export interface AdminDocumentsConfig {
-  folders: AdminDocumentFolder[];
-  items: AdminDocumentItem[];
 }
 
 export interface DonationsConfig {
