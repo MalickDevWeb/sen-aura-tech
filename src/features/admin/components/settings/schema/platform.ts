@@ -92,14 +92,13 @@ export const academySection: SectionDef = {
 
 export const notificationsSection: SectionDef = {
   id: "notifications",
-  label: "Notifications",
+  label: "Notifications (Brevo)",
   icon: Bell,
-  description: "Alertes envoyées à l'administration.",
+  description: "Alertes e-mail via Brevo envoyées à l'administration selon les événements cochés.",
   roots: ["notifications"],
   groups: [
     {
-      title: "Alertes administrateur",
-      note: NOT_WIRED,
+      title: "Alertes e-mail administrateur",
       fields: [
         {
           kind: "text",

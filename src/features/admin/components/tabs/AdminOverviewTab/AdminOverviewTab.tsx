@@ -16,6 +16,7 @@ import { ROLE_LABELS, type AdminDashboardProps } from "../../../types";
 import { ActivityChartCard } from "./ActivityChartCard";
 import { PendingQuotesCard } from "./PendingQuotesCard";
 import { SpacesShortcutCard } from "./SpacesShortcutCard";
+import { PushNotificationsCard } from "../../PushNotificationsCard";
 
 export const AdminOverviewTab: React.FC<AdminDashboardProps> = ({
   adminUsers,
@@ -144,6 +145,8 @@ export const AdminOverviewTab: React.FC<AdminDashboardProps> = ({
           )}
         </Card>
       </div>
+
+      <PushNotificationsCard />
     </div>
   );
 };

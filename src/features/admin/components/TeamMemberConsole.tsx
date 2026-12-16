@@ -9,6 +9,7 @@ import { Lock } from "lucide-react";
 import type { DelegationDTO } from "@/services/api/contract/domains/equipe";
 import { ADMIN_TAB_RESOURCES, allowedAdminTabs, useTeamRights } from "@/shared/shell";
 import { Button, Card, EmptyState, Notice } from "@/shared/ui";
+import { PushNotificationsCard } from "./PushNotificationsCard";
 
 const TAB_ORDER = Object.keys(ADMIN_TAB_RESOURCES);
 
@@ -83,6 +84,7 @@ export const TeamMemberConsole: React.FC<TeamMemberConsoleProps> = ({ adminTab, 
       <TeamMemberBanner delegations={rights.delegations} />
       {!rights.loaded && <Notice tone="info">Lecture de vos droits…</Notice>}
       {rights.loaded && entered && (allowed ? children : <NoAccess first={first} onBack={setAdminTab} />)}
+      {rights.loaded && allowed && <PushNotificationsCard />}
     </div>
   );
 };
