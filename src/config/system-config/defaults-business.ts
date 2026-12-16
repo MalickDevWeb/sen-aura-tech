@@ -117,6 +117,12 @@ export const DEFAULT_ACADEMY: SystemConfig["academy"] = {
   autoIssueCertificatesOn100Percent: true,
   allowFreePreview: true,
   passingScorePercent: 80,
+  bootcamps: {
+    title: "Bootcamps intensifs",
+    subtitle: "12 à 16 semaines d'immersion, avec des projets d'entreprises sénégalaises et un accès direct aux recruteurs.",
+    perks: ["Projets réels d'entreprises", "Mentorat quotidien", "Demo Day avec des recruteurs"],
+    items: [],
+  },
 };
 export const DEFAULT_SECURITY: SystemConfig["security"] = {
   maintenanceMode: false,

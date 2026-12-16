@@ -1,31 +1,9 @@
 import React, { useState } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2, Rocket, Users } from "lucide-react";
-import { Badge, Button, Card, Dialog, Input, PhoneInput, Select, RevealItem } from "@/shared/ui";
+import { useSystemConfig } from "@/config/system-config";
+import { Badge, Button, Card, Dialog, EmptyState, Input, PhoneInput, Select, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { bootcampApplicationMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
-
-const BOOTCAMPS = [
-  {
-    title: "Bootcamp Web Fullstack Next.js",
-    duration: "12 semaines",
-    tag: "Code & Cloud",
-    desc: "De zéro à développeur opérationnel, prêt pour l'embauche.",
-  },
-  {
-    title: "Bootcamp IA générative & Agents",
-    duration: "14 semaines",
-    tag: "IA & RAG",
-    desc: "API Gemini, LangChain, n8n et fine-tuning sur des cas réels.",
-  },
-  {
-    title: "Bootcamp DevOps & Cloud",
-    duration: "16 semaines",
-    tag: "DevOps",
-    desc: "Docker, Kubernetes, CI/CD et infrastructures haute disponibilité.",
-  },
-];
-
-const PERKS = ["Projets réels d'entreprises", "Mentorat quotidien", "Demo Day avec des recruteurs"];
 
 const LEVELS = [
   { value: "Débutant", label: "Débutant passionné" },
@@ -35,6 +13,10 @@ const LEVELS = [
 
 export const BootcampsTab: React.FC = () => {
   const { navigate } = useSiteNav();
+  const config = useSystemConfig();
+  const bootcampsConfig = config.academy.bootcamps;
+  const bootcamps = (bootcampsConfig.items ?? []).filter((b) => b.active !== false);
+  const perks = (bootcampsConfig.perks ?? []).filter((p) => p.trim().length > 0);
   const [track, setTrack] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", experience: "Débutant" });
@@ -53,40 +35,50 @@ export const BootcampsTab: React.FC = () => {
   return (
     <div className="space-y-8">
       <div className="max-w-2xl">
-        <h2 className="font-display text-[24px] font-extrabold text-navy-900 lg:text-[28px]">Bootcamps intensifs</h2>
-        <p className="mt-1 text-[15px] text-ink-600">
-          12 à 16 semaines d'immersion, avec des projets d'entreprises sénégalaises et un accès direct aux recruteurs.
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {PERKS.map((p) => (
-            <li key={p}>
-              <Badge tone="info">
-                <CheckCircle2 className="h-3.5 w-3.5" /> {p}
-              </Badge>
-            </li>
-          ))}
-        </ul>
+        <h2 className="font-display text-[24px] font-extrabold text-navy-900 lg:text-[28px]">
+          {bootcampsConfig.title}
+        </h2>
+        {bootcampsConfig.subtitle && <p className="mt-1 text-[15px] text-ink-600">{bootcampsConfig.subtitle}</p>}
+        {perks.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {perks.map((p) => (
+              <li key={p}>
+                <Badge tone="info">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {p}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {BOOTCAMPS.map((b, i) => (
-          <RevealItem key={b.title} index={i}>
-            <Card interactive className="flex h-full flex-col">
-              <div className="flex items-center justify-between gap-2">
-                <Badge tone="gold">{b.tag}</Badge>
-                <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-600">
-                  <CalendarDays className="h-3.5 w-3.5" /> {b.duration}
-                </span>
-              </div>
-              <h3 className="mt-3 text-[16.5px] font-bold leading-snug text-navy-900">{b.title}</h3>
-              <p className="mt-1 flex-1 text-[13.5px] text-ink-600">{b.desc}</p>
-              <Button variant="secondary" fullWidth className="mt-5" onClick={() => open(b.title)}>
-                Postuler
-              </Button>
-            </Card>
-          </RevealItem>
-        ))}
-      </ul>
+      {bootcamps.length > 0 ? (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {bootcamps.map((b, i) => (
+            <RevealItem key={b.id || b.title} index={i}>
+              <Card interactive className="flex h-full flex-col">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone="gold">{b.tag}</Badge>
+                  <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-600">
+                    <CalendarDays className="h-3.5 w-3.5" /> {b.duration}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-[16.5px] font-bold leading-snug text-navy-900">{b.title}</h3>
+                <p className="mt-1 flex-1 text-[13.5px] text-ink-600">{b.desc}</p>
+                <Button variant="secondary" fullWidth className="mt-5" onClick={() => open(b.title)}>
+                  Postuler
+                </Button>
+              </Card>
+            </RevealItem>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          icon={<Rocket className="h-7 w-7" />}
+          title="Aucun bootcamp ouvert pour le moment"
+          text="De nouvelles cohortes seront bientôt annoncées. Contactez-nous ou découvrez nos formations continues."
+        />
+      )}
 
       <Card padding="lg" className="flex flex-col items-start gap-4 bg-gold-50 sm:flex-row sm:items-center">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-navy-950">

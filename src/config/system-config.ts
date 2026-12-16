@@ -15,6 +15,8 @@ export type {
   FinanceConfig,
   LogisticsConfig,
   PromoConfig,
+  BootcampItem,
+  BootcampsSectionConfig,
   AcademyConfig,
   SecurityConfig,
   NotificationsConfig,

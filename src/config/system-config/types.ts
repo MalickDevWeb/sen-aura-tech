@@ -3,10 +3,12 @@ import type { HomeSectionsConfig, ModulesConfig } from "./modules";
 import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
 import type { AdminDocumentsConfig } from "./types-documents";
+import type { BootcampsSectionConfig } from "./types-academy";
 import type { CategoriesConfig } from "./categories";
 import type { SocialLinkConfig } from "./social-links";
 
 export type { AdminDocumentFolder, AdminDocumentItem, AdminDocumentsConfig } from "./types-documents";
+export type { BootcampItem, BootcampsSectionConfig } from "./types-academy";
 
 // ============================================================================
 // SYSTEM CONFIGURATION & SUPER ADMIN MANAGEMENT ENGINE - SEN AURA TECH
@@ -132,6 +134,7 @@ export interface AcademyConfig {
   autoIssueCertificatesOn100Percent: boolean;
   allowFreePreview: boolean;
   passingScorePercent: number;
+  bootcamps: BootcampsSectionConfig;
 }
 
 export interface SecurityConfig {
