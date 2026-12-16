@@ -1,5 +1,5 @@
 import React from "react";
-import { Download, Eye, FileText, Pencil, Trash2 } from "lucide-react";
+import { Download, Eye, FileText, Pencil, Share2, Trash2 } from "lucide-react";
 import type { AdminDocumentItem } from "@/config/system-config";
 import { Badge, Button, Card } from "@/shared/ui";
 
@@ -13,11 +13,12 @@ interface DocumentCardProps {
   doc: AdminDocumentItem;
   folderName: string;
   onPreview: (doc: AdminDocumentItem) => void;
+  onShare: (doc: AdminDocumentItem) => void;
   onEdit: (doc: AdminDocumentItem) => void;
   onDelete: (doc: AdminDocumentItem) => void;
 }
 
-export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, folderName, onPreview, onEdit, onDelete }) => (
+export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, folderName, onPreview, onShare, onEdit, onDelete }) => (
   <Card className="flex flex-col justify-between gap-3">
     <div className="flex items-start gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-700">
@@ -38,6 +39,9 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, folderName, onP
     <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 pt-2.5">
       <Button variant="secondary" size="sm" onClick={() => onPreview(doc)}>
         <Eye className="h-3.5 w-3.5" /> Lire
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => onShare(doc)}>
+        <Share2 className="h-3.5 w-3.5" /> Partager
       </Button>
       <a
         href={doc.url}
