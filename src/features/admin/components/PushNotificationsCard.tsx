@@ -181,7 +181,7 @@ export const PushNotificationsCard: React.FC = () => {
         <p className="text-[12.5px] text-ink-500">Ce navigateur ne supporte pas les notifications Web Push.</p>
       ) : !configured ? (
         <p className="text-[12.5px] text-amber-700">
-          Clés VAPID absentes sur le serveur (`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` à configurer sur Render).
+          Clés VAPID non configurées : ajoutez-les dans Paramètres → Intégrations (Notifications Push — VAPID).
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
