@@ -1,4 +1,5 @@
 import { request } from "../transport";
+import { serviceBaseUrl } from "../contexts";
 
 export type DocumentSharePermission = "READ_ONLY" | "DOWNLOAD";
 
@@ -58,8 +59,8 @@ export const publicDocumentSharesApi = {
     );
   },
   fileUrl(token: string, download = false): string {
-    const base = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+    const path = `/api/document-shares/${encodeURIComponent(token)}/file`;
     const suffix = download ? "?download=1" : "";
-    return `${base}/api/document-shares/${encodeURIComponent(token)}/file${suffix}`;
+    return `${serviceBaseUrl(path)}${path}${suffix}`;
   },
 };
