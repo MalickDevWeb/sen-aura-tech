@@ -147,3 +147,12 @@ export const DEFAULT_DONATIONS: SystemConfig["donations"] = {
     "Les dons sont affectés aux projets sélectionnés. Les montants reçus et leur avancement sont présentés de façon transparente.",
   goalFCFA: 0,
 };
+export const DEFAULT_ADMIN_DOCUMENTS: SystemConfig["adminDocuments"] = {
+  folders: [
+    { id: "01-strategie-financement", name: "01 - Stratégie & Financement" },
+    { id: "02-fiches-profils", name: "02 - Fiches Profils" },
+    { id: "03-contrats-preremplis", name: "03 - Contrats Pré-remplis" },
+    { id: "04-fiches-projets-acomptes", name: "04 - Fiches Projets & Acomptes" },
+  ],
+  items: [],
+};

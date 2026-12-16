@@ -1,0 +1,1 @@
+export { AdminDocumentsTab } from "./AdminDocumentsTab";

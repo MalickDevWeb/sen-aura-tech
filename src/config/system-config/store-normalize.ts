@@ -102,6 +102,14 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
     },
     modules: { ...DEFAULT_MODULES, ...(parsed.modules || {}) },
     modulePages: normalizeModulePages(parsed.modulePages),
+    adminDocuments: {
+      folders: Array.isArray(parsed.adminDocuments?.folders)
+        ? parsed.adminDocuments.folders
+        : DEFAULT_SYSTEM_CONFIG.adminDocuments.folders,
+      items: Array.isArray(parsed.adminDocuments?.items)
+        ? parsed.adminDocuments.items
+        : DEFAULT_SYSTEM_CONFIG.adminDocuments.items,
+    },
     ecosystem: {
       ...DEFAULT_SYSTEM_CONFIG.ecosystem,
       ...(parsed.ecosystem || {}),
