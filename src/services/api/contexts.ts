@@ -118,6 +118,8 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     prefixes: [
       "/api/v1/support",
       "/api/v1/documents",
+      "/api/admin/document-shares",
+      "/api/document-shares",
       "/api/tickets",
       "/api/email",
       "/api/whatsapp",

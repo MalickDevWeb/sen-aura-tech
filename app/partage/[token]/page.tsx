@@ -51,7 +51,7 @@ export default function SharedDocumentPage() {
               </span>
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-gold-400">SEN AURA TECH · Document partagé</p>
-                <h1 className="text-[17px] font-bold text-white">{share ? share.title : "Accès au document"}</h1>
+                <h1 className="text-[17px] font-bold text-on-strong">{share ? share.title : "Accès au document"}</h1>
               </div>
             </div>
             {share && (
