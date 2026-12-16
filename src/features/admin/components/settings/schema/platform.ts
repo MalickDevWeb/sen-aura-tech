@@ -1,15 +1,69 @@
 /** Sections « Plateforme » : Academy, Notifications, Sécurité et maintenance. */
-import { Bell, GraduationCap, HandHeart, ShieldCheck } from "lucide-react";
-import type { SectionDef } from "../types";
+import { Bell, Eye, GraduationCap, HandHeart, ShieldCheck } from "lucide-react";
+import type { BootcampItem } from "@/config/system-config";
+import type { CollectionDef, SectionDef } from "../types";
 import { NOT_WIRED } from "./business";
+
+const newBootcamp = (): BootcampItem => ({
+  id: `bootcamp-${Date.now()}`,
+  title: "",
+  duration: "",
+  tag: "",
+  desc: "",
+  active: true,
+});
+
+const bootcampsCollection: CollectionDef = {
+  path: "academy.bootcamps.items",
+  itemName: "bootcamp",
+  addLabel: "Ajouter un bootcamp",
+  empty: {
+    title: "Aucun bootcamp enregistré",
+    text: "Ajoutez votre premier bootcamp intensif pour l'afficher sur la page Academy.",
+  },
+  reorder: true,
+  flags: [{ key: "active", onLabel: "Actif", offLabel: "Masqué", icon: Eye, defaultOn: true }],
+  prepare: (item: BootcampItem) => ({ ...item, active: item.active !== false }),
+  newItem: newBootcamp,
+  duplicate: (item: BootcampItem) => ({
+    ...item,
+    id: `bootcamp-${Date.now()}`,
+    title: `${item.title} (copie)`,
+  }),
+  summary: (b: BootcampItem) => ({
+    title: b.title || "Bootcamp sans titre",
+    subtitle: b.desc,
+    meta: [b.tag, b.duration].filter(Boolean).join(" · ") || undefined,
+  }),
+  fields: [
+    { kind: "text", path: "title", label: "Titre du bootcamp", required: true, wide: true, placeholder: "Ex. Bootcamp Web Fullstack Next.js" },
+    { kind: "text", path: "tag", label: "Badge / Domaine", required: true, placeholder: "Ex. Code & Cloud" },
+    { kind: "text", path: "duration", label: "Durée", required: true, placeholder: "Ex. 12 semaines" },
+    { kind: "textarea", path: "desc", label: "Description courte", required: true, rows: 3, wide: true },
+  ],
+};
 
 export const academySection: SectionDef = {
   id: "academy",
-  label: "Academy et certificats",
+  label: "Academy, bootcamps et certificats",
   icon: GraduationCap,
-  description: "Signataire des certificats et règles de validation des formations.",
+  description: "Bootcamps intensifs, signataire des certificats et règles de validation des formations.",
   roots: ["academy"],
   groups: [
+    {
+      title: "Bootcamps intensifs — En-tête",
+      description: "Titre, description et badges d'avantages affichés en haut de l'onglet Bootcamps.",
+      fields: [
+        { kind: "text", path: "academy.bootcamps.title", label: "Titre", placeholder: "Bootcamps intensifs" },
+        { kind: "textarea", path: "academy.bootcamps.subtitle", label: "Description", rows: 2 },
+        { kind: "list", path: "academy.bootcamps.perks", label: "Points forts (badges)", placeholder: "Ex. Projets réels d'entreprises" },
+      ],
+    },
+    {
+      title: "Catalogue des bootcamps",
+      description: "Créez, modifiez, masquez ou supprimez les bootcamps intensifs affichés sur l'Academy.",
+      collection: bootcampsCollection,
+    },
     {
       title: "Certificats",
       description:
