@@ -7,6 +7,7 @@ import {
   type RecruitmentOfferDTO,
   type RecruitmentOfferInput,
 } from "@/services/api/contract/domains/recrutement";
+import { AdminImageField } from "@/features/admin/components/AdminImageField";
 import { Button, Dialog, Input, Notice, Select, Textarea } from "@/shared/ui";
 import { useValidatedForm } from "@/shared/validation";
 
@@ -19,8 +20,20 @@ const EMPTY: Form = {
   description: "",
   profile: "",
   deadline: "",
+  imageUrl: "",
+  applicationEmail: "",
 };
-const fromOffer = ({ title, type, location, workMode, description, profile, deadline }: RecruitmentOfferDTO): Form => ({
+const fromOffer = ({
+  title,
+  type,
+  location,
+  workMode,
+  description,
+  profile,
+  deadline,
+  imageUrl,
+  applicationEmail,
+}: RecruitmentOfferDTO): Form => ({
   title,
   type,
   location,
@@ -28,6 +41,8 @@ const fromOffer = ({ title, type, location, workMode, description, profile, dead
   description,
   profile,
   deadline: deadline ?? "",
+  imageUrl: imageUrl ?? "",
+  applicationEmail: applicationEmail ?? "",
 });
 const TYPE_OPTIONS = OFFER_TYPES.map((v) => ({ value: v, label: OFFER_TYPE_LABELS[v] }));
 const MODE_OPTIONS = WORK_MODES.map((v) => ({ value: v, label: WORK_MODE_LABELS[v] }));
@@ -109,6 +124,24 @@ export const OfferFormDialog: React.FC<Props> = ({ offer, onClose, onSaved }) =>
             {...field("deadline")}
           />
         </div>
+        <AdminImageField
+          name="imageUrl"
+          label="Photo de l'offre (facultative)"
+          hint="Sans photo, le site garde son visuel automatique."
+          value={form.imageUrl}
+          folder="sen_aura_tech_uploads"
+          error={errors.imageUrl}
+          onChange={(url) => {
+            setForm((f) => ({ ...f, imageUrl: url }));
+            clearError("imageUrl");
+          }}
+        />
+        <Input
+          label="E-mail pour recevoir les CV (facultatif)"
+          type="email"
+          hint="Renseignez-le pour une offre externe. Sans e-mail, les candidatures restent gérées sur le site."
+          {...field("applicationEmail")}
+        />
         <Textarea
           label="Description (missions, contexte)"
           required

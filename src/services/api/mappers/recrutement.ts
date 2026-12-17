@@ -15,6 +15,8 @@ const publicFields = {
   description: f.str(),
   profile: f.str(),
   deadline: f.optStr(),
+  imageUrl: f.optStr(),
+  applicationEmail: f.optStr(),
   publishedAt: f.optDate(),
 };
 

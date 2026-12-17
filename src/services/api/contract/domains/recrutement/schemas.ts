@@ -78,6 +78,20 @@ export const recruitmentOfferSchema = z.object({
       .refine((v) => !Number.isNaN(Date.parse(v)), "La date limite n'est pas valide (AAAA-MM-JJ).")
       .refine((v) => v >= todayIso(), "La date limite doit être aujourd'hui ou plus tard."),
   ),
+  imageUrl: z.preprocess(
+    (v) => (typeof v === "string" && !v.trim() ? undefined : v),
+    z
+      .string()
+      .transform((v) => v.trim())
+      .pipe(
+        z
+          .string()
+          .max(2048, "Adresse du visuel invalide (https:// attendu).")
+          .refine((v) => v.startsWith("https://") && !/\s/.test(v), "Adresse du visuel invalide (https:// attendu)."),
+      )
+      .optional(),
+  ),
+  applicationEmail: email(),
 });
 export type RecruitmentOfferInput = z.input<typeof recruitmentOfferSchema>;
 

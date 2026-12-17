@@ -13,6 +13,10 @@ export interface RecruitmentOfferDTO {
   profile: string;
   /** Dernier jour de dépôt (AAAA-MM-JJ, inclus) ; absent = sans limite. */
   deadline?: string;
+  /** Photo facultative de l'offre. */
+  imageUrl?: string;
+  /** E-mail de candidature externe ; absent = candidature interne. */
+  applicationEmail?: string;
   status: OfferStatus;
   applicationsCount: number;
   publishedAt?: string;

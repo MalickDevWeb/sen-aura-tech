@@ -7,11 +7,11 @@ import Image from "next/image";
 import { CalendarClock, ChevronDown, MapPin, Send } from "lucide-react";
 import { OFFER_TYPE_LABELS, WORK_MODE_LABELS } from "@/domains/contenu";
 import type { PublicOfferDTO } from "@/services/api/contract/domains/recrutement";
-import { Badge, Button, cardClass } from "@/shared/ui";
+import { Badge, Button, buttonClass, cardClass } from "@/shared/ui";
 import { ShareButtons } from "@/shared/components/ShareButtons";
 import { SITE_ORIGIN, pathForTab } from "@/shared/routes";
 import { formatDate } from "@/shared/utils/format";
-import { offerVisual } from "./offer-visuals";
+import { offerApplicationHref, offerVisual } from "./offer-visuals";
 
 /** Lien public vers l'offre (la page l'ouvre et la met en avant) : toujours l'adresse du site, lisible par les réseaux. */
 export const offerUrl = (id: string) => `${SITE_ORIGIN}${pathForTab("rejoindre", { offre: id })}`;
@@ -31,8 +31,9 @@ export const OfferCard: React.FC<{
       <div className="relative aspect-[16/9] w-full shrink-0 sm:aspect-auto sm:w-[38%] sm:min-h-[260px]">
         <Image
           src={offerVisual(offer)}
-          alt=""
+          alt={offer.imageUrl ? `Photo de l'offre ${offer.title}` : ""}
           fill
+          unoptimized={!!offer.imageUrl}
           sizes="(min-width: 1024px) 240px, (min-width: 640px) 38vw, 100vw"
           className="object-cover"
         />
@@ -67,9 +68,23 @@ export const OfferCard: React.FC<{
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
           <div className="flex items-center gap-2">
-            <Button icon={<Send className="h-4 w-4" />} onClick={() => onApply(offer)}>
-              Postuler
-            </Button>
+            {offer.applicationEmail ? (
+              <div>
+                <a
+                  href={offerApplicationHref(offer.applicationEmail, offer.title)}
+                  className={buttonClass("primary", "md")}
+                  aria-label={`Envoyer votre CV par e-mail pour l'offre ${offer.title}`}
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  Envoyer votre CV
+                </a>
+                <p className="mt-1 text-[11.5px] text-ink-600">Pensez à joindre votre CV.</p>
+              </div>
+            ) : (
+              <Button icon={<Send className="h-4 w-4" />} onClick={() => onApply(offer)}>
+                Postuler
+              </Button>
+            )}
             <button
               type="button"
               aria-expanded={open}

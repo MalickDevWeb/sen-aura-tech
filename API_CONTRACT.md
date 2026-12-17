@@ -45,9 +45,9 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
-| Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
+| Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/admin/document-shares`, `/api/document-shares`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
 | Avis clients & fiabilité (`avis`) | `reviews-service` | `/api/v1/avis`, `/api/reviews`, `/api/admin/reliability`, `/api/admin/reviews` | 7 |
-| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 26 |
+| Contenu du site & médias (`contenu`) | `content-service` | `/api/v1/contenu`, `/api/v1/techniques`, `/api/config`, `/api/admin/config`, `/api/media`, `/api/upload`, `/api/health` | 27 |
 | Paiements (Wave, Orange Money, reversements) (`paiements`) | `payments-service` | `/api/v1/paiements` | 16 |
 | Abonnements des profils pro (`abonnements`) | `subscriptions-service` | `/api/v1/abonnements` | 5 |
 
@@ -847,7 +847,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Prestations (pros, missions, réservations) → `services-service`
 - **Accès** : PROFESSIONAL
-- **Requête** : proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category ∈ PRO_CATEGORIES ; region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; avatar URL de média téléversé (https://, /…, data: ou blob:) ; hourlyRateFCFA entier 500–1 000 000 ; skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.
+- **Requête** : proProfileSchema (création) / proProfileUpdateSchema (fiche existante) : fullName texte 2–120 ; category texte 2–80 issu des catégories actives ; region texte 2–60 ; phone numéro sénégalais 9 chiffres (70/71/75/76/77/78/33, +221 facultatif, rendu « +221 XX XXX XX XX ») ; avatar URL de média téléversé (https://, /…, data: ou blob:) ; hourlyRateFCFA facultatif, entier 500–1 000 000 ; serviceOffers ≤ 10 hors archive, avec tarif HOURLY/FIXED/FROM/QUOTE, 5 photos et 1 vidéo maximum par offre ; skills ≤ 20 textes de 1–60 ; bio texte ≤ 5000 ; coverageAreas ≤ 30 textes de 1–60 ; isOnline / available booléen. Textes : HTML/scripts, caractères de contrôle et séquences d'injection SQL refusés.
 - **Réponse** : { profile: ProProfileDTO }
 - **Erreurs** : 400 Corps invalide selon le schéma : { error, fieldErrors: { <champ>: message } } ; 401 Pas de session valide ; 403 Rôle autre que PROFESSIONAL, ou profil Prestataire non validé (« en attente ») ; 403 Jeton « Voir comme » (lecture seule)
 - **Notes** : Crée ou met à jour (upsert) la fiche Marketplace du compte connecté. rating, reviewsCount, verified, completedJobs, id et userId sont gérés par la plateforme et ignorés s'ils sont envoyés. La fiche publique (GET /api/catalog…) reflète immédiatement les changements.
@@ -2211,6 +2211,15 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { submission: CvSubmissionDTO }
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable. ; 409 Passage impossible de « {de} » à « {vers} ».
 - **Notes** : Cycle : cvLifecycle (@/domains/contenu). Statut identique : seule la note change.
+
+### `DELETE /api/v1/contenu/admin/candidatures-cv/:id`
+
+- **Domaine** : Contenu du site & médias → `content-service`
+- **Accès** : ADMIN
+- **Requête** : { pin: Code PIN de confirmation administrateur (4 chiffres) }
+- **Réponse** : { deleted: true }
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Rôle insuffisant ou jeton « Voir comme » (écriture) ; 404 Candidature introuvable.
+- **Notes** : Suppression définitive, incluant le fichier CV lié. Réservée au super-administrateur.
 
 ### `GET /api/v1/contenu/visuels`
 
