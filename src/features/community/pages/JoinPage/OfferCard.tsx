@@ -4,7 +4,8 @@
  */
 import React, { useState } from "react";
 import Image from "next/image";
-import { CalendarClock, ChevronDown, MapPin, Send } from "lucide-react";
+import { CalendarClock, ChevronDown, MapPin, Maximize2, MessageCircle, Send, X } from "lucide-react";
+import { useSystemConfig } from "@/config/system-config";
 import { OFFER_TYPE_LABELS, WORK_MODE_LABELS } from "@/domains/contenu";
 import type { PublicOfferDTO } from "@/services/api/contract/domains/recrutement";
 import { Badge, Button, buttonClass, cardClass } from "@/shared/ui";
@@ -12,6 +13,7 @@ import { ShareButtons } from "@/shared/components/ShareButtons";
 import { SITE_ORIGIN, pathForTab } from "@/shared/routes";
 import { formatDate } from "@/shared/utils/format";
 import { offerApplicationHref, offerVisual } from "./offer-visuals";
+import { buildWhatsappOfferHref } from "./RecruitmentAdsBanner";
 
 /** Lien public vers l'offre (la page l'ouvre et la met en avant) : toujours l'adresse du site, lisible par les réseaux. */
 export const offerUrl = (id: string) => `${SITE_ORIGIN}${pathForTab("rejoindre", { offre: id })}`;
@@ -22,23 +24,39 @@ export const OfferCard: React.FC<{
   highlighted?: boolean;
 }> = ({ offer, onApply, highlighted }) => {
   const [open, setOpen] = useState(!!highlighted);
+  const [zoomed, setZoomed] = useState(false);
+  const config = useSystemConfig();
+  const ads = config.recruitmentAds;
+  const whatsapp = config.contacts.whatsapp || config.contacts.phone || "772808995";
   const detailsId = `offre-details-${offer.id}`;
   const clamp = open ? "" : "line-clamp-3";
   return (
-    <article
-      className={`${cardClass} flex h-full flex-col overflow-hidden sm:flex-row ${highlighted ? "ring-2 ring-gold-500" : ""}`}
-    >
-      <div className="relative aspect-[16/9] w-full shrink-0 sm:aspect-auto sm:w-[38%] sm:min-h-[260px]">
-        <Image
-          src={offerVisual(offer)}
-          alt={offer.imageUrl ? `Photo de l'offre ${offer.title}` : ""}
-          fill
-          unoptimized={!!offer.imageUrl}
-          sizes="(min-width: 1024px) 240px, (min-width: 640px) 38vw, 100vw"
-          className="object-cover"
-        />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col p-5">
+    <>
+      <article
+        className={`${cardClass} flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md ${highlighted ? "ring-2 ring-gold-500" : ""}`}
+      >
+        <div className="relative h-64 w-full shrink-0 overflow-hidden border-b border-slate-100 bg-slate-100">
+          <Image
+            src={offerVisual(offer)}
+            alt={offer.imageUrl ? `Photo de l'offre ${offer.title}` : ""}
+            fill
+            unoptimized={!!offer.imageUrl}
+            sizes="(min-width: 1280px) 520px, 100vw"
+            className={offer.imageUrl ? "object-contain p-2" : "object-cover"}
+          />
+          {offer.imageUrl && (
+            <button
+              type="button"
+              onClick={() => setZoomed(true)}
+              aria-label="Agrandir l'affiche de l'offre"
+              title="Agrandir l'affiche"
+              className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-navy-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-navy-900"
+            >
+              <Maximize2 className="h-3 w-3" aria-hidden="true" /> Agrandir
+            </button>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>
           <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>
@@ -106,7 +124,45 @@ export const OfferCard: React.FC<{
             />
           </div>
         </div>
+        {ads.cvServiceEnabled && (
+          <a
+            href={buildWhatsappOfferHref(whatsapp, ads.cvServiceWhatsappMessage, offer.title)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-gold-300 bg-gold-50/70 px-3 py-2 text-[12px] font-semibold text-navy-900 transition hover:bg-gold-100"
+          >
+            <span className="flex items-center gap-1.5">
+              <MessageCircle className="h-3.5 w-3.5 text-gold-700" aria-hidden="true" />
+              Besoin d&apos;un CV pro + lettre adaptée pour ce poste ?
+            </span>
+            <span className="shrink-0 text-gold-800 underline">WhatsApp →</span>
+          </a>
+        )}
       </div>
     </article>
+    {zoomed && offer.imageUrl && (
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={() => setZoomed(false)}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      >
+        <button
+          type="button"
+          onClick={() => setZoomed(false)}
+          aria-label="Fermer l'aperçu"
+          className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-navy-900 shadow"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <img
+          src={offerVisual(offer)}
+          alt={offer.title}
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-[90vh] max-w-full rounded-xl object-contain shadow-2xl"
+        />
+      </div>
+    )}
+  </>
   );
 };

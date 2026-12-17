@@ -5,6 +5,7 @@ import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./ty
 import type { AdminDocumentsConfig } from "./types-documents";
 import type { BootcampsSectionConfig } from "./types-academy";
 import type { NotificationsConfig } from "./types-notifications";
+import type { RecruitmentAdsConfig } from "./types-recruitment-ads";
 import type { CategoriesConfig } from "./categories";
 import type { SocialLinkConfig } from "./social-links";
 
@@ -200,4 +201,6 @@ export interface SystemConfig {
   modulePages: ModulePagesConfig;
   /** Coffre-fort de documents & dossiers PDF de l'administration */
   adminDocuments: AdminDocumentsConfig;
+  /** Publicités et service CV Pro sur la page Offres / Recrutement */
+  recruitmentAds: RecruitmentAdsConfig;
 }

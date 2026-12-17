@@ -4,6 +4,7 @@ import { OFFER_TYPES, OFFER_TYPE_LABELS, type OfferType } from "@/domains/conten
 import type { PublicOfferDTO } from "@/services/api/contract/domains/recrutement";
 import { Button, Chips, EmptyState, Notice, SectionHeading } from "@/shared/ui";
 import { OfferCard } from "./OfferCard";
+import { RecruitmentAdsBanner } from "./RecruitmentAdsBanner";
 import { usePublicOffers } from "./usePublicOffers";
 
 export type OfferFilter = OfferType | "ALL";
@@ -56,6 +57,7 @@ export const OffersSection: React.FC<{
         subtitle="Emplois, stages, missions freelance et engagements bénévoles publiés par l'équipe."
       />
       <Chips items={FILTERS} value={type} onChange={(id) => onTypeChange(id as OfferFilter)} />
+      <RecruitmentAdsBanner />
       {missing && (
         <div id="offre-indisponible" className="scroll-mt-32">
           <Notice tone="warning" title="Cette offre n'est plus disponible">

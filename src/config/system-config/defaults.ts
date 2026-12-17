@@ -17,6 +17,7 @@ import {
   DEFAULT_SECURITY,
 } from "./defaults-business";
 import { DEFAULT_ECOSYSTEM, DEFAULT_HOME_SHOWCASE } from "./defaults-showcase";
+import { DEFAULT_RECRUITMENT_ADS } from "./defaults-recruitment-ads";
 import { DEFAULT_CATEGORIES } from "./categories";
 
 export { HERO_SUBTITLE, LEGACY_HERO_SUBTITLE } from "./defaults-showcase";
@@ -50,4 +51,5 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   ecosystem: DEFAULT_ECOSYSTEM,
   modulePages: DEFAULT_MODULE_PAGES,
   adminDocuments: DEFAULT_ADMIN_DOCUMENTS,
+  recruitmentAds: DEFAULT_RECRUITMENT_ADS,
 };
