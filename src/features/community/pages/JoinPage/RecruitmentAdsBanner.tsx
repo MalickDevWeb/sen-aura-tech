@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { ExternalLink, FileCheck2, MessageCircle, Sparkles } from "lucide-react";
+import { ExternalLink, FileCheck2, MessageCircle, Sparkles, Zap } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
 import { Badge, cardClass } from "@/shared/ui";
 
@@ -24,37 +24,47 @@ export const RecruitmentAdsBanner: React.FC = () => {
       {ads.cvServiceEnabled && (
         <div
           style={{ backgroundColor: "#0B1B3A" }}
-          className="relative overflow-hidden rounded-2xl border-2 border-gold-400 p-5 shadow-md sm:p-6"
+          className="relative overflow-hidden rounded-2xl border-2 border-gold-400 p-4 shadow-md sm:p-5"
         >
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-400 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-950">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  {ads.cvServiceBadge}
-                </span>
-                {ads.cvServicePriceLabel && (
-                  <span
-                    style={{ color: "#FDE047", borderColor: "rgba(253,224,71,0.45)", backgroundColor: "rgba(255,255,255,0.08)" }}
-                    className="rounded-full border px-3 py-0.5 text-[11.5px] font-semibold"
-                  >
-                    {ads.cvServicePriceLabel}
-                  </span>
-                )}
+            <div className="flex items-start gap-4">
+              <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-gold-400 sm:flex">
+                <FileCheck2 className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h3 style={{ color: "#FFFFFF" }} className="text-[18px] font-extrabold leading-snug sm:text-[20px]">
-                {ads.cvServiceTitle}
-              </h3>
-              <p style={{ color: "#E2E8F0" }} className="max-w-2xl text-[13.5px] leading-relaxed">
-                {ads.cvServiceSubtitle}
-              </p>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-400 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-950">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    {ads.cvServiceBadge}
+                  </span>
+                  {ads.cvServicePriceLabel && (
+                    <span
+                      style={{
+                        color: "#FDE047",
+                        borderColor: "rgba(253,224,71,0.45)",
+                        backgroundColor: "rgba(255,255,255,0.08)",
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-[11.5px] font-semibold"
+                    >
+                      <Zap className="h-3 w-3" aria-hidden="true" />
+                      {ads.cvServicePriceLabel}
+                    </span>
+                  )}
+                </div>
+                <h3 style={{ color: "#FFFFFF" }} className="text-[17px] font-extrabold leading-snug sm:text-[19px]">
+                  {ads.cvServiceTitle}
+                </h3>
+                <p style={{ color: "#E2E8F0" }} className="max-w-2xl text-[13px] leading-relaxed">
+                  {ads.cvServiceSubtitle}
+                </p>
+              </div>
             </div>
             <div className="shrink-0">
               <a
                 href={buildWhatsappOfferHref(whatsapp, ads.cvServiceWhatsappMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-5 py-3 text-[13.5px] font-bold text-slate-950 shadow-sm transition hover:bg-gold-300"
+                className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-5 py-3 text-[13px] font-bold text-slate-950 shadow-sm transition hover:bg-gold-300"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 {ads.cvServiceCtaLabel}
