@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "6ad8d7f63991aa58",
+ "empreinte": "012f2aa9f1fa6af0",
  "routes": [
   {
    "id": "academy.enroll",
@@ -15294,19 +15294,19 @@
    {
     "champ": "type",
     "type": "string",
-    "obligatoire": true,
+    "obligatoire": false,
     "nul": false
    },
    {
     "champ": "location",
     "type": "string",
-    "obligatoire": true,
+    "obligatoire": false,
     "nul": false
    },
    {
     "champ": "workMode",
     "type": "string",
-    "obligatoire": true,
+    "obligatoire": false,
     "nul": false
    },
    {
@@ -15318,7 +15318,7 @@
    {
     "champ": "profile",
     "type": "string",
-    "obligatoire": true,
+    "obligatoire": false,
     "nul": false
    },
    {

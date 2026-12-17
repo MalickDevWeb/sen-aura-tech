@@ -39,32 +39,40 @@ export const OfferCard: React.FC<{
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>
-          <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>
-        </div>
+        {(offer.type || offer.workMode) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {offer.type && <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>}
+            {offer.workMode && <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>}
+          </div>
+        )}
         <h3 className="mt-2.5 text-[18px] font-bold leading-snug text-navy-900">{offer.title}</h3>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" /> {offer.location}
-          </span>
-          {offer.deadline && (
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarClock className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" /> Jusqu'au{" "}
-              {formatDate(offer.deadline)}
-            </span>
-          )}
-        </p>
+        {(offer.location || offer.deadline) && (
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600">
+            {offer.location && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" /> {offer.location}
+              </span>
+            )}
+            {offer.deadline && (
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarClock className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" /> Jusqu'au{" "}
+                {formatDate(offer.deadline)}
+              </span>
+            )}
+          </p>
+        )}
         <div id={detailsId}>
           <p className={`mt-3 whitespace-pre-line text-[14px] leading-relaxed text-ink-700 ${clamp}`}>
             {offer.description}
           </p>
-          <div className="mt-3 rounded-xl bg-ink-50 px-3.5 py-3">
-            <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-gold-700">Profil recherché</p>
-            <p className={`mt-1 whitespace-pre-line text-[13.5px] leading-relaxed text-ink-700 ${clamp}`}>
-              {offer.profile}
-            </p>
-          </div>
+          {offer.profile && (
+            <div className="mt-3 rounded-xl bg-ink-50 px-3.5 py-3">
+              <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-gold-700">Profil recherché</p>
+              <p className={`mt-1 whitespace-pre-line text-[13.5px] leading-relaxed text-ink-700 ${clamp}`}>
+                {offer.profile}
+              </p>
+            </div>
+          )}
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
           <div className="flex items-center gap-2">
@@ -102,7 +110,7 @@ export const OfferCard: React.FC<{
             <ShareButtons
               url={offerUrl(offer.id)}
               subject={`l'offre « ${offer.title} »`}
-              text={`${OFFER_TYPE_LABELS[offer.type]} chez SEN AURA TECH : ${offer.title} (${offer.location}). Postulez ici :`}
+              text={`${offer.type ? `${OFFER_TYPE_LABELS[offer.type]} chez ` : ""}SEN AURA TECH : ${offer.title}${offer.location ? ` (${offer.location})` : ""}. Postulez ici :`}
             />
           </div>
         </div>

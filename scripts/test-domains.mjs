@@ -26,6 +26,20 @@ const offerInput = {
   profile: "Expérience en développement web.",
   deadline: "",
 };
+const minimalOffer = recruitment.recruitmentOfferSchema.safeParse({
+  title: "Opportunité ouverte",
+  description: "Contribuer à un projet avec une équipe motivée.",
+});
+check(
+  minimalOffer.success &&
+    !recruitment.recruitmentOfferSchema.safeParse({
+      type: "EMPLOI",
+      location: "Dakar",
+      workMode: "HYBRIDE",
+      profile: "Expérience en développement web.",
+    }).success,
+  "offre flexible : détails facultatifs, titre et description obligatoires",
+);
 const externalOffer = recruitment.recruitmentOfferSchema.safeParse({
   ...offerInput,
   imageUrl: " https://res.cloudinary.com/sat/image/upload/offre.webp ",

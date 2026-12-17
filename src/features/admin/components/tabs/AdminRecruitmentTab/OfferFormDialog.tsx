@@ -14,9 +14,9 @@ import { useValidatedForm } from "@/shared/validation";
 type Form = Required<{ [K in keyof RecruitmentOfferInput]: string }>;
 const EMPTY: Form = {
   title: "",
-  type: "EMPLOI",
-  location: "Dakar",
-  workMode: "SUR_SITE",
+  type: "",
+  location: "",
+  workMode: "",
   description: "",
   profile: "",
   deadline: "",
@@ -35,11 +35,11 @@ const fromOffer = ({
   applicationEmail,
 }: RecruitmentOfferDTO): Form => ({
   title,
-  type,
-  location,
-  workMode,
+  type: type ?? "",
+  location: location ?? "",
+  workMode: workMode ?? "",
   description,
-  profile,
+  profile: profile ?? "",
   deadline: deadline ?? "",
   imageUrl: imageUrl ?? "",
   applicationEmail: applicationEmail ?? "",
@@ -113,9 +113,14 @@ export const OfferFormDialog: React.FC<Props> = ({ offer, onClose, onSaved }) =>
           {...field("title")}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Select label="Type" required options={TYPE_OPTIONS} {...field("type")} />
-          <Select label="Mode de travail" required options={MODE_OPTIONS} {...field("workMode")} />
-          <Input label="Lieu" required maxLength={80} placeholder="Ex. : Dakar" {...field("location")} />
+          <Select label="Type (facultatif)" placeholder="Non précisé" options={TYPE_OPTIONS} {...field("type")} />
+          <Select
+            label="Mode de travail (facultatif)"
+            placeholder="Non précisé"
+            options={MODE_OPTIONS}
+            {...field("workMode")}
+          />
+          <Input label="Lieu (facultatif)" maxLength={80} placeholder="Ex. : Dakar" {...field("location")} />
           <Input
             label="Date limite"
             type="date"
@@ -149,7 +154,7 @@ export const OfferFormDialog: React.FC<Props> = ({ offer, onClose, onSaved }) =>
           maxLength={5000}
           {...field("description")}
         />
-        <Textarea label="Profil recherché" required rows={4} maxLength={3000} {...field("profile")} />
+        <Textarea label="Profil recherché (facultatif)" rows={4} maxLength={3000} {...field("profile")} />
         {error && <Notice tone="error">{error}</Notice>}
       </form>
     </Dialog>

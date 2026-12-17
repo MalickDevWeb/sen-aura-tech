@@ -66,11 +66,11 @@ export type CvSubmissionInput = z.input<typeof cvSubmissionSchema>;
 /** POST /api/v1/contenu/admin/offres-recrutement et PUT …/{id} — offre créée en BROUILLON. */
 export const recruitmentOfferSchema = z.object({
   title: shortText("Le titre", { min: 5, max: 120 }),
-  type: oneOf(OFFER_TYPES, "Le type d'offre"),
-  location: shortText("Le lieu", { min: 2, max: 80 }),
-  workMode: oneOf(WORK_MODES, "Le mode de travail"),
+  type: optional(oneOf(OFFER_TYPES, "Le type d'offre")),
+  location: optional(shortText("Le lieu", { min: 2, max: 80 })),
+  workMode: optional(oneOf(WORK_MODES, "Le mode de travail")),
   description: longText("La description", { min: 20, max: 5000 }),
-  profile: longText("Le profil recherché", { min: 10, max: 3000 }),
+  profile: optional(longText("Le profil recherché", { min: 10, max: 3000 })),
   deadline: optional(
     z
       .string()

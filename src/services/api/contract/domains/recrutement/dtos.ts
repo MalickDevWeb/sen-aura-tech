@@ -6,11 +6,11 @@ export interface RecruitmentOfferDTO {
   /** OFR-AAAA-NNNN */
   id: string;
   title: string;
-  type: OfferType;
-  location: string;
-  workMode: WorkMode;
+  type?: OfferType;
+  location?: string;
+  workMode?: WorkMode;
   description: string;
-  profile: string;
+  profile?: string;
   /** Dernier jour de dépôt (AAAA-MM-JJ, inclus) ; absent = sans limite. */
   deadline?: string;
   /** Photo facultative de l'offre. */
