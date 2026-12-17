@@ -1,10 +1,21 @@
-import React, { useEffect, useState } from "react";
-import { Briefcase, GraduationCap, HandHeart, LayoutGrid, Laptop, Loader2 } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Briefcase, GraduationCap, HandHeart, LayoutGrid, Laptop, Loader2, Search, X } from "lucide-react";
 import { OFFER_TYPES, OFFER_TYPE_LABELS, type OfferType } from "@/domains/contenu";
 import type { PublicOfferDTO } from "@/services/api/contract/domains/recrutement";
 import { Button, Chips, EmptyState, Notice, SectionHeading } from "@/shared/ui";
 import { OfferCard } from "./OfferCard";
+import { RecruitmentAdsBanner } from "./RecruitmentAdsBanner";
 import { usePublicOffers } from "./usePublicOffers";
+
+const ROLE_FILTERS = [
+  { id: "", label: "Tous les postes" },
+  { id: "développeur", label: "Développeur Web" },
+  { id: "commercial", label: "Commercial" },
+  { id: "marketing", label: "Marketing / Com" },
+  { id: "design", label: "Design" },
+  { id: "finance", label: "Finance / Gestion" },
+  { id: "support", label: "Support" },
+];
 
 export type OfferFilter = OfferType | "ALL";
 
@@ -47,6 +58,15 @@ export const OffersSection: React.FC<{
 }> = ({ type, onTypeChange, onApply, onSpontaneous }) => {
   const { offers, loading, error, reload } = usePublicOffers(type);
   const { sharedId, missing } = useSharedOffer(offers, type === "ALL" && !loading && !error);
+  const [search, setSearch] = useState("");
+
+  const filteredOffers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return offers;
+    return offers.filter((o) =>
+      `${o.title} ${o.description} ${o.profile} ${o.location}`.toLowerCase().includes(q),
+    );
+  }, [offers, search]);
 
   return (
     <section id="offres" aria-labelledby="join-offers" className="scroll-mt-32 space-y-6">
@@ -55,7 +75,51 @@ export const OffersSection: React.FC<{
         title={<span id="join-offers">Nos offres</span>}
         subtitle="Emplois, stages, missions freelance et engagements bénévoles publiés par l'équipe."
       />
-      <Chips items={FILTERS} value={type} onChange={(id) => onTypeChange(id as OfferFilter)} />
+      <div className="space-y-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <Chips items={FILTERS} value={type} onChange={(id) => onTypeChange(id as OfferFilter)} />
+          <div className="relative w-full md:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filtrer un poste (développeur, commercial...)"
+              className="w-full rounded-full border border-ink-200 bg-white py-2 pl-9 pr-8 text-[13px] text-navy-900 placeholder:text-ink-400 focus:border-gold-500 focus:outline-none"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Effacer la recherche"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-navy-900"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {ROLE_FILTERS.map((role) => {
+            const active = search.trim().toLowerCase() === role.id;
+            return (
+              <button
+                key={role.label}
+                type="button"
+                onClick={() => setSearch(role.id)}
+                className={`rounded-full px-3 py-1 text-[12px] font-semibold transition ${
+                  active
+                    ? "bg-navy-900 text-white"
+                    : "border border-ink-200 bg-white text-ink-700 hover:border-gold-400"
+                }`}
+              >
+                {role.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <RecruitmentAdsBanner />
       {missing && (
         <div id="offre-indisponible" className="scroll-mt-32">
           <Notice tone="warning" title="Cette offre n'est plus disponible">
@@ -80,15 +144,25 @@ export const OffersSection: React.FC<{
         <p role="status" className="flex items-center gap-2 text-[14px] text-ink-600">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Chargement des offres…
         </p>
-      ) : offers.length === 0 ? (
+      ) : filteredOffers.length === 0 ? (
         <EmptyState
-          title="Aucune offre ouverte pour le moment"
-          text="Déposez une candidature spontanée : nous vous contacterons dès qu'un poste correspond à votre profil."
-          action={<Button onClick={onSpontaneous}>Candidature spontanée</Button>}
+          title={search ? "Aucune offre ne correspond à ce filtre" : "Aucune offre ouverte pour le moment"}
+          text={
+            search
+              ? "Essayez un autre mot-clé ou réinitialisez le filtre pour voir toutes les offres."
+              : "Déposez une candidature spontanée : nous vous contacterons dès qu'un poste correspond à votre profil."
+          }
+          action={
+            search ? (
+              <Button onClick={() => setSearch("")}>Afficher toutes les offres</Button>
+            ) : (
+              <Button onClick={onSpontaneous}>Candidature spontanée</Button>
+            )
+          }
         />
       ) : (
-        <ul className="grid gap-5 xl:grid-cols-2">
-          {offers.map((o) => (
+        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filteredOffers.map((o) => (
             <li key={o.id} id={`offre-${o.id}`} className="scroll-mt-32">
               <OfferCard offer={o} onApply={onApply} highlighted={o.id === sharedId} />
             </li>

@@ -5,6 +5,7 @@ import { showcaseSection, weeklySolutionsSection } from "./showcase";
 import { commissionsSection, financeSection, logisticsSection, promosSection } from "./business";
 import { academySection, donationsSection, notificationsSection, securitySection } from "./platform";
 import { ecosystemSection, homeSectionsSection, modulesSection } from "./pilotage";
+import { recruitmentAdsSection } from "./recruitment-ads";
 import { modulePagesSection } from "./module-pages";
 import { categoriesSection } from "./categories";
 
@@ -21,7 +22,14 @@ export const SETTINGS_GROUPS: SectionGroup[] = [
   { label: "Identité", sections: [brandingSection, contactsSection, legalSection, socialsSection] },
   {
     label: "Site public",
-    sections: [showcaseSection, ecosystemSection, weeklySolutionsSection, donationsSection, leadershipSection],
+    sections: [
+      showcaseSection,
+      ecosystemSection,
+      weeklySolutionsSection,
+      donationsSection,
+      leadershipSection,
+      recruitmentAdsSection,
+    ],
   },
   {
     label: "Commerce",
