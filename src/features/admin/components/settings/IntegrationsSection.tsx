@@ -10,6 +10,7 @@ import {
   type ProviderId,
 } from "./integrationProviders";
 import { TestEmailCard } from "./TestEmailCard";
+import { PaymentGatewayModeBar } from "./PaymentGatewayModeBar";
 
 export const IntegrationsSection: React.FC = () => {
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
@@ -135,6 +136,9 @@ export const IntegrationsSection: React.FC = () => {
                   ),
                 )}
               </div>
+              {(provider.id === "wave" || provider.id === "orange_money") && (
+                <PaymentGatewayModeBar operator={provider.id} keysConfigured={configured} />
+              )}
               <div className="mt-4 flex flex-wrap justify-end gap-2">
                 {configured && (
                   <Button
