@@ -28,6 +28,13 @@ const BY_TOPIC: { words: RegExp; src: string }[] = [
 
 const TEAM = "/images/pages/rejoindre-equipe.webp";
 
-export const offerVisual = (offer: Pick<PublicOfferDTO, "title" | "type">): string =>
+export const offerVisual = (offer: Pick<PublicOfferDTO, "title" | "type" | "imageUrl">): string =>
+  offer.imageUrl ??
   BY_TOPIC.find((t) => t.words.test(offer.title))?.src ??
   (offer.type === "BENEVOLAT" ? TEAM : "/images/pages/solutions.webp");
+
+export const offerApplicationHref = (email: string, title: string): string => {
+  const subject = `Candidature — ${title}`;
+  const body = `Bonjour,\n\nJe vous adresse ma candidature pour l'offre « ${title} ».\n\nVeuillez trouver mon CV en pièce jointe.\n\nCordialement,`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};

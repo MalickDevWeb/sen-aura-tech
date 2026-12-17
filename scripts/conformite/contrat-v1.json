@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "424472e0f2040a78",
+ "empreinte": "6ad8d7f63991aa58",
  "routes": [
   {
    "id": "academy.enroll",
@@ -328,6 +328,42 @@
     {
      "http": 403,
      "message": "Accès réservé à ce type de compte."
+    }
+   ]
+  },
+  {
+   "id": "admin.changeConfirmationPin",
+   "contexte": "identite",
+   "methode": "POST",
+   "chemins": [
+    "/api/admin/confirmation-pin",
+    "/api/v1/identite/admin/comptes/pin-confirmation"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "message",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Erreur de validation."
+    },
+    {
+     "http": 401,
+     "message": "Code PIN incorrect."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
     }
    ]
   },
@@ -951,6 +987,112 @@
    ]
   },
   {
+   "id": "admin.trash.list",
+   "contexte": "identite",
+   "methode": "GET",
+   "chemins": [
+    "/api/admin/trash",
+    "/api/v1/identite/admin/corbeille"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "identite.comptes",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "items",
+     "type": "[ElementCorbeille]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    }
+   ]
+  },
+  {
+   "id": "admin.trash.purge",
+   "contexte": "identite",
+   "methode": "DELETE",
+   "chemins": [
+    "/api/admin/trash/:id",
+    "/api/v1/identite/admin/corbeille/{id}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "identite.comptes",
+    "action": "supprimer"
+   },
+   "statut": 200,
+   "sortie": [],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 404,
+     "message": "Compte introuvable."
+    }
+   ]
+  },
+  {
+   "id": "admin.trash.restore",
+   "contexte": "identite",
+   "methode": "POST",
+   "chemins": [
+    "/api/admin/trash/:id/restore",
+    "/api/v1/identite/admin/corbeille/{id}/restauration"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "identite.comptes",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "restored",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 404,
+     "message": "Compte introuvable."
+    }
+   ]
+  },
+  {
    "id": "admin.users.create",
    "contexte": "identite",
    "methode": "POST",
@@ -1021,6 +1163,10 @@
    "statut": 200,
    "sortie": [],
    "erreurs": [
+    {
+     "http": 400,
+     "message": "Définissez d’abord un PIN de confirmation dans l’onglet Sécurité."
+    },
     {
      "http": 403,
      "message": "Seul le super-administrateur peut agir sur un compte administrateur ou donner ce rôle."
@@ -2536,7 +2682,7 @@
     },
     {
      "http": 403,
-     "message": "Trop de tentatives. Compte temporairement bloqué, réessayez dans {minutes} minute(s)."
+     "message": "Trop de tentatives. Compte temporairement bloqué, réessayez dans {duree}."
     },
     {
      "http": 401,
@@ -2719,6 +2865,90 @@
     }
    ],
    "erreurs": []
+  },
+  {
+   "id": "categories.create",
+   "contexte": "contenu",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/contenu/categories"
+   ],
+   "acces": [
+    "ADMIN",
+    "VENDEUR",
+    "FORMATEUR"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "category",
+     "type": "BusinessCategory",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Type de catégorie ou libellé invalide."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 409,
+     "message": "Une catégorie portant ce nom existe déjà."
+    }
+   ]
+  },
+  {
+   "id": "categories.delete",
+   "contexte": "contenu",
+   "methode": "DELETE",
+   "chemins": [
+    "/api/v1/contenu/categories/{scope}/{id}"
+   ],
+   "acces": [
+    "ADMIN",
+    "VENDEUR",
+    "FORMATEUR"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "id",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "scope",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 404,
+     "message": "Catégorie introuvable."
+    }
+   ]
   },
   {
    "id": "certificates.verify",
@@ -3946,121 +4176,6 @@
    "erreurs": []
   },
   {
-   "id": "admin.integrations.status",
-   "contexte": "techniques",
-   "methode": "GET",
-   "chemins": [
-    "/api/v1/techniques/admin/integrations"
-   ],
-   "acces": [
-    "ADMIN"
-   ],
-   "permission": {
-    "ressource": "techniques.integrations",
-    "action": "lire"
-   },
-   "statut": 200,
-   "sortie": [
-    {
-     "champ": "encryptionReady",
-     "type": "boolean",
-     "obligatoire": true,
-     "nul": false
-    },
-    {
-     "champ": "configuredProviders",
-     "type": "[string]",
-     "obligatoire": true,
-     "nul": false
-    }
-   ],
-   "erreurs": []
-  },
-  {
-   "id": "admin.integrations.save",
-   "contexte": "techniques",
-   "methode": "PUT",
-   "chemins": [
-    "/api/v1/techniques/admin/integrations/{fournisseur}"
-   ],
-   "acces": [
-    "ADMIN"
-   ],
-   "permission": {
-    "ressource": "techniques.integrations",
-    "action": "modifier"
-   },
-   "statut": 200,
-   "entree": [
-    {
-     "champ": "configuration",
-     "type": "object",
-     "obligatoire": true,
-     "nul": false
-    }
-   ],
-   "sortie": [
-    {
-     "champ": "fournisseur",
-     "type": "string",
-     "obligatoire": true,
-     "nul": false
-    },
-    {
-     "champ": "configured",
-     "type": "boolean",
-     "obligatoire": true,
-     "nul": false
-    }
-   ],
-   "erreurs": [
-    {
-     "http": 400,
-     "message": "Fournisseur d'intégration ou configuration invalide."
-    },
-    {
-     "http": 503,
-     "message": "Le chiffrement des intégrations n'est pas configuré sur le serveur."
-    }
-   ]
-  },
-  {
-   "id": "admin.integrations.delete",
-   "contexte": "techniques",
-   "methode": "DELETE",
-   "chemins": [
-    "/api/v1/techniques/admin/integrations/{fournisseur}"
-   ],
-   "acces": [
-    "ADMIN"
-   ],
-   "permission": {
-    "ressource": "techniques.integrations",
-    "action": "modifier"
-   },
-   "statut": 200,
-   "sortie": [
-    {
-     "champ": "fournisseur",
-     "type": "string",
-     "obligatoire": true,
-     "nul": false
-    },
-    {
-     "champ": "deleted",
-     "type": "boolean",
-     "obligatoire": true,
-     "nul": false
-    }
-   ],
-   "erreurs": [
-    {
-     "http": 400,
-     "message": "Fournisseur d'intégration non pris en charge."
-    }
-   ]
-  },
-  {
    "id": "media.upload",
    "contexte": "techniques",
    "methode": "POST",
@@ -5283,6 +5398,52 @@
    ]
   },
   {
+   "id": "nouveau.contenu.supprimerCandidatureCv",
+   "contexte": "contenu",
+   "methode": "DELETE",
+   "chemins": [
+    "/api/v1/contenu/admin/candidatures-cv/{id}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": {
+    "ressource": "contenu.talents",
+    "action": "supprimer"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "deleted",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Saisissez votre code PIN pour confirmer la suppression définitive."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Code PIN incorrect : suppression annulée."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 404,
+     "message": "Candidature introuvable."
+    }
+   ]
+  },
+  {
    "id": "nouveau.contenu.visuels.brouillons",
    "contexte": "contenu",
    "methode": "GET",
@@ -5653,6 +5814,154 @@
     {
      "http": 409,
      "message": "Seule une demande en attente peut être mise à l'étude."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.documents.coffrePriveDeposer",
+   "contexte": "documents",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/documents/admin/coffre"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": null,
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "document",
+     "type": "DocumentPriveDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 413,
+     "message": "Le fichier ne doit pas dépasser 10 Mo."
+    },
+    {
+     "http": 415,
+     "message": "Le fichier doit être un PDF valide de 10 Mo maximum."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.documents.coffrePriveLister",
+   "contexte": "documents",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/documents/admin/coffre"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "documents",
+     "type": "[DocumentPriveDto]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.documents.coffrePriveSupprimer",
+   "contexte": "documents",
+   "methode": "DELETE",
+   "chemins": [
+    "/api/v1/documents/admin/coffre/{id}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "deleted",
+     "type": "boolean",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 404,
+     "message": "Document introuvable."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.documents.coffrePriveTelecharger",
+   "contexte": "documents",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/documents/admin/coffre/{id}"
+   ],
+   "acces": [
+    "ADMIN"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "fichier",
+     "type": "application/pdf",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès réservé à ce type de compte."
+    },
+    {
+     "http": 404,
+     "message": "Document introuvable."
     }
    ]
   },
@@ -6734,6 +7043,47 @@
    ]
   },
   {
+   "id": "nouveau.paiements.creerDon",
+   "contexte": "paiements",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/paiements/dons"
+   ],
+   "acces": "public",
+   "permission": null,
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "payment",
+     "type": "PaiementDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Message du premier champ en erreur"
+    },
+    {
+     "http": 400,
+     "message": "Ce projet n'existe plus ou n'est pas publié."
+    },
+    {
+     "http": 400,
+     "message": "En-tête Idempotency-Key obligatoire (8 à 128 caractères)."
+    },
+    {
+     "http": 403,
+     "message": "Mode consultation : lecture seule, aucune modification n'est possible."
+    },
+    {
+     "http": 409,
+     "message": "Cet identifiant de don a déjà été utilisé avec d'autres informations."
+    }
+   ]
+  },
+  {
    "id": "nouveau.paiements.declarerEchec",
    "contexte": "paiements",
    "methode": "POST",
@@ -6784,6 +7134,37 @@
     {
      "http": 409,
      "message": "Changement de paiement impossible."
+    }
+   ]
+  },
+  {
+   "id": "nouveau.paiements.donsStats",
+   "contexte": "paiements",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/paiements/dons/stats"
+   ],
+   "acces": "public",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "totalFCFA",
+     "type": "integer",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "projects",
+     "type": "[DonProjectTotalDto]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 500,
+     "message": "Erreur interne"
     }
    ]
   },
@@ -8188,6 +8569,27 @@
      "message": "Une candidature est déjà en cours d'étude pour ce téléphone ou cet e-mail."
     }
    ]
+  },
+  {
+   "id": "partners.directory",
+   "contexte": "partenaires",
+   "methode": "GET",
+   "chemins": [
+    "/api/partners/directory",
+    "/api/v1/partenaires/annuaire"
+   ],
+   "acces": "public",
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "partners",
+     "type": "[BadgePartenaireDto]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": []
   },
   {
    "id": "partners.list",
@@ -11649,6 +12051,56 @@
     "nul": false
    }
   ],
+  "BusinessCategory": [
+   {
+    "champ": "id",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "label",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "keywords",
+    "type": "[string]",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "aliases",
+    "type": "[string]",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "parentId",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "createdByUserId",
+    "type": "uuid",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "createdByRole",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "createdAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   }
+  ],
   "CandidatEspaceDto": [
    {
     "champ": "userId",
@@ -12690,6 +13142,18 @@
     "type": "date-time",
     "obligatoire": false,
     "nul": false
+   },
+   {
+    "champ": "trashedAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "trashedBy",
+    "type": "uuid",
+    "obligatoire": false,
+    "nul": false
    }
   ],
   "CompteDto": [
@@ -13052,6 +13516,72 @@
     "nul": false
    }
   ],
+  "DocumentPriveDto": [
+   {
+    "champ": "id",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "title",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "fileName",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "description",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "sizeBytes",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "createdAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "DonProjectTotalDto": [
+   {
+    "champ": "projectSlug",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "totalFCFA",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "DonsStatsDto": [
+   {
+    "champ": "totalFCFA",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "projects",
+    "type": "[DonProjectTotalDto]",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
   "DossierApprenantDto": [
    {
     "champ": "enrollmentId",
@@ -13197,6 +13727,44 @@
    },
    {
     "champ": "date",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "ElementCorbeille": [
+   {
+    "champ": "id",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "entityType",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "entityId",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "label",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "deletedBy",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "deletedAt",
     "type": "date-time",
     "obligatoire": true,
     "nul": false
@@ -14760,6 +15328,18 @@
     "nul": false
    },
    {
+    "champ": "imageUrl",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "applicationEmail",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
     "champ": "status",
     "type": "string",
     "obligatoire": true,
@@ -14875,6 +15455,18 @@
    },
    {
     "champ": "payerPhone",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "donorEmail",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "projectSlug",
     "type": "string",
     "obligatoire": false,
     "nul": false
@@ -18141,6 +18733,7 @@
   "BaremeReversementDto": "paiements",
   "BoutiqueDto": "commerce",
   "BrouillonVisuelDto": "contenu",
+  "BusinessCategory": "contenu",
   "CandidatEspaceDto": "plateforme",
   "CandidatureAmbassadeurDto": "ambassadeurs",
   "CandidatureCvDto": "contenu",
@@ -18160,9 +18753,13 @@
   "DevoirApprenantDto": "academy",
   "DevoirDto": "academy",
   "DocumentDto": "documents",
+  "DocumentPriveDto": "documents",
+  "DonProjectTotalDto": "paiements",
+  "DonsStatsDto": "paiements",
   "DossierApprenantDto": "academy",
   "DroitDto": "identite",
   "ElementANoterDto": "avis",
+  "ElementCorbeille": "identite",
   "EntreeAuditDto": "plateforme",
   "EspaceDto": "plateforme",
   "FactureDto": "documents",

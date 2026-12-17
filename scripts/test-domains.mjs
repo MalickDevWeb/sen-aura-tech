@@ -14,6 +14,58 @@ const check = (cond, label) => {
   if (!cond) failed++;
 };
 
+/* ---------------- Offres de recrutement ---------------- */
+const recruitment = await jiti.import("@/services/api/contract/domains/recrutement/schemas.ts");
+const offerVisuals = await jiti.import("@/features/community/pages/JoinPage/offer-visuals.ts");
+const offerInput = {
+  title: "Développeur web",
+  type: "EMPLOI",
+  location: "Dakar",
+  workMode: "HYBRIDE",
+  description: "Contribuer au développement de la plateforme.",
+  profile: "Expérience en développement web.",
+  deadline: "",
+};
+const externalOffer = recruitment.recruitmentOfferSchema.safeParse({
+  ...offerInput,
+  imageUrl: " https://res.cloudinary.com/sat/image/upload/offre.webp ",
+  applicationEmail: " Recrutement@Exemple.sn ",
+});
+check(
+  externalOffer.success &&
+    externalOffer.data.imageUrl === "https://res.cloudinary.com/sat/image/upload/offre.webp" &&
+    externalOffer.data.applicationEmail === "recrutement@exemple.sn",
+  "offre externe : photo https acceptée, e-mail nettoyé et normalisé",
+);
+check(
+  !recruitment.recruitmentOfferSchema.safeParse({ ...offerInput, imageUrl: "http://example.com/image.jpg" }).success &&
+    !recruitment.recruitmentOfferSchema.safeParse({ ...offerInput, applicationEmail: "adresse-invalide" }).success,
+  "offre externe : photo non https et e-mail invalide refusés",
+);
+const internalOffer = recruitment.recruitmentOfferSchema.safeParse({
+  ...offerInput,
+  imageUrl: "  ",
+  applicationEmail: "",
+});
+check(
+  internalOffer.success &&
+    internalOffer.data.imageUrl === undefined &&
+    internalOffer.data.applicationEmail === undefined,
+  "offre interne : champs facultatifs vides restent absents",
+);
+check(
+  offerVisuals.offerVisual({ ...offerInput, imageUrl: "https://res.cloudinary.com/sat/offre.webp" }) ===
+    "https://res.cloudinary.com/sat/offre.webp" &&
+    offerVisuals.offerVisual(offerInput) === "/images/pages/banner-code.webp",
+  "fiche d'offre : photo personnalisée ou visuel automatique",
+);
+const applicationHref = offerVisuals.offerApplicationHref("recrutement@exemple.sn", "Développeur web");
+check(
+  applicationHref.startsWith("mailto:recrutement@exemple.sn?subject=") &&
+    decodeURIComponent(applicationHref).includes("CV en pièce jointe"),
+  "candidature externe : e-mail prérempli rappelant la pièce jointe du CV",
+);
+
 /* ---------------- Catégories et offres prestataires ---------------- */
 const categories = await jiti.import("@/config/system-config/categories.ts");
 const workspace = await jiti.import("@/services/api/contract/domains/workspace/schemas.ts");
