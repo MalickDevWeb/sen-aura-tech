@@ -29,19 +29,19 @@ export const OfferCard: React.FC<{
   const ads = config.recruitmentAds;
   const whatsapp = config.contacts.whatsapp || config.contacts.phone || "772808995";
   const detailsId = `offre-details-${offer.id}`;
-  const clamp = open ? "" : "line-clamp-3";
+  const clamp = open ? "" : "line-clamp-2";
   return (
     <>
       <article
         className={`${cardClass} flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md ${highlighted ? "ring-2 ring-gold-500" : ""}`}
       >
-        <div className="relative h-64 w-full shrink-0 overflow-hidden border-b border-slate-100 bg-slate-100">
+        <div className="relative h-52 w-full shrink-0 overflow-hidden border-b border-slate-100 bg-gradient-to-b from-slate-50 to-slate-100/80">
           <Image
             src={offerVisual(offer)}
             alt={offer.imageUrl ? `Photo de l'offre ${offer.title}` : ""}
             fill
             unoptimized={!!offer.imageUrl}
-            sizes="(min-width: 1280px) 520px, 100vw"
+            sizes="(min-width: 1280px) 380px, (min-width: 768px) 50vw, 100vw"
             className={offer.imageUrl ? "object-contain p-2" : "object-cover"}
           />
           {offer.imageUrl && (
@@ -50,7 +50,7 @@ export const OfferCard: React.FC<{
               onClick={() => setZoomed(true)}
               aria-label="Agrandir l'affiche de l'offre"
               title="Agrandir l'affiche"
-              className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-navy-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-navy-900"
+              className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm transition hover:bg-white"
             >
               <Maximize2 className="h-3 w-3" aria-hidden="true" /> Agrandir
             </button>
