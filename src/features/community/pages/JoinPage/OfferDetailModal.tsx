@@ -44,21 +44,25 @@ export const OfferDetailModal: React.FC<{
         </button>
 
         <div className="flex flex-wrap items-center gap-2 pr-10">
-          <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>
-          <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>
+          {offer.type && <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>}
+          {offer.workMode && <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>}
         </div>
 
         <h3 className="mt-2.5 text-[20px] font-extrabold text-navy-900">{offer.title}</h3>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-gold-600" /> {offer.location}
-          </span>
-          {offer.deadline && (
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarClock className="h-3.5 w-3.5 text-gold-600" /> Jusqu&apos;au {formatDate(offer.deadline)}
-            </span>
-          )}
-        </p>
+        {(offer.location || offer.deadline) && (
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600">
+            {offer.location && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-gold-600" /> {offer.location}
+              </span>
+            )}
+            {offer.deadline && (
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarClock className="h-3.5 w-3.5 text-gold-600" /> Jusqu&apos;au {formatDate(offer.deadline)}
+              </span>
+            )}
+          </p>
+        )}
 
         <div className={offer.imageUrl ? "mt-4 grid gap-5 md:grid-cols-[260px_1fr]" : "mt-4"}>
           {offer.imageUrl && (
@@ -81,10 +85,12 @@ export const OfferDetailModal: React.FC<{
 
           <div className="space-y-3 text-[14px] leading-relaxed text-ink-700">
             <p className="whitespace-pre-line">{offer.description}</p>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-gold-700">Profil recherché</p>
-              <p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-700">{offer.profile}</p>
-            </div>
+            {offer.profile && (
+              <div className="rounded-xl bg-slate-50 p-4">
+                <p className="text-[11.5px] font-bold uppercase tracking-wider text-gold-700">Profil recherché</p>
+                <p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-700">{offer.profile}</p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -112,7 +118,7 @@ export const OfferDetailModal: React.FC<{
             <ShareButtons
               url={offerUrl(offer.id)}
               subject={`l'offre « ${offer.title} »`}
-              text={`${OFFER_TYPE_LABELS[offer.type]} chez SEN AURA TECH : ${offer.title} (${offer.location}). Postulez ici :`}
+              text={`${offer.type ? `${OFFER_TYPE_LABELS[offer.type]} chez ` : ""}SEN AURA TECH : ${offer.title}${offer.location ? ` (${offer.location})` : ""}. Postulez ici :`}
             />
           </div>
         </div>

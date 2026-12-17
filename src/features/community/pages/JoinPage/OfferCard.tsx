@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Briefcase, CalendarClock, GraduationCap, HandHeart, Laptop, MapPin, Maximize2 } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  CalendarClock,
+  GraduationCap,
+  HandHeart,
+  Laptop,
+  MapPin,
+  Maximize2,
+} from "lucide-react";
 import { OFFER_TYPE_LABELS, WORK_MODE_LABELS, type OfferType } from "@/domains/contenu";
 import type { PublicOfferDTO } from "@/services/api/contract/domains/recrutement";
 import { SITE_ORIGIN, pathForTab } from "@/shared/routes";
@@ -27,7 +36,7 @@ export const OfferCard: React.FC<{
   return (
     <>
       <article
-        className={`flex h-full flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-gold-400 hover:shadow-md sm:flex-row sm:items-stretch ${
+        className={`flex h-full flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-gold-400 hover:shadow-md ${
           highlighted ? "ring-2 ring-gold-500" : ""
         }`}
       >
@@ -52,33 +61,42 @@ export const OfferCard: React.FC<{
 
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-2.5 py-0.5 text-[11px] font-bold text-navy-900">
-              {TYPE_ICONS[offer.type]}
-              {OFFER_TYPE_LABELS[offer.type]}
-            </span>
+            {offer.type && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-2.5 py-0.5 text-[11px] font-bold text-navy-900">
+                {TYPE_ICONS[offer.type]}
+                {OFFER_TYPE_LABELS[offer.type]}
+              </span>
+            )}
 
             <h3 className="mt-2 line-clamp-1 text-[17px] font-extrabold text-navy-900">{offer.title}</h3>
 
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-600">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
-                {offer.location} · {WORK_MODE_LABELS[offer.workMode]}
-              </span>
-              {offer.deadline && (
-                <span className="inline-flex items-center gap-1">
-                  <CalendarClock className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
-                  {formatDate(offer.deadline)}
-                </span>
-              )}
-            </p>
+            {(offer.location || offer.workMode || offer.deadline) && (
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-600">
+                {offer.location && (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
+                    {offer.location}
+                  </span>
+                )}
+                {offer.workMode && <span>{WORK_MODE_LABELS[offer.workMode]}</span>}
+                {offer.deadline && (
+                  <span className="inline-flex items-center gap-1">
+                    <CalendarClock className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
+                    {formatDate(offer.deadline)}
+                  </span>
+                )}
+              </p>
+            )}
 
             <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-600">{offer.description}</p>
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span className="max-w-[58%] truncate rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-medium text-ink-700">
-              {offer.profile.split("\n")[0]}
-            </span>
+            {offer.profile && (
+              <span className="max-w-[58%] truncate rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-medium text-ink-700">
+                {offer.profile.split("\n")[0]}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setOpen(true)}

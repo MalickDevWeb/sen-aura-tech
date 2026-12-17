@@ -64,7 +64,7 @@ export const OffersSection: React.FC<{
     const q = search.trim().toLowerCase();
     if (!q) return offers;
     return offers.filter((o) =>
-      `${o.title} ${o.description} ${o.profile} ${o.location}`.toLowerCase().includes(q),
+      `${o.title} ${o.description} ${o.profile ?? ""} ${o.location ?? ""}`.toLowerCase().includes(q),
     );
   }, [offers, search]);
 
