@@ -43,6 +43,8 @@ export const notificationsSection: SectionDef = {
         { kind: "toggle", path: "notifications.notifyAdminOnQuote", label: "Proposition de devis publiée au client" },
         { kind: "toggle", path: "notifications.notifyAdminOnOrder", label: "Nouvelle commande boutique passée" },
         { kind: "toggle", path: "notifications.notifyAdminOnOrderPaid", label: "Paiement de commande confirmé (achat)" },
+        { kind: "toggle", path: "notifications.notifyAdminOnPaymentFailed", label: "Échec de paiement client (alerte)" },
+        { kind: "toggle", path: "notifications.notifyAdminOnPayoutRequest", label: "Demande de retrait / reversement ambassadeur" },
       ],
     },
     {
