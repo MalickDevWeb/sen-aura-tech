@@ -32,7 +32,7 @@ export const OfferDetailModal: React.FC<{
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
       >
         <button
           type="button"
@@ -64,27 +64,34 @@ export const OfferDetailModal: React.FC<{
           </p>
         )}
 
-        {offer.imageUrl && (
-          <div className="relative mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 text-center">
-            <img src={offerVisual(offer)} alt={offer.title} className="mx-auto max-h-72 rounded-lg object-contain" />
-            <button
-              type="button"
-              onClick={() => setZoomed(true)}
-              className="mt-2 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11.5px] font-semibold text-slate-800 shadow-xs hover:bg-slate-50"
-            >
-              <Maximize2 className="h-3.5 w-3.5" /> Voir l&apos;affiche en grand
-            </button>
-          </div>
-        )}
-
-        <div className="mt-4 space-y-3 text-[14px] leading-relaxed text-ink-700">
-          <p className="whitespace-pre-line">{offer.description}</p>
-          {offer.profile && (
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-gold-700">Profil recherché</p>
-              <p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-700">{offer.profile}</p>
+        <div className={offer.imageUrl ? "mt-4 grid gap-5 md:grid-cols-[260px_1fr]" : "mt-4"}>
+          {offer.imageUrl && (
+            <div className="space-y-2">
+              <div
+                onClick={() => setZoomed(true)}
+                className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm"
+              >
+                <img
+                  src={offerVisual(offer)}
+                  alt={offer.title}
+                  className="block h-auto w-full object-contain transition duration-200 group-hover:scale-[1.02]"
+                />
+                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm">
+                  <Maximize2 className="h-3 w-3" /> Agrandir
+                </span>
+              </div>
             </div>
           )}
+
+          <div className="space-y-3 text-[14px] leading-relaxed text-ink-700">
+            <p className="whitespace-pre-line">{offer.description}</p>
+            {offer.profile && (
+              <div className="rounded-xl bg-slate-50 p-4">
+                <p className="text-[11.5px] font-bold uppercase tracking-wider text-gold-700">Profil recherché</p>
+                <p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-700">{offer.profile}</p>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
