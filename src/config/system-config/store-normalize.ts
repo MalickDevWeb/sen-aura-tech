@@ -124,6 +124,13 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
         ? parsed.adminDocuments.items
         : DEFAULT_SYSTEM_CONFIG.adminDocuments.items,
     },
+    recruitmentAds: {
+      ...DEFAULT_SYSTEM_CONFIG.recruitmentAds,
+      ...(parsed.recruitmentAds || {}),
+      sponsors: Array.isArray(parsed.recruitmentAds?.sponsors)
+        ? parsed.recruitmentAds.sponsors
+        : DEFAULT_SYSTEM_CONFIG.recruitmentAds.sponsors,
+    },
     ecosystem: {
       ...DEFAULT_SYSTEM_CONFIG.ecosystem,
       ...(parsed.ecosystem || {}),
