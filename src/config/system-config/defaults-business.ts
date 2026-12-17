@@ -141,6 +141,8 @@ export const DEFAULT_NOTIFICATIONS: SystemConfig["notifications"] = {
   notifyAdminOnQuoteRequest: true,
   notifyAdminOnOrder: true,
   notifyAdminOnOrderPaid: true,
+  notifyAdminOnPaymentFailed: true,
+  notifyAdminOnPayoutRequest: true,
   notifyAdminOnAmbassador: true,
   notifyAdminOnAmbassadorProspect: true,
   notifyAdminOnAcademyEnrollment: true,

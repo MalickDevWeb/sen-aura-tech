@@ -7,6 +7,7 @@ const TOPIC_OPTIONS = [
   { id: "all", label: "Toutes les alertes" },
   { id: "quotes", label: "Devis & Projets" },
   { id: "orders", label: "Commandes Boutique" },
+  { id: "finance", label: "Finance & Paiements" },
   { id: "ambassadors", label: "Ambassadeurs" },
   { id: "academy", label: "Academy & Certificats" },
   { id: "recruitment", label: "Recrutement & CV" },

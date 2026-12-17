@@ -3,6 +3,8 @@ export interface NotificationsConfig {
   notifyAdminOnQuoteRequest?: boolean;
   notifyAdminOnOrder: boolean;
   notifyAdminOnOrderPaid?: boolean;
+  notifyAdminOnPaymentFailed?: boolean;
+  notifyAdminOnPayoutRequest?: boolean;
   notifyAdminOnAmbassador: boolean;
   notifyAdminOnAmbassadorProspect?: boolean;
   notifyAdminOnAcademyEnrollment?: boolean;
