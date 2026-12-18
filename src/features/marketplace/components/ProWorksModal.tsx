@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { BadgeCheck, CalendarCheck, ChevronLeft, ChevronRight, MapPin, Maximize2, X } from "lucide-react";
+import { BadgeCheck, CalendarCheck, MapPin, Maximize2, X } from "lucide-react";
 import type { ProfessionalDTO, ServiceOfferDTO } from "@/services/api/contract/types";
 import { Badge, Button, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
+import { ProWorksLightbox } from "./ProWorksLightbox";
 
 interface ProWorksModalProps {
   pro: ProfessionalDTO;
@@ -108,20 +109,20 @@ export const ProWorksModal: React.FC<ProWorksModalProps> = ({
               {offer.description && <p className="mt-1.5 text-[13px] text-ink-600">{offer.description}</p>}
 
               {offer.photos.length > 0 && (
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {offer.photos.map((photo) => (
+                <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+                  {offer.photos.map((photo, i) => (
                     <button
                       key={photo}
                       type="button"
                       onClick={() => openPhoto(photo)}
-                      className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                      className="group relative h-44 w-60 shrink-0 snap-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
                     >
                       <img
                         src={photo}
-                        alt={offer.title}
+                        alt={`${offer.title} #${i + 1}`}
                         className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
                       />
-                      <span className="absolute bottom-1.5 right-1.5 rounded-full bg-white/90 p-1 text-slate-800 opacity-0 shadow-xs transition group-hover:opacity-100">
+                      <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-slate-900 shadow-sm transition group-hover:scale-105">
                         <Maximize2 className="h-3.5 w-3.5" />
                       </span>
                     </button>
@@ -158,52 +159,14 @@ export const ProWorksModal: React.FC<ProWorksModalProps> = ({
         </div>
       </div>
 
-      {lightboxIdx !== null && allPhotos[lightboxIdx] && (
-        <div
-          onClick={() => setLightboxIdx(null)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4"
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxIdx(null)}
-            aria-label="Fermer la photo"
-            className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-slate-900"
-          >
-            <X className="h-5 w-5" />
-          </button>
-          {allPhotos.length > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label="Photo précédente"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIdx((lightboxIdx - 1 + allPhotos.length) % allPhotos.length);
-                }}
-                className="absolute left-4 rounded-full bg-white/90 p-2.5 text-slate-900 shadow"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Photo suivante"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIdx((lightboxIdx + 1) % allPhotos.length);
-                }}
-                className="absolute right-4 rounded-full bg-white/90 p-2.5 text-slate-900 shadow"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
-          <img
-            src={allPhotos[lightboxIdx]}
-            alt={pro.fullName}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] max-w-full rounded-xl object-contain shadow-2xl"
-          />
-        </div>
+      {lightboxIdx !== null && (
+        <ProWorksLightbox
+          photos={allPhotos}
+          index={lightboxIdx}
+          title={pro.fullName}
+          onChange={setLightboxIdx}
+          onClose={() => setLightboxIdx(null)}
+        />
       )}
     </div>
   );
