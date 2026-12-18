@@ -96,57 +96,51 @@ export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onB
           <Rating value={pro.rating} count={pro.reviewsCount} className="mt-1.5 text-[12px]" />
 
           {activeOffers.slice(0, 2).map((offer) => (
-            <div key={offer.id} className="mt-2.5 border-t border-ink-100 pt-2.5 text-left sm:text-center">
-              <p className="truncate text-[13px] font-bold text-navy-900">{offer.title}</p>
-              <p className="text-[12px] font-medium text-ink-600">
-                {offer.amountFCFA !== undefined && offer.pricingMode !== "QUOTE" && (
-                  <>
-                    {PRICING_LABELS[offer.pricingMode] === "À partir de" && "À partir de "}
-                    <PriceDisplay amountFcfa={offer.amountFCFA} className="text-[12px]" />
-                    {PRICING_LABELS[offer.pricingMode] === "/ h" ? " / h" : ""}
-                  </>
-                )}
-                {offer.pricingMode === "QUOTE" && "Sur devis"}
-                {offer.pricingMode === "FIXED" && " — Forfait"}
-              </p>
+            <div key={offer.id} className="mt-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-[13px] font-bold text-navy-900">{offer.title}</p>
+                <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-ink-700 shadow-2xs">
+                  {offer.amountFCFA !== undefined && offer.pricingMode !== "QUOTE" && (
+                    <>
+                      {PRICING_LABELS[offer.pricingMode] === "À partir de" && "Dès "}
+                      <PriceDisplay amountFcfa={offer.amountFCFA} className="text-[11px]" />
+                      {PRICING_LABELS[offer.pricingMode] === "/ h" ? "/h" : ""}
+                    </>
+                  )}
+                  {offer.pricingMode === "QUOTE" && "Sur devis"}
+                </span>
+              </div>
 
               {(offer.photos.length > 0 || offer.videos.length > 0) && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 sm:justify-center">
-                  {offer.photos.slice(0, 2).map((photo, idx) => {
-                    const remaining = offer.photos.length - 2;
-                    return (
-                      <button
-                        key={photo}
-                        type="button"
-                        onClick={() => openWorks(photo)}
-                        aria-label={`Voir la réalisation de ${pro.fullName}`}
-                        className="group relative h-14 w-20 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-xs transition hover:border-gold-400"
-                      >
-                        <Image
-                          src={photo}
-                          alt={offer.title}
-                          fill
-                          unoptimized
-                          sizes="80px"
-                          className="object-cover transition duration-200 group-hover:scale-105"
-                        />
-                        {idx === 1 && remaining > 0 && (
-                          <span className="absolute inset-0 flex items-center justify-center bg-navy-950/60 text-[12px] font-bold text-white">
-                            +{remaining}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                  {offer.videos.length > 0 && (
+                <div className="mt-2 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1">
+                  {offer.photos.map((photo) => (
                     <button
+                      key={photo}
+                      type="button"
+                      onClick={() => openWorks(photo)}
+                      aria-label={`Voir la réalisation de ${pro.fullName}`}
+                      className="group relative h-20 w-28 shrink-0 snap-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition hover:border-gold-400"
+                    >
+                      <Image
+                        src={photo}
+                        alt={offer.title}
+                        fill
+                        unoptimized
+                        sizes="112px"
+                        className="object-cover transition duration-200 group-hover:scale-105"
+                      />
+                    </button>
+                  ))}
+                  {offer.videos.map((video) => (
+                    <button
+                      key={video}
                       type="button"
                       onClick={() => openWorks()}
-                      className="inline-flex h-14 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-[11.5px] font-semibold text-navy-900 hover:border-gold-400"
+                      className="inline-flex h-20 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white text-[11px] font-semibold text-navy-900 shadow-xs hover:border-gold-400"
                     >
-                      <PlayCircle className="h-4 w-4 text-gold-600" /> Vidéo
+                      <PlayCircle className="h-5 w-5 text-gold-600" /> Vidéo
                     </button>
-                  )}
+                  ))}
                 </div>
               )}
             </div>
