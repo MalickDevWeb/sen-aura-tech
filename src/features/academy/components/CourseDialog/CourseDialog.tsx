@@ -103,9 +103,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
   ].filter(Boolean) as { icon: React.ReactNode; label: string }[];
 
   return (
-    <Dialog open={!!course} onClose={onClose} size="lg" bare>
-      <CoursePosterGallery course={course} />
-
+    <Dialog open={!!course} onClose={onClose} size="xl" bare>
       <div className="p-5 sm:p-7">
         {phase === "success" ? (
           <EnrollSuccess
@@ -118,28 +116,33 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
           />
         ) : (
           <>
-            <Badge tone="info">{course.category}</Badge>
-            <h2 className="mt-2 pr-6 text-[20px] font-extrabold leading-tight text-navy-900 sm:text-[24px]">{course.title}</h2>
-            <Rating value={course.rating} count={course.reviewsCount} className="mt-2" />
-            <ul className="mt-4 flex flex-wrap gap-2 text-[12.5px] font-medium text-navy-900">
-              {meta.map((m) => (
-                <li key={m.label} className="inline-flex items-center gap-1.5 rounded-lg border border-ink-100 bg-ink-50/80 px-2.5 py-1"><span className="text-navy-700">{m.icon}</span>{m.label}</li>
-              ))}
-            </ul>
-            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-ink-50 p-3">
-              <UserAvatar name={course.instructor} src={course.instructorAvatar} size={40} />
-              <div className="min-w-0">
-                <p className="truncate text-[14px] font-semibold text-navy-900">{course.instructor}</p>
-                {course.instructorRole && <p className="truncate text-[12.5px] text-ink-600">{course.instructorRole}</p>}
+            <div className="grid gap-6 md:grid-cols-[260px_1fr] md:items-start">
+              <CoursePosterGallery course={course} />
+              <div className="min-w-0 pr-6">
+                <Badge tone="info">{course.category}</Badge>
+                <h2 className="mt-2 text-[20px] font-extrabold leading-tight text-navy-900 sm:text-[24px]">{course.title}</h2>
+                <Rating value={course.rating} count={course.reviewsCount} className="mt-2" />
+                <ul className="mt-4 flex flex-wrap gap-2 text-[12.5px] font-medium text-navy-900">
+                  {meta.map((m) => (
+                    <li key={m.label} className="inline-flex items-center gap-1.5 rounded-lg border border-ink-100 bg-ink-50/80 px-2.5 py-1"><span className="text-navy-700">{m.icon}</span>{m.label}</li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-ink-50 p-3">
+                  <UserAvatar name={course.instructor} src={course.instructorAvatar} size={40} />
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-semibold text-navy-900">{course.instructor}</p>
+                    {course.instructorRole && <p className="truncate text-[12.5px] text-ink-600">{course.instructorRole}</p>}
+                  </div>
+                </div>
+                <ShareRow
+                  className="mt-4 border-t border-ink-100 pt-3"
+                  url={courseUrl(course.id)}
+                  subject={`la formation « ${course.title} »`}
+                  text={`Formation SEN AURA Academy : ${course.title}${course.duration ? ` (${course.duration})` : ""}. Découvrez et inscrivez-vous ici :`}
+                />
               </div>
             </div>
             <CourseDetailTabs course={course} tab={tab} setTab={setTab} />
-            <ShareRow
-              className="mt-4 border-t border-ink-100 pt-3"
-              url={courseUrl(course.id)}
-              subject={`la formation « ${course.title} »`}
-              text={`Formation SEN AURA Academy : ${course.title}${course.duration ? ` (${course.duration})` : ""}. Découvrez et inscrivez-vous ici :`}
-            />
             {phase === "error" && <Notice tone="error" className="mt-4">{error}</Notice>}
             {!enrolled && inscriptionsBloquees && dispo?.autoriserListeAttente && (
               <CourseWaitlistBox courseId={course.id} complet={dispo.complet} onError={(msg) => { setError(msg); setPhase("error"); }} />
