@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { Check, Clock, GraduationCap, Share2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Award, Check, Clock, GraduationCap, Share2, Users } from "lucide-react";
 import { Badge, Button, PriceDisplay, Rating, cardClass } from "@/shared/ui";
 import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
+import { academyCohortesApi, type DisponibiliteFormationDto } from "@/services/api/endpoints/academyCohortes";
 import { AcademyCourse } from "./courseUtils";
 import { cloudinaryImage } from "@/shared/utils/media";
 
@@ -25,16 +26,40 @@ export const CourseThumb: React.FC<{
       </span>
     );
   }
+  if (fit !== "contain") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={cloudinaryImage(src, 960)}
+        alt={alt}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`object-cover ${className}`}
+      />
+    );
+  }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={cloudinaryImage(src, 960)}
-      alt={alt}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`${fit === "contain" ? "bg-navy-950/5 object-contain" : "object-cover"} ${className}`}
-    />
+    <span className={`relative flex items-center justify-center overflow-hidden bg-navy-950 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={cloudinaryImage(src, 320)}
+        alt=""
+        aria-hidden="true"
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-xl"
+      />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-navy-950/30" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={cloudinaryImage(src, 960)}
+        alt={alt}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="relative z-[1] h-full w-full object-contain p-1.5 drop-shadow-md"
+      />
+    </span>
   );
 };
 
@@ -47,6 +72,15 @@ interface CourseCardProps {
 /** Carte formation : horizontale sur mobile, verticale à partir de sm. */
 export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen }) => {
   const [copied, setCopied] = useState(false);
+  const [dispo, setDispo] = useState<DisponibiliteFormationDto | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    academyCohortesApi.getAvailability(course.id).then((r) => {
+      if (active && r.ok && r.data) setDispo(r.data);
+    });
+    return () => { active = false; };
+  }, [course.id]);
 
   const handleQuickShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -112,6 +146,19 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen
       </button>
       <Rating value={course.rating} count={course.reviewsCount} className="mt-1" />
       <p className="mt-0.5 hidden truncate text-[12.5px] text-ink-500 sm:block">par {course.instructor}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-navy-800">
+        <span className="inline-flex items-center gap-1 rounded-md bg-navy-50 px-2 py-0.5">
+          <Users className="h-3 w-3 text-navy-700" aria-hidden="true" />
+          {dispo && dispo.capaciteMax != null
+            ? `${dispo.placesOccupees}/${dispo.capaciteMax} inscrits · ${dispo.placesRestantes ?? 0} rest.`
+            : `${dispo?.confirmes ?? course.studentsCount} inscrit${(dispo?.confirmes ?? course.studentsCount) > 1 ? "s" : ""}`}
+        </span>
+        {course.certificate && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-gold-50 px-2 py-0.5 text-navy-900">
+            <Award className="h-3 w-3 text-gold-600" aria-hidden="true" /> Certificat
+          </span>
+        )}
+      </div>
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-3">
         <PriceDisplay amountFcfa={course.priceFCFA} className="text-[14px] sm:text-[16px]" />
