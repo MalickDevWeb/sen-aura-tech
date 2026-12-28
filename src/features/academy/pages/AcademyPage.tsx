@@ -46,12 +46,25 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
   const { courses: rawCourses, isLoading } = useAcademyCourses();
   const courses = useMemo(() => rawCourses.map(normalizeCourse).filter((c): c is AcademyCourse => !!c), [rawCourses]);
 
-  // Lien du QR d'un certificat (/academy?certificat=N°) : ouvre directement l'onglet de vérification.
+  // Lien du QR d'un certificat (/academy?certificat=N°) ou lien partagé (/academy?formation=ID).
   const [tab, setTab] = useState<AcademyTab>("formations");
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("certificat")) setTab("certifications");
-  }, []);
   const [activeCourse, setActiveCourse] = useState<AcademyCourse | null>(null);
+  const sharedCourseHandled = useRef(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("certificat")) setTab("certifications");
+  }, []);
+  useEffect(() => {
+    if (sharedCourseHandled.current || !courses.length) return;
+    const sharedId = new URLSearchParams(window.location.search).get("formation");
+    if (!sharedId) return;
+    const match = courses.find((c) => c.id === sharedId);
+    if (match) {
+      sharedCourseHandled.current = true;
+      setTab("formations");
+      setActiveCourse(match);
+    }
+  }, [courses]);
   const [enrolledIds, setEnrolledIds] = useState<string[]>(() => [...sessionData.enrolledCourseIds]);
   // Inscriptions enregistrées côté serveur (session restaurée après rechargement comprise)
   const { enrollments } = useMyEnrollments();

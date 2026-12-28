@@ -2,7 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Clock, ExternalLink, FileText, Github, Lightbulb, TrendingUp } from "lucide-react";
 import type { ShowcaseProgramItem } from "@/config/system-config";
 import { Badge, Button, Dialog, StatusBadge, buttonClass } from "@/shared/ui";
+import { ShareRow } from "@/shared/components/ShareButtons";
+import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
 import { solutionImages, weeklyStatus } from "../status";
+
+const solutionUrl = (id: string) => `${SITE_ORIGIN}${pathForTab("une_semaine_une_solution", { solution: id })}`;
 
 interface WeeklySolutionDialogProps {
   item: ShowcaseProgramItem | null;
@@ -128,6 +132,13 @@ export const WeeklySolutionDialog: React.FC<WeeklySolutionDialogProps> = ({ item
           </ul>
         </section>
       )}
+
+      <ShareRow
+        className="mt-5 border-t border-ink-100 pt-4"
+        url={solutionUrl(item.id)}
+        subject={`la solution « ${item.title} »`}
+        text={`${item.title} — programme 1 Semaine = 1 Application par SEN AURA TECH :`}
+      />
     </Dialog>
   );
 };

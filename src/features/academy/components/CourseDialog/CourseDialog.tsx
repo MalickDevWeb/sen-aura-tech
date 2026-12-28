@@ -11,6 +11,10 @@ import { EnrollSuccess } from "./EnrollSuccess";
 import { CourseDetailTabs, type DetailTab } from "./CourseDetailTabs";
 import { PosterZoomModal } from "./PosterZoomModal";
 import { CourseWaitlistBox } from "./CourseWaitlistBox";
+import { ShareRow } from "@/shared/components/ShareButtons";
+import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
+
+const courseUrl = (id: string) => `${SITE_ORIGIN}${pathForTab("academy", { formation: id })}`;
 
 type Phase = "detail" | "success" | "error";
 
@@ -147,6 +151,12 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
               </div>
             </div>
             <CourseDetailTabs course={course} tab={tab} setTab={setTab} />
+            <ShareRow
+              className="mt-4 border-t border-ink-100 pt-3"
+              url={courseUrl(course.id)}
+              subject={`la formation « ${course.title} »`}
+              text={`Formation SEN AURA Academy : ${course.title}${course.duration ? ` (${course.duration})` : ""}. Découvrez et inscrivez-vous ici :`}
+            />
             {phase === "error" && <Notice tone="error" className="mt-4">{error}</Notice>}
             {!enrolled && inscriptionsBloquees && dispo?.autoriserListeAttente && (
               <CourseWaitlistBox courseId={course.id} complet={dispo.complet} onError={(msg) => { setError(msg); setPhase("error"); }} />

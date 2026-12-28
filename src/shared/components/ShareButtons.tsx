@@ -102,3 +102,16 @@ export const ShareButtons: React.FC<{
     </div>
   );
 };
+
+/** Ligne « Partager » prête à poser dans une fiche détaillée (offre, formation, produit, pro, solution). */
+export const ShareRow: React.FC<{
+  url: string;
+  text: string;
+  subject: string;
+  className?: string;
+}> = ({ url, text, subject, className = "" }) => (
+  <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <span className="text-[12.5px] font-semibold text-ink-600">Partager</span>
+    <ShareButtons url={url} text={text} subject={subject} />
+  </div>
+);

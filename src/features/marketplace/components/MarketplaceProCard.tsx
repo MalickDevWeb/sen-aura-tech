@@ -22,7 +22,9 @@ interface MarketplaceProCardProps {
 export const MarketplaceProCard: React.FC<MarketplaceProCardProps> = ({ pro, onBook }) => {
   const activeOffers = (pro.serviceOffers || []).filter((o) => o.isActive && !o.isArchived);
   const totalProofs = activeOffers.reduce((acc, o) => acc + o.photos.length + o.videos.length, 0);
-  const [worksOpen, setWorksOpen] = useState(false);
+  const [worksOpen, setWorksOpen] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pro") === pro.id,
+  );
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
   const openWorks = (photo?: string) => {

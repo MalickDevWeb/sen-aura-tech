@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, GraduationCap, MapPin, Rocket, Timer } from "lucide-react";
 import { useModulePage, useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
 import type { PoleType } from "@/services/api/contracts";
@@ -51,6 +51,17 @@ export const WeeklyAppsPage: React.FC<WeeklyAppsPageProps> = ({ onNavigate, onOp
 
   const [sector, setSector] = useState<string>(ALL);
   const [selected, setSelected] = useState<ShowcaseProgramItem | null>(null);
+  const sharedHandled = useRef(false);
+  useEffect(() => {
+    if (sharedHandled.current || !solutions.length || typeof window === "undefined") return;
+    const sharedId = new URLSearchParams(window.location.search).get("solution");
+    if (!sharedId) return;
+    const match = solutions.find((s) => s.id === sharedId);
+    if (match) {
+      sharedHandled.current = true;
+      setSelected(match);
+    }
+  }, [solutions]);
 
   const sectors = useMemo(() => {
     const counts = new Map<string, number>();
