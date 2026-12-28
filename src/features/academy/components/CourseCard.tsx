@@ -5,10 +5,16 @@ import { AcademyCourse } from "./courseUtils";
 import { cloudinaryImage } from "@/shared/utils/media";
 
 /** Visuel d'une formation (image distante) avec repli si l'image ne charge pas. */
-export const CourseThumb: React.FC<{ src?: string; alt: string; className?: string }> = ({
+export const CourseThumb: React.FC<{
+  src?: string;
+  alt: string;
+  className?: string;
+  fit?: "cover" | "contain";
+}> = ({
   src,
   alt,
   className = "",
+  fit = "contain",
 }) => {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -26,7 +32,7 @@ export const CourseThumb: React.FC<{ src?: string; alt: string; className?: stri
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`object-cover ${className}`}
+      className={`${fit === "contain" ? "bg-navy-950/5 object-contain" : "object-cover"} ${className}`}
     />
   );
 };
@@ -56,7 +62,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen
       <CourseThumb
         src={course.thumbnail}
         alt=""
-        className="h-full min-h-[112px] w-full transition-transform duration-500 group-hover:scale-105 sm:aspect-[16/10] sm:h-auto"
+        fit="contain"
+        className="h-full min-h-[112px] w-full bg-navy-900/5 transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10] sm:h-auto"
       />
       {course.duration && (
         <span className="absolute bottom-2 left-2 hidden items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11.5px] font-semibold text-navy-900 sm:inline-flex">

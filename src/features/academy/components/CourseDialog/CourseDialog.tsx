@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Award, BarChart3, Clock, ShoppingCart, Users } from "lucide-react";
+import { Award, BarChart3, Clock, Maximize2, ShoppingCart, Users, X } from "lucide-react";
 import { Badge, Button, Dialog, Notice, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { cartActions, getSession, sessionActions } from "@/shared/shell";
@@ -35,6 +35,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
   const [waitPhone, setWaitPhone] = useState("");
   const [waitEmail, setWaitEmail] = useState("");
   const [waitOk, setWaitOk] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     setTab("description");
@@ -43,6 +44,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     setEnrollmentId(undefined);
     setError("");
     setWaitOk(false);
+    setZoomed(false);
     if (!course?.id) {
       setDispo(null);
       return;
@@ -149,7 +151,50 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
         aria-hidden="true"
         className="pointer-events-none absolute right-3 top-3 h-9 w-9 rounded-full bg-white/90 shadow-card"
       />
-      <CourseThumb src={course.thumbnail} alt={course.title} className="h-48 w-full sm:h-60" />
+      <div className="relative bg-navy-950/5">
+        <CourseThumb
+          src={course.thumbnail}
+          alt={course.title}
+          fit="contain"
+          className="max-h-72 w-full sm:max-h-80"
+        />
+        {course.thumbnail && (
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[12px] font-semibold text-navy-900 shadow-card transition hover:bg-white"
+          >
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Voir l&apos;affiche en grand
+          </button>
+        )}
+      </div>
+
+      {zoomed && course.thumbnail && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setZoomed(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={course.title}
+        >
+          <button
+            type="button"
+            onClick={() => setZoomed(false)}
+            className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-navy-900 shadow-lg hover:bg-white"
+            aria-label="Fermer l'aperçu"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={course.thumbnail}
+            alt={course.title}
+            className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       <div className="p-5 sm:p-7">
         {phase === "success" ? (
