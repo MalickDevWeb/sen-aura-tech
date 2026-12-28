@@ -32,7 +32,12 @@ export const COURSE_FIELDS: AdminField[] = [
       { value: "PUBLIE", label: "Publier maintenant" },
     ],
   },
-  { name: "description", label: "Description", type: "textarea" },
+  {
+    name: "description",
+    label: "Description",
+    type: "textarea",
+    hint: "Mise en forme : # Titre, ## Sous-titre, **mot en gras**, - élément de liste (les retours à la ligne sont conservés).",
+  },
 ];
 
 export const isPublished = (c: { status: string }) => c.status === "PUBLIE"; // statut normalisé par le mappeur (mappers/academy.ts)
