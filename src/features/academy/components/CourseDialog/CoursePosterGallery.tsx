@@ -63,7 +63,14 @@ export const CoursePosterGallery: React.FC<{ course: AcademyCourse }> = ({ cours
         </div>
       )}
 
-      <PosterZoomModal open={zoomed} src={activeSrc} title={course.title} onClose={() => setZoomed(false)} />
+      <PosterZoomModal
+        open={zoomed}
+        images={images}
+        activeIdx={activeIdx}
+        title={course.title}
+        onChangeIdx={setActiveIdx}
+        onClose={() => setZoomed(false)}
+      />
     </div>
   );
 };
