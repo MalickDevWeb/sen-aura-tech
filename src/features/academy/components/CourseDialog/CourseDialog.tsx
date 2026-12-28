@@ -4,6 +4,7 @@ import { Badge, Button, Dialog, Notice, PriceDisplay, Rating, UserAvatar } from 
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { cartActions, getSession, sessionActions } from "@/shared/shell";
 import { academyApi } from "@/services/api/endpoints/academy";
+import { academyCohortesApi, type DisponibiliteFormationDto } from "@/services/api/endpoints/academyCohortes";
 import { AcademyCourse } from "../courseUtils";
 import { CourseThumb } from "../CourseCard";
 import { EnrollSuccess } from "./EnrollSuccess";
@@ -29,6 +30,11 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
   const [loading, setLoading] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState<string | undefined>();
   const [error, setError] = useState("");
+  const [dispo, setDispo] = useState<DisponibiliteFormationDto | null>(null);
+  const [waitName, setWaitName] = useState("");
+  const [waitPhone, setWaitPhone] = useState("");
+  const [waitEmail, setWaitEmail] = useState("");
+  const [waitOk, setWaitOk] = useState(false);
 
   useEffect(() => {
     setTab("description");
@@ -36,6 +42,18 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     setLoading(false);
     setEnrollmentId(undefined);
     setError("");
+    setWaitOk(false);
+    if (!course?.id) {
+      setDispo(null);
+      return;
+    }
+    let alive = true;
+    void academyCohortesApi.getAvailability(course.id).then((res) => {
+      if (alive && res.ok && res.data) setDispo(res.data);
+    });
+    return () => {
+      alive = false;
+    };
   }, [course?.id]);
 
   if (!course) return null;
@@ -52,8 +70,8 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     const r = await academyApi.enroll(course.id);
     setLoading(false);
     if (r.status === 401) return requireLogin();
-    if (r.ok || r.status === 409) {
-      // 409 : déjà inscrit — l'inscription existe bel et bien côté serveur
+    if (r.ok || (r.status === 409 && r.data?.enrollmentId)) {
+      // 409 avec enrollmentId : déjà inscrit
       sessionActions.markEnrolled(course.id);
       setEnrollmentId(r.data?.enrollmentId);
       setPhase("success");
@@ -87,12 +105,40 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     openCart();
   };
 
+  const handleJoinWaitlist = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!waitName.trim() || !waitPhone.trim()) {
+      setError("Veuillez saisir votre nom complet et votre téléphone.");
+      setPhase("error");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    const res = await academyCohortesApi.joinWaitlist(course.id, {
+      nomComplet: waitName.trim(),
+      telephone: waitPhone.trim(),
+      email: waitEmail.trim() || undefined,
+    });
+    setLoading(false);
+    if (!res.ok) {
+      setError(res.error || "Impossible de rejoindre la liste d'attente.");
+      setPhase("error");
+      return;
+    }
+    setWaitOk(true);
+  };
+
+  const inscriptionsBloquees = dispo ? !dispo.inscriptionPossible : false;
+
   const meta = [
     course.duration && { icon: <Clock className="h-4 w-4" />, label: course.duration },
     course.level && { icon: <BarChart3 className="h-4 w-4" />, label: course.level },
     {
       icon: <Users className="h-4 w-4" />,
-      label: `${course.studentsCount} inscrit${course.studentsCount > 1 ? "s" : ""}`,
+      label:
+        dispo && dispo.capaciteMax != null
+          ? `${dispo.placesOccupees}/${dispo.capaciteMax} places occupées (${dispo.placesRestantes ?? 0} restantes)`
+          : `${dispo?.confirmes ?? course.studentsCount} inscrit${(dispo?.confirmes ?? course.studentsCount) > 1 ? "s" : ""}`,
     },
     course.certificate && { icon: <Award className="h-4 w-4" />, label: "Certificat inclus" },
   ].filter(Boolean) as { icon: React.ReactNode; label: string }[];
@@ -150,10 +196,53 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
               </Notice>
             )}
 
+            {!enrolled && inscriptionsBloquees && dispo?.autoriserListeAttente && (
+              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+                {waitOk ? (
+                  <p className="text-sm font-semibold text-emerald-700">
+                    Vous êtes inscrit sur la liste d'attente. Notre équipe vous contactera dès qu'une place se libère.
+                  </p>
+                ) : (
+                  <form onSubmit={handleJoinWaitlist} className="space-y-2.5">
+                    <p className="text-sm font-bold text-navy-900">
+                      {dispo.complet ? "Session complète — Rejoindre la liste d'attente" : "Inscriptions fermées — Liste d'attente"}
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <input
+                        value={waitName}
+                        onChange={(e) => setWaitName(e.target.value)}
+                        placeholder="Nom complet *"
+                        className="rounded-xl border border-navy-200 bg-white px-3 py-2 text-sm"
+                      />
+                      <input
+                        value={waitPhone}
+                        onChange={(e) => setWaitPhone(e.target.value)}
+                        placeholder="Téléphone *"
+                        className="rounded-xl border border-navy-200 bg-white px-3 py-2 text-sm"
+                      />
+                      <input
+                        value={waitEmail}
+                        onChange={(e) => setWaitEmail(e.target.value)}
+                        placeholder="E-mail (optionnel)"
+                        className="rounded-xl border border-navy-200 bg-white px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <Button type="submit" size="sm" variant="secondary" loading={loading}>
+                      Rejoindre la liste d'attente
+                    </Button>
+                  </form>
+                )}
+              </div>
+            )}
+
             <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-3 border-t border-ink-100 bg-white px-5 pb-1 pt-4 sm:-mx-7 sm:flex-row sm:items-center sm:px-7">
               <div className="flex items-baseline gap-2 sm:flex-1">
-                <span className="text-[12.5px] text-ink-500">Tarif</span>
-                <PriceDisplay amountFcfa={course.priceFCFA} className="text-[20px]" />
+                {!dispo?.masquerPrix && (
+                  <>
+                    <span className="text-[12.5px] text-ink-500">Tarif</span>
+                    <PriceDisplay amountFcfa={course.priceFCFA} className="text-[20px]" />
+                  </>
+                )}
               </div>
               {enrolled ? (
                 <Button
@@ -166,9 +255,13 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
                 >
                   Accéder à mon espace
                 </Button>
+              ) : inscriptionsBloquees ? (
+                <Badge tone="warning">
+                  {dispo?.complet ? "Session complète" : "Inscriptions fermées"}
+                </Badge>
               ) : (
                 <div className="flex flex-col-reverse gap-2 sm:flex-row">
-                  {course.priceFCFA > 0 && (
+                  {course.priceFCFA > 0 && !dispo?.masquerPrix && (
                     <Button variant="ghost" icon={<ShoppingCart className="h-4 w-4" />} onClick={handleAddToCart}>
                       Ajouter au panier
                     </Button>

@@ -11,6 +11,7 @@ import { useAdminConfirm } from "../../../hooks/useAdminFeedback";
 import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { AcademyStats } from "./AcademyStats";
+import { AdminAcademyCohortesPanel } from "./AdminAcademyCohortesPanel";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
 import { useBulkCourseActions, useCourseTrash } from "./useCourseTrash";
 
@@ -24,6 +25,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   const { confirm, confirmDialog } = useAdminConfirm();
   const { notify, noticeEl } = useNotice();
   const [creating, setCreating] = useState(false);
+  const [selectedCourseId, setSelectedCourseId] = useState("");
   const can = useRights({
     courses: ["academy.formations", "lire"],
     create: ["academy.formations", "creer"],
@@ -133,6 +135,11 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
               )
             }
             actions={[
+              allowIf(can.courses, {
+                label: "Cohortes & places",
+                icon: <Users className="h-4 w-4" />,
+                onClick: (c: any) => setSelectedCourseId(String(c.id)),
+              }),
               allowIf(can.edit, {
                 label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
                 icon: <EyeOff className="h-4 w-4" />,
@@ -196,6 +203,14 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
         onSubmit={createCourse}
       />
       <AdminAcademyPayments currency={currency} />
+      {can.courses && (
+        <AdminAcademyCohortesPanel
+          courses={courses}
+          selectedCourseId={selectedCourseId}
+          onSelectCourseId={setSelectedCourseId}
+          notify={notify}
+        />
+      )}
       {confirmDialog}
     </div>
   );
