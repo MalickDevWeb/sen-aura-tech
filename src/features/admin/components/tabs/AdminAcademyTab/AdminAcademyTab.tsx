@@ -97,60 +97,23 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
               { id: "DRAFT", label: "Brouillons", match: (c) => !isPublished(c) },
             ]}
             bulkActions={[
-              ...(can.edit
-                ? [
-                    {
-                      label: "Masquer",
-                      icon: <EyeOff className="h-4 w-4" />,
-                      onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear),
-                    },
-                    {
-                      label: "Publier",
-                      icon: <GraduationCap className="h-4 w-4" />,
-                      onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear),
-                    },
-                  ]
-                : []),
-              ...(can.remove
-                ? [
-                    {
-                      label: "Supprimer",
-                      icon: <Trash2 className="h-4 w-4" />,
-                      tone: "danger" as const,
-                      onClick: bulkDeleteCourses,
-                    },
-                  ]
-                : []),
+              ...(can.edit ? [
+                { label: "Masquer", icon: <EyeOff className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear) },
+                { label: "Publier", icon: <GraduationCap className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear) },
+              ] : []),
+              ...(can.remove ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger" as const, onClick: bulkDeleteCourses }] : []),
             ]}
             toolbar={
               can.create && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<Plus className="h-4 w-4" />}
-                  onClick={() => setCreating(true)}
-                >
+                <Button variant="secondary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
                   Nouvelle formation
                 </Button>
               )
             }
             actions={[
-              allowIf(can.courses, {
-                label: "Cohortes & places",
-                icon: <Users className="h-4 w-4" />,
-                onClick: (c: any) => setSelectedCourseId(String(c.id)),
-              }),
-              allowIf(can.edit, {
-                label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
-                icon: <EyeOff className="h-4 w-4" />,
-                onClick: togglePublish,
-              }),
-              allowIf(can.remove, {
-                label: "Supprimer",
-                icon: <Trash2 className="h-4 w-4" />,
-                tone: "danger",
-                onClick: deleteCourse,
-              }),
+              allowIf(can.courses, { label: "Cohortes & places", icon: <Users className="h-4 w-4" />, onClick: (c: any) => setSelectedCourseId(String(c.id)) }),
+              allowIf(can.edit, { label: (c) => (isPublished(c) ? "Masquer" : "Publier"), icon: <EyeOff className="h-4 w-4" />, onClick: togglePublish }),
+              allowIf(can.remove, { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: deleteCourse }),
             ]}
             empty={{
               icon: <GraduationCap className="h-5 w-5" />,
@@ -174,14 +137,12 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
             searchPlaceholder="Rechercher un apprenant…"
             actions={
               setSelectedCertStudent
-                ? [
-                    {
-                      label: "Aperçu du certificat",
-                      icon: <Award className="h-4 w-4" />,
-                      hidden: (s) => s.progress !== 100,
-                      onClick: (s) => setSelectedCertStudent(s),
-                    },
-                  ]
+                ? [{
+                    label: "Aperçu du certificat",
+                    icon: <Award className="h-4 w-4" />,
+                    hidden: (s) => s.progress !== 100,
+                    onClick: (s) => setSelectedCertStudent(s),
+                  }]
                 : []
             }
             empty={{
@@ -192,7 +153,6 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
           />
         </Card>
       )}
-
       <AdminFormDialog
         open={creating}
         onClose={() => setCreating(false)}
