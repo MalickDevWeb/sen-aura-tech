@@ -31,7 +31,42 @@ export const notificationsSection: SectionDef = {
           kind: "toggle",
           path: "notifications.notifyClientByEmail",
           label: "Envoyer aussi les e-mails aux clients, pros, ambassadeurs et apprenants",
-          hint: "Désactivez si vous souhaitez uniquement recevoir les alertes internes.",
+          hint: "Indépendant des alertes Admin ci-dessous : même si vous coupez une alerte Admin, le client continue de recevoir ses confirmations tant que cette option est activée.",
+        },
+      ],
+    },
+    {
+      title: "Routage par pôle (qui reçoit quoi)",
+      description:
+        "Optionnel : redirigez les alertes d'un pôle vers un e-mail précis (l'e-mail principal reste utilisé si le champ est vide).",
+      fields: [
+        {
+          kind: "text",
+          type: "email",
+          path: "notifications.routingEmailCommercial",
+          label: "E-mail Commercial (Devis, Commandes, Paiements)",
+          placeholder: "ex. commercial@senauratech.com",
+        },
+        {
+          kind: "text",
+          type: "email",
+          path: "notifications.routingEmailAcademy",
+          label: "E-mail Academy & Recrutement (Formations, Certificats, CV)",
+          placeholder: "ex. academy@senauratech.com",
+        },
+        {
+          kind: "text",
+          type: "email",
+          path: "notifications.routingEmailSupport",
+          label: "E-mail Support & Missions (Tickets, Interventions)",
+          placeholder: "ex. support@senauratech.com",
+        },
+        {
+          kind: "text",
+          type: "email",
+          path: "notifications.routingEmailPartners",
+          label: "E-mail Partenaires & Ambassadeurs",
+          placeholder: "ex. partenaires@senauratech.com",
         },
       ],
     },
@@ -74,7 +109,7 @@ export const notificationsSection: SectionDef = {
         {
           kind: "toggle",
           path: "notifications.notifyAdminOnAccountCreated",
-          label: "Nouveau compte créé sur la plateforme (bienvenue)",
+          label: "Alerter l'Admin lors d'un nouveau compte créé (le client reçoit toujours son e-mail de bienvenue)",
         },
       ],
     },

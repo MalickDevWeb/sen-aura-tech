@@ -18,6 +18,10 @@ export interface NotificationsConfig {
   notifyClientByEmail?: boolean;
   adminNotificationEmail: string;
   extraNotificationEmails?: string;
+  routingEmailCommercial?: string;
+  routingEmailAcademy?: string;
+  routingEmailSupport?: string;
+  routingEmailPartners?: string;
   sendCustomerSmsConfirmation: boolean;
   sendCustomerEmailInvoice: boolean;
   highValueAlertThresholdFCFA: number;
