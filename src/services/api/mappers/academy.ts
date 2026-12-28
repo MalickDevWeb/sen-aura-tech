@@ -62,6 +62,7 @@ export const toCourse = mapper<CourseDTO>({
   rating: f.num(),
   studentsEnrolled: f.num().from("studentsCount", "students_count"),
   thumbnail: f.str().from("image", "coverImage", "cover_image"),
+  attachmentImages: f.strList(),
   lessonsCount: f.num(),
   certificateProvided: f.bool(true),
   description: f.optStr(),

@@ -49,6 +49,8 @@ export interface CourseDTO {
   rating: number;
   studentsEnrolled: number;
   thumbnail: string;
+  /** Supports complémentaires (images) affichés en galerie dans la fiche formation. */
+  attachmentImages?: string[];
   lessonsCount: number;
   certificateProvided: boolean;
   /** Présentation de la formation (fiche publique). */
