@@ -107,8 +107,8 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
 
   return (
     <Dialog open={!!course} onClose={onClose} size="lg" bare>
-      <div className="relative bg-navy-950/5">
-        <CourseThumb src={course.thumbnail} alt={course.title} fit="contain" className="max-h-72 w-full sm:max-h-80" />
+      <div className="relative overflow-hidden bg-navy-950">
+        <CourseThumb src={course.thumbnail} alt={course.title} fit="contain" className="h-64 w-full sm:h-80" />
         {course.thumbnail && (
           <button
             type="button"
@@ -138,9 +138,9 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
             <Badge tone="info">{course.category}</Badge>
             <h2 className="mt-2 pr-6 text-[20px] font-extrabold leading-tight text-navy-900 sm:text-[24px]">{course.title}</h2>
             <Rating value={course.rating} count={course.reviewsCount} className="mt-2" />
-            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-ink-600">
+            <ul className="mt-4 flex flex-wrap gap-2 text-[12.5px] font-medium text-navy-900">
               {meta.map((m) => (
-                <li key={m.label} className="inline-flex items-center gap-1.5"><span className="text-navy-700">{m.icon}</span>{m.label}</li>
+                <li key={m.label} className="inline-flex items-center gap-1.5 rounded-lg border border-ink-100 bg-ink-50/80 px-2.5 py-1"><span className="text-navy-700">{m.icon}</span>{m.label}</li>
               ))}
             </ul>
             <div className="mt-4 flex items-center gap-3 rounded-2xl bg-ink-50 p-3">
