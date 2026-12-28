@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Award, BarChart3, Clock, Maximize2, ShoppingCart, Users } from "lucide-react";
+import { Award, BarChart3, Clock, ShoppingCart, Users } from "lucide-react";
 import { Badge, Button, Dialog, Notice, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { cartActions, getSession, sessionActions } from "@/shared/shell";
 import { academyApi } from "@/services/api/endpoints/academy";
 import { academyCohortesApi, type DisponibiliteFormationDto } from "@/services/api/endpoints/academyCohortes";
 import { AcademyCourse } from "../courseUtils";
-import { CourseThumb } from "../CourseCard";
 import { EnrollSuccess } from "./EnrollSuccess";
 import { CourseDetailTabs, type DetailTab } from "./CourseDetailTabs";
-import { PosterZoomModal } from "./PosterZoomModal";
+import { CoursePosterGallery } from "./CoursePosterGallery";
 import { CourseWaitlistBox } from "./CourseWaitlistBox";
 import { ShareRow } from "@/shared/components/ShareButtons";
 import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
@@ -35,7 +34,6 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
   const [enrollmentId, setEnrollmentId] = useState<string | undefined>();
   const [error, setError] = useState("");
   const [dispo, setDispo] = useState<DisponibiliteFormationDto | null>(null);
-  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     setTab("description");
@@ -43,7 +41,6 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
     setLoading(false);
     setEnrollmentId(undefined);
     setError("");
-    setZoomed(false);
     if (!course?.id) return setDispo(null);
     let alive = true;
     void academyCohortesApi.getAvailability(course.id).then((res) => {
@@ -107,21 +104,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({ course, enrolled, on
 
   return (
     <Dialog open={!!course} onClose={onClose} size="lg" bare>
-      <div className="relative overflow-hidden bg-navy-950">
-        <CourseThumb src={course.thumbnail} alt={course.title} fit="contain" className="h-64 w-full sm:h-80" />
-        {course.thumbnail && (
-          <button
-            type="button"
-            onClick={() => setZoomed(true)}
-            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[12px] font-semibold text-navy-900 shadow-card transition hover:bg-white"
-          >
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Voir l&apos;affiche en grand
-          </button>
-        )}
-      </div>
-
-      <PosterZoomModal open={zoomed} src={course.thumbnail} title={course.title} onClose={() => setZoomed(false)} />
+      <CoursePosterGallery course={course} />
 
       <div className="p-5 sm:p-7">
         {phase === "success" ? (

@@ -28,6 +28,7 @@ export interface AcademyCourse {
   reviewsCount?: number;
   studentsCount: number;
   thumbnail?: string;
+  attachmentImages: string[];
   description?: string;
   curriculum: string[];
   certificate: boolean;
@@ -65,6 +66,7 @@ export function normalizeCourse(c: CourseDTO): AcademyCourse | null {
     reviewsCount: undefined,
     studentsCount: c.studentsEnrolled,
     thumbnail: c.thumbnail || undefined,
+    attachmentImages: c.attachmentImages ?? [],
     description: c.description || undefined,
     curriculum: c.curriculum ?? [],
     certificate: c.certificateProvided,
