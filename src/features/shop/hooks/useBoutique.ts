@@ -66,8 +66,19 @@ export const useBoutique = () => {
   );
 
   const [quickViewProduct, setQuickViewProduct] = useState<ProductDTO | null>(null);
+  const sharedProductHandled = useRef(false);
 
   const list = useMemo(() => (products || []).filter(Boolean), [products]);
+  useEffect(() => {
+    if (sharedProductHandled.current || !list.length || typeof window === "undefined") return;
+    const sharedId = new URLSearchParams(window.location.search).get("produit");
+    if (!sharedId) return;
+    const match = list.find((p) => p.id === sharedId);
+    if (match) {
+      sharedProductHandled.current = true;
+      setQuickViewProduct(match);
+    }
+  }, [list]);
   const { favoriteIds } = useFavorites();
   const configuredCategoryCounts = useMemo(
     () => countByGroup(list, (product) => product.category, configuredProductGroups),

@@ -5,6 +5,8 @@ import { ArrowLeft, ExternalLink, Github, Image as ImageIcon, Play, Target } fro
 import { useSystemConfig, type ShowcaseProgramItem } from "@/config/system-config";
 import { projectTypeLabel, projectSlug } from "@/config/system-config/project-utils";
 import { Badge, Button, Container, buttonClass } from "@/shared/ui";
+import { ShareRow } from "@/shared/components/ShareButtons";
+import { SITE_ORIGIN } from "@/shared/routes";
 import { solutionImages } from "@/features/weekly-apps";
 
 function safeHttpsUrl(value?: string): string | null {
@@ -179,25 +181,20 @@ export const ProjectDetail: React.FC<{ project: ShowcaseProgramItem }> = ({ proj
             const href = safeHttpsUrl(project[key]);
             if (!href) return null;
             return (
-              <a
-                key={key}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass("outline", "md", "w-full justify-start")}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {label}
+              <a key={key} href={href} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "md", "w-full justify-start")}>
+                <Icon className="h-4 w-4" aria-hidden="true" /> {label}
               </a>
             );
           })}
-          <Button
-            className="w-full"
-            icon={<Target className="h-4 w-4" />}
-            onClick={() => window.location.assign(donationUrl)}
-          >
+          <Button className="w-full" icon={<Target className="h-4 w-4" />} onClick={() => window.location.assign(donationUrl)}>
             Soutenir ce projet
           </Button>
+          <ShareRow
+            className="border-t border-ink-100 pt-3"
+            url={`${SITE_ORIGIN}/projets/${encodeURIComponent(projectSlug(project))}`}
+            subject={`le projet « ${project.title} »`}
+            text={`Découvrez le projet ${project.title} de SEN AURA TECH :`}
+          />
         </aside>
       </div>
     </Container>

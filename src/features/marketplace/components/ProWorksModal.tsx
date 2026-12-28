@@ -2,7 +2,11 @@ import React, { useState } from "react";
 import { BadgeCheck, CalendarCheck, MapPin, Maximize2, X } from "lucide-react";
 import type { ProfessionalDTO, ServiceOfferDTO } from "@/services/api/contract/types";
 import { Badge, Button, PriceDisplay, Rating, UserAvatar } from "@/shared/ui";
+import { ShareRow } from "@/shared/components/ShareButtons";
+import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
 import { ProWorksLightbox } from "./ProWorksLightbox";
+
+const proUrl = (id: string) => `${SITE_ORIGIN}${pathForTab("marketplace", { pro: id })}`;
 
 interface ProWorksModalProps {
   pro: ProfessionalDTO;
@@ -143,19 +147,26 @@ export const ProWorksModal: React.FC<ProWorksModalProps> = ({
           ))}
         </div>
 
-        <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose}>
-            Fermer
-          </Button>
-          <Button
-            icon={<CalendarCheck className="h-4 w-4" />}
-            onClick={() => {
-              onClose();
-              onBook(pro.id);
-            }}
-          >
-            Réserver {pro.fullName}
-          </Button>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <ShareRow
+            url={proUrl(pro.id)}
+            subject={`le profil de ${pro.fullName}`}
+            text={`${pro.fullName} (${pro.category} — ${pro.region}) sur la Marketplace SEN AURA TECH :`}
+          />
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={onClose}>
+              Fermer
+            </Button>
+            <Button
+              icon={<CalendarCheck className="h-4 w-4" />}
+              onClick={() => {
+                onClose();
+                onBook(pro.id);
+              }}
+            >
+              Réserver {pro.fullName}
+            </Button>
+          </div>
         </div>
       </div>
 

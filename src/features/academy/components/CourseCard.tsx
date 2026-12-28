@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Clock, GraduationCap } from "lucide-react";
+import { Check, Clock, GraduationCap, Share2 } from "lucide-react";
 import { Badge, Button, PriceDisplay, Rating, cardClass } from "@/shared/ui";
+import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
 import { AcademyCourse } from "./courseUtils";
 import { cloudinaryImage } from "@/shared/utils/media";
 
@@ -44,7 +45,30 @@ interface CourseCardProps {
 }
 
 /** Carte formation : horizontale sur mobile, verticale à partir de sm. */
-export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen }) => (
+export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleQuickShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${SITE_ORIGIN}${pathForTab("academy", { formation: course.id })}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: course.title, text: `Formation SEN AURA Academy : ${course.title}`, url });
+        return;
+      } catch {
+        // Repli sur la copie du lien
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      onOpen();
+    }
+  };
+
+  return (
   <article
     className={`${cardClass} group relative flex h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-raised sm:flex-col`}
   >
@@ -91,14 +115,26 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, enrolled, onOpen
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-3">
         <PriceDisplay amountFcfa={course.priceFCFA} className="text-[14px] sm:text-[16px]" />
-        {enrolled ? (
-          <Badge tone="success">Inscrit</Badge>
-        ) : (
-          <Button variant="secondary" size="sm" onClick={onOpen} className="h-8 px-3.5 sm:h-9 sm:px-4">
-            {course.priceFCFA > 0 ? "S'inscrire" : "Commencer"}
-          </Button>
-        )}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => void handleQuickShare(e)}
+            title={copied ? "Lien copié" : "Partager cette formation"}
+            aria-label={copied ? "Lien copié" : `Partager ${course.title}`}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-200 bg-white text-navy-900 transition hover:bg-ink-100 sm:h-9 sm:w-9"
+          >
+            {copied ? <Check className="h-4 w-4 text-success-500" /> : <Share2 className="h-4 w-4" />}
+          </button>
+          {enrolled ? (
+            <Badge tone="success">Inscrit</Badge>
+          ) : (
+            <Button variant="secondary" size="sm" onClick={onOpen} className="h-8 px-3.5 sm:h-9 sm:px-4">
+              {course.priceFCFA > 0 ? "S'inscrire" : "Commencer"}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   </article>
-);
+  );
+};
