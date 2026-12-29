@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@/index.css";
 import { THEME_INIT_SCRIPT } from "@/shared/state/theme-script";
+import { DOM_TRANSLATE_GUARD_SCRIPT } from "@/shared/state/dom-translate-guard";
 import { SITE_URL } from "@/app/router/seo";
 import { fetchSocialLinksForStructuredData, structuredDataForSite } from "@/app/router/structured-data";
 
@@ -78,6 +79,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         {/* Thème clair/sombre appliqué avant le rendu (pas de clignotement) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: DOM_TRANSLATE_GUARD_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
