@@ -50,7 +50,7 @@ export const CertificateDialog: React.FC<{
       open
       onClose={onClose}
       size="sm"
-      title="Délivrer le certificat"
+      title={enrollment.certificateRevoked ? "Délivrer un nouveau certificat" : "Délivrer le certificat"}
       description={`${enrollment.studentName} · ${enrollment.courseTitle}`}
       footer={
         <>
@@ -58,7 +58,7 @@ export const CertificateDialog: React.FC<{
             Annuler
           </Button>
           <Button type="submit" form={formId} variant="secondary" loading={saving} icon={<Award className="h-4 w-4" />}>
-            Délivrer
+            {enrollment.certificateRevoked ? "Délivrer un nouveau certificat" : "Délivrer"}
           </Button>
         </>
       }
@@ -66,7 +66,9 @@ export const CertificateDialog: React.FC<{
       <form id={formId} onSubmit={onSubmit} noValidate className="space-y-3">
         {error && <Notice tone="error">{error}</Notice>}
         <p className="text-[13.5px] text-ink-700">
-          Un numéro unique sera attribué. Le certificat sera aussitôt vérifiable publiquement sur SEN AURA Academy.
+          {enrollment.certificateRevoked
+            ? "Un nouveau numéro sera attribué. L’ancien certificat restera révoqué et archivé."
+            : "Un numéro unique sera attribué. Le certificat sera aussitôt vérifiable publiquement sur SEN AURA Academy."}
         </p>
         <Input
           label="Mention (facultatif)"

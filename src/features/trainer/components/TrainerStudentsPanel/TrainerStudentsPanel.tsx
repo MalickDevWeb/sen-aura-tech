@@ -5,6 +5,7 @@
  */
 import React, { useMemo, useState } from "react";
 import { Users } from "lucide-react";
+import { canIssueCertificate } from "@/domains/academy";
 import { StudentFileDialog } from "@/features/classroom";
 import { openCertificate } from "@/features/documents";
 import { DataTable, Notice } from "@/shared/ui";
@@ -45,8 +46,9 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
     onProgress: (s) => setProgressFor(s),
   });
 
-  const completedWithoutCert = useMemo(
-    () => enrollments.filter((e) => e.progressPercent >= 100 && !e.certificateId && !e.certificateRevoked).length,
+  const completedWithoutActiveCert = useMemo(
+    () =>
+      enrollments.filter((e) => canIssueCertificate(e.progressPercent, e.certificateId, e.certificateRevoked)).length,
     [enrollments],
   );
 
@@ -64,10 +66,10 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
           ».
         </Notice>
       )}
-      {completedWithoutCert > 0 && !issued && (
+      {completedWithoutActiveCert > 0 && !issued && (
         <Notice tone="info">
-          {completedWithoutCert} apprenant{completedWithoutCert > 1 ? "s ont" : " a"} terminé une formation sans
-          certificat : utilisez « Délivrer le certificat ».
+          {completedWithoutActiveCert} apprenant{completedWithoutActiveCert > 1 ? "s ont" : " a"} terminé une formation sans
+          certificat actif : utilisez « Délivrer le certificat » pour l’émettre ou le remplacer.
         </Notice>
       )}
 
@@ -84,7 +86,7 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
           { id: "all", label: "Tous" },
           { id: "progress", label: "En cours", match: (s) => s.progressPercent < 100 },
           { id: "done", label: "Terminé", match: (s) => s.progressPercent >= 100 },
-          { id: "cert", label: "Certifiés", match: (s) => !!s.certificateId },
+          { id: "cert", label: "Certifiés", match: (s) => !!s.certificateId && !s.certificateRevoked },
         ]}
         pageSize={10}
         empty={{

@@ -289,8 +289,11 @@ check(ac.hasCourseAccess("PAYE") && !ac.hasCourseAccess("EN_ATTENTE"), "accès a
 check(
   !!ac.checkCertificateIssue(80) &&
     !!ac.checkCertificateIssue(100, "SAT-CERT-2026-0101") &&
-    ac.checkCertificateIssue(100) === null,
-  "certificat à 100 %, une seule fois",
+    ac.checkCertificateIssue(100) === null &&
+    ac.checkCertificateIssue(100, "SAT-CERT-2026-0101", true) === null &&
+    ac.canIssueCertificate(100, undefined, true) &&
+    !ac.canIssueCertificate(80, undefined, true),
+  "réémission permise après révocation, seulement à 100 %",
 );
 check(
   ac.nextCertificateNumber(["SAT-CERT-2026-0042", "SAT-CERT-2026-0101", "SAT-CERT-2025-0300"], 2026) ===

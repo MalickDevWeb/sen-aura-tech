@@ -1,4 +1,5 @@
 import { Award } from "lucide-react";
+import { canIssueCertificate } from "@/domains/academy";
 import { trainerApi } from "@/services/api/endpoints/trainer";
 import { useNotice } from "@/shared/ui";
 import type { useAdminConfirm } from "../../../hooks/useAdminFeedback";
@@ -11,13 +12,17 @@ export function createCertificateAction(
 ) {
   return (student: any) =>
     confirm({
-      title: "Délivrer le certificat ?",
-      message: `Le certificat de ${student.name} pour « ${student.course} » sera créé immédiatement.`,
+      title: student.certificateRevoked ? "Délivrer un nouveau certificat ?" : "Délivrer le certificat ?",
+      message: student.certificateRevoked
+        ? `Un nouveau certificat sera créé pour ${student.name} et l’ancien restera révoqué.`
+        : `Le certificat de ${student.name} pour « ${student.course} » sera créé immédiatement.`,
       onConfirm: async () => {
         const res = await trainerApi.issueCertificate(String(student.id));
         if (!res.ok || !res.data?.enrollment) return notify("error", `Certificat non délivré : ${res.error}`);
         const certificateId = res.data.enrollment.certificateId;
-        const next = students.map((item) => (item.id === student.id ? { ...item, certificateId } : item));
+        const next = students.map((item) =>
+          item.id === student.id ? { ...item, certificateId, certificateRevoked: false } : item,
+        );
         setStudents?.(next);
         notify("success", `Certificat ${certificateId} délivré à ${student.name}.`);
       },
@@ -59,7 +64,7 @@ export function certificateActions(
             label: "Délivrer le certificat",
             icon: <Award className="h-4 w-4" />,
             hidden: (student: any) =>
-              student.progress !== 100 || !!student.certificateId || !!student.certificateRevoked,
+              !canIssueCertificate(student.progress, student.certificateId, student.certificateRevoked),
             onClick: (student: any) => void issueCertificate(student),
           },
           {
