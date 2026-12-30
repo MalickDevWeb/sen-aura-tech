@@ -4,16 +4,13 @@
  * Validation : modulesSaveSchema (même règle que le serveur).
  */
 import React, { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, PlayCircle, Plus, Save, Trash2 } from "lucide-react";
-import CloudinaryDropzone from "@/shared/components/CloudinaryDropzone";
-import { RichTextEditor } from "@/shared/components/RichTextEditor";
-import { Button, Card, EmptyState, Input, Notice, Select } from "@/shared/ui";
+import { PlayCircle, Plus, Save } from "lucide-react";
+import { Button, EmptyState, Notice } from "@/shared/ui";
 import { validate } from "@/shared/validation";
 import { modulesSaveSchema, type CourseModuleDTO } from "@/services/api/contract/domains/classroom";
 import { classroomApi } from "@/services/api/endpoints/classroom";
 import { describeErrors, localKey } from "../../utils";
-import { IconBtn } from "./IconBtn";
-import { LessonEditor } from "./LessonEditor";
+import { ModuleCard } from "./ModuleCard";
 import { move, toDraft, type DraftLesson, type DraftModule } from "./draft";
 
 export const ContentEditor: React.FC<{
@@ -140,109 +137,18 @@ export const ContentEditor: React.FC<{
         />
       )}
 
-      {draft.map((m, mi) => (
-        <Card key={m.key} className="space-y-4">
-          <div className="flex items-end gap-2">
-            <span className="mb-2.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-[13px] font-extrabold text-gold-500">
-              {mi + 1}
-            </span>
-            <Input
-              className="flex-1"
-              label={`Titre du module ${mi + 1}`}
-              value={m.title}
-              maxLength={120}
-              onChange={(e) => setModule(mi, { title: e.target.value })}
-            />
-            <div className="mb-1 flex">
-              <IconBtn label="Monter le module" disabled={mi === 0} onClick={() => update((d) => move(d, mi, -1))}>
-                <ArrowUp className="h-4 w-4" />
-              </IconBtn>
-              <IconBtn
-                label="Descendre le module"
-                disabled={mi === draft.length - 1}
-                onClick={() => update((d) => move(d, mi, 1))}
-              >
-                <ArrowDown className="h-4 w-4" />
-              </IconBtn>
-              <IconBtn label="Supprimer le module" danger onClick={() => update((d) => d.filter((_, i) => i !== mi))}>
-                <Trash2 className="h-4 w-4" />
-              </IconBtn>
-            </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-[1fr_220px]">
-            <RichTextEditor
-              label="Description détaillée du module"
-              value={m.description}
-              onChange={(description) => setModule(mi, { description })}
-              rows={5}
-              maxLength={8000}
-              placeholder="Présentez le contexte, les thèmes abordés et l’intérêt du module."
-            />
-            <div className="space-y-3">
-              <Select
-                label="Niveau"
-                value={m.level || ""}
-                options={[
-                  { value: "", label: "Non défini" },
-                  { value: "DEBUTANT", label: "Débutant" },
-                  { value: "INTERMEDIAIRE", label: "Intermédiaire" },
-                  { value: "AVANCE", label: "Avancé" },
-                ]}
-                onChange={(e) =>
-                  setModule(mi, {
-                    level: (e.target.value || undefined) as DraftModule["level"],
-                  })
-                }
-              />
-              <CloudinaryDropzone
-                compact
-                inline
-                showPreview
-                value={m.imageUrl}
-                folder="sen_aura_academy_modules"
-                acceptedTypes="image"
-                label="Image du module (optionnelle)"
-                onChange={(imageUrl) => setModule(mi, { imageUrl })}
-              />
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <RichTextEditor
-              label="Objectifs du module"
-              value={m.objectives}
-              onChange={(objectives) => setModule(mi, { objectives })}
-              rows={5}
-              maxLength={8000}
-              placeholder="À la fin du module, l’apprenant saura..."
-            />
-            <RichTextEditor
-              label="Prérequis"
-              value={m.prerequisites}
-              onChange={(prerequisites) => setModule(mi, { prerequisites })}
-              rows={5}
-              maxLength={3000}
-              placeholder="Connaissances ou modules nécessaires avant de commencer."
-            />
-          </div>
-
-          <ol className="space-y-3">
-            {m.lessons.map((l, li) => (
-              <LessonEditor
-                key={l.key}
-                l={l}
-                li={li}
-                count={m.lessons.length}
-                setLesson={(patch) => setLesson(mi, li, patch)}
-                onMove={(dir) => setModule(mi, { lessons: move(m.lessons, li, dir) })}
-                onRemove={() => setModule(mi, { lessons: m.lessons.filter((_, j) => j !== li) })}
-              />
-            ))}
-          </ol>
-          <Button size="sm" variant="outline" icon={<Plus className="h-4 w-4" />} onClick={() => addLesson(mi)}>
-            Ajouter une leçon
-          </Button>
-        </Card>
+      {draft.map((module, index) => (
+        <ModuleCard
+          key={module.key}
+          module={module}
+          index={index}
+          count={draft.length}
+          setModule={(patch) => setModule(index, patch)}
+          setLesson={(lessonIndex, patch) => setLesson(index, lessonIndex, patch)}
+          onModuleMove={(dir) => update((current) => move(current, index, dir))}
+          onRemove={() => update((current) => current.filter((_, i) => i !== index))}
+          onAddLesson={() => addLesson(index)}
+        />
       ))}
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink-200 bg-white/95 p-3 shadow-raised backdrop-blur">
