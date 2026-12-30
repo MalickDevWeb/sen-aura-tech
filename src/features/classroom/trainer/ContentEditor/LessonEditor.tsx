@@ -2,7 +2,8 @@
 import React from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import CloudinaryDropzone from "@/shared/components/CloudinaryDropzone";
-import { Input, Select, Textarea } from "@/shared/ui";
+import { RichTextEditor } from "@/shared/components/RichTextEditor";
+import { Input, Select } from "@/shared/ui";
 import { LESSON_TYPE_LABELS, type LessonType } from "@/domains/academy";
 import { IconBtn } from "./IconBtn";
 import { LESSON_ICONS, type DraftLesson } from "./draft";
@@ -56,13 +57,13 @@ export const LessonEditor: React.FC<LessonEditorProps> = ({ l, li, count, setLes
         />
       </div>
       {l.type === "TEXTE" ? (
-        <Textarea
+        <RichTextEditor
           className="mt-3"
           label="Contenu de la leçon"
           rows={5}
           maxLength={8000}
           value={l.content || ""}
-          onChange={(e) => setLesson({ content: e.target.value })}
+          onChange={(content) => setLesson({ content })}
         />
       ) : (
         <div className="mt-3 grid gap-3 md:grid-cols-[1fr_220px] md:items-end">

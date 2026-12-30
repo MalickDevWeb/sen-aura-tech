@@ -2,6 +2,7 @@
 import React from "react";
 import { CheckCircle2, ChevronRight, Circle, PlayCircle } from "lucide-react";
 import { Badge, Button, Card } from "@/shared/ui";
+import { RichTextPreview } from "@/shared/components/RichTextEditor";
 import type { ClassroomDTO } from "@/services/api/contract/domains/classroom";
 import { LessonView } from "./LessonView";
 
@@ -17,6 +18,13 @@ interface CourseLessonsProps {
   onMarkDone: () => void;
 }
 
+const formatDuration = (minutes: number): string => {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} h ${rest}` : `${hours} h`;
+};
+
 export const CourseLessons: React.FC<CourseLessonsProps> = ({
   modules,
   current,
@@ -30,9 +38,38 @@ export const CourseLessons: React.FC<CourseLessonsProps> = ({
     <nav aria-label="Programme de la formation" className="space-y-4 lg:sticky lg:top-24 lg:self-start">
       {modules.map((m, mi) => (
         <div key={m.id}>
-          <p className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-500">
+          {m.imageUrl && (
+            <img src={m.imageUrl} alt="" className="mb-2 aspect-video w-full rounded-xl object-cover" loading="lazy" />
+          )}
+          <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-ink-500">
             Module {mi + 1} · {m.title}
           </p>
+          <p className="mb-2 text-[11.5px] text-ink-500">
+            {m.lessons.length} leçon{m.lessons.length > 1 ? "s" : ""} ·{" "}
+            {formatDuration(m.lessons.reduce((total, lesson) => total + (lesson.durationMin || 0), 0))} estimées
+          </p>
+          {(m.description || m.objectives || m.prerequisites) && (
+            <details className="mb-2 rounded-xl border border-ink-200 bg-white p-3">
+              <summary className="cursor-pointer text-[12.5px] font-semibold text-navy-900">
+                Description & objectifs
+              </summary>
+              <div className="mt-3 space-y-3">
+                {m.description && <RichTextPreview value={m.description} />}
+                {m.objectives && (
+                  <div>
+                    <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-gold-700">Objectifs</p>
+                    <RichTextPreview value={m.objectives} />
+                  </div>
+                )}
+                {m.prerequisites && (
+                  <div>
+                    <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-gold-700">Prérequis</p>
+                    <RichTextPreview value={m.prerequisites} />
+                  </div>
+                )}
+              </div>
+            </details>
+          )}
           <ul className="space-y-1">
             {m.lessons.map((l) => {
               const active = current?.id === l.id;

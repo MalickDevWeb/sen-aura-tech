@@ -4,14 +4,13 @@
  * Validation : modulesSaveSchema (même règle que le serveur).
  */
 import React, { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, PlayCircle, Plus, Save, Trash2 } from "lucide-react";
-import { Button, Card, EmptyState, Input, Notice } from "@/shared/ui";
+import { PlayCircle, Plus, Save } from "lucide-react";
+import { Button, EmptyState, Notice } from "@/shared/ui";
 import { validate } from "@/shared/validation";
 import { modulesSaveSchema, type CourseModuleDTO } from "@/services/api/contract/domains/classroom";
 import { classroomApi } from "@/services/api/endpoints/classroom";
 import { describeErrors, localKey } from "../../utils";
-import { IconBtn } from "./IconBtn";
-import { LessonEditor } from "./LessonEditor";
+import { ModuleCard } from "./ModuleCard";
 import { move, toDraft, type DraftLesson, type DraftModule } from "./draft";
 
 export const ContentEditor: React.FC<{
@@ -46,7 +45,19 @@ export const ContentEditor: React.FC<{
     );
 
   const addModule = () =>
-    update((d) => [...d, { key: localKey("mod"), id: "", title: `Module ${d.length + 1}`, lessons: [] }]);
+    update((d) => [
+      ...d,
+      {
+        key: localKey("mod"),
+        id: "",
+        title: `Module ${d.length + 1}`,
+        description: "",
+        objectives: "",
+        prerequisites: "",
+        imageUrl: "",
+        lessons: [],
+      },
+    ]);
   const addLesson = (mi: number) =>
     update((d) =>
       d.map((m, i) =>
@@ -67,6 +78,11 @@ export const ContentEditor: React.FC<{
       modules: draft.map((m) => ({
         id: m.id || undefined,
         title: m.title,
+        description: m.description || undefined,
+        objectives: m.objectives || undefined,
+        prerequisites: m.prerequisites || undefined,
+        imageUrl: m.imageUrl || undefined,
+        level: m.level,
         lessons: m.lessons.map((l) => ({
           id: l.id || undefined,
           title: l.title,
@@ -121,53 +137,18 @@ export const ContentEditor: React.FC<{
         />
       )}
 
-      {draft.map((m, mi) => (
-        <Card key={m.key} className="space-y-4">
-          <div className="flex items-end gap-2">
-            <span className="mb-2.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-[13px] font-extrabold text-gold-500">
-              {mi + 1}
-            </span>
-            <Input
-              className="flex-1"
-              label={`Titre du module ${mi + 1}`}
-              value={m.title}
-              maxLength={120}
-              onChange={(e) => setModule(mi, { title: e.target.value })}
-            />
-            <div className="mb-1 flex">
-              <IconBtn label="Monter le module" disabled={mi === 0} onClick={() => update((d) => move(d, mi, -1))}>
-                <ArrowUp className="h-4 w-4" />
-              </IconBtn>
-              <IconBtn
-                label="Descendre le module"
-                disabled={mi === draft.length - 1}
-                onClick={() => update((d) => move(d, mi, 1))}
-              >
-                <ArrowDown className="h-4 w-4" />
-              </IconBtn>
-              <IconBtn label="Supprimer le module" danger onClick={() => update((d) => d.filter((_, i) => i !== mi))}>
-                <Trash2 className="h-4 w-4" />
-              </IconBtn>
-            </div>
-          </div>
-
-          <ol className="space-y-3">
-            {m.lessons.map((l, li) => (
-              <LessonEditor
-                key={l.key}
-                l={l}
-                li={li}
-                count={m.lessons.length}
-                setLesson={(patch) => setLesson(mi, li, patch)}
-                onMove={(dir) => setModule(mi, { lessons: move(m.lessons, li, dir) })}
-                onRemove={() => setModule(mi, { lessons: m.lessons.filter((_, j) => j !== li) })}
-              />
-            ))}
-          </ol>
-          <Button size="sm" variant="outline" icon={<Plus className="h-4 w-4" />} onClick={() => addLesson(mi)}>
-            Ajouter une leçon
-          </Button>
-        </Card>
+      {draft.map((module, index) => (
+        <ModuleCard
+          key={module.key}
+          module={module}
+          index={index}
+          count={draft.length}
+          setModule={(patch) => setModule(index, patch)}
+          setLesson={(lessonIndex, patch) => setLesson(index, lessonIndex, patch)}
+          onModuleMove={(dir) => update((current) => move(current, index, dir))}
+          onRemove={() => update((current) => current.filter((_, i) => i !== index))}
+          onAddLesson={() => addLesson(index)}
+        />
       ))}
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink-200 bg-white/95 p-3 shadow-raised backdrop-blur">

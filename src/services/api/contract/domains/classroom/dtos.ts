@@ -23,6 +23,11 @@ export interface LessonDTO {
 export interface CourseModuleDTO {
   id: string;
   title: string;
+  description?: string;
+  objectives?: string;
+  prerequisites?: string;
+  imageUrl?: string;
+  level?: "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
   lessons: LessonDTO[];
 }
 
