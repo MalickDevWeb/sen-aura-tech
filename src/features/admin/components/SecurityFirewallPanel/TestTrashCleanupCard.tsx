@@ -78,8 +78,8 @@ export const TestTrashCleanupCard: React.FC = () => {
         <div className="mb-4 flex items-start gap-3 rounded-xl border border-danger-500/30 bg-danger-500/10 p-3 text-[13px] text-navy-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            Disponible uniquement avec les variables serveur de test explicitement configurées. Les médias externes ne
-            sont pas supprimés par ce premier bouton.
+            Disponible uniquement avec les variables serveur de test explicitement configurées. Les médias Cloudinary
+            associés sont supprimés avec les éléments sélectionnés.
           </p>
         </div>
         {loading ? (
