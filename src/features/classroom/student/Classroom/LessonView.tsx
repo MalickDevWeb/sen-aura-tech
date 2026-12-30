@@ -1,6 +1,7 @@
 /** Salle de classe : affichage d une leçon. */
 import React from "react";
 import { ExternalLink, FileText } from "lucide-react";
+import { RichTextPreview } from "@/shared/components/RichTextEditor";
 import { type ClassroomDTO, type LessonDTO } from "@/services/api/contract/domains/classroom";
 import { isPdf, isVideoFile, youtubeEmbed } from "../../utils";
 
@@ -63,7 +64,7 @@ export const LessonView: React.FC<{ lesson: LessonDTO }> = ({ lesson }) => {
         )}
       {lesson.type === "TEXTE" && (
         <div className="whitespace-pre-line rounded-2xl bg-white p-5 text-[15px] leading-relaxed text-navy-900 ring-1 ring-ink-100">
-          {lesson.content}
+          <RichTextPreview value={lesson.content || ""} />
         </div>
       )}
       {lesson.resources.length > 0 && (
