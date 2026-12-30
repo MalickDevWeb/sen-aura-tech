@@ -1,6 +1,6 @@
 /** Colonnes et actions du tableau des apprenants inscrits. */
 import React from "react";
-import { Award, BarChart3, IdCard, MessageCircle } from "lucide-react";
+import { Award, BarChart3, Eye, IdCard, MessageCircle } from "lucide-react";
 import { Badge, type DataTableAction, type DataTableColumn } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 import { whatsappLink } from "@/services/notifications";
@@ -57,7 +57,9 @@ export const studentColumns: DataTableColumn<TrainerEnrollmentDTO>[] = [
     header: "Certificat",
     aside: true,
     render: (s) =>
-      s.certificateId ? (
+      s.certificateRevoked ? (
+        <Badge tone="warning">Révoqué</Badge>
+      ) : s.certificateId ? (
         <Badge tone="success">
           <Award className="h-3.5 w-3.5" aria-hidden="true" /> {s.certificateId}
         </Badge>
@@ -76,6 +78,8 @@ export const studentColumns: DataTableColumn<TrainerEnrollmentDTO>[] = [
 interface StudentActionHandlers {
   onFile: (s: TrainerEnrollmentDTO) => void;
   onCertificate: (s: TrainerEnrollmentDTO) => void;
+  onPreview: (s: TrainerEnrollmentDTO) => void;
+  onRevoke: (s: TrainerEnrollmentDTO) => void;
   onProgress: (s: TrainerEnrollmentDTO) => void;
 }
 
@@ -89,13 +93,26 @@ export const buildStudentActions = (h: StudentActionHandlers): DataTableAction<T
     label: "Délivrer le certificat",
     icon: <Award className="h-4 w-4" />,
     tone: "primary",
-    hidden: (s) => !!s.certificateId || s.progressPercent < 100,
+    hidden: (s) => !!s.certificateId || s.certificateRevoked || s.progressPercent < 100,
     onClick: (s) => h.onCertificate(s),
+  },
+  {
+    label: "Aperçu du certificat",
+    icon: <Eye className="h-4 w-4" />,
+    hidden: (s) => s.progressPercent < 100,
+    onClick: (s) => h.onPreview(s),
+  },
+  {
+    label: "Révoquer le certificat",
+    icon: <Award className="h-4 w-4" />,
+    tone: "danger",
+    hidden: (s) => !s.certificateId || s.certificateRevoked,
+    onClick: (s) => h.onRevoke(s),
   },
   {
     label: "Mettre à jour la progression",
     icon: <BarChart3 className="h-4 w-4" />,
-    hidden: (s) => !!s.certificateId,
+    hidden: (s) => !!s.certificateId || s.certificateRevoked,
     onClick: (s) => h.onProgress(s),
   },
   {

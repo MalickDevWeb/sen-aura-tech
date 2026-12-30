@@ -12,7 +12,7 @@ import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { AcademyStats } from "./AcademyStats";
 import { AdminAcademyCohortesPanel } from "./AdminAcademyCohortesPanel";
-import { certificateActions, createCertificateAction } from "./certificateActions";
+import { certificateActions, createCertificateAction, createCertificateRevocationAction } from "./certificateActions";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
 import { useBulkCourseActions, useCourseTrash } from "./useCourseTrash";
 
@@ -75,6 +75,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   };
 
   const issueCertificate = createCertificateAction(formateurStudents, setFormateurStudents, confirm, notify);
+  const revokeCertificate = createCertificateRevocationAction(formateurStudents, setFormateurStudents, confirm, notify);
 
   const courseColumns = buildCourseColumns(currency);
 
@@ -176,7 +177,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
             columns={studentColumns}
             searchText={(s) => `${s.name ?? s.fullName ?? ""} ${s.phone ?? ""} ${s.course ?? ""}`}
             searchPlaceholder="Rechercher un apprenant…"
-            actions={certificateActions(can.edit, setSelectedCertStudent, issueCertificate)}
+            actions={certificateActions(can.edit, setSelectedCertStudent, issueCertificate, revokeCertificate)}
             empty={{
               icon: <Users className="h-5 w-5" />,
               title: "Aucun apprenant inscrit",

@@ -120,6 +120,7 @@ export interface AdminEnrollmentDTO {
   paymentStatus: "EN_ATTENTE" | "PAYE" | "GRATUIT";
   progressPercent: number;
   certificateId?: string;
+  certificateRevoked: boolean;
   createdAt: string;
 }
 
@@ -150,6 +151,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   USER_ROLE_CHANGED: "Rôle modifié",
   USER_DELETED: "Compte supprimé",
   USER_STATUS_CHANGED: "Statut du compte modifié",
+  CERTIFICATE_REVOKED: "Certificat Academy révoqué",
   PIN_UPDATED: "PIN modifié par l'utilisateur",
   PIN_RESET_BY_ADMIN: "PIN réinitialisé par l'admin",
   PROFILE_STATUS_CHANGED: "Statut d'un profil modifié",

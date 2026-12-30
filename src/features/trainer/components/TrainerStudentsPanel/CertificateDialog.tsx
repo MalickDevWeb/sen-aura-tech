@@ -66,8 +66,7 @@ export const CertificateDialog: React.FC<{
       <form id={formId} onSubmit={onSubmit} noValidate className="space-y-3">
         {error && <Notice tone="error">{error}</Notice>}
         <p className="text-[13.5px] text-ink-700">
-          Un numéro unique sera attribué. Le certificat sera aussitôt vérifiable publiquement sur SEN AURA Academy ;
-          cette action est définitive.
+          Un numéro unique sera attribué. Le certificat sera aussitôt vérifiable publiquement sur SEN AURA Academy.
         </p>
         <Input
           label="Mention (facultatif)"

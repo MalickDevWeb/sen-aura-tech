@@ -63,6 +63,25 @@ export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
     status: "done",
     owner: C,
   },
+  {
+    id: "trainer.enrollments.certificate.revoke",
+    method: "POST",
+    path: "/api/trainer/enrollments/:id/certificate/revoke",
+    auth: ["FORMATEUR"],
+    request: "Aucun corps",
+    response: "{ enrollment: TrainerEnrollmentDTO }",
+    errors: [
+      E401,
+      E403_ROLE,
+      E403_OWNER,
+      { status: 404, when: "Inscription ou certificat introuvable" },
+      { status: 409, when: "Certificat déjà révoqué" },
+    ],
+    notes:
+      "Admin ou formateur propriétaire. Invalide la vérification publique et retire le PDF des listes apprenant ; conserve l'historique de délivrance et de révocation.",
+    status: "done",
+    owner: C,
+  },
 
   /* ---------------- Formateur : profil & honoraires ---------------- */
   {

@@ -135,6 +135,7 @@ export const toAdminEnrollment = mapper<AdminEnrollmentDTO>({
   paymentStatus: f.oneOf(ENROLLMENT_PAYMENT_STATUSES, "EN_ATTENTE"),
   progressPercent: f.num(),
   certificateId: f.optStr(),
+  certificateRevoked: f.bool(),
   createdAt: f.date(),
 });
 

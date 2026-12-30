@@ -125,4 +125,16 @@ export const studentColumns: DataTableColumn<any>[] = [
         "—"
       ),
   },
+  {
+    key: "certificate",
+    header: "Certificat",
+    render: (s) =>
+      s.certificateRevoked ? (
+        <Badge tone="warning">Révoqué</Badge>
+      ) : s.certificateId ? (
+        <Badge tone="success">{s.certificateId}</Badge>
+      ) : (
+        <span className="text-ink-500">—</span>
+      ),
+  },
 ];

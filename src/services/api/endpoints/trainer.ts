@@ -71,6 +71,12 @@ export const trainerApi = {
       shape({ certificate: f.obj(toVerifiedCertificate), enrollment: f.obj(toTrainerEnrollment), fieldErrors }),
     );
   },
+  revokeCertificate(enrollmentId: string) {
+    return mapped(
+      request("POST", `/api/trainer/enrollments/${enc(enrollmentId)}/certificate/revoke`, { body: {} }),
+      oneEnrollment,
+    );
+  },
 
   getProfile() {
     return mapped(request("GET", "/api/trainer/profile"), shape({ profile: f.obj(toTrainerProfile) }));

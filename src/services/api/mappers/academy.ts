@@ -123,6 +123,7 @@ export const toMyEnrollment = mapper<MyEnrollmentDTO>({
   progressPercent: f.num(),
   paymentStatus: f.oneOf(ENROLLMENT_PAYMENT_STATUSES, "EN_ATTENTE"),
   certificateId: f.optStr(),
+  certificateRevoked: f.bool(),
   createdAt: f.date(),
   course: f.obj(toEnrollmentCourse),
 });
@@ -144,6 +145,7 @@ export const toTrainerEnrollment = mapper<TrainerEnrollmentDTO>({
   paymentStatus: f.oneOf(ENROLLMENT_PAYMENT_STATUSES, "EN_ATTENTE"),
   certificateId: f.optStr(),
   certificateIssuedAt: f.optDate(),
+  certificateRevoked: f.bool(),
   createdAt: f.date(),
 });
 

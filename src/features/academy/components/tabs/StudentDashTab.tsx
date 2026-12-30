@@ -27,6 +27,7 @@ interface Row {
   cover?: string;
   progress: number | null;
   certificateId?: string;
+  certificateRevoked?: boolean;
   pendingPayment: boolean;
   /** Inscription à régler (Payer) : référence et montant */
   toPay?: EnrollmentToPay;
@@ -52,6 +53,7 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
       cover: e.course.thumbnail || undefined,
       progress: clampPercent(e.progressPercent),
       certificateId: e.certificateId,
+      certificateRevoked: e.certificateRevoked,
       pendingPayment: e.paymentStatus === "EN_ATTENTE",
       toPay:
         e.paymentStatus === "EN_ATTENTE" && e.course.priceFCFA > 0
@@ -152,8 +154,13 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
                   </div>
                 </div>
               )}
-              {c.certificateId && <CertificateButton number={c.certificateId} category={c.category} />}
-              {!c.certificateId && c.progress !== null && c.progress >= 100 && (
+              {c.certificateId && !c.certificateRevoked && (
+                <CertificateButton number={c.certificateId} category={c.category} />
+              )}
+              {c.certificateRevoked && (
+                <p className="mt-2 text-[12.5px] font-semibold text-amber-800">Certificat révoqué · non valide</p>
+              )}
+              {!c.certificateId && !c.certificateRevoked && c.progress !== null && c.progress >= 100 && (
                 <p className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-600">
                   <Award className="h-4 w-4" aria-hidden="true" /> Formation terminée · certificat en cours de
                   délivrance
