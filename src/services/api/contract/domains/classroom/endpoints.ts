@@ -29,10 +29,11 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     path: "/api/trainer/courses/:id/modules",
     auth: TRAINER,
     request:
-      "modulesSaveSchema { modules: [{ id?, title, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure",
+      "modulesSaveSchema { modules: [{ id?, title, published?, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure",
     response: "{ modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)",
     errors: [E400, E401, E403, E404, E409_ARCHIVED],
-    notes: "Les progressions des apprenants sont recalculées (leçons supprimées retirées).",
+    notes:
+      "Les modules brouillons restent visibles au formateur/admin seulement. Les progressions des apprenants sont recalculées.",
   }),
   spec({
     id: "classroom.trainer.sessionCreate",
@@ -101,7 +102,7 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/classroom/:courseId",
     auth: "user",
-    response: "{ classroom: ClassroomDTO } — sans les bonnes réponses des quiz non passés",
+    response: "{ classroom: ClassroomDTO } — contenus publiés seulement ; canParticipate=false avant startAt",
     errors: [E401, E403, E404],
   }),
   spec({
@@ -110,9 +111,9 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     path: "/api/classroom/:courseId/lessons/:lessonId/complete",
     auth: "user",
     response: "{ progressPercent, completedLessonIds, certificateId? }",
-    errors: [E401, E403, E404],
+    errors: [E401, E403, E404, { status: 409, when: "Formation pas encore commencée" }],
     notes:
-      "La progression ne diminue jamais. À 100 %, certificat délivré automatiquement si le réglage Academy l'autorise.",
+      "Avant startAt, les leçons restent lisibles mais la progression est bloquée. Les modules brouillons sont introuvables pour l'apprenant.",
   }),
   spec({
     id: "classroom.submit",
@@ -121,6 +122,12 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     auth: "user",
     request: "submissionSchema { answerText?, link? (https), quizAnswers? }",
     response: "{ submission: SubmissionDTO } (201) — quiz corrigé immédiatement (seuil de réussite Academy)",
-    errors: [E400, E401, E403, E404, { status: 409, when: "Quiz déjà passé, ou travail déjà corrigé" }],
+    errors: [
+      E400,
+      E401,
+      E403,
+      E404,
+      { status: 409, when: "Formation pas encore commencée, quiz déjà passé, ou travail déjà corrigé" },
+    ],
   }),
 ];

@@ -55,6 +55,7 @@ export const ContentEditor: React.FC<{
         objectives: "",
         prerequisites: "",
         imageUrl: "",
+        published: false,
         lessons: [],
       },
     ]);
@@ -83,6 +84,7 @@ export const ContentEditor: React.FC<{
         prerequisites: m.prerequisites || undefined,
         imageUrl: m.imageUrl || undefined,
         level: m.level,
+        published: m.published,
         lessons: m.lessons.map((l) => ({
           id: l.id || undefined,
           title: l.title,

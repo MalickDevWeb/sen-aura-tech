@@ -15,6 +15,7 @@ export type DraftModule = {
   prerequisites: string;
   imageUrl: string;
   level?: CourseModuleDTO["level"];
+  published: boolean;
   lessons: DraftLesson[];
 };
 
@@ -28,6 +29,7 @@ export const toDraft = (modules: CourseModuleDTO[]): DraftModule[] =>
     prerequisites: m.prerequisites || "",
     imageUrl: m.imageUrl || "",
     level: m.level,
+    published: m.published ?? true,
     lessons: m.lessons.map((l) => ({ ...l, key: l.id, resources: l.resources.map((r) => ({ ...r, key: r.id })) })),
   }));
 

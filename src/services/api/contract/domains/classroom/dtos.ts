@@ -28,6 +28,7 @@ export interface CourseModuleDTO {
   prerequisites?: string;
   imageUrl?: string;
   level?: "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
+  published: boolean;
   lessons: LessonDTO[];
 }
 
@@ -94,7 +95,14 @@ export interface TrainerClassroomDTO {
 
 /** Vue apprenant (salle de classe) */
 export interface ClassroomDTO {
-  course: { id: string; title: string; instructorName: string; category?: string };
+  course: {
+    id: string;
+    title: string;
+    instructorName: string;
+    category?: string;
+    startAt?: string;
+    canParticipate: boolean;
+  };
   modules: CourseModuleDTO[];
   completedLessonIds: string[];
   progressPercent: number;

@@ -14,6 +14,7 @@ interface CourseLessonsProps {
   next?: Lesson;
   done: (id: string) => boolean;
   marking: boolean;
+  canParticipate: boolean;
   onSelect: (id: string) => void;
   onMarkDone: () => void;
 }
@@ -31,6 +32,7 @@ export const CourseLessons: React.FC<CourseLessonsProps> = ({
   next,
   done,
   marking,
+  canParticipate,
   onSelect,
   onMarkDone,
 }) => (
@@ -109,7 +111,7 @@ export const CourseLessons: React.FC<CourseLessonsProps> = ({
         </div>
         <LessonView lesson={current} />
         <div className="flex flex-wrap justify-end gap-2 border-t border-ink-100 pt-4">
-          {!done(current.id) && (
+          {canParticipate && !done(current.id) && (
             <Button
               variant="secondary"
               loading={marking}

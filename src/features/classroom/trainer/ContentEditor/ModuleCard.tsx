@@ -52,6 +52,15 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
         </IconBtn>
       </div>
     </div>
+    <label className="inline-flex items-center gap-2 text-[13px] font-semibold text-navy-900">
+      <input
+        type="checkbox"
+        checked={module.published}
+        onChange={(event) => setModule({ published: event.target.checked })}
+        className="h-4 w-4 accent-navy-900"
+      />
+      Publier ce module pour les apprenants
+    </label>
 
     <div className="grid gap-4 md:grid-cols-[1fr_220px]">
       <RichTextEditor

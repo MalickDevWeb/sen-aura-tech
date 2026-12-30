@@ -97,6 +97,7 @@ export const toTrainerCourse = mapper<TrainerCourseDTO>({
   studentsCount: f.num().from("studentsEnrolled", "students_enrolled"),
   certificateProvided: f.bool(true),
   status: f.oneOf(COURSE_STATUSES, "BROUILLON"),
+  startAt: f.optDate(),
   enrollmentsCount: f.optNum(),
   createdAt: f.optDate(),
   updatedAt: f.optDate(),

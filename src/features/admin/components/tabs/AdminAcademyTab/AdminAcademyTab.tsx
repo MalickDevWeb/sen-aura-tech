@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useRights } from "@/shared/shell";
-import { Award, EyeOff, GraduationCap, Plus, Trash2, Users } from "lucide-react";
+import { EyeOff, GraduationCap, Plus, Trash2, Users } from "lucide-react";
 import { adminCoursesApi } from "@/services/api/endpoints/academy";
 import { adminCourseCreateSchema, courseUpdateSchema } from "@/services/api/contract/domains/academy.schemas";
 import { validate } from "@/shared/validation";
@@ -12,6 +12,7 @@ import { allowIf } from "../../../hooks/teamGate";
 import { type AdminDashboardProps } from "../../../types";
 import { AcademyStats } from "./AcademyStats";
 import { AdminAcademyCohortesPanel } from "./AdminAcademyCohortesPanel";
+import { certificateActions, createCertificateAction } from "./certificateActions";
 import { COURSE_FIELDS, courseColumns as buildCourseColumns, isPublished, studentColumns } from "./columns";
 import { useBulkCourseActions, useCourseTrash } from "./useCourseTrash";
 
@@ -19,6 +20,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
   formateurCourses,
   setFormateurCourses,
   formateurStudents,
+  setFormateurStudents,
   setSelectedCertStudent,
   currency,
 }) => {
@@ -72,6 +74,8 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
     notify("success", `« ${c.title} » ${status === "PUBLIE" ? "publiée" : "masquée"}.`);
   };
 
+  const issueCertificate = createCertificateAction(formateurStudents, setFormateurStudents, confirm, notify);
+
   const courseColumns = buildCourseColumns(currency);
 
   return (
@@ -97,23 +101,60 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
               { id: "DRAFT", label: "Brouillons", match: (c) => !isPublished(c) },
             ]}
             bulkActions={[
-              ...(can.edit ? [
-                { label: "Masquer", icon: <EyeOff className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear) },
-                { label: "Publier", icon: <GraduationCap className="h-4 w-4" />, onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear) },
-              ] : []),
-              ...(can.remove ? [{ label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger" as const, onClick: bulkDeleteCourses }] : []),
+              ...(can.edit
+                ? [
+                    {
+                      label: "Masquer",
+                      icon: <EyeOff className="h-4 w-4" />,
+                      onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "BROUILLON", clear),
+                    },
+                    {
+                      label: "Publier",
+                      icon: <GraduationCap className="h-4 w-4" />,
+                      onClick: (r: any[], clear: () => void) => bulkSetStatus(r, "PUBLIE", clear),
+                    },
+                  ]
+                : []),
+              ...(can.remove
+                ? [
+                    {
+                      label: "Supprimer",
+                      icon: <Trash2 className="h-4 w-4" />,
+                      tone: "danger" as const,
+                      onClick: bulkDeleteCourses,
+                    },
+                  ]
+                : []),
             ]}
             toolbar={
               can.create && (
-                <Button variant="secondary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Plus className="h-4 w-4" />}
+                  onClick={() => setCreating(true)}
+                >
                   Nouvelle formation
                 </Button>
               )
             }
             actions={[
-              allowIf(can.courses, { label: "Cohortes & places", icon: <Users className="h-4 w-4" />, onClick: (c: any) => setSelectedCourseId(String(c.id)) }),
-              allowIf(can.edit, { label: (c) => (isPublished(c) ? "Masquer" : "Publier"), icon: <EyeOff className="h-4 w-4" />, onClick: togglePublish }),
-              allowIf(can.remove, { label: "Supprimer", icon: <Trash2 className="h-4 w-4" />, tone: "danger", onClick: deleteCourse }),
+              allowIf(can.courses, {
+                label: "Cohortes & places",
+                icon: <Users className="h-4 w-4" />,
+                onClick: (c: any) => setSelectedCourseId(String(c.id)),
+              }),
+              allowIf(can.edit, {
+                label: (c) => (isPublished(c) ? "Masquer" : "Publier"),
+                icon: <EyeOff className="h-4 w-4" />,
+                onClick: togglePublish,
+              }),
+              allowIf(can.remove, {
+                label: "Supprimer",
+                icon: <Trash2 className="h-4 w-4" />,
+                tone: "danger",
+                onClick: deleteCourse,
+              }),
             ]}
             empty={{
               icon: <GraduationCap className="h-5 w-5" />,
@@ -135,16 +176,7 @@ export const AdminAcademyTab: React.FC<AdminDashboardProps> = ({
             columns={studentColumns}
             searchText={(s) => `${s.name ?? s.fullName ?? ""} ${s.phone ?? ""} ${s.course ?? ""}`}
             searchPlaceholder="Rechercher un apprenant…"
-            actions={
-              setSelectedCertStudent
-                ? [{
-                    label: "Aperçu du certificat",
-                    icon: <Award className="h-4 w-4" />,
-                    hidden: (s) => s.progress !== 100,
-                    onClick: (s) => setSelectedCertStudent(s),
-                  }]
-                : []
-            }
+            actions={certificateActions(can.edit, setSelectedCertStudent, issueCertificate)}
             empty={{
               icon: <Users className="h-5 w-5" />,
               title: "Aucun apprenant inscrit",

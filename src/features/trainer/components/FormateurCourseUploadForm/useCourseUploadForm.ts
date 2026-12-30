@@ -24,6 +24,7 @@ export function useCourseUploadForm(course: any, onCourseCreated: (course: any) 
   const [category, setCategory] = useState<string>(course?.category || COURSE_CATEGORIES[0]);
   const [level, setLevel] = useState<string>(course?.level || LEVELS[0]);
   const [duration, setDuration] = useState<string>(course?.duration || "");
+  const [startAt, setStartAt] = useState<string>(course?.startAt?.slice(0, 10) || "");
   const [price, setPrice] = useState<string>(course ? String(coursePrice(course)) : "");
   const [description, setDescription] = useState<string>(course?.description || "");
   const [curriculum, setCurriculum] = useState<string[]>(
@@ -44,6 +45,7 @@ export function useCourseUploadForm(course: any, onCourseCreated: (course: any) 
     setAttachments([]);
     setTitle("");
     setDuration("");
+    setStartAt("");
     setPrice("");
     setDescription("");
     setCurriculum([]);
@@ -59,6 +61,7 @@ export function useCourseUploadForm(course: any, onCourseCreated: (course: any) 
       level,
       description,
       duration,
+      startAt,
       priceFCFA: price === "" ? undefined : price,
       mediaType,
       mainMediaUrl,
@@ -115,6 +118,8 @@ export function useCourseUploadForm(course: any, onCourseCreated: (course: any) 
     setLevel,
     duration,
     setDuration,
+    startAt,
+    setStartAt,
     price,
     setPrice,
     description,
