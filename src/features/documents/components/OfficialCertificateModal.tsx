@@ -79,7 +79,7 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
   const preview = !!certificate?.preview;
 
   const handleDownloadPDF = async () => {
-    if (!certRef.current || !certificate) return;
+    if (preview || !certRef.current || !certificate) return;
     setIsGenerating(true);
     setError(null);
     try {
@@ -125,21 +125,25 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
       title="Certificat de réussite"
       description={preview ? "Aperçu — certificat non encore délivré" : `N° ${id}`}
     >
-      <style>{PRINT_CSS}</style>
+      {!preview && <style>{PRINT_CSS}</style>}
 
       <div className="mb-5 flex flex-wrap gap-2">
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<Download className="h-4 w-4" />}
-          loading={isGenerating}
-          onClick={handleDownloadPDF}
-        >
-          {isGenerating ? "Génération du PDF…" : "Télécharger le PDF"}
-        </Button>
-        <Button variant="outline" size="sm" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
-          Imprimer
-        </Button>
+        {!preview && (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Download className="h-4 w-4" />}
+              loading={isGenerating}
+              onClick={handleDownloadPDF}
+            >
+              {isGenerating ? "Génération du PDF…" : "Télécharger le PDF"}
+            </Button>
+            <Button variant="outline" size="sm" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
+              Imprimer
+            </Button>
+          </>
+        )}
         {!preview && (
           <>
             <Button
@@ -156,6 +160,13 @@ export const OfficialCertificateModal: React.FC<OfficialCertificateModalProps> =
           </>
         )}
       </div>
+
+      {preview && (
+        <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          Aperçu de démonstration uniquement : ce certificat n’est pas délivré et ne peut pas être téléchargé ou imprimé
+          depuis cette fenêtre.
+        </p>
+      )}
 
       {error && (
         <FormNotice tone="error" className="mb-5">

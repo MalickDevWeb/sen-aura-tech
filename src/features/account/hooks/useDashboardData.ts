@@ -25,6 +25,7 @@ const studentRow = (e: {
   courseTitle: string;
   progressPercent: number;
   certificateId?: string;
+  certificateRevoked?: boolean;
   createdAt: string;
 }) => ({
   id: e.id,
@@ -33,6 +34,7 @@ const studentRow = (e: {
   course: e.courseTitle,
   progress: e.progressPercent,
   certificateId: e.certificateId,
+  certificateRevoked: e.certificateRevoked,
   date: new Date(e.createdAt).toLocaleDateString("fr-FR"),
 });
 

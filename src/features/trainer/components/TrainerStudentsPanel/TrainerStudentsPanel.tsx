@@ -6,12 +6,14 @@
 import React, { useMemo, useState } from "react";
 import { Users } from "lucide-react";
 import { StudentFileDialog } from "@/features/classroom";
+import { openCertificate } from "@/features/documents";
 import { DataTable, Notice } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
 import type { TrainerEnrollmentDTO } from "@/services/api/endpoints/trainer";
 import { studentColumns, buildStudentActions } from "./studentColumns";
 import { ProgressDialog } from "./ProgressDialog";
 import { CertificateDialog } from "./CertificateDialog";
+import { CertificateRevocationDialog } from "./CertificateRevocationDialog";
 
 interface TrainerStudentsPanelProps {
   enrollments: TrainerEnrollmentDTO[];
@@ -22,6 +24,7 @@ interface TrainerStudentsPanelProps {
 export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enrollments, loading, onChanged }) => {
   const [progressFor, setProgressFor] = useState<TrainerEnrollmentDTO | null>(null);
   const [certFor, setCertFor] = useState<TrainerEnrollmentDTO | null>(null);
+  const [revokeFor, setRevokeFor] = useState<TrainerEnrollmentDTO | null>(null);
   const [issued, setIssued] = useState<{ number: string; student: string } | null>(null);
   /** Fiche de l'apprenant (coordonnées, progression, travaux et notes) */
   const [fileFor, setFileFor] = useState<string | null>(null);
@@ -30,11 +33,20 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
   const actions = buildStudentActions({
     onFile: (s) => setFileFor(s.id),
     onCertificate: (s) => setCertFor(s),
+    onPreview: (s) =>
+      openCertificate({
+        id: "APERÇU",
+        preview: true,
+        studentName: s.studentName,
+        courseTitle: s.courseTitle,
+        scoreOrMention: "Formation validée",
+      }),
+    onRevoke: (s) => setRevokeFor(s),
     onProgress: (s) => setProgressFor(s),
   });
 
   const completedWithoutCert = useMemo(
-    () => enrollments.filter((e) => e.progressPercent >= 100 && !e.certificateId).length,
+    () => enrollments.filter((e) => e.progressPercent >= 100 && !e.certificateId && !e.certificateRevoked).length,
     [enrollments],
   );
 
@@ -89,6 +101,14 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
         onIssued={(e) => {
           onChanged(e);
           setIssued({ number: e.certificateId!, student: e.studentName });
+        }}
+      />
+      <CertificateRevocationDialog
+        enrollment={revokeFor}
+        onClose={() => setRevokeFor(null)}
+        onRevoked={(e) => {
+          onChanged(e);
+          setRevokeFor(null);
         }}
       />
       <StudentFileDialog enrollmentId={fileFor} onClose={() => setFileFor(null)} />

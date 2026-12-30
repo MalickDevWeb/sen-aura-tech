@@ -78,6 +78,7 @@ export interface MyEnrollmentDTO {
   progressPercent: number;
   paymentStatus: EnrollmentPaymentStatus;
   certificateId?: string;
+  certificateRevoked: boolean;
   createdAt: string;
   course: {
     id: string;
@@ -112,6 +113,7 @@ export interface TrainerEnrollmentDTO {
   paymentStatus: EnrollmentPaymentStatus;
   certificateId?: string;
   certificateIssuedAt?: string;
+  certificateRevoked: boolean;
   createdAt: string;
 }
 

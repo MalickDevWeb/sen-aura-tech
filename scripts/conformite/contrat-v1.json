@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "012f2aa9f1fa6af0",
+ "empreinte": "9a098c958f40c2ca",
  "routes": [
   {
    "id": "academy.enroll",
@@ -3151,6 +3151,10 @@
     {
      "http": 404,
      "message": "Leçon introuvable."
+    },
+    {
+     "http": 409,
+     "message": "La formation n'a pas encore commencé : l'accès est en lecture seule."
     }
    ]
   },
@@ -10854,6 +10858,50 @@
    ]
   },
   {
+   "id": "trainer.enrollments.certificate.revoke",
+   "contexte": "academy",
+   "methode": "POST",
+   "chemins": [
+    "/api/trainer/enrollments/:id/certificate/revoke",
+    "/api/v1/academy/formateur/inscriptions/{id}/certificat/revocation"
+   ],
+   "acces": [
+    "FORMATEUR"
+   ],
+   "permission": null,
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "enrollment",
+     "type": "InscriptionFormateurDto",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente. Veuillez vous reconnecter."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 403,
+     "message": "Cet apprenant n'est pas inscrit à l'une de vos formations."
+    },
+    {
+     "http": 404,
+     "message": "Inscription ou certificat introuvable."
+    },
+    {
+     "http": 409,
+     "message": "Ce certificat a déjà été révoqué."
+    }
+   ]
+  },
+  {
    "id": "trainer.enrollments.progress",
    "contexte": "academy",
    "methode": "PUT",
@@ -14324,6 +14372,12 @@
     "nul": false
    },
    {
+    "champ": "startAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
     "champ": "enrollmentsCount",
     "type": "integer",
     "obligatoire": false,
@@ -14580,6 +14634,12 @@
     "nul": false
    },
    {
+    "champ": "certificateRevoked",
+    "type": "boolean",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
     "champ": "createdAt",
     "type": "date-time",
     "obligatoire": true,
@@ -14645,6 +14705,12 @@
     "champ": "certificateIssuedAt",
     "type": "date-time",
     "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "certificateRevoked",
+    "type": "boolean",
+    "obligatoire": true,
     "nul": false
    },
    {
@@ -15138,6 +15204,12 @@
     "nul": false
    },
    {
+    "champ": "published",
+    "type": "boolean",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
     "champ": "lessons",
     "type": "[LeconDto]",
     "obligatoire": true,
@@ -15155,6 +15227,12 @@
     "champ": "title",
     "type": "string",
     "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "published",
+    "type": "boolean",
+    "obligatoire": false,
     "nul": false
    },
    {
@@ -15193,6 +15271,12 @@
     "champ": "certificateId",
     "type": "string",
     "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "certificateRevoked",
+    "type": "boolean",
+    "obligatoire": true,
     "nul": false
    },
    {
@@ -17079,6 +17163,18 @@
     "champ": "category",
     "type": "string",
     "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "startAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "canParticipate",
+    "type": "boolean",
+    "obligatoire": true,
     "nul": false
    }
   ],
