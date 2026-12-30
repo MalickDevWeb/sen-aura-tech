@@ -1507,10 +1507,10 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
-- **Requête** : modulesSaveSchema { modules: [{ id?, title, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure
+- **Requête** : modulesSaveSchema { modules: [{ id?, title, published?, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure
 - **Réponse** : { modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Formation archivée : plus modifiable (FormationArchiveeFigee)
-- **Notes** : Les progressions des apprenants sont recalculées (leçons supprimées retirées).
+- **Notes** : Les modules brouillons restent visibles au formateur/admin seulement. Les progressions des apprenants sont recalculées.
 
 ### `POST /api/trainer/courses/:id/sessions`
 
@@ -1569,7 +1569,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : connecté
-- **Réponse** : { classroom: ClassroomDTO } — sans les bonnes réponses des quiz non passés
+- **Réponse** : { classroom: ClassroomDTO } — contenus publiés seulement ; canParticipate=false avant startAt
 - **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
 
 ### `POST /api/classroom/:courseId/lessons/:lessonId/complete`
@@ -1577,8 +1577,8 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : connecté
 - **Réponse** : { progressPercent, completedLessonIds, certificateId? }
-- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
-- **Notes** : La progression ne diminue jamais. À 100 %, certificat délivré automatiquement si le réglage Academy l'autorise.
+- **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Formation pas encore commencée
+- **Notes** : Avant startAt, les leçons restent lisibles mais la progression est bloquée. Les modules brouillons sont introuvables pour l'apprenant.
 
 ### `POST /api/classroom/assignments/:id/submit`
 
@@ -1586,7 +1586,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Accès** : connecté
 - **Requête** : submissionSchema { answerText?, link? (https), quizAnswers? }
 - **Réponse** : { submission: SubmissionDTO } (201) — quiz corrigé immédiatement (seuil de réussite Academy)
-- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Quiz déjà passé, ou travail déjà corrigé
+- **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Formation pas encore commencée, quiz déjà passé, ou travail déjà corrigé
 
 ### `GET /api/v1/techniques/admin/integrations`
 

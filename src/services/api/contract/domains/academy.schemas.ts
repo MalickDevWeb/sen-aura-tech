@@ -55,6 +55,7 @@ const courseShape = {
   attachmentImages: z.array(mediaUrl("Le support")).max(3, "3 supports maximum."),
   curriculum: tagList("Les modules", { max: 40, itemMax: 120 }),
   status: oneOf(COURSE_STATUSES, "Le statut de publication"),
+  startAt: z.string().max(40, "La date de démarrage n'est pas valide.").optional(),
 };
 
 /** POST /api/trainer/courses — titre, durée, frais et média principal obligatoires. */

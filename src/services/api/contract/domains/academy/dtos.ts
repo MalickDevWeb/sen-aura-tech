@@ -38,6 +38,8 @@ export interface TrainerCourseDTO {
   studentsCount: number;
   certificateProvided: boolean;
   status: CourseStatus;
+  /** Date globale de démarrage (ISO 8601), facultative. */
+  startAt?: string;
   /** Vue formateur / admin uniquement : inscriptions réellement enregistrées sur la plateforme. */
   enrollmentsCount?: number;
   createdAt?: string;
@@ -63,6 +65,8 @@ export interface CourseWriteDTO {
   curriculum?: string[];
   /** "PUBLIE" | "BROUILLON" (alias acceptés : "Publié", "PUBLISHED", "Brouillon", "DRAFT"). Défaut à la création : PUBLIE. */
   status?: string;
+  /** Date seule (heure de Dakar) ou ISO 8601 ; chaîne vide pour retirer la date. */
+  startAt?: string;
   /** Admin uniquement : compte formateur propriétaire. */
   ownerId?: string;
 }

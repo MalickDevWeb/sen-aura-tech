@@ -18,6 +18,7 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [working, setWorking] = useState<Assignment | null>(null);
   const [marking, setMarking] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [, tick] = useState(0);
 
   const load = useCallback(async () => {
@@ -32,6 +33,17 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
     const t = setInterval(() => tick((n) => n + 1), 60_000); // états des séances (salle ouverte…)
     return () => clearInterval(t);
   }, [load]);
+  useEffect(() => {
+    const startAt = data?.course.startAt;
+    if (!data || data.course.canParticipate || !startAt) return;
+    const timer = setInterval(() => {
+      if (Date.parse(startAt) <= Date.now()) void load();
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, [data?.course.canParticipate, data?.course.startAt, load]);
+  useEffect(() => {
+    if (data && !data.course.canParticipate && tab === "work") setTab("course");
+  }, [data?.course.canParticipate, tab]);
 
   const lessons = useMemo(() => data?.modules.flatMap((m) => m.lessons) ?? [], [data]);
   const current =
@@ -47,6 +59,7 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
     const res = await classroomApi.completeLesson(courseId, current.id);
     setMarking(false);
     if (res.ok && res.data) {
+      setActionError("");
       setData({
         ...data,
         progressPercent: res.data.progressPercent,
@@ -54,7 +67,7 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
         certificateId: res.data.certificateId || data.certificateId,
       });
       if (next) setLessonId(next.id);
-    }
+    } else setActionError(res.error || "La leçon n'a pas pu être terminée.");
   };
 
   if (error)
@@ -88,6 +101,12 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
           </button>
           <h2 className="mt-2 font-display text-[24px] font-extrabold text-navy-900">{data.course.title}</h2>
           <p className="text-[14px] text-ink-600">Formateur : {data.course.instructorName}</p>
+          {!data.course.canParticipate && data.course.startAt && (
+            <p className="mt-1 text-[13px] font-semibold text-gold-700">
+              Lecture seule jusqu’au démarrage de la formation ({new Date(data.course.startAt).toLocaleDateString()}).
+            </p>
+          )}
+          {actionError && <Notice tone="error">{actionError}</Notice>}
         </div>
         <div className="w-full max-w-xs">
           <div className="flex justify-between text-[13px] text-ink-600">
@@ -133,14 +152,18 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
               </span>
             ),
           },
-          {
-            id: "work",
-            label: (
-              <span className="inline-flex items-center gap-1.5">
-                <ClipboardList className="h-4 w-4" /> Devoirs & quiz{pendingWork ? ` (${pendingWork})` : ""}
-              </span>
-            ),
-          },
+          ...(data.course.canParticipate
+            ? [
+                {
+                  id: "work",
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <ClipboardList className="h-4 w-4" /> Devoirs & quiz{pendingWork ? ` (${pendingWork})` : ""}
+                    </span>
+                  ),
+                },
+              ]
+            : []),
         ]}
         value={tab}
         onChange={(v) => setTab(v as typeof tab)}
@@ -160,6 +183,7 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
             next={next}
             done={done}
             marking={marking}
+            canParticipate={data.course.canParticipate}
             onSelect={setLessonId}
             onMarkDone={() => void markDone()}
           />
@@ -167,16 +191,18 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
 
       {tab === "sessions" && <SessionsCard sessions={data.sessions} />}
 
-      {tab === "work" && <WorkCard assignments={data.assignments} onOpen={setWorking} />}
+      {tab === "work" && data.course.canParticipate && <WorkCard assignments={data.assignments} onOpen={setWorking} />}
 
-      <AssignmentDialog
-        a={working}
-        passingPercent={data.passingPercent}
-        onClose={() => setWorking(null)}
-        onDone={() => {
-          void load().then(() => setWorking(null));
-        }}
-      />
+      {data.course.canParticipate && (
+        <AssignmentDialog
+          a={working}
+          passingPercent={data.passingPercent}
+          onClose={() => setWorking(null)}
+          onDone={() => {
+            void load().then(() => setWorking(null));
+          }}
+        />
+      )}
     </div>
   );
 };

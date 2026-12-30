@@ -22,6 +22,14 @@ export const CoursePricingSection: React.FC<{ f: CourseUploadFormState; currency
         error={f.fieldError("duration")}
       />
       <Input
+        label="Date de démarrage (facultative)"
+        name="startAt"
+        type="date"
+        value={f.startAt}
+        onChange={f.change("startAt", f.setStartAt)}
+        error={f.fieldError("startAt")}
+      />
+      <Input
         label="Frais d'inscription (FCFA)"
         name="priceFCFA"
         required
@@ -35,7 +43,6 @@ export const CoursePricingSection: React.FC<{ f: CourseUploadFormState; currency
         hint={f.previewPrice > 0 && currency === "EUR" ? `≈ ${formatCurrency(f.previewPrice, "EUR")}` : undefined}
       />
       <Select
-        className="sm:col-span-2"
         label="Publication"
         name="status"
         value={f.status}

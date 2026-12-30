@@ -17,6 +17,7 @@ export const COURSE_FIELDS: AdminField[] = [
     hint: "0 pour une formation gratuite",
   },
   { name: "duration", label: "Durée", placeholder: "Ex. 20 heures" },
+  { name: "startAt", label: "Date de démarrage (facultative)", type: "date" },
   {
     name: "level",
     label: "Niveau",
