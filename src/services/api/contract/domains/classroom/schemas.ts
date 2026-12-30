@@ -56,6 +56,11 @@ export const modulesSaveSchema = z.object({
       z.object({
         id: optionalId,
         title: shortText("Le titre du module", { min: 2, max: 120 }),
+        description: longText("La description du module", { required: false, max: 8000 }).optional(),
+        objectives: longText("Les objectifs du module", { required: false, max: 8000 }).optional(),
+        prerequisites: longText("Les prérequis du module", { required: false, max: 3000 }).optional(),
+        imageUrl: mediaUrl("L'image du module").optional(),
+        level: oneOf(["DEBUTANT", "INTERMEDIAIRE", "AVANCE"] as const, "Le niveau du module").optional(),
         lessons: z.array(lessonSchema).max(40, "40 leçons maximum par module."),
       }),
     )

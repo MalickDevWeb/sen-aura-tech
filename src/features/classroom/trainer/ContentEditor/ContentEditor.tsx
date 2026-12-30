@@ -46,7 +46,19 @@ export const ContentEditor: React.FC<{
     );
 
   const addModule = () =>
-    update((d) => [...d, { key: localKey("mod"), id: "", title: `Module ${d.length + 1}`, lessons: [] }]);
+    update((d) => [
+      ...d,
+      {
+        key: localKey("mod"),
+        id: "",
+        title: `Module ${d.length + 1}`,
+        description: "",
+        objectives: "",
+        prerequisites: "",
+        imageUrl: "",
+        lessons: [],
+      },
+    ]);
   const addLesson = (mi: number) =>
     update((d) =>
       d.map((m, i) =>
@@ -67,6 +79,11 @@ export const ContentEditor: React.FC<{
       modules: draft.map((m) => ({
         id: m.id || undefined,
         title: m.title,
+        description: m.description || undefined,
+        objectives: m.objectives || undefined,
+        prerequisites: m.prerequisites || undefined,
+        imageUrl: m.imageUrl || undefined,
+        level: m.level,
         lessons: m.lessons.map((l) => ({
           id: l.id || undefined,
           title: l.title,

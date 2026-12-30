@@ -61,6 +61,11 @@ export const toLesson = mapper<LessonDTO>({
 export const toCourseModule = mapper<CourseModuleDTO>({
   id: f.str(),
   title: f.str(),
+  description: f.optStr(),
+  objectives: f.optStr(),
+  prerequisites: f.optStr(),
+  imageUrl: f.optStr(),
+  level: f.optOneOf(["DEBUTANT", "INTERMEDIAIRE", "AVANCE"] as const),
   lessons: f.list(toLesson),
 });
 

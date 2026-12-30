@@ -6,13 +6,28 @@ import type { CourseModuleDTO, LessonDTO, LessonResourceDTO } from "@/services/a
 
 export type DraftResource = LessonResourceDTO & { key: string };
 export type DraftLesson = Omit<LessonDTO, "resources"> & { key: string; resources: DraftResource[] };
-export type DraftModule = { key: string; id: string; title: string; lessons: DraftLesson[] };
+export type DraftModule = {
+  key: string;
+  id: string;
+  title: string;
+  description: string;
+  objectives: string;
+  prerequisites: string;
+  imageUrl: string;
+  level?: CourseModuleDTO["level"];
+  lessons: DraftLesson[];
+};
 
 export const toDraft = (modules: CourseModuleDTO[]): DraftModule[] =>
   modules.map((m) => ({
     key: m.id,
     id: m.id,
     title: m.title,
+    description: m.description || "",
+    objectives: m.objectives || "",
+    prerequisites: m.prerequisites || "",
+    imageUrl: m.imageUrl || "",
+    level: m.level,
     lessons: m.lessons.map((l) => ({ ...l, key: l.id, resources: l.resources.map((r) => ({ ...r, key: r.id })) })),
   }));
 
