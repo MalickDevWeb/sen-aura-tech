@@ -5,7 +5,9 @@
  */
 import React, { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, PlayCircle, Plus, Save, Trash2 } from "lucide-react";
-import { Button, Card, EmptyState, Input, Notice } from "@/shared/ui";
+import CloudinaryDropzone from "@/shared/components/CloudinaryDropzone";
+import { RichTextEditor } from "@/shared/components/RichTextEditor";
+import { Button, Card, EmptyState, Input, Notice, Select } from "@/shared/ui";
 import { validate } from "@/shared/validation";
 import { modulesSaveSchema, type CourseModuleDTO } from "@/services/api/contract/domains/classroom";
 import { classroomApi } from "@/services/api/endpoints/classroom";
@@ -166,6 +168,62 @@ export const ContentEditor: React.FC<{
                 <Trash2 className="h-4 w-4" />
               </IconBtn>
             </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-[1fr_220px]">
+            <RichTextEditor
+              label="Description détaillée du module"
+              value={m.description}
+              onChange={(description) => setModule(mi, { description })}
+              rows={5}
+              maxLength={8000}
+              placeholder="Présentez le contexte, les thèmes abordés et l’intérêt du module."
+            />
+            <div className="space-y-3">
+              <Select
+                label="Niveau"
+                value={m.level || ""}
+                options={[
+                  { value: "", label: "Non défini" },
+                  { value: "DEBUTANT", label: "Débutant" },
+                  { value: "INTERMEDIAIRE", label: "Intermédiaire" },
+                  { value: "AVANCE", label: "Avancé" },
+                ]}
+                onChange={(e) =>
+                  setModule(mi, {
+                    level: (e.target.value || undefined) as DraftModule["level"],
+                  })
+                }
+              />
+              <CloudinaryDropzone
+                compact
+                inline
+                showPreview
+                value={m.imageUrl}
+                folder="sen_aura_academy_modules"
+                acceptedTypes="image"
+                label="Image du module (optionnelle)"
+                onChange={(imageUrl) => setModule(mi, { imageUrl })}
+              />
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <RichTextEditor
+              label="Objectifs du module"
+              value={m.objectives}
+              onChange={(objectives) => setModule(mi, { objectives })}
+              rows={5}
+              maxLength={8000}
+              placeholder="À la fin du module, l’apprenant saura..."
+            />
+            <RichTextEditor
+              label="Prérequis"
+              value={m.prerequisites}
+              onChange={(prerequisites) => setModule(mi, { prerequisites })}
+              rows={5}
+              maxLength={3000}
+              placeholder="Connaissances ou modules nécessaires avant de commencer."
+            />
           </div>
 
           <ol className="space-y-3">

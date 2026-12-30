@@ -10,6 +10,7 @@ interface RichTextEditorProps {
   maxLength?: number;
   placeholder?: string;
   error?: string;
+  className?: string;
 }
 
 type Mark = { before: string; after: string };
@@ -72,6 +73,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   maxLength,
   placeholder,
   error,
+  className,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -115,7 +117,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
 
   return (
-    <div>
+    <div className={className}>
       <div className="mb-2 flex items-center gap-1 rounded-xl border border-ink-200 bg-ink-50 p-1">
         {toolbarButton("Gras", <Bold className="h-4 w-4" />, () => applyMark(MARKS.bold))}
         {toolbarButton("Italique", <Italic className="h-4 w-4" />, () => applyMark(MARKS.italic))}
