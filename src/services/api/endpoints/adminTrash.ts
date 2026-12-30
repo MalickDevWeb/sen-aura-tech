@@ -93,4 +93,12 @@ export const adminTrashApi = {
       body: { items: items.map((i) => ({ entityType: i.entityType, id: i.id })), confirmationPin },
     });
   },
+  testCleanup(items: Pick<AdminTrashItemDTO, "entityType" | "id">[]) {
+    return request<{
+      succeeded: Array<{ entityType: string; id: string }>;
+      failed: Array<{ entityType: string; id: string; error: string }>;
+    }>("POST", "/api/admin/trash/test-cleanup", {
+      body: { items: items.map((i) => ({ entityType: i.entityType, id: i.id })), confirmation: "DELETE_TEST_DATA" },
+    });
+  },
 };

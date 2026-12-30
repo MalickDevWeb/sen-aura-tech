@@ -8,6 +8,7 @@ import { AlertTriangle, Ban, Lock, RefreshCw, ShieldCheck, Unlock } from "lucide
 import { Button, Card, CardHeader, Input, StatCard, DataTable } from "@/shared/ui";
 import { firewallColumns } from "./columns";
 import { useFirewall } from "./useFirewall";
+import { TestTrashCleanupCard } from "./TestTrashCleanupCard";
 
 export const SecurityFirewallPanel: React.FC = () => {
   const {
@@ -51,6 +52,7 @@ export const SecurityFirewallPanel: React.FC = () => {
       </div>
 
       {noticeEl}
+      <TestTrashCleanupCard />
       {loadError && !loading && (
         <div
           className="flex flex-col items-start gap-3 rounded-2xl border border-danger-500/40 bg-danger-500/10 p-4 text-[13.5px] text-navy-900 sm:flex-row sm:items-center sm:justify-between"
