@@ -70,10 +70,19 @@ export const intelligenceApi = {
   create(input: IntelligenceProspectCreateInput) {
     return mapped(request("POST", PROSPECTS, { body: input }), shape({ prospect: f.obj(toProspect) }));
   },
+  sources(prospectId: string) {
+    return mapped(request("GET", `${PROSPECTS}/${enc(prospectId)}/sources`), shape({ sources: f.list(toSource) }));
+  },
   createSource(prospectId: string, input: IntelligenceSourceCreateInput) {
     return mapped(
       request("POST", `${PROSPECTS}/${enc(prospectId)}/sources`, { body: input }),
       shape({ source: f.obj(toSource) }),
+    );
+  },
+  evidences(prospectId: string) {
+    return mapped(
+      request("GET", `${PROSPECTS}/${enc(prospectId)}/evidences`),
+      shape({ evidences: f.list(toEvidence) }),
     );
   },
   createEvidence(prospectId: string, input: IntelligenceEvidenceCreateInput) {

@@ -163,6 +163,15 @@ export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
     ],
   }),
   spec({
+    id: "intelligence.sources.list",
+    method: "GET",
+    path: "/api/v1/intelligence/prospects/:id/sources",
+    auth: ["ADMIN"],
+    request: "Identifiant prospect dans le chemin",
+    response: "{ sources: IntelligenceSourceDTO[] }",
+    errors: [E401, E403, { status: 404, when: "Prospect introuvable." }],
+  }),
+  spec({
     id: "intelligence.sources.create",
     method: "POST",
     path: "/api/v1/intelligence/prospects/:id/sources",
@@ -170,6 +179,15 @@ export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
     request: "intelligenceSourceCreateSchema { type, url?, title?, excerpt?, publisher?, publishedAt?, accessedAt }",
     response: "201 { source: IntelligenceSourceDTO }",
     errors: [{ status: 400, when: "La source ou sa date est invalide." }, E401, E403, E404_PROSPECT],
+  }),
+  spec({
+    id: "intelligence.evidences.list",
+    method: "GET",
+    path: "/api/v1/intelligence/prospects/:id/evidences",
+    auth: ["ADMIN"],
+    request: "Identifiant prospect dans le chemin",
+    response: "{ evidences: IntelligenceEvidenceDTO[] }",
+    errors: [E401, E403, { status: 404, when: "Prospect introuvable." }],
   }),
   spec({
     id: "intelligence.evidences.create",

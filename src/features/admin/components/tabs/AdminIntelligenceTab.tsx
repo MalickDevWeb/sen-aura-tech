@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Building2, Plus, RefreshCw } from "lucide-react";
+import { Building2, Eye, Plus, RefreshCw } from "lucide-react";
 import type { IntelligenceProspectDTO, IntelligenceProspectQuery } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui";
+import { ProspectDetailPanel } from "./AdminIntelligenceTab/ProspectDetailPanel";
 import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
 import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
 import { prospectColumns } from "./AdminIntelligenceTab/columns";
@@ -19,6 +20,7 @@ export const AdminIntelligenceTab: React.FC = () => {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
   const [showCreate, setShowCreate] = useState(false);
+  const [selectedProspect, setSelectedProspect] = useState<IntelligenceProspectDTO | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const requestId = useRef(0);
@@ -71,6 +73,10 @@ export const AdminIntelligenceTab: React.FC = () => {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasFilters = !!(appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status);
 
+  if (selectedProspect) {
+    return <ProspectDetailPanel prospect={selectedProspect} onClose={() => setSelectedProspect(null)} />;
+  }
+
   return (
     <Card padding="lg">
       <CardHeader
@@ -120,6 +126,13 @@ export const AdminIntelligenceTab: React.FC = () => {
         rows={prospects}
         rowKey={(prospect) => prospect.id}
         columns={prospectColumns}
+        actions={[
+          {
+            label: "Ouvrir le dossier",
+            icon: <Eye className="h-4 w-4" />,
+            onClick: (prospect: IntelligenceProspectDTO) => setSelectedProspect(prospect),
+          },
+        ]}
         loading={loading}
         empty={{
           icon: <Building2 className="h-5 w-5" />,
