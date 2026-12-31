@@ -1,0 +1,150 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Building2, Plus, RefreshCw } from "lucide-react";
+import type { IntelligenceProspectDTO, IntelligenceProspectQuery } from "@/services/api/contract/domains/intelligence";
+import { intelligenceApi } from "@/services/api/endpoints/intelligence";
+import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui";
+import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
+import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
+import { prospectColumns } from "./AdminIntelligenceTab/columns";
+
+const PAGE_SIZE = 20;
+const EMPTY_FILTERS: ProspectFiltersValue = { search: "", city: "", status: "" };
+
+export const AdminIntelligenceTab: React.FC = () => {
+  const [prospects, setProspects] = useState<IntelligenceProspectDTO[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
+  const [showCreate, setShowCreate] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const requestId = useRef(0);
+
+  const reload = useCallback(async () => {
+    const currentRequest = ++requestId.current;
+    setLoading(true);
+    setListError(null);
+    const query: IntelligenceProspectQuery = {
+      page,
+      limit: PAGE_SIZE,
+      search: appliedFilters.search.trim() || undefined,
+      city: appliedFilters.city.trim() || undefined,
+      status: appliedFilters.status || undefined,
+    };
+    const result = await intelligenceApi.list(query);
+    if (currentRequest !== requestId.current) return;
+    if (!result.ok || !result.data) {
+      setListError(result.error ?? "La liste des prospects n'a pas pu être chargée.");
+    } else {
+      setProspects(result.data.prospects);
+      setTotal(result.data.total);
+    }
+    setLoading(false);
+  }, [appliedFilters, page]);
+
+  useEffect(() => {
+    void reload();
+    return () => {
+      requestId.current += 1;
+    };
+  }, [reload, refreshKey]);
+
+  const applyFilters = () => {
+    setPage(1);
+    setAppliedFilters(filters);
+  };
+  const clearFilters = () => {
+    setFilters(EMPTY_FILTERS);
+    setAppliedFilters(EMPTY_FILTERS);
+    setPage(1);
+  };
+  const created = (name: string) => {
+    setNotice(`Le prospect « ${name} » a été créé.`);
+    setShowCreate(false);
+    setPage(1);
+    setRefreshKey((key) => key + 1);
+  };
+
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hasFilters = !!(appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status);
+
+  return (
+    <Card padding="lg">
+      <CardHeader
+        title={`Prospects commerciaux (${total})`}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={loading}
+              onClick={() => void reload()}
+            >
+              Actualiser
+            </Button>
+            <Button
+              size="sm"
+              icon={<Plus className="h-4 w-4" />}
+              onClick={() => {
+                setShowCreate((visible) => !visible);
+                setNotice(null);
+              }}
+            >
+              Nouveau prospect
+            </Button>
+          </div>
+        }
+      />
+      <p className="mb-5 text-[13px] text-ink-600">
+        Suivez les contacts et leurs prochaines étapes. Les informations trouvées restent distinctes des faits vérifiés.
+      </p>
+      {notice && (
+        <Notice tone="success" className="mb-4">
+          {notice}
+        </Notice>
+      )}
+      {listError && (
+        <Notice tone="error" className="mb-4">
+          Impossible de charger les prospects : {listError}
+        </Notice>
+      )}
+
+      {showCreate && <ProspectCreateForm onCancel={() => setShowCreate(false)} onCreated={created} />}
+      <ProspectFilters value={filters} onChange={setFilters} onApply={applyFilters} onClear={clearFilters} />
+      <DataTable
+        label="Prospects commerciaux"
+        rows={prospects}
+        rowKey={(prospect) => prospect.id}
+        columns={prospectColumns}
+        loading={loading}
+        empty={{
+          icon: <Building2 className="h-5 w-5" />,
+          title: hasFilters ? "Aucun résultat" : "Aucun prospect",
+          text: hasFilters
+            ? "Aucun prospect ne correspond à ces filtres."
+            : "Créez une fiche pour commencer le suivi commercial.",
+          action: !hasFilters && (
+            <Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setShowCreate(true)}>
+              Ajouter un prospect
+            </Button>
+          ),
+        }}
+      />
+      {pageCount > 1 && (
+        <Pager
+          label="Prospects commerciaux"
+          current={page - 1}
+          size={PAGE_SIZE}
+          total={total}
+          pageCount={pageCount}
+          setPage={(nextPage) => setPage(nextPage + 1)}
+        />
+      )}
+      {loading && prospects.length > 0 && <p className="mt-2 text-right text-xs text-ink-500">Mise à jour…</p>}
+    </Card>
+  );
+};

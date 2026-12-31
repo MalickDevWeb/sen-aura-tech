@@ -387,7 +387,62 @@ check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
 
 /* ---------------- Intelligence commerciale ---------------- */
 const intelligence = await jiti.import("@/domains/intelligence/index.ts");
+const intelligenceContract = await jiti.import("@/services/api/contract/domains/intelligence.ts");
+const apiContexts = await jiti.import("@/services/api/contexts.ts");
 console.log("Intelligence commerciale");
+check(
+  apiContexts.contextOfPath("/api/v1/intelligence/prospects") === "intelligence",
+  "routes Intelligence rattachées à leur domaine API",
+);
+const validProspect = intelligenceContract.intelligenceProspectCreateSchema.safeParse({
+  name: "Cabinet Awa",
+  city: "Dakar",
+  websiteUrl: "https://cabinet-awa.sn",
+  phone: "+221 77 123 45 67",
+  nextActionAt: "2026-12-31T10:00:00Z",
+});
+check(
+  validProspect.success &&
+    validProspect.data.city === "Dakar" &&
+    validProspect.data.websiteUrl === "https://cabinet-awa.sn",
+  "création prospect : champs valides acceptés",
+);
+const prospectWithoutOptionals = intelligenceContract.intelligenceProspectCreateSchema.safeParse({
+  name: "Cabinet Awa",
+  city: "",
+  websiteUrl: "",
+  phone: "",
+});
+check(
+  prospectWithoutOptionals.success &&
+    prospectWithoutOptionals.data.city === undefined &&
+    prospectWithoutOptionals.data.websiteUrl === undefined &&
+    prospectWithoutOptionals.data.phone === undefined,
+  "création prospect : champs facultatifs vides omis",
+);
+check(
+  !intelligenceContract.intelligenceProspectCreateSchema.safeParse({ name: "A" }).success &&
+    !intelligenceContract.intelligenceProspectCreateSchema.safeParse({
+      name: "Cabinet Awa",
+      websiteUrl: "http://example.sn",
+    }).success &&
+    !intelligenceContract.intelligenceProspectCreateSchema.safeParse({
+      name: "Cabinet Awa",
+      websiteUrl: "https://cabinet-awa.sn",
+      phone: "123",
+    }).success,
+  "création prospect : nom trop court, site non HTTPS et téléphone invalide refusés",
+);
+check(
+  !intelligenceContract.intelligenceEvidenceCreateSchema.safeParse({
+    sourceId: "11111111-1111-4111-8111-111111111111",
+    claimType: "VERIFIED",
+    statement: "Le site est disponible.",
+    status: "A_VERIFIER",
+    confidence: "HIGH",
+  }).success,
+  "création preuve : un fait vérifié doit avoir le statut vérifié",
+);
 check(
   intelligence.normalizeProspectName("  École  N'Diaye  ") === "ecole n diaye" &&
     intelligence.normalizeProspectPhone("77 123 45 67") === "+221771234567",

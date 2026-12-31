@@ -43,6 +43,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 37 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
+| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 4 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/admin/document-shares`, `/api/document-shares`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
@@ -2279,6 +2280,42 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { deleted: true }
 - **Erreurs** : 400 Saisissez votre code PIN pour confirmer la suppression définitive. ; 401 Code PIN incorrect : suppression annulée. (1er au 4e essai) ; 403 Membre de l'équipe : ressource contenu.corbeille réservée au super-administrateur ; 404 Brouillon introuvable. (inconnu ou brouillon d'une autre personne) ; 429 Trop d'essais : réessayez dans 15 minutes. (5e code faux, puis 15 minutes)
 - **Notes** : Le vrai serveur supprime aussi le fichier Cloudinary s'il ne sert plus à aucun emplacement ni brouillon.
+
+### `GET /api/v1/intelligence/prospects`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Requête** : ?status?= ProspectStatus & sector?=≤ 200 & city?=≤ 80 & search?=≤ 200 & page?=≥ 1 & limit?=1–100 (défaut 20)
+- **Réponse** : { prospects: IntelligenceProspectDTO[], total: number } — total avant pagination
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 400 Un filtre ou la pagination est invalide.
+
+### `POST /api/v1/intelligence/prospects`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : creer
+- **Requête** : intelligenceProspectCreateSchema { name, sector?, city?, address?, websiteUrl?, phone?, nextAction?, nextActionAt?, ownerUserId? }
+- **Réponse** : 201 { prospect: IntelligenceProspectDTO } — statut NOUVEAU
+- **Erreurs** : 400 Un champ est invalide. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 409 Ce prospect existe déjà pour cette ville ou ce téléphone.
+
+### `POST /api/v1/intelligence/prospects/:id/sources`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.sources` : creer
+- **Requête** : intelligenceSourceCreateSchema { type, url?, title?, excerpt?, publisher?, publishedAt?, accessedAt }
+- **Réponse** : 201 { source: IntelligenceSourceDTO }
+- **Erreurs** : 400 La source ou sa date est invalide. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
+
+### `POST /api/v1/intelligence/prospects/:id/evidences`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.preuves` : creer
+- **Requête** : intelligenceEvidenceCreateSchema { sourceId, claimType, statement, status, confidence }
+- **Réponse** : 201 { evidence: IntelligenceEvidenceDTO }
+- **Erreurs** : 400 La preuve est incohérente ou un fait vérifié n'est pas confirmé. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect ou source introuvable.
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.

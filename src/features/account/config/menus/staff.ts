@@ -78,6 +78,7 @@ export const ADMIN_MENU: RoleMenuConfig = {
     { id: "ambassadors", label: "Ambassadeurs", icon: Users, section: "Réseau" },
     { id: "partners", label: "Partenaires", icon: Handshake, section: "Réseau" },
     { id: "recruitment", label: "Recrutement & candidatures", icon: Briefcase, section: "Réseau" },
+    { id: "intelligence", label: "Intelligence commerciale", icon: Target, section: "Réseau" },
     { id: "visuals", label: "Visuels du site", icon: Images, section: "Site" },
     { id: "documents", label: "Documents & dossiers", icon: FolderOpen, section: "Site" },
     { id: "settings", label: "Paramètres", icon: Settings, section: "Site" },

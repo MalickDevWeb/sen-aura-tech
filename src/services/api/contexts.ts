@@ -19,6 +19,7 @@ export type BoundedContext =
   | "prestations"
   | "academy"
   | "devis"
+  | "intelligence"
   | "ambassadeurs"
   | "partenaires"
   | "support"
@@ -101,6 +102,11 @@ export const CONTEXTS: Record<BoundedContext, ContextInfo> = {
     label: "Devis & projets",
     service: "quotes-service",
     prefixes: ["/api/v1/devis", "/api/quotes", "/api/db/quotes"],
+  },
+  intelligence: {
+    label: "Intelligence commerciale",
+    service: "intelligence-service",
+    prefixes: ["/api/v1/intelligence"],
   },
   ambassadeurs: {
     label: "Programme ambassadeurs",
@@ -187,6 +193,7 @@ const SERVICE_URLS: Record<BoundedContext, string | undefined> = {
   prestations: process.env.NEXT_PUBLIC_API_URL_PRESTATIONS,
   academy: process.env.NEXT_PUBLIC_API_URL_ACADEMY,
   devis: process.env.NEXT_PUBLIC_API_URL_DEVIS,
+  intelligence: process.env.NEXT_PUBLIC_API_URL_INTELLIGENCE,
   ambassadeurs: process.env.NEXT_PUBLIC_API_URL_AMBASSADEURS,
   partenaires: process.env.NEXT_PUBLIC_API_URL_PARTENAIRES,
   support: process.env.NEXT_PUBLIC_API_URL_SUPPORT,

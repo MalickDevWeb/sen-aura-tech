@@ -14,6 +14,7 @@ export * from "./AdminSecurityTab";
 export * from "./AdminSpacesTab";
 export * from "./AdminPartnersTab";
 export { AdminRecruitmentTab } from "./AdminRecruitmentTab/AdminRecruitmentTab";
+export { AdminIntelligenceTab } from "./AdminIntelligenceTab";
 export * from "./AdminPaymentsTab";
 export * from "./AdminTeamTab/AdminTeamTab";
 export { AdminVisualsTab } from "./AdminVisualsTab/AdminVisualsTab";
