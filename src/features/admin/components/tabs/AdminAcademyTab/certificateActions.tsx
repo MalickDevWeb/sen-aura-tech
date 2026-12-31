@@ -35,20 +35,54 @@ export function createCertificateRevocationAction(
   confirm: ReturnType<typeof useAdminConfirm>["confirm"],
   notify: ReturnType<typeof useNotice>["notify"],
 ) {
-  return (student: any) =>
-    confirm({
+  return (student: any) => {
+    let resetProgress = false;
+    return confirm({
       title: "Révoquer le certificat ?",
       message: `Le certificat de ${student.name} pour « ${student.course} » sera invalidé. L’historique sera conservé, mais les copies déjà téléchargées ne peuvent pas être retirées.`,
+      confirmLabel: "Révoquer",
+      danger: true,
+      content: (
+        <label className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-ink-800">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 accent-navy-700"
+            onChange={(event) => {
+              resetProgress = event.target.checked;
+            }}
+          />
+          <span>
+            <span className="block font-semibold">Réinitialiser aussi sa progression</span>
+            <span className="mt-1 block text-xs">
+              Efface les leçons terminées et retire les anciens quiz, rendus et notes du suivi actif afin que
+              l’apprenant puisse recommencer. L’historique reste conservé pour audit.
+            </span>
+          </span>
+        </label>
+      ),
       onConfirm: async () => {
-        const res = await trainerApi.revokeCertificate(String(student.id));
+        const res = await trainerApi.revokeCertificate(String(student.id), resetProgress);
         if (!res.ok || !res.data?.enrollment) return notify("error", `Certificat non révoqué : ${res.error}`);
         const next = students.map((item) =>
-          item.id === student.id ? { ...item, certificateId: undefined, certificateRevoked: true } : item,
+          item.id === student.id
+            ? {
+                ...item,
+                certificateId: undefined,
+                certificateRevoked: true,
+                progress: resetProgress ? 0 : item.progress,
+              }
+            : item,
         );
         setStudents?.(next);
-        notify("success", `Certificat de ${student.name} révoqué. Son historique est conservé.`);
+        notify(
+          "success",
+          resetProgress
+            ? `Certificat de ${student.name} révoqué et progression réinitialisée.`
+            : `Certificat de ${student.name} révoqué. Son historique est conservé.`,
+        );
       },
     });
+  };
 }
 
 export function certificateActions(

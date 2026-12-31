@@ -124,6 +124,7 @@ export const toMyEnrollment = mapper<MyEnrollmentDTO>({
   paymentStatus: f.oneOf(ENROLLMENT_PAYMENT_STATUSES, "EN_ATTENTE"),
   certificateId: f.optStr(),
   certificateRevoked: f.bool(),
+  restartRequired: f.bool(),
   createdAt: f.date(),
   course: f.obj(toEnrollmentCourse),
 });

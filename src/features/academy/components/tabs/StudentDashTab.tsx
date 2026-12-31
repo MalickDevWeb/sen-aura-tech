@@ -28,6 +28,7 @@ interface Row {
   progress: number | null;
   certificateId?: string;
   certificateRevoked?: boolean;
+  restartRequired?: boolean;
   pendingPayment: boolean;
   /** Inscription à régler (Payer) : référence et montant */
   toPay?: EnrollmentToPay;
@@ -54,6 +55,7 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
       progress: clampPercent(e.progressPercent),
       certificateId: e.certificateId,
       certificateRevoked: e.certificateRevoked,
+      restartRequired: e.restartRequired,
       pendingPayment: e.paymentStatus === "EN_ATTENTE",
       toPay:
         e.paymentStatus === "EN_ATTENTE" && e.course.priceFCFA > 0
@@ -159,6 +161,11 @@ export const StudentDashTab: React.FC<StudentDashTabProps> = ({ courses = [], on
               )}
               {c.certificateRevoked && (
                 <p className="mt-2 text-[12.5px] font-semibold text-amber-800">Certificat révoqué · non valide</p>
+              )}
+              {c.restartRequired && (
+                <Notice tone="info">
+                  Votre progression a été réinitialisée. Vous pouvez reprendre cette formation depuis le début.
+                </Notice>
               )}
               {!c.certificateId && !c.certificateRevoked && c.progress !== null && c.progress >= 100 && (
                 <p className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-600">

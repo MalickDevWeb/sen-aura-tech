@@ -79,6 +79,7 @@ export interface MyEnrollmentDTO {
   paymentStatus: EnrollmentPaymentStatus;
   certificateId?: string;
   certificateRevoked: boolean;
+  restartRequired: boolean;
   createdAt: string;
   course: {
     id: string;
