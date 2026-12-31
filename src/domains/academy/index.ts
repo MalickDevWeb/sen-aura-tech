@@ -37,12 +37,24 @@ export function checkProgressChange(progressPercent: number, certificateId?: str
   return null;
 }
 
-/** Certificat délivré seulement à 100 %, une seule fois. */
-export function checkCertificateIssue(progressPercent: number, certificateId?: string | null): string | null {
-  if (certificateId) return `Certificat déjà délivré (${certificateId}).`;
+/** Certificat délivré seulement à 100 % ; un certificat révoqué peut être remplacé. */
+export function checkCertificateIssue(
+  progressPercent: number,
+  certificateId?: string | null,
+  certificateRevoked = false,
+): string | null {
+  if (certificateId && !certificateRevoked) return `Certificat déjà délivré (${certificateId}).`;
   if (progressPercent < 100)
     return `Formation non terminée (${progressPercent} %) : le certificat ne peut être délivré qu'à 100 %.`;
   return null;
+}
+
+export function canIssueCertificate(
+  progressPercent: number,
+  certificateId?: string | null,
+  certificateRevoked = false,
+): boolean {
+  return checkCertificateIssue(progressPercent, certificateId, certificateRevoked) === null;
 }
 
 export const CERTIFICATE_PATTERN = /^SAT-CERT-\d{4}-\d{4,}$/;

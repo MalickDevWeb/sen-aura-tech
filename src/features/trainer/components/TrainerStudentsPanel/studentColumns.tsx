@@ -1,6 +1,7 @@
 /** Colonnes et actions du tableau des apprenants inscrits. */
 import React from "react";
 import { Award, BarChart3, Eye, IdCard, MessageCircle } from "lucide-react";
+import { canIssueCertificate } from "@/domains/academy";
 import { Badge, type DataTableAction, type DataTableColumn } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 import { whatsappLink } from "@/services/notifications";
@@ -93,7 +94,7 @@ export const buildStudentActions = (h: StudentActionHandlers): DataTableAction<T
     label: "Délivrer le certificat",
     icon: <Award className="h-4 w-4" />,
     tone: "primary",
-    hidden: (s) => !!s.certificateId || s.certificateRevoked || s.progressPercent < 100,
+    hidden: (s) => !canIssueCertificate(s.progressPercent, s.certificateId, s.certificateRevoked),
     onClick: (s) => h.onCertificate(s),
   },
   {
