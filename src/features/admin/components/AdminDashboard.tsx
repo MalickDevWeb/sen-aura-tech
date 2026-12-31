@@ -17,6 +17,7 @@ import {
   AdminSpacesTab,
   AdminPartnersTab,
   AdminRecruitmentTab,
+  AdminIntelligenceTab,
   AdminPaymentsTab,
   AdminTeamTab,
   AdminVisualsTab,
@@ -77,6 +78,8 @@ const AdminTab: React.FC<AdminDashboardProps> = (props) => {
       return <AdminPartnersTab {...props} />;
     case "recruitment":
       return <AdminRecruitmentTab {...props} />;
+    case "intelligence":
+      return <AdminIntelligenceTab />;
     case "payments":
       return <AdminPaymentsTab />;
     case "academy":
