@@ -1,7 +1,7 @@
 /** Salle de classe de l apprenant. */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Award, BookOpen, ClipboardList, Video } from "lucide-react";
-import { EmptyState, Notice, Tabs } from "@/shared/ui";
+import { Notice, Tabs } from "@/shared/ui";
 import { sessionState } from "@/domains/academy";
 import { type ClassroomDTO } from "@/services/api/contract/domains/classroom";
 import { classroomApi } from "@/services/api/endpoints/classroom";
@@ -10,6 +10,7 @@ import type { Assignment } from "./LessonView";
 import { CourseLessons } from "./CourseLessons";
 import { SessionsCard } from "./SessionsCard";
 import { WorkCard } from "./WorkCard";
+import { EmptyCourseProgram, ModuleScheduleNotice } from "./ModuleScheduleNotice";
 
 export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ courseId, onBack }) => {
   const [data, setData] = useState<ClassroomDTO | null>(null);
@@ -34,13 +35,20 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
     return () => clearInterval(t);
   }, [load]);
   useEffect(() => {
-    const startAt = data?.course.startAt;
-    if (!data || data.course.canParticipate || !startAt) return;
-    const timer = setInterval(() => {
-      if (Date.parse(startAt) <= Date.now()) void load();
-    }, 60_000);
-    return () => clearInterval(timer);
-  }, [data?.course.canParticipate, data?.course.startAt, load]);
+    if (!data) return;
+    const now = Date.now();
+    const prochainChangement = [
+      data.course.canParticipate ? undefined : data.course.startAt,
+      data.course.nextModuleOpensAt,
+    ]
+      .filter((date): date is string => !!date)
+      .map(Date.parse)
+      .filter((date) => date > now)
+      .sort((a, b) => a - b)[0];
+    if (!prochainChangement) return;
+    const timer = setTimeout(() => void load(), Math.max(prochainChangement - now + 50, 1000));
+    return () => clearTimeout(timer);
+  }, [data?.course.canParticipate, data?.course.startAt, data?.course.nextModuleOpensAt, load]);
   useEffect(() => {
     if (data && !data.course.canParticipate && tab === "work") setTab("course");
   }, [data?.course.canParticipate, tab]);
@@ -106,6 +114,7 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
               Lecture seule jusqu’au démarrage de la formation ({new Date(data.course.startAt).toLocaleDateString()}).
             </p>
           )}
+          {data.course.nextModuleOpensAt && <ModuleScheduleNotice opensAt={data.course.nextModuleOpensAt} />}
           {actionError && <Notice tone="error">{actionError}</Notice>}
         </div>
         <div className="w-full max-w-xs">
@@ -171,11 +180,7 @@ export const Classroom: React.FC<{ courseId: string; onBack: () => void }> = ({ 
 
       {tab === "course" &&
         (lessons.length === 0 ? (
-          <EmptyState
-            icon={<BookOpen className="h-5 w-5" />}
-            title="Le programme arrive bientôt"
-            text="Votre formateur prépare les leçons de cette formation."
-          />
+          <EmptyCourseProgram nextModuleOpensAt={data.course.nextModuleOpensAt} />
         ) : (
           <CourseLessons
             modules={data.modules}

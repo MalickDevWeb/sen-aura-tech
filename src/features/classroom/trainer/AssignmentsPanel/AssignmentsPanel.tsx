@@ -131,7 +131,7 @@ export const AssignmentsPanel: React.FC<{
           />
           <div className="grid gap-3 sm:grid-cols-3">
             <Select
-              label="Module"
+              label="Module associé (facultatif)"
               value={form.moduleId}
               options={[
                 { value: "", label: "Toute la formation" },

@@ -29,11 +29,11 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     path: "/api/trainer/courses/:id/modules",
     auth: TRAINER,
     request:
-      "modulesSaveSchema { modules: [{ id?, title, published?, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure",
+      "modulesSaveSchema { modules: [{ id?, title, published?, opensAt?, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure",
     response: "{ modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)",
     errors: [E400, E401, E403, E404, E409_ARCHIVED],
     notes:
-      "Les modules brouillons restent visibles au formateur/admin seulement. Les progressions des apprenants sont recalculées.",
+      "Les modules brouillons restent visibles au formateur/admin seulement. Un module publié avec opensAt futur reste inaccessible jusqu'à cette date. Les progressions des apprenants sont recalculées.",
   }),
   spec({
     id: "classroom.trainer.sessionCreate",
@@ -102,7 +102,7 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     method: "GET",
     path: "/api/classroom/:courseId",
     auth: "user",
-    response: "{ classroom: ClassroomDTO } — contenus publiés seulement ; canParticipate=false avant startAt",
+    response: "{ classroom: ClassroomDTO } — modules publiés ouverts seulement ; canParticipate=false avant startAt",
     errors: [E401, E403, E404],
   }),
   spec({
@@ -113,7 +113,7 @@ export const CLASSROOM_ENDPOINTS: EndpointSpec[] = [
     response: "{ progressPercent, completedLessonIds, certificateId? }",
     errors: [E401, E403, E404, { status: 409, when: "Formation pas encore commencée" }],
     notes:
-      "Avant startAt, les leçons restent lisibles mais la progression est bloquée. Les modules brouillons sont introuvables pour l'apprenant.",
+      "Les leçons ne sont lisibles qu'après ouverture du module. Avant startAt, le contenu ouvert reste en lecture seule. Les modules brouillons et programmés ne sont pas exposés à l'apprenant.",
   }),
   spec({
     id: "classroom.submit",

@@ -29,6 +29,7 @@ export interface CourseModuleDTO {
   imageUrl?: string;
   level?: "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
   published: boolean;
+  opensAt?: string;
   lessons: LessonDTO[];
 }
 
@@ -101,6 +102,7 @@ export interface ClassroomDTO {
     instructorName: string;
     category?: string;
     startAt?: string;
+    nextModuleOpensAt?: string;
     canParticipate: boolean;
   };
   modules: CourseModuleDTO[];

@@ -387,7 +387,17 @@ check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
 
 /* ---------------- Salle de classe (Academy) ---------------- */
 const lms = await jiti.import("@/domains/academy/index.ts");
+const classroomContract = await jiti.import("@/services/api/contract/domains/classroom.ts");
 console.log("Salle de classe");
+check(
+  classroomContract.modulesSaveSchema.safeParse({
+    modules: [{ title: "Module", published: true, opensAt: "2026-12-05T10:00:00.000Z", lessons: [] }],
+  }).success &&
+    !classroomContract.modulesSaveSchema.safeParse({
+      modules: [{ title: "Module", published: true, opensAt: "demain", lessons: [] }],
+    }).success,
+  "date d’ouverture facultative validée au format ISO",
+);
 check(
   lms.checkMeetingLink("https://meet.google.com/abc-defg-hij") === null &&
     lms.checkMeetingLink("https://us02web.zoom.us/j/123") === null,

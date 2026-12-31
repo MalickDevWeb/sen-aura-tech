@@ -9,7 +9,7 @@ import { Button, EmptyState, Notice } from "@/shared/ui";
 import { validate } from "@/shared/validation";
 import { modulesSaveSchema, type CourseModuleDTO } from "@/services/api/contract/domains/classroom";
 import { classroomApi } from "@/services/api/endpoints/classroom";
-import { describeErrors, localKey } from "../../utils";
+import { describeErrors, fromLocalInput, localKey } from "../../utils";
 import { ModuleCard } from "./ModuleCard";
 import { move, toDraft, type DraftLesson, type DraftModule } from "./draft";
 
@@ -56,6 +56,7 @@ export const ContentEditor: React.FC<{
         prerequisites: "",
         imageUrl: "",
         published: false,
+        opensAt: "",
         lessons: [],
       },
     ]);
@@ -85,6 +86,7 @@ export const ContentEditor: React.FC<{
         imageUrl: m.imageUrl || undefined,
         level: m.level,
         published: m.published,
+        opensAt: fromLocalInput(m.opensAt),
         lessons: m.lessons.map((l) => ({
           id: l.id || undefined,
           title: l.title,
