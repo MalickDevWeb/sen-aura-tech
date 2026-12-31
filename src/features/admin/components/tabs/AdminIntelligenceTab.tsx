@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Building2, Eye, Plus, RefreshCw } from "lucide-react";
+import { Building2, Eye, Plus, RefreshCw, Search } from "lucide-react";
 import type { IntelligenceProspectDTO, IntelligenceProspectQuery } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui";
 import { ProspectDetailPanel } from "./AdminIntelligenceTab/ProspectDetailPanel";
 import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
+import { ProspectDiscoveryPanel } from "./AdminIntelligenceTab/ProspectDiscoveryPanel";
 import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
 import { prospectColumns } from "./AdminIntelligenceTab/columns";
 
@@ -20,6 +21,7 @@ export const AdminIntelligenceTab: React.FC = () => {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
   const [showCreate, setShowCreate] = useState(false);
+  const [showDiscovery, setShowDiscovery] = useState(false);
   const [selectedProspect, setSelectedProspect] = useState<IntelligenceProspectDTO | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -85,6 +87,17 @@ export const AdminIntelligenceTab: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
+              variant="outline"
+              icon={<Search className="h-4 w-4" />}
+              onClick={() => {
+                setShowDiscovery((visible) => !visible);
+                setNotice(null);
+              }}
+            >
+              Rechercher des entreprises
+            </Button>
+            <Button
+              size="sm"
               variant="ghost"
               icon={<RefreshCw className="h-4 w-4" />}
               loading={loading}
@@ -119,6 +132,14 @@ export const AdminIntelligenceTab: React.FC = () => {
         </Notice>
       )}
 
+      {showDiscovery && (
+        <ProspectDiscoveryPanel
+          onImported={() => {
+            setPage(1);
+            setRefreshKey((key) => key + 1);
+          }}
+        />
+      )}
       {showCreate && <ProspectCreateForm onCancel={() => setShowCreate(false)} onCreated={created} />}
       <ProspectFilters value={filters} onChange={setFilters} onApply={applyFilters} onClear={clearFilters} />
       <DataTable

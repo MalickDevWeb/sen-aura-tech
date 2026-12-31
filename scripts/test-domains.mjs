@@ -394,6 +394,47 @@ check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects") === "intelligence",
   "routes Intelligence rattachées à leur domaine API",
 );
+check(
+  apiContexts.contextOfPath("/api/v1/intelligence/discovery") === "intelligence",
+  "recherche publique rattachée au domaine Intelligence",
+);
+const validDiscovery = intelligenceContract.intelligenceDiscoverySearchSchema.safeParse({
+  city: "Dakar",
+  category: "COMMERCE",
+});
+check(
+  validDiscovery.success && validDiscovery.data.limit === 20,
+  "recherche gratuite : filtres acceptés et limite par défaut bornée",
+);
+check(
+  !intelligenceContract.intelligenceDiscoverySearchSchema.safeParse({
+    city: "Paris",
+    category: "COMMERCE",
+  }).success &&
+    !intelligenceContract.intelligenceDiscoverySearchSchema.safeParse({
+      city: "Dakar",
+      category: "COMMERCE",
+      limit: 51,
+    }).success,
+  "recherche gratuite : ville non prise en charge et limite excessive refusées",
+);
+for (const category of intelligenceContract.INTELLIGENCE_DISCOVERY_CATEGORIES) {
+  const ideas = intelligence.suggestCommercialProjects(category.toLowerCase());
+  check(
+    ideas.length > 0 && ideas.every((idea) => idea.service && idea.reasonToExplore && idea.questionToValidate),
+    `pistes de projets ${category} : conseil contextualisé avec question de validation`,
+  );
+}
+check(
+  intelligence.suggestCommercialProjects("AUTRE")[0].questionToValidate.length > 0,
+  "piste de projet générique : besoin à confirmer avec le prospect",
+);
+check(
+  intelligence.canTransitionProspectStatus("RENDEZ_VOUS", "DEVIS") &&
+    intelligence.canTransitionProspectStatus("DEVIS", "GAGNE") &&
+    !intelligence.canTransitionProspectStatus("NOUVEAU", "GAGNE"),
+  "pipeline commercial : transitions autorisées et saut interdit",
+);
 const validProspect = intelligenceContract.intelligenceProspectCreateSchema.safeParse({
   name: "Cabinet Awa",
   city: "Dakar",
@@ -471,6 +512,14 @@ const validSource = {
   accessedAt: "2026-12-31T10:00:00Z",
 };
 check(intelligence.validateCommercialSource(validSource) === null, "source publique HTTPS valide");
+check(
+  intelligenceContract.intelligenceSourceCreateSchema.safeParse({
+    type: "OPENSTREETMAP",
+    url: "https://www.openstreetmap.org/node/42",
+    accessedAt: "2026-12-31T10:00:00Z",
+  }).success,
+  "source OpenStreetMap reconnue par le contrat",
+);
 check(
   !!intelligence.validateCommercialSource({ ...validSource, url: "javascript:alert(1)" }) &&
     !!intelligence.validateCommercialSource({ ...validSource, publishedAt: "hier" }),

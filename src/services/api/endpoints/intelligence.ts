@@ -7,7 +7,12 @@ import {
   INTELLIGENCE_SOURCE_TYPES,
   type IntelligenceEvidenceCreateInput,
   type IntelligenceEvidenceDTO,
+  type IntelligenceDiscoverySearchInput,
+  type IntelligenceActivityCreateInput,
+  type IntelligenceProspectActivityDTO,
+  type IntelligenceNextActionInput,
   type IntelligenceProspectCreateInput,
+  type IntelligenceProspectCandidateDTO,
   type IntelligenceProspectDTO,
   type IntelligenceProspectQuery,
   type IntelligenceSourceCreateInput,
@@ -60,7 +65,61 @@ const toEvidence = mapper<IntelligenceEvidenceDTO>({
   verifiedByUserId: f.optStr(),
 });
 
+const toCandidate = mapper<IntelligenceProspectCandidateDTO>({
+  id: f.str(),
+  name: f.str(),
+  category: f.str(),
+  city: f.str(),
+  address: f.optStr(),
+  websiteUrl: f.optStr(),
+  phone: f.optStr(),
+  sourceUrl: f.str(),
+});
+
+const toActivity = mapper<IntelligenceProspectActivityDTO>({
+  id: f.str(),
+  prospectId: f.str(),
+  actorUserId: f.optStr(),
+  activityType: f.oneOf(
+    ["STATUS_CHANGE", "NEXT_ACTION", "CALL", "EMAIL", "MEETING", "NOTE", "QUOTE", "PAYMENT"],
+    "NOTE",
+  ),
+  title: f.str(),
+  occurredAt: f.date(),
+  detail: f.optStr(),
+});
+
 export const intelligenceApi = {
+  changeStatus(prospectId: string, status: IntelligenceProspectDTO["status"]) {
+    return mapped(
+      request("PATCH", `${PROSPECTS}/${enc(prospectId)}/status`, { body: { status } }),
+      shape({ prospect: f.obj(toProspect) }),
+    );
+  },
+  scheduleNextAction(prospectId: string, input: IntelligenceNextActionInput) {
+    return mapped(
+      request("PATCH", `${PROSPECTS}/${enc(prospectId)}/next-action`, { body: input }),
+      shape({ prospect: f.obj(toProspect) }),
+    );
+  },
+  activities(prospectId: string) {
+    return mapped(
+      request("GET", `${PROSPECTS}/${enc(prospectId)}/activities`),
+      shape({ activities: f.list(toActivity) }),
+    );
+  },
+  createActivity(prospectId: string, input: IntelligenceActivityCreateInput) {
+    return mapped(
+      request("POST", `${PROSPECTS}/${enc(prospectId)}/activities`, { body: input }),
+      shape({ activity: f.obj(toActivity) }),
+    );
+  },
+  discover(input: IntelligenceDiscoverySearchInput) {
+    return mapped(
+      request("POST", "/api/v1/intelligence/discovery", { body: input }),
+      shape({ candidates: f.list(toCandidate), attribution: f.str() }),
+    );
+  },
   list(query: IntelligenceProspectQuery = {}) {
     return mapped(
       request("GET", PROSPECTS, { query: { ...query } }),

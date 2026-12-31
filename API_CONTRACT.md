@@ -43,7 +43,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 37 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
-| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 6 |
+| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 11 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/admin/document-shares`, `/api/document-shares`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
@@ -726,10 +726,10 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
-- **Requête** : Aucun corps
+- **Requête** : { resetProgress?: boolean } (défaut false)
 - **Réponse** : { enrollment: TrainerEnrollmentDTO }
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Inscription ou certificat introuvable ; 409 Certificat déjà révoqué
-- **Notes** : Admin ou formateur propriétaire. Invalide la vérification publique et retire le PDF des listes apprenant ; conserve l'historique de délivrance et de révocation.
+- **Notes** : Admin ou formateur propriétaire. Invalide la vérification publique et retire le PDF des listes apprenant ; conserve l'historique de délivrance et de révocation. resetProgress=true remet la progression à zéro et archive les anciennes tentatives pour permettre à l'apprenant de recommencer.
 
 ### `GET /api/trainer/profile`
 
@@ -1517,10 +1517,10 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : FORMATEUR
-- **Requête** : modulesSaveSchema { modules: [{ id?, title, published?, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure
+- **Requête** : modulesSaveSchema { modules: [{ id?, title, published?, opensAt?, lessons: [{ id?, title, type, url?, content?, durationMin?, resources[] }] }] } — remplace la structure
 - **Réponse** : { modules: CourseModuleDTO[] } (identifiants attribués aux nouveaux éléments)
 - **Erreurs** : 400 Requête invalide : `{ error, fieldErrors }` (un message par champ) ; 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Formation archivée : plus modifiable (FormationArchiveeFigee)
-- **Notes** : Les modules brouillons restent visibles au formateur/admin seulement. Les progressions des apprenants sont recalculées.
+- **Notes** : Les modules brouillons restent visibles au formateur/admin seulement. Un module publié avec opensAt futur reste inaccessible jusqu'à cette date. Les progressions des apprenants sont recalculées.
 
 ### `POST /api/trainer/courses/:id/sessions`
 
@@ -1579,7 +1579,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 
 - **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
 - **Accès** : connecté
-- **Réponse** : { classroom: ClassroomDTO } — contenus publiés seulement ; canParticipate=false avant startAt
+- **Réponse** : { classroom: ClassroomDTO } — modules publiés ouverts seulement ; canParticipate=false avant startAt
 - **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable
 
 ### `POST /api/classroom/:courseId/lessons/:lessonId/complete`
@@ -1588,7 +1588,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Accès** : connecté
 - **Réponse** : { progressPercent, completedLessonIds, certificateId? }
 - **Erreurs** : 401 Pas de session valide ; 403 Formation d'un autre formateur, apprenant non inscrit / non payé, ou jeton « Voir comme » ; 404 Formation, séance, devoir ou rendu introuvable ; 409 Formation pas encore commencée
-- **Notes** : Avant startAt, les leçons restent lisibles mais la progression est bloquée. Les modules brouillons sont introuvables pour l'apprenant.
+- **Notes** : Les leçons ne sont lisibles qu'après ouverture du module. Avant startAt, le contenu ouvert reste en lecture seule. Les modules brouillons et programmés ne sont pas exposés à l'apprenant.
 
 ### `POST /api/classroom/assignments/:id/submit`
 
@@ -2280,6 +2280,50 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { deleted: true }
 - **Erreurs** : 400 Saisissez votre code PIN pour confirmer la suppression définitive. ; 401 Code PIN incorrect : suppression annulée. (1er au 4e essai) ; 403 Membre de l'équipe : ressource contenu.corbeille réservée au super-administrateur ; 404 Brouillon introuvable. (inconnu ou brouillon d'une autre personne) ; 429 Trop d'essais : réessayez dans 15 minutes. (5e code faux, puis 15 minutes)
 - **Notes** : Le vrai serveur supprime aussi le fichier Cloudinary s'il ne sert plus à aucun emplacement ni brouillon.
+
+### `POST /api/v1/intelligence/discovery`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Requête** : intelligenceDiscoverySearchSchema { city, category, limit? (1–50, défaut 20) }
+- **Réponse** : { candidates: IntelligenceProspectCandidateDTO[], attribution: string } — résultats publics à vérifier
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 400 Ville, catégorie ou limite invalide. ; 503 Source publique indisponible.
+
+### `PATCH /api/v1/intelligence/prospects/:id/status`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : modifier
+- **Requête** : { status: ProspectStatus }
+- **Réponse** : { prospect: IntelligenceProspectDTO }
+- **Erreurs** : 400 Cette transition de statut n'est pas autorisée. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
+
+### `PATCH /api/v1/intelligence/prospects/:id/next-action`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : modifier
+- **Requête** : { nextAction: string, nextActionAt?: date-time }
+- **Réponse** : { prospect: IntelligenceProspectDTO }
+- **Erreurs** : 400 La prochaine action est invalide. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
+
+### `GET /api/v1/intelligence/prospects/:id/activities`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Réponse** : { activities: IntelligenceProspectActivityDTO[] }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
+
+### `POST /api/v1/intelligence/prospects/:id/activities`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : creer
+- **Requête** : { type: CALL | EMAIL | MEETING | NOTE | QUOTE | PAYMENT, title: string, detail?: string }
+- **Réponse** : { activity: IntelligenceProspectActivityDTO }
+- **Erreurs** : 400 Type ou contenu d'activité invalide. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
 
 ### `GET /api/v1/intelligence/prospects`
 

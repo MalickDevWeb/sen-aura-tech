@@ -1,10 +1,17 @@
-/**
- * Contrat API — prospection commerciale SEN AURA : suivi des prospects et preuves rattachées à leurs sources.
- * L'analyse reste humaine : aucun score ou besoin commercial n'est présenté comme un fait non vérifié.
- */
+/** Contrat API — prospection SEN AURA et preuves reliées aux sources, avec analyse humaine vérifiable. */
 import type { CommercialEvidence, ProspectStatus, SourceType } from "@/domains/intelligence";
 import { phoneSN, shortText, httpsUrl, z } from "@/shared/validation";
-import type { EndpointSpec } from "../endpoints";
+import { INTELLIGENCE_ENDPOINTS } from "./intelligence-endpoints";
+
+export {
+  INTELLIGENCE_DISCOVERY_CATEGORIES,
+  INTELLIGENCE_DISCOVERY_CITIES,
+  intelligenceDiscoverySearchSchema,
+  type IntelligenceDiscoveryCategory,
+  type IntelligenceDiscoverySearchInput,
+  type IntelligenceProspectCandidateDTO,
+} from "./intelligence-discovery";
+export { INTELLIGENCE_ENDPOINTS } from "./intelligence-endpoints";
 
 export const INTELLIGENCE_PROSPECT_STATUSES: readonly ProspectStatus[] = [
   "NOUVEAU",
@@ -23,6 +30,7 @@ export const INTELLIGENCE_SOURCE_TYPES: readonly SourceType[] = [
   "CSV_IMPORT",
   "MANUAL",
   "GOOGLE_PLACES",
+  "OPENSTREETMAP",
   "OTHER",
 ];
 export const INTELLIGENCE_CLAIM_TYPES: readonly CommercialEvidence["claimType"][] = ["FACT", "HYPOTHESIS", "VERIFIED"];
@@ -63,6 +71,22 @@ export interface IntelligenceSourceDTO {
 
 export interface IntelligenceEvidenceDTO extends CommercialEvidence {
   prospectId: string;
+}
+
+export interface IntelligenceProspectActivityDTO {
+  id: string;
+  prospectId: string;
+  actorUserId?: string;
+  activityType: "STATUS_CHANGE" | "NEXT_ACTION" | "CALL" | "EMAIL" | "MEETING" | "NOTE" | "QUOTE" | "PAYMENT";
+  title: string;
+  occurredAt: string;
+  detail?: string;
+}
+
+export interface IntelligenceActivityCreateInput {
+  type: "CALL" | "EMAIL" | "MEETING" | "NOTE" | "QUOTE" | "PAYMENT";
+  title: string;
+  detail?: string;
 }
 
 const optional = <T extends z.ZodTypeAny>(schema: T) =>
@@ -125,82 +149,27 @@ export const intelligenceEvidenceCreateSchema = z
   });
 export type IntelligenceEvidenceCreateInput = z.output<typeof intelligenceEvidenceCreateSchema>;
 
-const OWNER = "f-admin" as const;
-const E401 = { status: 401, when: "Pas de session valide" };
-const E403 = { status: 403, when: "Rôle autre qu'ADMIN, ou session « Voir comme »" };
-const E404_PROSPECT = { status: 404, when: "Prospect introuvable." };
-
-const spec = (endpoint: Omit<EndpointSpec, "status" | "owner">): EndpointSpec => ({
-  ...endpoint,
-  status: "done",
-  owner: OWNER,
+export const intelligenceStatusChangeSchema = z.object({
+  status: z.enum(INTELLIGENCE_PROSPECT_STATUSES),
 });
 
-export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
-  spec({
-    id: "intelligence.prospects.list",
-    method: "GET",
-    path: "/api/v1/intelligence/prospects",
-    auth: ["ADMIN"],
-    request:
-      "?status?= ProspectStatus & sector?=≤ 200 & city?=≤ 80 & search?=≤ 200 & page?=≥ 1 & limit?=1–100 (défaut 20)",
-    response: "{ prospects: IntelligenceProspectDTO[], total: number } — total avant pagination",
-    errors: [E401, E403, { status: 400, when: "Un filtre ou la pagination est invalide." }],
-  }),
-  spec({
-    id: "intelligence.prospects.create",
-    method: "POST",
-    path: "/api/v1/intelligence/prospects",
-    auth: ["ADMIN"],
-    request:
-      "intelligenceProspectCreateSchema { name, sector?, city?, address?, websiteUrl?, phone?, nextAction?, nextActionAt?, ownerUserId? }",
-    response: "201 { prospect: IntelligenceProspectDTO } — statut NOUVEAU",
-    errors: [
-      { status: 400, when: "Un champ est invalide." },
-      E401,
-      E403,
-      { status: 409, when: "Ce prospect existe déjà pour cette ville ou ce téléphone." },
-    ],
-  }),
-  spec({
-    id: "intelligence.sources.list",
-    method: "GET",
-    path: "/api/v1/intelligence/prospects/:id/sources",
-    auth: ["ADMIN"],
-    request: "Identifiant prospect dans le chemin",
-    response: "{ sources: IntelligenceSourceDTO[] }",
-    errors: [E401, E403, { status: 404, when: "Prospect introuvable." }],
-  }),
-  spec({
-    id: "intelligence.sources.create",
-    method: "POST",
-    path: "/api/v1/intelligence/prospects/:id/sources",
-    auth: ["ADMIN"],
-    request: "intelligenceSourceCreateSchema { type, url?, title?, excerpt?, publisher?, publishedAt?, accessedAt }",
-    response: "201 { source: IntelligenceSourceDTO }",
-    errors: [{ status: 400, when: "La source ou sa date est invalide." }, E401, E403, E404_PROSPECT],
-  }),
-  spec({
-    id: "intelligence.evidences.list",
-    method: "GET",
-    path: "/api/v1/intelligence/prospects/:id/evidences",
-    auth: ["ADMIN"],
-    request: "Identifiant prospect dans le chemin",
-    response: "{ evidences: IntelligenceEvidenceDTO[] }",
-    errors: [E401, E403, { status: 404, when: "Prospect introuvable." }],
-  }),
-  spec({
-    id: "intelligence.evidences.create",
-    method: "POST",
-    path: "/api/v1/intelligence/prospects/:id/evidences",
-    auth: ["ADMIN"],
-    request: "intelligenceEvidenceCreateSchema { sourceId, claimType, statement, status, confidence }",
-    response: "201 { evidence: IntelligenceEvidenceDTO }",
-    errors: [
-      { status: 400, when: "La preuve est incohérente ou un fait vérifié n'est pas confirmé." },
-      E401,
-      E403,
-      { status: 404, when: "Prospect ou source introuvable." },
-    ],
-  }),
-];
+export const intelligenceNextActionSchema = z.object({
+  nextAction: shortText("La prochaine action", { min: 2, max: 200 }),
+  nextActionAt: optional(z.string().datetime({ offset: true })),
+});
+export type IntelligenceNextActionInput = z.output<typeof intelligenceNextActionSchema>;
+
+export const intelligenceActivityCreateSchema = z.object({
+  type: z.enum(["CALL", "EMAIL", "MEETING", "NOTE", "QUOTE", "PAYMENT"]),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Le titre de l'activité : 2 caractères minimum.")
+    .max(200, "Le titre de l'activité : 200 caractères maximum."),
+  detail: z
+    .union([
+      z.literal("").transform(() => undefined),
+      z.string().trim().max(4000, "Le détail ne peut pas dépasser 4 000 caractères."),
+    ])
+    .optional(),
+});
