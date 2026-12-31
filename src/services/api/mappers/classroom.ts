@@ -67,6 +67,7 @@ export const toCourseModule = mapper<CourseModuleDTO>({
   imageUrl: f.optStr(),
   level: f.optOneOf(["DEBUTANT", "INTERMEDIAIRE", "AVANCE"] as const),
   published: f.bool(true),
+  opensAt: f.optDate(),
   lessons: f.list(toLesson),
 });
 
@@ -142,6 +143,7 @@ export const toClassroom = mapper<ClassroomDTO>({
       instructorName: f.str().from("instructor"),
       category: f.optStr(),
       startAt: f.optDate(),
+      nextModuleOpensAt: f.optDate(),
       canParticipate: f.bool(),
     }),
   ),

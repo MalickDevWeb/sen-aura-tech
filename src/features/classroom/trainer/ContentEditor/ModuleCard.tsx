@@ -61,6 +61,17 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
       />
       Publier ce module pour les apprenants
     </label>
+    <div className="max-w-sm">
+      <Input
+        label="Date et heure d’ouverture (facultative)"
+        type="datetime-local"
+        value={module.opensAt}
+        onChange={(event) => setModule({ opensAt: event.target.value })}
+      />
+      <p className="mt-1 text-[12px] text-ink-500">
+        Vide : le module publié est disponible immédiatement. Une date future le garde fermé jusque-là.
+      </p>
+    </div>
 
     <div className="grid gap-4 md:grid-cols-[1fr_220px]">
       <RichTextEditor

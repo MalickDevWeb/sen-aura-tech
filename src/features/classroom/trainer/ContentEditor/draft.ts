@@ -3,6 +3,7 @@ import type React from "react";
 import { FileText, Link2, PlayCircle, Type } from "lucide-react";
 import type { LessonType } from "@/domains/academy";
 import type { CourseModuleDTO, LessonDTO, LessonResourceDTO } from "@/services/api/contract/domains/classroom";
+import { toLocalInput } from "../../utils";
 
 export type DraftResource = LessonResourceDTO & { key: string };
 export type DraftLesson = Omit<LessonDTO, "resources"> & { key: string; resources: DraftResource[] };
@@ -16,6 +17,7 @@ export type DraftModule = {
   imageUrl: string;
   level?: CourseModuleDTO["level"];
   published: boolean;
+  opensAt: string;
   lessons: DraftLesson[];
 };
 
@@ -30,6 +32,7 @@ export const toDraft = (modules: CourseModuleDTO[]): DraftModule[] =>
     imageUrl: m.imageUrl || "",
     level: m.level,
     published: m.published ?? true,
+    opensAt: toLocalInput(m.opensAt),
     lessons: m.lessons.map((l) => ({ ...l, key: l.id, resources: l.resources.map((r) => ({ ...r, key: r.id })) })),
   }));
 

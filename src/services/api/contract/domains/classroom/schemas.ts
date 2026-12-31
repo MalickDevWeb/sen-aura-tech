@@ -62,6 +62,7 @@ export const modulesSaveSchema = z.object({
         imageUrl: mediaUrl("L'image du module").optional(),
         level: oneOf(["DEBUTANT", "INTERMEDIAIRE", "AVANCE"] as const, "Le niveau du module").optional(),
         published: z.boolean().default(true),
+        opensAt: z.string().datetime({ offset: true }).optional(),
         lessons: z.array(lessonSchema).max(40, "40 leçons maximum par module."),
       }),
     )
