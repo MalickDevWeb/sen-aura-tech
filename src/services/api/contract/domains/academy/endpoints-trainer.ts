@@ -68,7 +68,7 @@ export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/trainer/enrollments/:id/certificate/revoke",
     auth: ["FORMATEUR"],
-    request: "Aucun corps",
+    request: "{ resetProgress?: boolean } (défaut false)",
     response: "{ enrollment: TrainerEnrollmentDTO }",
     errors: [
       E401,
@@ -78,7 +78,7 @@ export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
       { status: 409, when: "Certificat déjà révoqué" },
     ],
     notes:
-      "Admin ou formateur propriétaire. Invalide la vérification publique et retire le PDF des listes apprenant ; conserve l'historique de délivrance et de révocation.",
+      "Admin ou formateur propriétaire. Invalide la vérification publique et retire le PDF des listes apprenant ; conserve l'historique de délivrance et de révocation. resetProgress=true remet la progression à zéro et archive les anciennes tentatives pour permettre à l'apprenant de recommencer.",
     status: "done",
     owner: C,
   },
