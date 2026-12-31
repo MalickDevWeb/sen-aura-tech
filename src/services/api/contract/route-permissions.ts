@@ -9,7 +9,9 @@ import type { TeamAction } from "@/domains/identite";
 export const ROUTE_PERMISSIONS: Record<string, [resource: string, action: TeamAction]> = {
   "intelligence.prospects.list": ["intelligence.prospects", "lire"],
   "intelligence.prospects.create": ["intelligence.prospects", "creer"],
+  "intelligence.sources.list": ["intelligence.sources", "lire"],
   "intelligence.sources.create": ["intelligence.sources", "creer"],
+  "intelligence.evidences.list": ["intelligence.preuves", "lire"],
   "intelligence.evidences.create": ["intelligence.preuves", "creer"],
   "nouveau.abonnements.publierTarifFormule": ["abonnements.tarifs", "creer"],
   "nouveau.abonnements.listerTarifsFormules": ["abonnements.tarifs", "lire"],
