@@ -385,6 +385,77 @@ check(
 check(av.reliability([4, 3, 3, 4]).level === "A_SURVEILLER", "avis mitigés : À surveiller");
 check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
 
+/* ---------------- Intelligence commerciale ---------------- */
+const intelligence = await jiti.import("@/domains/intelligence/index.ts");
+console.log("Intelligence commerciale");
+check(
+  intelligence.normalizeProspectName("  École  N'Diaye  ") === "ecole n diaye" &&
+    intelligence.normalizeProspectPhone("77 123 45 67") === "+221771234567",
+  "prospect : nom et téléphone sénégalais normalisés",
+);
+check(
+  intelligence.isDuplicateProspect([{ name: "Cabinet Awa", city: "Dakar", phone: "771234567" }], {
+    name: "CABINET AWa",
+    city: "Dakar",
+    phone: "",
+  }),
+  "prospect : doublon détecté par nom et ville",
+);
+check(
+  intelligence.isDuplicateProspect([{ name: "Maison A", city: "Thiès", phone: "+221771234567" }], {
+    name: "Maison B",
+    city: "Thiès",
+    phone: "77 123 45 67",
+  }),
+  "prospect : même numéro détecté malgré une autre raison sociale",
+);
+const validSource = {
+  id: "source-1",
+  type: "OFFICIAL_SITE",
+  url: "https://example.com/page",
+  accessedAt: "2026-12-31T10:00:00Z",
+};
+check(intelligence.validateCommercialSource(validSource) === null, "source publique HTTPS valide");
+check(
+  !!intelligence.validateCommercialSource({ ...validSource, url: "javascript:alert(1)" }) &&
+    !!intelligence.validateCommercialSource({ ...validSource, publishedAt: "hier" }),
+  "source : URL ou date invalide refusée",
+);
+check(
+  !!intelligence.validateCommercialEvidence({
+    id: "e-1",
+    sourceId: "source-1",
+    claimType: "VERIFIED",
+    statement: "Le site est disponible.",
+    status: "A_VERIFIER",
+    confidence: "HIGH",
+    recordedAt: "2026-12-31T10:00:00Z",
+  }),
+  "fait vérifié impossible sans vérification",
+);
+check(
+  intelligence.validateCommercialEvidence({
+    id: "e-1",
+    sourceId: "source-1",
+    claimType: "VERIFIED",
+    statement: "Le site est disponible.",
+    status: "VERIFIEE",
+    confidence: "HIGH",
+    recordedAt: "2026-12-31T10:00:00Z",
+    verifiedAt: "2026-12-31T10:30:00Z",
+  }) === null,
+  "fait vérifié accepte une preuve vérifiée datée",
+);
+const score = intelligence.scoreProspect({
+  needDigital: 80,
+  urgency: 60,
+  offerFit: 90,
+  evidenceQuality: 70,
+  accessibility: 50,
+  evidenceFactors: ["site officiel consulté", "besoin déduit du métier"],
+});
+check(score.total === 75 && score.explainableFactors.length === 2, "score explicable pondéré et borné");
+
 /* ---------------- Salle de classe (Academy) ---------------- */
 const lms = await jiti.import("@/domains/academy/index.ts");
 const classroomContract = await jiti.import("@/services/api/contract/domains/classroom.ts");
