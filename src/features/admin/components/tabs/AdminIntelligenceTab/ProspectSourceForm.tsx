@@ -21,6 +21,7 @@ const SOURCE_LABELS: Record<SourceType, string> = {
   CSV_IMPORT: "Import CSV",
   MANUAL: "Saisie manuelle",
   GOOGLE_PLACES: "Google Places",
+  OPENSTREETMAP: "OpenStreetMap",
   OTHER: "Autre",
 };
 const SOURCE_OPTIONS = INTELLIGENCE_SOURCE_TYPES.map((type) => ({ value: type, label: SOURCE_LABELS[type] }));

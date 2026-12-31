@@ -1,0 +1,104 @@
+import { normalizeProspectName } from "@/domains/intelligence";
+import type { IntelligenceProspectCandidateDTO } from "@/services/api/contract/domains/intelligence";
+import { intelligenceProspectCreateSchema } from "@/services/api/contract/domains/intelligence";
+import { intelligenceApi } from "@/services/api/endpoints/intelligence";
+
+interface ImportResult {
+  prospectId?: string;
+  created: boolean;
+  sourceSaved: boolean;
+  alreadyLinked?: boolean;
+  error?: string;
+}
+
+export async function importProspectCandidate(
+  candidate: IntelligenceProspectCandidateDTO,
+  knownProspectId?: string,
+): Promise<ImportResult> {
+  let prospectId = knownProspectId;
+  let created = false;
+
+  if (!prospectId) {
+    const existingResult = await intelligenceApi.list({
+      search: candidate.name,
+      city: candidate.city,
+      limit: 100,
+    });
+    if (!existingResult.ok || !existingResult.data) {
+      return {
+        created,
+        sourceSaved: false,
+        error: existingResult.error ?? "Impossible de vérifier si cette entreprise est déjà enregistrée.",
+      };
+    }
+    prospectId = existingResult.data.prospects.find(
+      (prospect) =>
+        normalizeProspectName(prospect.name) === normalizeProspectName(candidate.name) &&
+        normalizeProspectName(prospect.city ?? "") === normalizeProspectName(candidate.city),
+    )?.id;
+  }
+
+  if (!prospectId) {
+    const parsed = intelligenceProspectCreateSchema.safeParse({
+      name: candidate.name,
+      sector: candidate.category,
+      city: candidate.city,
+      address: candidate.address ?? "",
+      websiteUrl: candidate.websiteUrl?.startsWith("https://") ? candidate.websiteUrl : "",
+    });
+    if (!parsed.success) {
+      return {
+        created,
+        sourceSaved: false,
+        error: `La fiche « ${candidate.name} » doit être vérifiée avant son import : ${
+          parsed.error.issues[0]?.message ?? "donnée invalide"
+        }`,
+      };
+    }
+
+    const prospectResult = await intelligenceApi.create(parsed.data);
+    if (!prospectResult.ok || !prospectResult.data) {
+      return {
+        created,
+        sourceSaved: false,
+        error: prospectResult.error ?? `Le prospect « ${candidate.name} » n'a pas pu être créé.`,
+      };
+    }
+    prospectId = prospectResult.data.prospect.id;
+    created = true;
+  }
+
+  const sourcesResult = await intelligenceApi.sources(prospectId);
+  if (!sourcesResult.ok || !sourcesResult.data) {
+    return {
+      prospectId,
+      created,
+      sourceSaved: false,
+      error: sourcesResult.error ?? "Impossible de vérifier les sources déjà associées à ce prospect.",
+    };
+  }
+  if (sourcesResult.data.sources.some((source) => source.url === candidate.sourceUrl)) {
+    return { prospectId, created, sourceSaved: true, alreadyLinked: true };
+  }
+
+  const sourceResult = await intelligenceApi.createSource(prospectId, {
+    type: "OPENSTREETMAP",
+    url: candidate.sourceUrl,
+    title: `Fiche OpenStreetMap — ${candidate.name}`,
+    excerpt: "Fiche cartographique publique importée; l'activité et les informations restent à vérifier.",
+    publisher: "OpenStreetMap contributors",
+    accessedAt: new Date().toISOString(),
+  });
+  if (!sourceResult.ok || !sourceResult.data) {
+    return {
+      prospectId,
+      created,
+      sourceSaved: false,
+      error:
+        sourceResult.error ??
+        `Le prospect « ${candidate.name} » existe, mais sa source n'a pas été enregistrée. Réessayez depuis son dossier.`,
+    };
+  }
+
+  return { prospectId, created, sourceSaved: true };
+}

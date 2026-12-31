@@ -1,22 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ExternalLink, RefreshCw } from "lucide-react";
-import {
-  CONFIDENCE_LABELS,
-  EVIDENCE_STATUS_LABELS,
-  PROSPECT_STATUS_LABELS,
-  RECORD_TYPE_LABELS,
-  type ProspectStatus,
-  type SourceType,
-} from "@/domains/intelligence";
+import { CONFIDENCE_LABELS, EVIDENCE_STATUS_LABELS, RECORD_TYPE_LABELS, type SourceType } from "@/domains/intelligence";
 import type {
   IntelligenceEvidenceDTO,
   IntelligenceProspectDTO,
   IntelligenceSourceDTO,
 } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
-import { Badge, Button, Card, CardHeader, Notice } from "@/shared/ui";
+import { Badge, Card, CardHeader, Notice } from "@/shared/ui";
 import { ProspectEvidenceForm } from "./ProspectEvidenceForm";
 import { ProspectSourceForm } from "./ProspectSourceForm";
+import { ProspectActionsPanel } from "./ProspectActionsPanel";
+import { ProspectIdentityCard } from "./ProspectIdentityCard";
 
 interface Props {
   prospect: IntelligenceProspectDTO;
@@ -31,22 +25,14 @@ const SOURCE_LABELS: Record<SourceType, string> = {
   CSV_IMPORT: "Import CSV",
   MANUAL: "Saisie manuelle",
   GOOGLE_PLACES: "Google Places",
+  OPENSTREETMAP: "OpenStreetMap",
   OTHER: "Autre",
 };
-const STATUS_TONES: Record<ProspectStatus, "gold" | "info" | "navy" | "warning" | "success" | "danger"> = {
-  NOUVEAU: "gold",
-  QUALIFIE: "info",
-  CONTACTE: "navy",
-  RENDEZ_VOUS: "navy",
-  DEVIS: "warning",
-  GAGNE: "success",
-  PERDU: "danger",
-};
-
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
 export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
+  const [currentProspect, setCurrentProspect] = useState(prospect);
   const [sources, setSources] = useState<IntelligenceSourceDTO[]>([]);
   const [evidences, setEvidences] = useState<IntelligenceEvidenceDTO[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,51 +69,11 @@ export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
 
   const refresh = () => setRefreshKey((key) => key + 1);
   const sourceById = new Map(sources.map((source) => [source.id, source]));
-
   return (
     <div className="space-y-5">
-      <Card padding="lg">
-        <CardHeader
-          title={prospect.name}
-          action={
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<RefreshCw className="h-4 w-4" />}
-                loading={loading}
-                onClick={refresh}
-              >
-                Actualiser
-              </Button>
-              <Button size="sm" variant="outline" icon={<ArrowLeft className="h-4 w-4" />} onClick={onClose}>
-                Retour
-              </Button>
-            </div>
-          }
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={STATUS_TONES[prospect.status]}>{PROSPECT_STATUS_LABELS[prospect.status]}</Badge>
-          {prospect.sector && <Badge tone="neutral">{prospect.sector}</Badge>}
-          {prospect.city && <Badge tone="neutral">{prospect.city}</Badge>}
-        </div>
-        <div className="mt-4 grid gap-2 text-sm text-ink-700 md:grid-cols-2">
-          {prospect.address && <p>Adresse : {prospect.address}</p>}
-          {prospect.phone && <p>Téléphone : {prospect.phone}</p>}
-          {prospect.nextAction && <p>Prochaine action : {prospect.nextAction}</p>}
-          {prospect.nextActionAt && <p>Échéance : {formatDate(prospect.nextActionAt)}</p>}
-          {prospect.websiteUrl && (
-            <a
-              href={prospect.websiteUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-navy-800 underline"
-            >
-              Site web <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          )}
-        </div>
-      </Card>
+      <ProspectIdentityCard prospect={currentProspect} loading={loading} onRefresh={refresh} onClose={onClose} />
+
+      <ProspectActionsPanel prospect={currentProspect} onUpdated={(updated) => setCurrentProspect(updated)} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card padding="lg">
