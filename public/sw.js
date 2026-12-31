@@ -99,7 +99,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "SEN AURA TECH", body: "Nouvelle notification", url: "/tableau-de-bord" };
+  let data = { title: "SEN AURA TECH", body: "Nouvelle notification", url: "/espace" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
@@ -110,14 +110,14 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: "/brand/icon-192.png",
       badge: "/brand/icon-192.png",
-      data: { url: data.url || "/tableau-de-bord" },
+      data: { url: data.url || "/espace" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || "/tableau-de-bord";
+  const target = (event.notification.data && event.notification.data.url) || "/espace";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
