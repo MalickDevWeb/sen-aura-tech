@@ -23,7 +23,7 @@ export const TestEmailCard: React.FC = () => {
           "Ceci est un e-mail de test envoyé depuis votre tableau de bord Admin.",
           "Statut : Configuration Brevo opérationnelle",
           `Destinataire : ${target}`,
-          "https://www.senauratech.com/tableau-de-bord",
+          "https://www.senauratech.com/espace",
         ].join("\n"),
       },
     });
