@@ -1,6 +1,7 @@
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from "@/domains/intelligence";
 import type { IntelligenceProspectDTO } from "@/services/api/contract/domains/intelligence";
 import { Badge, type BadgeTone, type DataTableColumn } from "@/shared/ui";
+import { getProspectActionDeadline, type ProspectActionDeadline } from "./action-deadline";
 
 const STATUS_TONES: Record<ProspectStatus, BadgeTone> = {
   NOUVEAU: "gold",
@@ -10,6 +11,21 @@ const STATUS_TONES: Record<ProspectStatus, BadgeTone> = {
   DEVIS: "warning",
   GAGNE: "success",
   PERDU: "danger",
+};
+
+const DEADLINE_LABELS: Record<ProspectActionDeadline, string> = {
+  overdue: "En retard",
+  today: "Aujourd'hui",
+  tomorrow: "Demain",
+  upcoming: "À venir",
+  invalid: "Échéance invalide",
+};
+const DEADLINE_TONES: Record<ProspectActionDeadline, BadgeTone> = {
+  overdue: "danger",
+  today: "warning",
+  tomorrow: "info",
+  upcoming: "neutral",
+  invalid: "danger",
 };
 
 export const prospectColumns: DataTableColumn<IntelligenceProspectDTO>[] = [
@@ -62,9 +78,23 @@ export const prospectColumns: DataTableColumn<IntelligenceProspectDTO>[] = [
       <div>
         <p>{prospect.nextAction || <span className="text-ink-400">À définir</span>}</p>
         {prospect.nextActionAt && (
-          <p className="mt-1 text-[12px] text-ink-600">
-            {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(prospect.nextActionAt))}
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            {(() => {
+              const deadline = getProspectActionDeadline(prospect.nextActionAt);
+              return (
+                <>
+                  <Badge tone={DEADLINE_TONES[deadline]}>{DEADLINE_LABELS[deadline]}</Badge>
+                  {deadline !== "invalid" && (
+                    <p className="text-[12px] text-ink-600">
+                      {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(
+                        new Date(prospect.nextActionAt),
+                      )}
+                    </p>
+                  )}
+                </>
+              );
+            })()}
+          </div>
         )}
       </div>
     ),
