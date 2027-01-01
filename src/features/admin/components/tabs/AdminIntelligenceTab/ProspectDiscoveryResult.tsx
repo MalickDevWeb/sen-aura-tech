@@ -53,7 +53,7 @@ export const ProspectDiscoveryResult: React.FC<Props> = ({
           rel="noreferrer"
           className="mt-1 block break-all text-xs text-ink-600 underline"
         >
-          Voir la fiche OpenStreetMap
+          Voir la source : {candidate.sourceName ?? "source publique"}
         </a>
         <div className="mt-3 rounded-lg bg-ink-50 p-3">
           <p className="text-xs font-semibold text-navy-900">Pistes à discuter — besoins non confirmés</p>

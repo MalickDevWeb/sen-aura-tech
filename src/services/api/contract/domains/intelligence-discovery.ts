@@ -37,6 +37,7 @@ export interface IntelligenceProspectCandidateDTO {
   websiteUrl?: string;
   phone?: string;
   sourceUrl: string;
+  sourceName?: string;
 }
 
 export const intelligenceDiscoverySearchSchema = z.object({

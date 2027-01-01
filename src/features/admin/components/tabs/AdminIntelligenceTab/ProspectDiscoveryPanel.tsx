@@ -99,9 +99,9 @@ export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
     <Card padding="lg" className="mb-5">
       <CardHeader title="Découvrir des entreprises" />
       <p className="mb-4 text-sm text-ink-600">
-        Recherche publique sans clé payante via OpenStreetMap (licence ODbL). Les fiches peuvent être incomplètes ou
-        anciennes : vérifiez-les avant toute prise de contact. Les téléphones trouvés ne sont pas enregistrés
-        automatiquement.
+        Recherche publique agrégée via OpenStreetMap et Wikidata, avec Google Places, Bing ou Brave seulement lorsque
+        leurs clés sont configurées. Les fiches peuvent être incomplètes ou anciennes : vérifiez chaque source avant
+        toute prise de contact. Les téléphones trouvés ne sont pas enregistrés automatiquement.
       </p>
       <form onSubmit={search} className="mb-5 grid gap-3 md:grid-cols-3">
         <Select
