@@ -5,12 +5,12 @@ import {
   INTELLIGENCE_PROSPECT_STATUSES,
   intelligenceActivityCreateSchema,
   intelligenceNextActionSchema,
-  type IntelligenceProspectActivityDTO,
   type IntelligenceProspectDTO,
 } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Button, Card, CardHeader, Input, Notice, Select } from "@/shared/ui";
 import { ProspectActivityLog } from "./ProspectActivityLog";
+import { useProspectActivities } from "./useProspectActivities";
 
 interface Props {
   prospect: IntelligenceProspectDTO;
@@ -40,19 +40,10 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
   const [activityType, setActivityType] = useState<(typeof ACTIVITY_OPTIONS)[number]["value"]>("NOTE");
   const [activityTitle, setActivityTitle] = useState("");
   const [activityDetail, setActivityDetail] = useState("");
-  const [activities, setActivities] = useState<IntelligenceProspectActivityDTO[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-
-  const reload = async () => {
-    const result = await intelligenceApi.activities(prospect.id);
-    if (result.ok && result.data) setActivities(result.data.activities);
-  };
-
-  useEffect(() => {
-    void reload();
-  }, [prospect.id]);
+  const { activities, error: activitiesError, reload } = useProspectActivities(prospect.id);
 
   useEffect(() => {
     setNextAction(prospect.nextAction ?? "");
@@ -192,6 +183,11 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
               Ajouter
             </Button>
           </form>
+          {activitiesError && (
+            <Notice tone="error" className="mt-4">
+              Impossible de charger le journal d'activités : {activitiesError}
+            </Notice>
+          )}
           <ProspectActivityLog activities={activities} />
         </div>
       </div>
