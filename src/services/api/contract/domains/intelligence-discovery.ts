@@ -40,6 +40,21 @@ export interface IntelligenceProspectCandidateDTO {
   sourceName?: string;
 }
 
+export type IntelligenceDiscoverySourceStatus = "AVAILABLE" | "CONFIGURATION_REQUIRED" | "UNAVAILABLE";
+
+export interface IntelligenceDiscoverySourceDTO {
+  sourceName: string;
+  status: IntelligenceDiscoverySourceStatus;
+  resultCount: number;
+}
+
+export interface IntelligenceDiscoveryResultDTO {
+  candidates: IntelligenceProspectCandidateDTO[];
+  sources: IntelligenceDiscoverySourceDTO[];
+  searchedAt: string;
+  attribution: string;
+}
+
 export const intelligenceDiscoverySearchSchema = z.object({
   city: z.enum(INTELLIGENCE_DISCOVERY_CITIES),
   category: z.enum(INTELLIGENCE_DISCOVERY_CATEGORIES),
@@ -59,7 +74,8 @@ export const INTELLIGENCE_DISCOVERY_ENDPOINTS: EndpointSpec[] = [
     auth: ["ADMIN"],
     permission: { resource: "intelligence.prospects", action: "lire" },
     request: "intelligenceDiscoverySearchSchema { city, category, limit? (1–50, défaut 20) }",
-    response: "{ candidates: IntelligenceProspectCandidateDTO[], attribution: string } — résultats publics à vérifier",
+    response:
+      "{ candidates, sources, searchedAt, attribution } — date de lancement, résultats publics à vérifier et état explicite des fournisseurs",
     errors: [
       E401,
       E403,

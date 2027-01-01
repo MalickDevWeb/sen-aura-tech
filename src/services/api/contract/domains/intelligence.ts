@@ -8,6 +8,8 @@ export {
   INTELLIGENCE_DISCOVERY_CITIES,
   intelligenceDiscoverySearchSchema,
   type IntelligenceDiscoveryCategory,
+  type IntelligenceDiscoveryResultDTO,
+  type IntelligenceDiscoverySourceDTO,
   type IntelligenceDiscoverySearchInput,
   type IntelligenceProspectCandidateDTO,
 } from "./intelligence-discovery";
@@ -83,6 +85,13 @@ export interface IntelligenceProspectActivityDTO {
   detail?: string;
 }
 
+export interface IntelligenceProspectScoreFactorDTO {
+  name: string;
+  score: number;
+  weight: number;
+  rationale: string;
+}
+
 export interface IntelligenceProspectAnalysisDTO {
   id: string;
   prospectId: string;
@@ -91,6 +100,7 @@ export interface IntelligenceProspectAnalysisDTO {
   opportunities: string[];
   risks: string[];
   score: number;
+  scoreBreakdown: IntelligenceProspectScoreFactorDTO[];
   reliabilityScore?: number;
   verifiedEvidenceCount?: number;
   totalEvidenceCount?: number;
