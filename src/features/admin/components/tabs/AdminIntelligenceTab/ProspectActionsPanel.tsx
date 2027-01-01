@@ -26,10 +26,17 @@ const ACTIVITY_OPTIONS = [
   { value: "PAYMENT", label: "Paiement" },
 ] as const;
 
+const toDateTimeInput = (iso?: string) => {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
 export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) => {
   const [status, setStatus] = useState<ProspectStatus>(prospect.status);
   const [nextAction, setNextAction] = useState(prospect.nextAction ?? "");
-  const [nextActionAt, setNextActionAt] = useState("");
+  const [nextActionAt, setNextActionAt] = useState(() => toDateTimeInput(prospect.nextActionAt));
   const [activityType, setActivityType] = useState<(typeof ACTIVITY_OPTIONS)[number]["value"]>("NOTE");
   const [activityTitle, setActivityTitle] = useState("");
   const [activityDetail, setActivityDetail] = useState("");
@@ -45,6 +52,11 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
   useEffect(() => {
     void reload();
   }, [prospect.id]);
+
+  useEffect(() => {
+    setNextAction(prospect.nextAction ?? "");
+    setNextActionAt(toDateTimeInput(prospect.nextActionAt));
+  }, [prospect.id, prospect.nextAction, prospect.nextActionAt]);
 
   const changeStatus = async () => {
     setError(null);
