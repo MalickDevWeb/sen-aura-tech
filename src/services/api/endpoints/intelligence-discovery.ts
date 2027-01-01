@@ -33,5 +33,8 @@ const toDiscoveryResult = mapper<IntelligenceDiscoveryResultDTO>({
 });
 
 export function discoverIntelligence(input: IntelligenceDiscoverySearchInput) {
-  return mapped(request("POST", "/api/v1/intelligence/discovery", { body: input }), toDiscoveryResult);
+  return mapped(
+    request("POST", "/api/v1/intelligence/discovery", { body: input, timeoutMs: 40_000 }),
+    toDiscoveryResult,
+  );
 }
