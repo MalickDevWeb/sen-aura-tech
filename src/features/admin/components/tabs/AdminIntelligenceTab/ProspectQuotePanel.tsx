@@ -6,6 +6,7 @@ import type { QuoteRequestDTO } from "@/services/api/contracts";
 import { quotesApi } from "@/services/api/endpoints/quotes";
 import { useRights } from "@/shared/shell";
 import { Badge, Button, Card, CardHeader, Notice } from "@/shared/ui";
+import { POLE_LABELS } from "@/shared/utils/format";
 import { AdminFormDialog, type AdminFormValues } from "../../AdminFormDialog";
 import { NEW_QUOTE_FIELDS } from "../AdminQuotesTab/helpers";
 
@@ -65,13 +66,13 @@ export const ProspectQuotePanel: React.FC<Props> = ({ prospect }) => {
     }
     const quote: QuoteRequestDTO = result.data.quote;
     setQuotes((current) => [quote, ...current.filter((item) => item.id !== quote.id)]);
-    setSuccess(`Le devis ${quote.id} est rattaché à ce prospect.`);
+    setSuccess(`L'offre « ${quote.serviceTitle} » est rattachée à ce prospect via le devis ${quote.id}.`);
   };
 
   return (
     <Card padding="lg">
       <CardHeader
-        title={`Devis liés (${quotes.length})`}
+        title={`Offres liées (${quotes.length})`}
         action={
           createQuote && (
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
@@ -104,7 +105,7 @@ export const ProspectQuotePanel: React.FC<Props> = ({ prospect }) => {
                 <div>
                   <p className="font-semibold text-navy-900">{quote.serviceTitle}</p>
                   <p className="mt-1 text-xs text-ink-600">
-                    {quote.id} · {formatDate(quote.createdAt)}
+                    {POLE_LABELS[quote.pole] ?? quote.pole} · {quote.id} · {formatDate(quote.createdAt)}
                   </p>
                 </div>
               </div>
@@ -113,7 +114,7 @@ export const ProspectQuotePanel: React.FC<Props> = ({ prospect }) => {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-ink-600">Aucun devis n'est encore rattaché à ce prospect.</p>
+        <p className="text-sm text-ink-600">Aucune offre n'est encore rattachée à ce prospect.</p>
       )}
       {createQuote && (
         <AdminFormDialog
