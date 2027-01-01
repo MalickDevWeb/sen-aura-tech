@@ -1,5 +1,5 @@
 import React from "react";
-import { Building2, CircleCheck, CircleX, Users } from "lucide-react";
+import { Building2, CircleCheck, CircleX, Clock3, Users } from "lucide-react";
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from "@/domains/intelligence";
 import type { IntelligenceProspectStatisticsDTO } from "@/services/api/contract/domains/intelligence";
 import { StatCard } from "@/shared/ui";
@@ -26,9 +26,14 @@ const STATUS_BAR_COLORS: Record<ProspectStatus, string> = {
 interface ProspectPipelineStatisticsProps {
   loading: boolean;
   statistics: IntelligenceProspectStatisticsDTO | null;
+  overdueCount: number | null;
 }
 
-export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProps> = ({ loading, statistics }) => (
+export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProps> = ({
+  loading,
+  statistics,
+  overdueCount,
+}) => (
   <section className="mb-5" aria-label="Indicateurs globaux du pipeline commercial">
     <p className="mb-2 text-xs text-ink-500">Indicateurs globaux, indépendants des filtres de la liste</p>
     {loading && !statistics ? (
@@ -37,7 +42,7 @@ export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProp
       </p>
     ) : statistics ? (
       <>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <StatCard icon={<Users className="h-5 w-5" />} value={statistics.total} label="Total prospects" />
           <StatCard
             icon={<Building2 className="h-5 w-5" />}
@@ -57,6 +62,14 @@ export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProp
             label="Perdus"
             tone="gold"
           />
+          {overdueCount !== null && (
+            <StatCard
+              icon={<Clock3 className="h-5 w-5" />}
+              value={overdueCount}
+              label="Actions en retard"
+              tone="gold"
+            />
+          )}
         </div>
         <div className="mt-4 rounded-xl border border-ink-100 bg-white p-4">
           <h3 className="mb-3 text-sm font-semibold text-navy-900">Répartition par statut</h3>
