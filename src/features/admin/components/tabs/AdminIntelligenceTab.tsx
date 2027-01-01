@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Building2, Eye, Plus } from "lucide-react";
-import type { IntelligenceProspectDTO, IntelligenceProspectQuery } from "@/services/api/contract/domains/intelligence";
+import type { IntelligenceProspectDTO } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui";
 import { ProspectDetailPanel } from "./AdminIntelligenceTab/ProspectDetailPanel";
@@ -9,12 +9,13 @@ import { ProspectDiscoveryPanel } from "./AdminIntelligenceTab/ProspectDiscovery
 import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
 import { ProspectPipelineStatistics } from "./AdminIntelligenceTab/ProspectPipelineStatistics";
 import { ProspectToolbar } from "./AdminIntelligenceTab/ProspectToolbar";
+import { buildProspectQuery } from "./AdminIntelligenceTab/prospect-query";
 import { useProspectCsvExport } from "./AdminIntelligenceTab/useProspectCsvExport";
 import { useProspectPipelineStatistics } from "./AdminIntelligenceTab/useProspectPipelineStatistics";
 import { prospectColumns } from "./AdminIntelligenceTab/columns";
 
 const PAGE_SIZE = 20;
-const EMPTY_FILTERS: ProspectFiltersValue = { search: "", city: "", status: "" };
+const EMPTY_FILTERS: ProspectFiltersValue = { search: "", city: "", status: "", overdue: false };
 
 export const AdminIntelligenceTab: React.FC = () => {
   const [prospects, setProspects] = useState<IntelligenceProspectDTO[]>([]);
@@ -37,13 +38,7 @@ export const AdminIntelligenceTab: React.FC = () => {
     const currentRequest = ++requestId.current;
     setLoading(true);
     setListError(null);
-    const query: IntelligenceProspectQuery = {
-      page,
-      limit: PAGE_SIZE,
-      search: appliedFilters.search.trim() || undefined,
-      city: appliedFilters.city.trim() || undefined,
-      status: appliedFilters.status || undefined,
-    };
+    const query = buildProspectQuery(appliedFilters, page, PAGE_SIZE);
     const result = await intelligenceApi.list(query);
     if (currentRequest !== requestId.current) return;
     if (!result.ok || !result.data) {
@@ -83,7 +78,12 @@ export const AdminIntelligenceTab: React.FC = () => {
     void pipelineStatistics.reload();
   };
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const hasFilters = !!(appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status);
+  const hasFilters = !!(
+    appliedFilters.search.trim() ||
+    appliedFilters.city.trim() ||
+    appliedFilters.status ||
+    appliedFilters.overdue
+  );
 
   if (selectedProspect) {
     return (

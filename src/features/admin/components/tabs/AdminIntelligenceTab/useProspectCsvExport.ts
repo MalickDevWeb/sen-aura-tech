@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
-import type { IntelligenceProspectQuery } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import type { ProspectFiltersValue } from "./ProspectFilters";
+import { buildProspectQuery } from "./prospect-query";
 import { downloadProspectsCsv } from "./prospects-csv";
 
 const EXPORT_PAGE_SIZE = 100;
@@ -16,12 +16,7 @@ export const useProspectCsvExport = (filters: ProspectFiltersValue) => {
     setError(null);
     setSuccess(null);
     try {
-      const query: Omit<IntelligenceProspectQuery, "page" | "limit"> = {
-        search: filters.search.trim() || undefined,
-        city: filters.city.trim() || undefined,
-        status: filters.status || undefined,
-      };
-      const firstResult = await intelligenceApi.list({ ...query, page: 1, limit: EXPORT_PAGE_SIZE });
+      const firstResult = await intelligenceApi.list(buildProspectQuery(filters, 1, EXPORT_PAGE_SIZE));
       if (!firstResult.ok || !firstResult.data) {
         setError(firstResult.error ?? "L'export des prospects a échoué.");
         return;
@@ -33,7 +28,7 @@ export const useProspectCsvExport = (filters: ProspectFiltersValue) => {
       const pageCount = Math.ceil(expectedTotal / EXPORT_PAGE_SIZE);
 
       for (let page = 2; page <= pageCount; page += 1) {
-        const result = await intelligenceApi.list({ ...query, page, limit: EXPORT_PAGE_SIZE });
+        const result = await intelligenceApi.list(buildProspectQuery(filters, page, EXPORT_PAGE_SIZE));
         if (!result.ok || !result.data) {
           setError(result.error ?? "L'export des prospects a échoué.");
           return;

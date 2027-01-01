@@ -1,6 +1,6 @@
 {
  "version": "v1",
- "empreinte": "08d0088c10f550e8",
+ "empreinte": "79b672bddb3f88a0",
  "routes": [
   {
    "id": "academy.enroll",
@@ -4047,6 +4047,558 @@
     {
      "http": 503,
      "message": "Service temporairement indisponible."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.activities.create",
+   "contexte": "intelligence",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/activities"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "creer"
+   },
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "activity",
+     "type": "ProspectActivityDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Type ou contenu d'activité invalide."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.activities.list",
+   "contexte": "intelligence",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/activities"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "activities",
+     "type": "[ProspectActivityDTO]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.analyses.generate",
+   "contexte": "intelligence",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/analyses"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "creer"
+   },
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "analysis",
+     "type": "ProspectAnalysisDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.analyses.list",
+   "contexte": "intelligence",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/analyses"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "analyses",
+     "type": "[ProspectAnalysisDTO]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.analyses.validate",
+   "contexte": "intelligence",
+   "methode": "PATCH",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/analyses/{analysisId}/validation"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "analysis",
+     "type": "ProspectAnalysisDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "La décision de validation est invalide."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Analyse introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.discovery.search",
+   "contexte": "intelligence",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/intelligence/discovery"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "candidates",
+     "type": "[ProspectCandidateDTO]",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "attribution",
+     "type": "string",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "La ville"
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 503,
+     "message": "La recherche publique est momentanément indisponible."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.evidences.create",
+   "contexte": "intelligence",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/evidences"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.preuves",
+    "action": "creer"
+   },
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "evidence",
+     "type": "EvidenceDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Le fait vérifié nécessite une vérification humaine datée."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect ou source introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.evidences.list",
+   "contexte": "intelligence",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/evidences"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.preuves",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "evidences",
+     "type": "[EvidenceDTO]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.prospects.create",
+   "contexte": "intelligence",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/intelligence/prospects"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "creer"
+   },
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "prospect",
+     "type": "ProspectDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Premier message de champ (ex. « Le nom est obligatoire. »)"
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 409,
+     "message": "Ce prospect existe déjà pour cette ville ou ce téléphone."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.prospects.list",
+   "contexte": "intelligence",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/intelligence/prospects"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "prospects",
+     "type": "[ProspectDTO]",
+     "obligatoire": true,
+     "nul": false
+    },
+    {
+     "champ": "total",
+     "type": "integer",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.prospects.nextAction",
+   "contexte": "intelligence",
+   "methode": "PATCH",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/next-action"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "prospect",
+     "type": "ProspectDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "La prochaine action est invalide."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.prospects.statistics",
+   "contexte": "intelligence",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/intelligence/prospects/statistics"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "statistics",
+     "type": "ProspectStatisticsDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.prospects.status",
+   "contexte": "intelligence",
+   "methode": "PATCH",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/status"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.prospects",
+    "action": "modifier"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "prospect",
+     "type": "ProspectDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Cette transition de statut n'est pas autorisée."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.sources.create",
+   "contexte": "intelligence",
+   "methode": "POST",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/sources"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.sources",
+    "action": "creer"
+   },
+   "statut": 201,
+   "sortie": [
+    {
+     "champ": "source",
+     "type": "SourceDTO",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 400,
+     "message": "Source invalide."
+    },
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
+    }
+   ]
+  },
+  {
+   "id": "intelligence.sources.list",
+   "contexte": "intelligence",
+   "methode": "GET",
+   "chemins": [
+    "/api/v1/intelligence/prospects/{id}/sources"
+   ],
+   "acces": "admin",
+   "permission": {
+    "ressource": "intelligence.sources",
+    "action": "lire"
+   },
+   "statut": 200,
+   "sortie": [
+    {
+     "champ": "sources",
+     "type": "[SourceDTO]",
+     "obligatoire": true,
+     "nul": false
+    }
+   ],
+   "erreurs": [
+    {
+     "http": 401,
+     "message": "Session expirée ou absente."
+    },
+    {
+     "http": 403,
+     "message": "Accès refusé."
+    },
+    {
+     "http": 404,
+     "message": "Prospect introuvable."
     }
    ]
   },
@@ -13900,6 +14452,68 @@
     "nul": false
    }
   ],
+  "EvidenceDTO": [
+   {
+    "champ": "id",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "prospectId",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "sourceId",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "claimType",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "statement",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "status",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "confidence",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "recordedAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "verifiedAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "verifiedByUserId",
+    "type": "uuid",
+    "obligatoire": false,
+    "nul": false
+   }
+  ],
   "FactureDto": [
    {
     "champ": "invoiceNumber",
@@ -15210,6 +15824,12 @@
     "nul": false
    },
    {
+    "champ": "opensAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
     "champ": "lessons",
     "type": "[LeconDto]",
     "obligatoire": true,
@@ -15232,6 +15852,12 @@
    {
     "champ": "published",
     "type": "boolean",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "opensAt",
+    "type": "date-time",
     "obligatoire": false,
     "nul": false
    },
@@ -15275,6 +15901,12 @@
    },
    {
     "champ": "certificateRevoked",
+    "type": "boolean",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "restartRequired",
     "type": "boolean",
     "obligatoire": true,
     "nul": false
@@ -16206,6 +16838,168 @@
     "nul": false
    }
   ],
+  "ProspectActivityDTO": [
+   {
+    "champ": "id",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "prospectId",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "actorUserId",
+    "type": "uuid",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "activityType",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "title",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "occurredAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "detail",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   }
+  ],
+  "ProspectAnalysisDTO": [
+   {
+    "champ": "id",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "prospectId",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "summary",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "likelyNeeds",
+    "type": "[string]",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "opportunities",
+    "type": "[string]",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "risks",
+    "type": "[string]",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "score",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "humanValidated",
+    "type": "boolean",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "validatedAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "validatedByUserId",
+    "type": "uuid",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "createdAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "ProspectCandidateDTO": [
+   {
+    "champ": "id",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "name",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "category",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "city",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "address",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "websiteUrl",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "phone",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "sourceUrl",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
   "ProspectConflitDto": [
    {
     "champ": "conflict",
@@ -16228,6 +17022,86 @@
    {
     "champ": "registeredByAmbassador",
     "type": "string",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "ProspectDTO": [
+   {
+    "champ": "id",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "name",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "sector",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "city",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "address",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "websiteUrl",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "phone",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "status",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "nextAction",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "nextActionAt",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "ownerUserId",
+    "type": "uuid",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "createdAt",
+    "type": "date-time",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "updatedAt",
+    "type": "date-time",
     "obligatoire": true,
     "nul": false
    }
@@ -16333,6 +17207,64 @@
     "champ": "updatedAt",
     "type": "date-time",
     "obligatoire": false,
+    "nul": false
+   }
+  ],
+  "ProspectStatisticsDTO": [
+   {
+    "champ": "total",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "byStatus",
+    "type": "ProspectStatusCountsDTO",
+    "obligatoire": true,
+    "nul": false
+   }
+  ],
+  "ProspectStatusCountsDTO": [
+   {
+    "champ": "NOUVEAU",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "QUALIFIE",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "CONTACTE",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "RENDEZ_VOUS",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "DEVIS",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "GAGNE",
+    "type": "integer",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "PERDU",
+    "type": "integer",
+    "obligatoire": true,
     "nul": false
    }
   ],
@@ -17172,6 +18104,12 @@
     "nul": false
    },
    {
+    "champ": "nextModuleOpensAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
     "champ": "canParticipate",
     "type": "boolean",
     "obligatoire": true,
@@ -17835,6 +18773,62 @@
     "champ": "autoGraded",
     "type": "boolean",
     "obligatoire": false,
+    "nul": false
+   }
+  ],
+  "SourceDTO": [
+   {
+    "champ": "id",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "prospectId",
+    "type": "uuid",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "sourceType",
+    "type": "string",
+    "obligatoire": true,
+    "nul": false
+   },
+   {
+    "champ": "url",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "title",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "excerpt",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "publisher",
+    "type": "string",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "publishedAt",
+    "type": "date-time",
+    "obligatoire": false,
+    "nul": false
+   },
+   {
+    "champ": "accessedAt",
+    "type": "date-time",
+    "obligatoire": true,
     "nul": false
    }
   ],
@@ -18858,6 +19852,7 @@
   "ElementCorbeille": "identite",
   "EntreeAuditDto": "plateforme",
   "EspaceDto": "plateforme",
+  "EvidenceDTO": "intelligence",
   "FactureDto": "documents",
   "FicheModifiableDto": "prestations",
   "FichePrestataireDto": "prestations",
@@ -18898,8 +19893,14 @@
   "ProfilAdminDto": "identite",
   "ProfilFormateurDto": "academy",
   "ProjetPartenaireDto": "partenaires",
+  "ProspectActivityDTO": "intelligence",
+  "ProspectAnalysisDTO": "intelligence",
+  "ProspectCandidateDTO": "intelligence",
   "ProspectConflitDto": "ambassadeurs",
+  "ProspectDTO": "intelligence",
   "ProspectDto": "ambassadeurs",
+  "ProspectStatisticsDTO": "intelligence",
+  "ProspectStatusCountsDTO": "intelligence",
   "QuestionQuizDto": "academy",
   "QuestionSaisieDto": "academy",
   "QuoteDto": "devis",
@@ -18928,6 +19929,7 @@
   "SoldeCommissionsDto": "ambassadeurs",
   "SoumissionDossierDto": "academy",
   "SoumissionDto": "academy",
+  "SourceDTO": "intelligence",
   "StatistiquesAmbassadeursDto": "ambassadeurs",
   "StatistiquesPartenaireDto": "partenaires",
   "SupportTicketDto": "support",

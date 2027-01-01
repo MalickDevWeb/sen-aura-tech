@@ -138,7 +138,7 @@ export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
     path: "/api/v1/intelligence/prospects",
     auth: ["ADMIN"],
     request:
-      "?status?= ProspectStatus & sector?=≤ 200 & city?=≤ 80 & search?=≤ 200 & page?=≥ 1 & limit?=1–100 (défaut 20)",
+      "?status?= ProspectStatus & sector?=≤ 200 & city?=≤ 80 & search?=≤ 200 & overdue?=boolean & page?=≥ 1 & limit?=1–100 (défaut 20)",
     response: "{ prospects: IntelligenceProspectDTO[], total: number } — total avant pagination",
     errors: [E401, E403, { status: 400, when: "Un filtre ou la pagination est invalide." }],
   }),

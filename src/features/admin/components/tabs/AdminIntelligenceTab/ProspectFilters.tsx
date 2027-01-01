@@ -8,6 +8,7 @@ export interface ProspectFiltersValue {
   search: string;
   city: string;
   status: ProspectStatus | "";
+  overdue: boolean;
 }
 
 interface Props {
@@ -49,7 +50,16 @@ export const ProspectFilters: React.FC<Props> = ({ value, onChange, onApply, onC
       options={statusOptions}
       onChange={(event) => onChange({ ...value, status: event.target.value as ProspectStatus | "" })}
     />
-    <div className="flex gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2 text-sm text-ink-700">
+        <input
+          type="checkbox"
+          checked={value.overdue}
+          onChange={(event) => onChange({ ...value, overdue: event.target.checked })}
+          className="h-4 w-4 rounded border-ink-300"
+        />
+        Actions en retard
+      </label>
       <Button type="submit" variant="outline" icon={<Search className="h-4 w-4" />}>
         Filtrer
       </Button>
