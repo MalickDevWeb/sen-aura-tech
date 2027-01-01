@@ -668,14 +668,28 @@ check(
   intelligence.validateCommercialEvidence({
     id: "e-1",
     sourceId: "source-1",
-    claimType: "VERIFIED",
+    claimType: "FACT",
     statement: "Le site est disponible.",
     status: "VERIFIEE",
     confidence: "HIGH",
     recordedAt: "2026-12-31T10:00:00Z",
     verifiedAt: "2026-12-31T10:30:00Z",
+    verifiedByUserId: "user-1",
   }) === null,
-  "fait vérifié accepte une preuve vérifiée datée",
+  "information vérifiée exige et accepte sa date et son responsable",
+);
+check(
+  !!intelligence.validateCommercialEvidence({
+    id: "e-1",
+    sourceId: "source-1",
+    claimType: "FACT",
+    statement: "Le site est disponible.",
+    status: "VERIFIEE",
+    confidence: "HIGH",
+    recordedAt: "2026-12-31T10:00:00Z",
+    verifiedAt: "2026-12-31T10:30:00Z",
+  }),
+  "information vérifiée refusée sans responsable",
 );
 const score = intelligence.scoreProspect({
   needDigital: 80,

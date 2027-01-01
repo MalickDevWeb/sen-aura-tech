@@ -167,8 +167,10 @@ export function validateCommercialEvidence(evidence: CommercialEvidence): string
   if (!Number.isFinite(Date.parse(evidence.recordedAt))) return "La date d'enregistrement est invalide.";
   if (evidence.claimType === "VERIFIED" && evidence.status !== "VERIFIEE")
     return "Un fait vérifié doit avoir le statut « Vérifiée ».";
-  if (evidence.claimType === "VERIFIED" && !evidence.verifiedAt)
-    return "Un fait vérifié doit avoir une date de vérification.";
+  if (evidence.status === "VERIFIEE" && !evidence.verifiedAt)
+    return "Une information vérifiée doit avoir une date de vérification.";
+  if (evidence.status === "VERIFIEE" && !evidence.verifiedByUserId)
+    return "Une information vérifiée doit avoir un responsable.";
   return null;
 }
 

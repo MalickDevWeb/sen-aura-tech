@@ -133,10 +133,10 @@ export const ProspectEvidenceForm: React.FC<Props> = ({ prospectId, sources, onC
               onChange={(event) => setValues({ ...values, confidence: event.target.value as typeof values.confidence })}
             />
           </div>
-          {values.claimType === "VERIFIED" && (
+          {values.status === "VERIFIEE" && (
             <Notice tone="warning">
-              Le statut « vérifiée » signifie qu’un membre de l’équipe a contrôlé cette information. La date et le
-              responsable sont enregistrés par le serveur.
+              Un membre de l’équipe confirme avoir contrôlé cette information. Le serveur enregistre la date et
+              l’identifiant du responsable.
             </Notice>
           )}
           <Textarea
