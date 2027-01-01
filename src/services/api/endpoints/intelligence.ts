@@ -76,6 +76,7 @@ const toCandidate = mapper<IntelligenceProspectCandidateDTO>({
   websiteUrl: f.optStr(),
   phone: f.optStr(),
   sourceUrl: f.str(),
+  sourceName: f.optStr(),
 });
 
 const toActivity = mapper<IntelligenceProspectActivityDTO>({
