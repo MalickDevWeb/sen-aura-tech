@@ -93,9 +93,9 @@ export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
 export function canTransitionProspectStatus(current: ProspectStatus, next: ProspectStatus): boolean {
   if (current === next) return true;
   return (
-    (current === "NOUVEAU" && ["QUALIFIE", "PERDU"].includes(next)) ||
-    (current === "QUALIFIE" && ["CONTACTE", "PERDU"].includes(next)) ||
-    (current === "CONTACTE" && ["RENDEZ_VOUS", "PERDU"].includes(next)) ||
+    (current === "NOUVEAU" && ["QUALIFIE", "DEVIS", "PERDU"].includes(next)) ||
+    (current === "QUALIFIE" && ["CONTACTE", "DEVIS", "PERDU"].includes(next)) ||
+    (current === "CONTACTE" && ["RENDEZ_VOUS", "DEVIS", "PERDU"].includes(next)) ||
     (current === "RENDEZ_VOUS" && ["DEVIS", "PERDU"].includes(next)) ||
     (current === "DEVIS" && ["GAGNE", "PERDU"].includes(next))
   );

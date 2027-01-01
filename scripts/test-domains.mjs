@@ -555,6 +555,7 @@ check(
 );
 check(
   intelligence.canTransitionProspectStatus("RENDEZ_VOUS", "DEVIS") &&
+    intelligence.canTransitionProspectStatus("NOUVEAU", "DEVIS") &&
     intelligence.canTransitionProspectStatus("DEVIS", "GAGNE") &&
     !intelligence.canTransitionProspectStatus("NOUVEAU", "GAGNE"),
   "pipeline commercial : transitions autorisées et saut interdit",
