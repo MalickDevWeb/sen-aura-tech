@@ -389,6 +389,7 @@ check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
 const intelligence = await jiti.import("@/domains/intelligence/index.ts");
 const intelligenceContract = await jiti.import("@/services/api/contract/domains/intelligence.ts");
 const prospectsCsv = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/prospects-csv.ts");
+const actionDeadline = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/action-deadline.ts");
 const apiContexts = await jiti.import("@/services/api/contexts.ts");
 console.log("Intelligence commerciale");
 const sampleProspectCsv = prospectsCsv.serializeProspectsCsv([
@@ -418,6 +419,18 @@ check(
 check(
   prospectsCsv.serializeProspectsCsv([]).split("\r\n").length === 1,
   "export CSV : liste vide conserve seulement l'en-tête",
+);
+const deadlineNow = new Date(2027, 0, 1, 13);
+check(
+  actionDeadline.getProspectActionDeadline(new Date(2027, 0, 1, 12, 59).toISOString(), deadlineNow) === "overdue" &&
+    actionDeadline.getProspectActionDeadline(new Date(2027, 0, 1, 14).toISOString(), deadlineNow) === "today",
+  "prochaine action : échéance passée ou à faire aujourd'hui",
+);
+check(
+  actionDeadline.getProspectActionDeadline(new Date(2027, 0, 2, 9).toISOString(), deadlineNow) === "tomorrow" &&
+    actionDeadline.getProspectActionDeadline(new Date(2027, 0, 3, 9).toISOString(), deadlineNow) === "upcoming" &&
+    actionDeadline.getProspectActionDeadline("date invalide", deadlineNow) === "invalid",
+  "prochaine action : demain, plus tard et échéance invalide",
 );
 check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects") === "intelligence",
