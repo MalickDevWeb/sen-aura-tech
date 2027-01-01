@@ -72,17 +72,13 @@ export const AdminIntelligenceTab: React.FC = () => {
     setPage(1);
     setRefreshKey((key) => key + 1);
   };
-
   const refreshData = () => {
     void reload();
     void pipelineStatistics.reload();
   };
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const hasFilters = !!(
-    appliedFilters.search.trim() ||
-    appliedFilters.city.trim() ||
-    appliedFilters.status ||
-    appliedFilters.overdue
+  const hasFilters = Boolean(
+    appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status || appliedFilters.overdue,
   );
 
   if (selectedProspect) {
@@ -137,6 +133,11 @@ export const AdminIntelligenceTab: React.FC = () => {
           Impossible de charger les indicateurs du pipeline : {pipelineStatistics.error}
         </Notice>
       )}
+      {pipelineStatistics.overdueError && (
+        <Notice tone="error" className="mb-4">
+          Impossible de charger le nombre d'actions en retard : {pipelineStatistics.overdueError}
+        </Notice>
+      )}
       {csvExport.error && (
         <Notice tone="error" className="mb-4">
           {csvExport.error}
@@ -148,7 +149,11 @@ export const AdminIntelligenceTab: React.FC = () => {
         </Notice>
       )}
 
-      <ProspectPipelineStatistics loading={pipelineStatistics.loading} statistics={pipelineStatistics.statistics} />
+      <ProspectPipelineStatistics
+        loading={pipelineStatistics.loading}
+        statistics={pipelineStatistics.statistics}
+        overdueCount={pipelineStatistics.overdueCount}
+      />
 
       {showDiscovery && (
         <ProspectDiscoveryPanel
