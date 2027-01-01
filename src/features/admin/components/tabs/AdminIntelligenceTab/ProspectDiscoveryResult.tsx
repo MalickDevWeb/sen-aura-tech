@@ -23,6 +23,7 @@ export const ProspectDiscoveryResult: React.FC<Props> = ({
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h3 className="font-semibold text-navy-900">{candidate.name}</h3>
+        <p className="mt-1 text-xs font-medium text-amber-800">Vérification : à faire avant toute prise de contact</p>
         <p className="mt-1 text-sm text-ink-600">
           {candidate.category} · {candidate.city}
         </p>

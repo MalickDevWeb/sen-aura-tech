@@ -141,6 +141,35 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({
               : "La couverture des preuves n'a pas été calculée pour cette ancienne analyse."}{" "}
             Le potentiel commercial reste préliminaire.
           </p>
+          <section aria-label="Détail du score commercial">
+            <h3 className="mb-2 font-semibold text-navy-900">Comment le score est calculé</h3>
+            {latest.scoreBreakdown.length === 0 ? (
+              <p className="text-sm text-ink-600">
+                Le détail du score n'est pas disponible pour cette ancienne analyse. Générez une nouvelle analyse pour
+                consulter les facteurs.
+              </p>
+            ) : (
+              <ul className="grid gap-3 md:grid-cols-2">
+                {latest.scoreBreakdown.map((factor) => (
+                  <li key={factor.name} className="rounded-lg border border-ink-100 p-3">
+                    <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+                      <span className="font-medium text-navy-900">{factor.name}</span>
+                      <span className="text-ink-600">
+                        {factor.score}/100 · poids {factor.weight}%
+                      </span>
+                    </div>
+                    <p className="text-sm text-ink-600">{factor.rationale}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {latest.scoreBreakdown.length > 0 && (
+              <p className="mt-2 text-xs text-ink-500">
+                Le score est une aide au tri, pas une probabilité de conversion. Les facteurs non vérifiés sont
+                présentés comme des hypothèses et n'indiquent pas un besoin confirmé.
+              </p>
+            )}
+          </section>
           <p className="text-sm text-ink-800">{latest.summary}</p>
           <div className="grid gap-4 md:grid-cols-3">
             <div>

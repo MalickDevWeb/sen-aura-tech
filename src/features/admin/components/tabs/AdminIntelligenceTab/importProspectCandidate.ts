@@ -1,4 +1,4 @@
-import { normalizeProspectName } from "@/domains/intelligence";
+import { normalizeProspectName, type SourceType } from "@/domains/intelligence";
 import type { IntelligenceProspectCandidateDTO } from "@/services/api/contract/domains/intelligence";
 import { intelligenceProspectCreateSchema } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
@@ -13,8 +13,12 @@ interface ImportResult {
 
 export async function importProspectCandidate(
   candidate: IntelligenceProspectCandidateDTO,
+  sourceAccessedAt: string,
   knownProspectId?: string,
 ): Promise<ImportResult> {
+  const sourceName = candidate.sourceName?.trim() || "Source publique";
+  const sourceType: SourceType =
+    sourceName === "OpenStreetMap" ? "OPENSTREETMAP" : sourceName === "Google Places" ? "GOOGLE_PLACES" : "OTHER";
   let prospectId = knownProspectId;
   let created = false;
 
@@ -82,12 +86,12 @@ export async function importProspectCandidate(
   }
 
   const sourceResult = await intelligenceApi.createSource(prospectId, {
-    type: "OPENSTREETMAP",
+    type: sourceType,
     url: candidate.sourceUrl,
-    title: `Fiche OpenStreetMap — ${candidate.name}`,
-    excerpt: "Fiche cartographique publique importée; l'activité et les informations restent à vérifier.",
-    publisher: "OpenStreetMap contributors",
-    accessedAt: new Date().toISOString(),
+    title: `Résultat ${sourceName} — ${candidate.name}`,
+    excerpt: `Candidat issu d'une recherche publique via ${sourceName}; l'activité et les informations restent à vérifier.`,
+    publisher: sourceName,
+    accessedAt: sourceAccessedAt,
   });
   if (!sourceResult.ok || !sourceResult.data) {
     return {

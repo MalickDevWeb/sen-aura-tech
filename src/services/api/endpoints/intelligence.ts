@@ -7,13 +7,11 @@ import {
   INTELLIGENCE_SOURCE_TYPES,
   type IntelligenceEvidenceCreateInput,
   type IntelligenceEvidenceDTO,
-  type IntelligenceDiscoverySearchInput,
   type IntelligenceActivityCreateInput,
   type IntelligenceProspectActivityDTO,
   type IntelligenceProspectAnalysisDTO,
   type IntelligenceNextActionInput,
   type IntelligenceProspectCreateInput,
-  type IntelligenceProspectCandidateDTO,
   type IntelligenceProspectDTO,
   type IntelligenceProspectStatisticsDTO,
   type IntelligenceProspectQuery,
@@ -22,6 +20,7 @@ import {
 } from "../contract/domains/intelligence";
 import { request } from "../transport";
 import { f, mapped, mapper, shape } from "../mappers/core";
+import { discoverIntelligence } from "./intelligence-discovery";
 
 const PROSPECTS = "/api/v1/intelligence/prospects";
 const enc = encodeURIComponent;
@@ -67,18 +66,6 @@ const toEvidence = mapper<IntelligenceEvidenceDTO>({
   verifiedByUserId: f.optStr(),
 });
 
-const toCandidate = mapper<IntelligenceProspectCandidateDTO>({
-  id: f.str(),
-  name: f.str(),
-  category: f.str(),
-  city: f.str(),
-  address: f.optStr(),
-  websiteUrl: f.optStr(),
-  phone: f.optStr(),
-  sourceUrl: f.str(),
-  sourceName: f.optStr(),
-});
-
 const toActivity = mapper<IntelligenceProspectActivityDTO>({
   id: f.str(),
   prospectId: f.str(),
@@ -92,6 +79,13 @@ const toActivity = mapper<IntelligenceProspectActivityDTO>({
   detail: f.optStr(),
 });
 
+const toScoreFactor = mapper<IntelligenceProspectAnalysisDTO["scoreBreakdown"][number]>({
+  name: f.str(),
+  score: f.num(),
+  weight: f.num(),
+  rationale: f.str(),
+});
+
 const toAnalysis = mapper<IntelligenceProspectAnalysisDTO>({
   id: f.str(),
   prospectId: f.str(),
@@ -100,6 +94,7 @@ const toAnalysis = mapper<IntelligenceProspectAnalysisDTO>({
   opportunities: f.strList(),
   risks: f.strList(),
   score: f.num(),
+  scoreBreakdown: f.list(toScoreFactor),
   reliabilityScore: f.optNum(),
   verifiedEvidenceCount: f.optNum(),
   totalEvidenceCount: f.optNum(),
@@ -169,12 +164,7 @@ export const intelligenceApi = {
       shape({ analysis: f.obj(toAnalysis) }),
     );
   },
-  discover(input: IntelligenceDiscoverySearchInput) {
-    return mapped(
-      request("POST", "/api/v1/intelligence/discovery", { body: input }),
-      shape({ candidates: f.list(toCandidate), attribution: f.str() }),
-    );
-  },
+  discover: discoverIntelligence,
   list(query: IntelligenceProspectQuery = {}) {
     return mapped(
       request("GET", PROSPECTS, { query: { ...query } }),
