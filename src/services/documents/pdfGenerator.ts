@@ -8,6 +8,7 @@ export { archivePdfInBackground } from "./pdf/archive";
 export { oklchToRgbString, convertOklchToRgb, sanitizeClonedDocForCanvas } from "./pdf/colors";
 export { getElementAsPngFile, downloadElementAsPNG, downloadElementAsPDF } from "./pdf/capture";
 export { generateGenericPDF } from "./pdf/generic";
+export { createProspectAnalysisPDF, exportProspectAnalysisPDF } from "./pdf/intelligence-analysis";
 export type { PDFInvoiceItem, PDFInvoiceData } from "./pdf/invoice";
 export { exportInvoicePDF } from "./pdf/invoice";
 export type { PDFQuoteData } from "./pdf/quote";
