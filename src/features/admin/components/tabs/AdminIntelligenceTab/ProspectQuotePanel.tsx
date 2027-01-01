@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FileText, Plus } from "lucide-react";
-import { deriveCommercialOutcome } from "@/domains/intelligence";
+import { deriveCommercialOutcome, formatCommercialReferrals } from "@/domains/intelligence";
 import type { IntelligenceProspectDTO } from "@/services/api/contract/domains/intelligence";
 import { quoteSubmitSchema, type QuoteSubmitInput } from "@/services/api/contract/domains/quotes";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
@@ -128,6 +128,9 @@ export const ProspectQuotePanel: React.FC<Props> = ({ prospect }) => {
                   <p className="mt-1 text-xs text-ink-600">
                     {POLE_LABELS[quote.pole] ?? quote.pole} · {quote.id} · {formatDate(quote.createdAt)}
                   </p>
+                  {formatCommercialReferrals(quote).length > 0 && (
+                    <p className="mt-1 text-xs text-ink-600">{formatCommercialReferrals(quote).join(" · ")}</p>
+                  )}
                 </div>
               </div>
               <Badge tone="neutral">{quote.status}</Badge>

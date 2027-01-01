@@ -55,6 +55,9 @@ export interface QuoteRequestDTO {
   /** Partenaire apporteur retenu (code PART-… et entreprise). */
   partnerCode?: string;
   partnerName?: string;
+  /** Ambassadeur parrain retenu (matricule et nom). */
+  referrerCode?: string;
+  referrerName?: string;
   createdAt: string;
 }
 
