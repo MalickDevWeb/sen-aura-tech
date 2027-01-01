@@ -43,6 +43,7 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
   const [activities, setActivities] = useState<IntelligenceProspectActivityDTO[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const reload = async () => {
     const result = await intelligenceApi.activities(prospect.id);
@@ -60,6 +61,7 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
 
   const changeStatus = async () => {
     setError(null);
+    setSuccess(null);
     setSaving(true);
     const result = await intelligenceApi.changeStatus(prospect.id, status);
     setSaving(false);
@@ -68,12 +70,14 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
       return;
     }
     onUpdated(result.data.prospect);
+    setSuccess("Le statut du prospect a été mis à jour.");
     await reload();
   };
 
   const scheduleAction = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    setSuccess(null);
     const parsed = intelligenceNextActionSchema.safeParse({
       nextAction,
       nextActionAt: nextActionAt ? new Date(nextActionAt).toISOString() : "",
@@ -90,12 +94,14 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
       return;
     }
     onUpdated(result.data.prospect);
+    setSuccess("La prochaine action a été programmée.");
     await reload();
   };
 
   const addActivity = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    setSuccess(null);
     const parsed = intelligenceActivityCreateSchema.safeParse({
       type: activityType,
       title: activityTitle,
@@ -114,6 +120,7 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
     }
     setActivityTitle("");
     setActivityDetail("");
+    setSuccess("L'activité a été ajoutée au journal.");
     await reload();
   };
 
@@ -123,6 +130,11 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
       {error && (
         <Notice tone="error" className="mb-4">
           {error}
+        </Notice>
+      )}
+      {success && (
+        <Notice tone="success" className="mb-4">
+          {success}
         </Notice>
       )}
       <div className="grid gap-4 xl:grid-cols-2">
