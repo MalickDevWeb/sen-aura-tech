@@ -318,7 +318,26 @@ check(
 
 /* ---------------- Devis ---------------- */
 const dv = await jiti.import("@/domains/devis/index.ts");
+const quoteContracts = await jiti.import("@/services/api/contract/domains/quotes/schemas.ts");
 console.log("Devis");
+const quoteSubmit = {
+  pole: "SOLUTIONS_NUMERIQUES",
+  serviceTitle: "Site vitrine",
+  description: "Création d'un site vitrine pour le cabinet.",
+  options: [],
+  region: "Dakar",
+  userName: "Awa Ndiaye",
+  userPhone: "771000001",
+};
+check(
+  quoteContracts.quoteSubmitSchema.safeParse(quoteSubmit).success &&
+    quoteContracts.quoteSubmitSchema.safeParse({
+      ...quoteSubmit,
+      prospectId: "550e8400-e29b-41d4-a716-446655440000",
+    }).success &&
+    !quoteContracts.quoteSubmitSchema.safeParse({ ...quoteSubmit, prospectId: "pas-un-uuid" }).success,
+  "devis : association facultative à un prospect par UUID valide",
+);
 const now = new Date("2026-12-01T12:00:00Z");
 check(
   dv.checkClientDecision("PROPOSITION_ENVOYEE", "2026-12-10", now) === null,

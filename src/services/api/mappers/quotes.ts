@@ -46,6 +46,7 @@ export const toQuoteItem = mapper<QuoteItemDTO>({
 export const toQuoteRequest = mapper<QuoteRequestDTO>({
   id: f.str(),
   userId: f.str(),
+  prospectId: f.optStr(),
   userName: f.str(),
   userPhone: f.str(),
   userEmail: f.optStr(),

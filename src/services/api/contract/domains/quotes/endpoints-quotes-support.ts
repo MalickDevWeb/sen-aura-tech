@@ -14,7 +14,7 @@ export const QUOTES_SUPPORT_ENDPOINTS: EndpointSpec[] = [
     method: "POST",
     path: "/api/quotes/submit",
     auth: "user",
-    request: `QuoteSubmitInput { pole, serviceTitle, projectType?, description, options?, budgetFCFA?, timeframe?, region, userName, userPhone, userEmail?, referrerCode?, partnerCode? }. Règles (quoteSubmitSchema) : ${QUOTE_RULES}`,
+    request: `QuoteSubmitInput { pole, serviceTitle, projectType?, description, options?, budgetFCFA?, timeframe?, region, userName, userPhone, userEmail?, referrerCode?, partnerCode?, prospectId? }. prospectId : UUID d'un prospect existant, admin uniquement. Règles (quoteSubmitSchema) : ${QUOTE_RULES}`,
     response:
       "201 { quoteId: string, quote: QuoteDTO, referrerAccepted, partnerAccepted? } — 200 { quoteId, quote, duplicate: true } si la même demande (même compte, intitulé et description) a déjà été reçue il y a moins de 10 min (envoi idempotent).",
     errors: [E400, E401, E403_ROLE],

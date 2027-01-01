@@ -23,6 +23,7 @@ export interface QuoteItemDTO {
 export interface QuoteRequestDTO {
   id: string;
   userId: string;
+  prospectId?: string;
   userName: string;
   userPhone: string;
   userEmail?: string;

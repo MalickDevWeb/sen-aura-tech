@@ -80,7 +80,10 @@ export const quoteContactSchema = z.object({
 export const quoteSubmitSchema = quoteProjectSchema
   .merge(quoteDetailsSchema)
   .merge(quoteContactSchema)
-  .extend(quoteSubmitCodes);
+  .extend({
+    ...quoteSubmitCodes,
+    prospectId: optional(z.string().uuid("L'identifiant du prospect doit être un UUID valide.")),
+  });
 export type QuoteSubmitInput = z.input<typeof quoteSubmitSchema>;
 
 const quoteItemSchema = z.object({
