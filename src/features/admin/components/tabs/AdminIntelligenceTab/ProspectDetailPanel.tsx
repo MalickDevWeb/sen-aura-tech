@@ -140,6 +140,17 @@ export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
                       Source : {source?.title || source?.url || SOURCE_LABELS[source?.sourceType ?? "OTHER"]}
                     </p>
                     <p className="text-xs text-ink-600">Enregistrée le {formatDate(evidence.recordedAt)}</p>
+                    {evidence.verifiedAt && (
+                      <p className="mt-1 break-all text-xs text-ink-600">
+                        Vérifiée le {formatDate(evidence.verifiedAt)}
+                        {evidence.verifiedByUserId && (
+                          <>
+                            {" · Responsable (ID du compte) : "}
+                            <span className="font-mono">{evidence.verifiedByUserId}</span>
+                          </>
+                        )}
+                      </p>
+                    )}
                   </li>
                 );
               })}
