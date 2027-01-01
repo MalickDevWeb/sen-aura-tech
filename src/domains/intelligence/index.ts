@@ -101,6 +101,44 @@ export function canTransitionProspectStatus(current: ProspectStatus, next: Prosp
   );
 }
 
+export type CommercialQuoteStatus = "EN_ATTENTE" | "EN_ETUDE" | "PROPOSITION_ENVOYEE" | "VALIDE" | "REFUSE" | "ANNULE";
+export type CommercialPaymentStatus = "EN_ATTENTE" | "PAYE" | "PARTIELLEMENT_REMBOURSE" | "REMBOURSE";
+
+export type CommercialOutcome = "SANS_DEVIS" | "EN_COURS" | "CONTRAT_ACCEPTE" | "VENTE_CONFIRME" | "PERDU";
+
+export interface CommercialOutcomeResult {
+  outcome: CommercialOutcome;
+  label: string;
+  quoteId?: string;
+}
+
+export function deriveCommercialOutcome(
+  quotes: readonly {
+    id: string;
+    status: CommercialQuoteStatus;
+    paymentStatus?: CommercialPaymentStatus;
+  }[],
+): CommercialOutcomeResult {
+  if (quotes.length === 0) return { outcome: "SANS_DEVIS", label: "Aucun devis" };
+
+  const paid = quotes.find((quote) => quote.paymentStatus === "PAYE");
+  if (paid) return { outcome: "VENTE_CONFIRME", label: "Vente confirmée", quoteId: paid.id };
+
+  const partial = quotes.find((quote) => quote.paymentStatus === "PARTIELLEMENT_REMBOURSE");
+  if (partial) return { outcome: "VENTE_CONFIRME", label: "Paiement partiel confirmé", quoteId: partial.id };
+
+  const refunded = quotes.find((quote) => quote.paymentStatus === "REMBOURSE");
+  if (refunded) return { outcome: "PERDU", label: "Paiement remboursé", quoteId: refunded.id };
+
+  const lost = quotes.find((quote) => quote.status === "REFUSE" || quote.status === "ANNULE");
+  if (lost) return { outcome: "PERDU", label: "Affaire perdue", quoteId: lost.id };
+
+  const accepted = quotes.find((quote) => quote.status === "VALIDE");
+  if (accepted) return { outcome: "CONTRAT_ACCEPTE", label: "Contrat accepté", quoteId: accepted.id };
+
+  return { outcome: "EN_COURS", label: "Affaire en cours", quoteId: quotes[0]?.id };
+}
+
 export function normalizeProspectName(value: string): string {
   return value
     .normalize("NFD")

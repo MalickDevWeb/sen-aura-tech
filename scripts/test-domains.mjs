@@ -561,6 +561,15 @@ check(
   "pipeline commercial : transitions autorisées et saut interdit",
 );
 check(
+  intelligence.deriveCommercialOutcome([]).outcome === "SANS_DEVIS" &&
+    intelligence.deriveCommercialOutcome([{ id: "DEV-1", status: "PROPOSITION_ENVOYEE" }]).outcome === "EN_COURS" &&
+    intelligence.deriveCommercialOutcome([{ id: "DEV-2", status: "VALIDE" }]).outcome === "CONTRAT_ACCEPTE" &&
+    intelligence.deriveCommercialOutcome([{ id: "DEV-3", status: "VALIDE", paymentStatus: "PAYE" }]).outcome ===
+      "VENTE_CONFIRME" &&
+    intelligence.deriveCommercialOutcome([{ id: "DEV-4", status: "REFUSE" }]).outcome === "PERDU",
+  "résultat commercial : dérivé uniquement des statuts vérifiés des devis",
+);
+check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects/123/analyses") === "intelligence",
   "analyse IA rattachée au domaine Intelligence",
 );
