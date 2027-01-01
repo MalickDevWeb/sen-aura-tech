@@ -439,6 +439,15 @@ check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects/123/analyses") === "intelligence",
   "analyse IA rattachée au domaine Intelligence",
 );
+const validationEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.analyses.validation",
+);
+check(
+  validationEndpoint?.method === "PATCH" &&
+    validationEndpoint.path === "/api/v1/intelligence/prospects/:id/analyses/:analysisId/validation" &&
+    validationEndpoint.permission?.action === "modifier",
+  "validation humaine protégée par la permission de modification",
+);
 const validProspect = intelligenceContract.intelligenceProspectCreateSchema.safeParse({
   name: "Cabinet Awa",
   city: "Dakar",

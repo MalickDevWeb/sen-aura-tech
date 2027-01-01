@@ -138,6 +138,14 @@ export const intelligenceApi = {
       shape({ analysis: f.obj(toAnalysis) }),
     );
   },
+  validateAnalysis(prospectId: string, analysisId: string, humanValidated: boolean) {
+    return mapped(
+      request("PATCH", `${PROSPECTS}/${enc(prospectId)}/analyses/${enc(analysisId)}/validation`, {
+        body: { humanValidated },
+      }),
+      shape({ analysis: f.obj(toAnalysis) }),
+    );
+  },
   discover(input: IntelligenceDiscoverySearchInput) {
     return mapped(
       request("POST", "/api/v1/intelligence/discovery", { body: input }),
