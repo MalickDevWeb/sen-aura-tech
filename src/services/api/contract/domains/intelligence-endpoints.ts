@@ -1,5 +1,6 @@
 import type { EndpointSpec } from "../endpoints";
 import { INTELLIGENCE_DISCOVERY_ENDPOINTS } from "./intelligence-discovery";
+import { INTELLIGENCE_MONITORING_ENDPOINTS } from "./intelligence-monitoring-endpoints";
 import type {
   IntelligenceProspectActivityDTO,
   IntelligenceProspectAnalysisDTO,
@@ -20,6 +21,7 @@ const spec = (endpoint: Omit<EndpointSpec, "status" | "owner">): EndpointSpec =>
 
 export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
   ...INTELLIGENCE_DISCOVERY_ENDPOINTS,
+  ...INTELLIGENCE_MONITORING_ENDPOINTS,
   {
     id: "intelligence.prospects.status",
     method: "PATCH",

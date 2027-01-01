@@ -593,6 +593,25 @@ check(
     validationEndpoint.permission?.action === "modifier",
   "validation humaine protégée par la permission de modification",
 );
+const monitoringEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.monitoring.get",
+);
+check(
+  monitoringEndpoint?.method === "GET" &&
+    monitoringEndpoint.path === "/api/v1/intelligence/prospects/:id/monitoring" &&
+    monitoringEndpoint.permission?.action === "lire" &&
+    apiContexts.contextOfPath("/api/v1/intelligence/prospects/123/monitoring") === "intelligence",
+  "veille quotidienne rattachée au domaine et limitée à la lecture admin",
+);
+const monitoringReviewEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.monitoring.review",
+);
+check(
+  monitoringReviewEndpoint?.method === "PATCH" &&
+    monitoringReviewEndpoint.path === "/api/v1/intelligence/prospects/:id/monitoring/review" &&
+    monitoringReviewEndpoint.permission?.action === "modifier",
+  "consultation d'un relevé exige la permission de modification",
+);
 const statisticsEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
   (endpoint) => endpoint.id === "intelligence.prospects.statistics",
 );

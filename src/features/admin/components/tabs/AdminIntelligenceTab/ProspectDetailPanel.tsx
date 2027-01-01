@@ -12,6 +12,7 @@ import { ProspectSourceForm } from "./ProspectSourceForm";
 import { ProspectActionsPanel } from "./ProspectActionsPanel";
 import { ProspectAnalysisPanel } from "./ProspectAnalysisPanel";
 import { ProspectIdentityCard } from "./ProspectIdentityCard";
+import { ProspectMonitoringPanel } from "./ProspectMonitoringPanel";
 import { ProspectQuotePanel } from "./ProspectQuotePanel";
 
 interface Props {
@@ -76,6 +77,7 @@ export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
       <ProspectIdentityCard prospect={currentProspect} loading={loading} onRefresh={refresh} onClose={onClose} />
 
       <ProspectActionsPanel prospect={currentProspect} onUpdated={(updated) => setCurrentProspect(updated)} />
+      <ProspectMonitoringPanel prospect={currentProspect} />
       <ProspectQuotePanel prospect={currentProspect} />
       <ProspectAnalysisPanel
         prospect={currentProspect}

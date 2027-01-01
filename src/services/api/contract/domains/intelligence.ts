@@ -13,6 +13,11 @@ export {
   type IntelligenceDiscoverySearchInput,
   type IntelligenceProspectCandidateDTO,
 } from "./intelligence-discovery";
+export type {
+  IntelligenceProspectMonitoringChangeDTO,
+  IntelligenceProspectMonitoringDTO,
+  IntelligenceProspectMonitoringStatus,
+} from "./intelligence-monitoring";
 export { INTELLIGENCE_ENDPOINTS } from "./intelligence-endpoints";
 
 export const INTELLIGENCE_PROSPECT_STATUSES: readonly ProspectStatus[] = [
