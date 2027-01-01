@@ -570,6 +570,17 @@ check(
   "résultat commercial : dérivé uniquement des statuts vérifiés des devis",
 );
 check(
+  JSON.stringify(
+    intelligence.formatCommercialReferrals({
+      referrerName: "Moussa Fall",
+      referrerCode: "AMB-0001",
+      partnerName: "Sahel Pro",
+      partnerCode: "PART-001",
+    }),
+  ) === JSON.stringify(["Ambassadeur : Moussa Fall", "Partenaire : Sahel Pro"]),
+  "devis lié : ambassadeur et partenaire rendus avec leurs noms retenus",
+);
+check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects/123/analyses") === "intelligence",
   "analyse IA rattachée au domaine Intelligence",
 );

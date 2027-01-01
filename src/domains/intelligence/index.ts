@@ -139,6 +139,18 @@ export function deriveCommercialOutcome(
   return { outcome: "EN_COURS", label: "Affaire en cours", quoteId: quotes[0]?.id };
 }
 
+export function formatCommercialReferrals(quote: {
+  referrerName?: string;
+  referrerCode?: string;
+  partnerName?: string;
+  partnerCode?: string;
+}): string[] {
+  return [
+    (quote.referrerName || quote.referrerCode) && `Ambassadeur : ${quote.referrerName || quote.referrerCode}`,
+    (quote.partnerName || quote.partnerCode) && `Partenaire : ${quote.partnerName || quote.partnerCode}`,
+  ].filter((value): value is string => Boolean(value));
+}
+
 export function normalizeProspectName(value: string): string {
   return value
     .normalize("NFD")

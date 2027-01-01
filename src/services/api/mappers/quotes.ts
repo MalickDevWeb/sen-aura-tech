@@ -75,6 +75,8 @@ export const toQuoteRequest = mapper<QuoteRequestDTO>({
   cancelReason: f.optStr(),
   partnerCode: f.optStr(),
   partnerName: f.optStr(),
+  referrerCode: f.optStr(),
+  referrerName: f.optStr(),
   createdAt: f.date(),
 });
 
