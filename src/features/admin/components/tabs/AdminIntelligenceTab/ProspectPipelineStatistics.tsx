@@ -2,7 +2,7 @@ import React from "react";
 import { Building2, CircleCheck, CircleX, Clock3, Users } from "lucide-react";
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from "@/domains/intelligence";
 import type { IntelligenceProspectStatisticsDTO } from "@/services/api/contract/domains/intelligence";
-import { StatCard } from "@/shared/ui";
+import { Button, StatCard } from "@/shared/ui";
 
 const PIPELINE_STATUSES: ProspectStatus[] = [
   "NOUVEAU",
@@ -27,12 +27,14 @@ interface ProspectPipelineStatisticsProps {
   loading: boolean;
   statistics: IntelligenceProspectStatisticsDTO | null;
   overdueCount: number | null;
+  onShowOverdue: () => void;
 }
 
 export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProps> = ({
   loading,
   statistics,
   overdueCount,
+  onShowOverdue,
 }) => (
   <section className="mb-5" aria-label="Indicateurs globaux du pipeline commercial">
     <p className="mb-2 text-xs text-ink-500">Indicateurs globaux, indépendants des filtres de la liste</p>
@@ -71,6 +73,13 @@ export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProp
             />
           )}
         </div>
+        {overdueCount !== null && overdueCount > 0 && (
+          <div className="mt-3">
+            <Button size="sm" variant="outline" onClick={onShowOverdue}>
+              Voir les actions en retard
+            </Button>
+          </div>
+        )}
         <div className="mt-4 rounded-xl border border-ink-100 bg-white p-4">
           <h3 className="mb-3 text-sm font-semibold text-navy-900">Répartition par statut</h3>
           <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">

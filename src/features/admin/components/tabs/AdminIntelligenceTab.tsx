@@ -6,30 +6,38 @@ import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui"
 import { ProspectDetailPanel } from "./AdminIntelligenceTab/ProspectDetailPanel";
 import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
 import { ProspectDiscoveryPanel } from "./AdminIntelligenceTab/ProspectDiscoveryPanel";
-import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
+import { ProspectFilters } from "./AdminIntelligenceTab/ProspectFilters";
 import { ProspectPipelineStatistics } from "./AdminIntelligenceTab/ProspectPipelineStatistics";
 import { ProspectToolbar } from "./AdminIntelligenceTab/ProspectToolbar";
 import { buildProspectQuery } from "./AdminIntelligenceTab/prospect-query";
 import { useProspectCsvExport } from "./AdminIntelligenceTab/useProspectCsvExport";
+import { useProspectFilters } from "./AdminIntelligenceTab/useProspectFilters";
 import { useProspectPipelineStatistics } from "./AdminIntelligenceTab/useProspectPipelineStatistics";
 import { prospectColumns } from "./AdminIntelligenceTab/columns";
 
 const PAGE_SIZE = 20;
-const EMPTY_FILTERS: ProspectFiltersValue = { search: "", city: "", status: "", overdue: false };
 
 export const AdminIntelligenceTab: React.FC = () => {
   const [prospects, setProspects] = useState<IntelligenceProspectDTO[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
   const [showCreate, setShowCreate] = useState(false);
   const [showDiscovery, setShowDiscovery] = useState(false);
   const [selectedProspect, setSelectedProspect] = useState<IntelligenceProspectDTO | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const {
+    filters,
+    setFilters,
+    appliedFilters,
+    page,
+    setPage,
+    applyFilters,
+    clearFilters,
+    showOverdueActions,
+    hasFilters,
+  } = useProspectFilters();
   const requestId = useRef(0);
   const pipelineStatistics = useProspectPipelineStatistics(refreshKey);
   const csvExport = useProspectCsvExport(appliedFilters);
@@ -57,15 +65,6 @@ export const AdminIntelligenceTab: React.FC = () => {
     };
   }, [reload, refreshKey]);
 
-  const applyFilters = () => {
-    setPage(1);
-    setAppliedFilters(filters);
-  };
-  const clearFilters = () => {
-    setFilters(EMPTY_FILTERS);
-    setAppliedFilters(EMPTY_FILTERS);
-    setPage(1);
-  };
   const created = (name: string) => {
     setNotice(`Le prospect « ${name} » a été créé.`);
     setShowCreate(false);
@@ -77,9 +76,6 @@ export const AdminIntelligenceTab: React.FC = () => {
     void pipelineStatistics.reload();
   };
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const hasFilters = Boolean(
-    appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status || appliedFilters.overdue,
-  );
 
   if (selectedProspect) {
     return (
@@ -153,6 +149,7 @@ export const AdminIntelligenceTab: React.FC = () => {
         loading={pipelineStatistics.loading}
         statistics={pipelineStatistics.statistics}
         overdueCount={pipelineStatistics.overdueCount}
+        onShowOverdue={showOverdueActions}
       />
 
       {showDiscovery && (
