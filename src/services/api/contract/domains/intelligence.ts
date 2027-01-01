@@ -1,7 +1,8 @@
 /** Contrat API — prospection SEN AURA et preuves reliées aux sources, avec analyse humaine vérifiable. */
 import type { CommercialEvidence, ProspectStatus, SourceType } from "@/domains/intelligence";
 import { phoneSN, shortText, httpsUrl, z } from "@/shared/validation";
-import { INTELLIGENCE_ENDPOINTS } from "./intelligence-endpoints";
+import { INTELLIGENCE_ENDPOINTS as BASE_INTELLIGENCE_ENDPOINTS } from "./intelligence-endpoints";
+import { INTELLIGENCE_OUTCOME_ENDPOINTS } from "./intelligence-outcomes";
 
 export {
   INTELLIGENCE_DISCOVERY_CATEGORIES,
@@ -14,12 +15,13 @@ export {
   type IntelligenceDiscoverySearchInput,
   type IntelligenceProspectCandidateDTO,
 } from "./intelligence-discovery";
+export { type IntelligenceOutcomeAnalyticsDTO, type IntelligenceOutcomeMetricDTO } from "./intelligence-outcomes";
 export type {
   IntelligenceProspectMonitoringChangeDTO,
   IntelligenceProspectMonitoringDTO,
   IntelligenceProspectMonitoringStatus,
 } from "./intelligence-monitoring";
-export { INTELLIGENCE_ENDPOINTS } from "./intelligence-endpoints";
+export const INTELLIGENCE_ENDPOINTS = [...BASE_INTELLIGENCE_ENDPOINTS, ...INTELLIGENCE_OUTCOME_ENDPOINTS];
 
 export const INTELLIGENCE_PROSPECT_STATUSES: readonly ProspectStatus[] = [
   "NOUVEAU",

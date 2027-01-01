@@ -225,6 +225,7 @@ export function validateCommercialEvidence(evidence: CommercialEvidence): string
 }
 
 export { suggestCommercialProjects, type CommercialProjectIdea } from "./project-ideas";
+export { findProspectOutcomeBenchmark } from "./outcome-benchmark";
 export {
   buildProspectContactPlaybook,
   type ProspectContactChannel,

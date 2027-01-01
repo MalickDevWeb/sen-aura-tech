@@ -9,6 +9,7 @@ import type {
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Badge, Button, Card, CardHeader, Notice } from "@/shared/ui";
 import { ProspectDossierExportActions } from "./ProspectDossierExportActions";
+import { ProspectOutcomeBenchmark } from "./ProspectOutcomeBenchmark";
 
 interface Props {
   prospect: IntelligenceProspectDTO;
@@ -103,6 +104,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({
           </div>
         }
       />
+      <ProspectOutcomeBenchmark sector={prospect.sector} city={prospect.city} />
       {error && (
         <Notice tone="error" className="mb-4">
           {error}
@@ -118,7 +120,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({
             <Badge tone={latest.humanValidated ? "success" : "warning"}>
               {latest.humanValidated ? "Validée humainement" : "Hypothèses à valider"}
             </Badge>
-            <Badge tone="neutral">Potentiel commercial indicatif : {latest.score}/100</Badge>
+            <Badge tone="neutral">Score heuristique indicatif : {latest.score}/100</Badge>
             {latest.reliabilityScore !== undefined && (
               <Badge tone="neutral">Couverture des preuves vérifiées : {latest.reliabilityScore}%</Badge>
             )}
@@ -165,15 +167,15 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({
             )}
             {latest.scoreBreakdown.length > 0 && (
               <p className="mt-2 text-xs text-ink-500">
-                Le score est une aide au tri, pas une probabilité de conversion. Les facteurs non vérifiés sont
-                présentés comme des hypothèses et n'indiquent pas un besoin confirmé.
+                Le score repose sur des règles non calibrées sur les ventes; c'est une aide au tri, pas une probabilité
+                de conversion. Les facteurs non vérifiés sont des hypothèses, pas des besoins confirmés.
               </p>
             )}
           </section>
           <p className="text-sm text-ink-800">{latest.summary}</p>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <h3 className="mb-2 font-semibold text-navy-900">Besoin possible</h3>
+              <h3 className="mb-2 font-semibold text-navy-900">Hypothèses de besoin à vérifier</h3>
               <ul className="space-y-1 text-sm text-ink-700">
                 {latest.likelyNeeds.map((item) => (
                   <li key={item}>• {item}</li>
@@ -181,7 +183,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({
               </ul>
             </div>
             <div>
-              <h3 className="mb-2 font-semibold text-navy-900">Pistes d'offre</h3>
+              <h3 className="mb-2 font-semibold text-navy-900">Pistes d'offre à valider</h3>
               <ul className="space-y-1 text-sm text-ink-700">
                 {latest.opportunities.map((item) => (
                   <li key={item}>• {item}</li>
