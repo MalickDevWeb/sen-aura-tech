@@ -6,6 +6,7 @@ import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui"
 import { ProspectDetailPanel } from "./AdminIntelligenceTab/ProspectDetailPanel";
 import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
 import { ProspectDiscoveryPanel } from "./AdminIntelligenceTab/ProspectDiscoveryPanel";
+import { ProspectDailyCandidatesPanel } from "./AdminIntelligenceTab/ProspectDailyCandidatesPanel";
 import { ProspectFilters } from "./AdminIntelligenceTab/ProspectFilters";
 import { ProspectPipelineStatistics } from "./AdminIntelligenceTab/ProspectPipelineStatistics";
 import { ProspectToolbar } from "./AdminIntelligenceTab/ProspectToolbar";
@@ -74,6 +75,10 @@ export const AdminIntelligenceTab: React.FC = () => {
   const refreshData = () => {
     void reload();
     void pipelineStatistics.reload();
+  };
+  const onProspectImported = () => {
+    setPage(1);
+    setRefreshKey((key) => key + 1);
   };
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -152,14 +157,9 @@ export const AdminIntelligenceTab: React.FC = () => {
         onShowOverdue={showOverdueActions}
       />
 
-      {showDiscovery && (
-        <ProspectDiscoveryPanel
-          onImported={() => {
-            setPage(1);
-            setRefreshKey((key) => key + 1);
-          }}
-        />
-      )}
+      <ProspectDailyCandidatesPanel onImported={onProspectImported} />
+
+      {showDiscovery && <ProspectDiscoveryPanel onImported={onProspectImported} />}
       {showCreate && <ProspectCreateForm onCancel={() => setShowCreate(false)} onCreated={created} />}
       <ProspectFilters value={filters} onChange={setFilters} onApply={applyFilters} onClear={clearFilters} />
       <DataTable

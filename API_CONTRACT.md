@@ -43,7 +43,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 37 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
-| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 15 |
+| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 20 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/admin/document-shares`, `/api/document-shares`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
@@ -2287,8 +2287,48 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Accès** : ADMIN
 - **Permission d'équipe** : `intelligence.prospects` : lire
 - **Requête** : intelligenceDiscoverySearchSchema { city, category, limit? (1–50, défaut 20) }
-- **Réponse** : { candidates: IntelligenceProspectCandidateDTO[], attribution: string } — résultats publics à vérifier
+- **Réponse** : { candidates, sources, searchedAt, attribution } — date de lancement, résultats publics à vérifier et état explicite des fournisseurs
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 400 Ville, catégorie ou limite invalide. ; 503 Source publique indisponible.
+
+### `GET /api/v1/intelligence/discovery/daily-candidates`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Réponse** : { candidates: IntelligenceDailyCandidateDTO[] } — suggestions issues de sources publiques et à valider
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme »
+
+### `PATCH /api/v1/intelligence/discovery/daily-candidates/:id/dismiss`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : modifier
+- **Réponse** : { success: true, candidate: IntelligenceDailyCandidateDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Candidat quotidien introuvable.
+
+### `PATCH /api/v1/intelligence/discovery/daily-candidates/:id/imported`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : modifier
+- **Réponse** : { success: true, candidate: IntelligenceDailyCandidateDTO } — après ajout manuel au CRM
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Candidat quotidien introuvable.
+
+### `GET /api/v1/intelligence/prospects/:id/monitoring`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Réponse** : { monitoring: IntelligenceProspectMonitoringDTO | null } — veille quotidienne gratuite, valeurs sans mise à jour automatique
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
+
+### `PATCH /api/v1/intelligence/prospects/:id/monitoring/review`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : modifier
+- **Réponse** : { monitoring: IntelligenceProspectMonitoringDTO } — marque les changements comme consultés sans modifier le prospect
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
 
 ### `PATCH /api/v1/intelligence/prospects/:id/status`
 

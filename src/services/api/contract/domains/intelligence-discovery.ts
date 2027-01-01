@@ -55,6 +55,20 @@ export interface IntelligenceDiscoveryResultDTO {
   attribution: string;
 }
 
+export interface IntelligenceDailyCandidateDTO {
+  id: string;
+  candidate: IntelligenceProspectCandidateDTO;
+  strategy: {
+    angle: string;
+    rationale: string;
+    question: string;
+    ouverture: string;
+  };
+  generatedBy: "CLAUDE" | "LOCAL";
+  generatedAt: string;
+  status: "A_VALIDER" | "IMPORTE" | "ECARTE";
+}
+
 export const intelligenceDiscoverySearchSchema = z.object({
   city: z.enum(INTELLIGENCE_DISCOVERY_CITIES),
   category: z.enum(INTELLIGENCE_DISCOVERY_CATEGORIES),
@@ -82,6 +96,39 @@ export const INTELLIGENCE_DISCOVERY_ENDPOINTS: EndpointSpec[] = [
       { status: 400, when: "Ville, catégorie ou limite invalide." },
       { status: 503, when: "Source publique indisponible." },
     ],
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "intelligence.discovery.dailyCandidates",
+    method: "GET",
+    path: "/api/v1/intelligence/discovery/daily-candidates",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "lire" },
+    response: "{ candidates: IntelligenceDailyCandidateDTO[] } — suggestions issues de sources publiques et à valider",
+    errors: [E401, E403],
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "intelligence.discovery.dailyCandidates.dismiss",
+    method: "PATCH",
+    path: "/api/v1/intelligence/discovery/daily-candidates/:id/dismiss",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "modifier" },
+    response: "{ success: true, candidate: IntelligenceDailyCandidateDTO }",
+    errors: [E401, E403, { status: 404, when: "Candidat quotidien introuvable." }],
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "intelligence.discovery.dailyCandidates.imported",
+    method: "PATCH",
+    path: "/api/v1/intelligence/discovery/daily-candidates/:id/imported",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "modifier" },
+    response: "{ success: true, candidate: IntelligenceDailyCandidateDTO } — après ajout manuel au CRM",
+    errors: [E401, E403, { status: 404, when: "Candidat quotidien introuvable." }],
     status: "done",
     owner: OWNER,
   },

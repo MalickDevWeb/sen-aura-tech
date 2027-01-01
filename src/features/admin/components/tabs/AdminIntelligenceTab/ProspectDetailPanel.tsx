@@ -11,6 +11,7 @@ import { ProspectEvidenceForm } from "./ProspectEvidenceForm";
 import { ProspectSourceForm } from "./ProspectSourceForm";
 import { ProspectActionsPanel } from "./ProspectActionsPanel";
 import { ProspectAnalysisPanel } from "./ProspectAnalysisPanel";
+import { ProspectContactPlaybook } from "./ProspectContactPlaybook";
 import { ProspectIdentityCard } from "./ProspectIdentityCard";
 import { ProspectMonitoringPanel } from "./ProspectMonitoringPanel";
 import { ProspectQuotePanel } from "./ProspectQuotePanel";
@@ -77,6 +78,14 @@ export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
       <ProspectIdentityCard prospect={currentProspect} loading={loading} onRefresh={refresh} onClose={onClose} />
 
       <ProspectActionsPanel prospect={currentProspect} onUpdated={(updated) => setCurrentProspect(updated)} />
+      <ProspectContactPlaybook
+        prospect={currentProspect}
+        sources={sources}
+        evidences={evidences}
+        loading={loading}
+        sourcesError={sourceError}
+        evidenceError={evidenceError}
+      />
       <ProspectMonitoringPanel prospect={currentProspect} />
       <ProspectQuotePanel prospect={currentProspect} />
       <ProspectAnalysisPanel

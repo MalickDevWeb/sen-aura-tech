@@ -8,6 +8,7 @@ export {
   INTELLIGENCE_DISCOVERY_CITIES,
   intelligenceDiscoverySearchSchema,
   type IntelligenceDiscoveryCategory,
+  type IntelligenceDailyCandidateDTO,
   type IntelligenceDiscoveryResultDTO,
   type IntelligenceDiscoverySourceDTO,
   type IntelligenceDiscoverySearchInput,

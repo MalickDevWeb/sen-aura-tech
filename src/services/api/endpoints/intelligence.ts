@@ -21,6 +21,7 @@ import {
 import { request } from "../transport";
 import { f, mapped, mapper, shape } from "../mappers/core";
 import { discoverIntelligence } from "./intelligence-discovery";
+import { intelligenceDailyCandidatesApi } from "./intelligence-daily-candidates";
 import { intelligenceMonitoringApi } from "./intelligence-monitoring";
 
 const PROSPECTS = "/api/v1/intelligence/prospects";
@@ -122,6 +123,7 @@ const toStatistics = mapper<IntelligenceProspectStatisticsDTO>({
 
 export const intelligenceApi = {
   ...intelligenceMonitoringApi,
+  ...intelligenceDailyCandidatesApi,
   changeStatus(prospectId: string, status: IntelligenceProspectDTO["status"]) {
     return mapped(
       request("PATCH", `${PROSPECTS}/${enc(prospectId)}/status`, { body: { status } }),
