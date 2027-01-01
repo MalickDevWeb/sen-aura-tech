@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { Check, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Download, RotateCcw, Sparkles } from "lucide-react";
 import type { IntelligenceProspectAnalysisDTO } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Badge, Button, Card, CardHeader, Notice } from "@/shared/ui";
 
 interface Props {
   prospectId: string;
+  prospectName: string;
 }
 
-export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
+export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectName }) => {
   const [analyses, setAnalyses] = useState<IntelligenceProspectAnalysisDTO[]>([]);
   const [generating, setGenerating] = useState(false);
   const [validating, setValidating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const latest = analyses[0];
 
@@ -56,20 +58,50 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
     );
   };
 
+  const downloadReport = async () => {
+    if (!latest) return;
+    setError(null);
+    setDownloading(true);
+    try {
+      const { exportProspectAnalysisPDF } = await import("@/services/documents/pdfGenerator");
+      exportProspectAnalysisPDF({ prospectName, analysis: latest });
+    } catch (downloadError) {
+      setError(
+        downloadError instanceof Error
+          ? downloadError.message
+          : "Le rapport PDF n'a pas pu être téléchargé. Réessayez.",
+      );
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <Card padding="lg">
       <CardHeader
         title="Analyse commerciale"
         action={
-          <Button
-            size="sm"
-            loading={generating}
-            disabled={validating}
-            icon={<Sparkles className="h-4 w-4" />}
-            onClick={() => void generate()}
-          >
-            Générer une analyse
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              loading={generating}
+              disabled={validating || downloading}
+              icon={<Sparkles className="h-4 w-4" />}
+              onClick={() => void generate()}
+            >
+              Générer une analyse
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              loading={downloading}
+              disabled={!latest || generating || validating}
+              icon={<Download className="h-4 w-4" />}
+              onClick={() => void downloadReport()}
+            >
+              Télécharger le PDF
+            </Button>
+          </div>
         }
       />
       {error && (
@@ -92,7 +124,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
               size="sm"
               variant={latest.humanValidated ? "outline" : "soft"}
               loading={validating}
-              disabled={generating}
+              disabled={generating || downloading}
               icon={latest.humanValidated ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
               onClick={() => void toggleValidation()}
             >

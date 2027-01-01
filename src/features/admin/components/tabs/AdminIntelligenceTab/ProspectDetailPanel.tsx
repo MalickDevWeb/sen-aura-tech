@@ -75,7 +75,7 @@ export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
       <ProspectIdentityCard prospect={currentProspect} loading={loading} onRefresh={refresh} onClose={onClose} />
 
       <ProspectActionsPanel prospect={currentProspect} onUpdated={(updated) => setCurrentProspect(updated)} />
-      <ProspectAnalysisPanel prospectId={currentProspect.id} />
+      <ProspectAnalysisPanel prospectId={currentProspect.id} prospectName={currentProspect.name} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card padding="lg">

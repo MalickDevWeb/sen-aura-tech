@@ -55,6 +55,30 @@ check(toWinAnsiText("Ŋaañ ✔ 1 000 FCFA") === "Ngaañ • 1 000 FCFA", "ŋ,
 check(toWinAnsiText("Ṣọlá") === "Solá", "lettre accentuée hors cp1252 → lettre de base");
 check([..."Garantie • ok"].every(isWinAnsi), "puce • acceptée");
 
+console.log("Rapport PDF d'analyse");
+const { createProspectAnalysisPDF } = await jiti.import("@/services/documents/pdf/intelligence-analysis.ts");
+const reportInput = {
+  prospectName: "Clinique Awa",
+  analysis: {
+    id: "analysis-12345678",
+    summary: "Analyse préliminaire à valider.",
+    likelyNeeds: ["Présence numérique"],
+    opportunities: ["Site web"],
+    risks: ["Informations à confirmer"],
+    score: 55,
+    humanValidated: false,
+    createdAt: "2026-12-31T12:00:00Z",
+  },
+};
+const reportPdf = createProspectAnalysisPDF(reportInput);
+const reportBytes = new TextDecoder().decode(reportPdf.output("arraybuffer"));
+check(reportBytes.startsWith("%PDF-") && reportPdf.getNumberOfPages() === 1, "rapport concis généré sur une page");
+const multiPagePdf = createProspectAnalysisPDF({
+  ...reportInput,
+  analysis: { ...reportInput.analysis, risks: ["Risque à détailler. ".repeat(1200)] },
+});
+check(multiPagePdf.getNumberOfPages() > 1, "rapport long réparti sur plusieurs pages");
+
 console.log("Version périmée (clic qui charge un module)");
 let rechargements = 0;
 globalThis.location = { reload: () => rechargements++ };
