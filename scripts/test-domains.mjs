@@ -538,6 +538,32 @@ check(
     dailyCandidatesImportedEndpoint?.method === "PATCH",
   "file quotidienne : lecture, écartement et import manuel déclarés dans le contrat API",
 );
+const outcomeAnalyticsEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.analytics.outcomes",
+);
+check(
+  outcomeAnalyticsEndpoint?.method === "GET" &&
+    outcomeAnalyticsEndpoint.path === "/api/v1/intelligence/analytics/outcomes" &&
+    outcomeAnalyticsEndpoint.permission?.action === "lire",
+  "historique CRM : résultats agrégés protégés par la permission de lecture",
+);
+const outcomeAnalytics = {
+  overall: { wins: 3, losses: 2, sampleSize: 5 },
+  bySector: [{ sector: "Commerce", wins: 2, losses: 1, sampleSize: 3 }],
+  bySectorCity: [{ sector: "Commerce", city: "Dakar", wins: 1, losses: 1, sampleSize: 2 }],
+};
+check(
+  intelligence.findProspectOutcomeBenchmark(outcomeAnalytics, "commerce", "DAKAR")?.scope === "SECTOR_CITY",
+  "benchmark CRM : correspondance exacte secteur et ville, sans casse",
+);
+check(
+  intelligence.findProspectOutcomeBenchmark(outcomeAnalytics, "Commerce", "Thiès")?.scope === "SECTOR",
+  "benchmark CRM : repli explicite sur le secteur si la ville manque",
+);
+check(
+  intelligence.findProspectOutcomeBenchmark(outcomeAnalytics, "Transport", "Dakar")?.scope === "OVERALL",
+  "benchmark CRM : base globale clairement distincte en l'absence de segment comparable",
+);
 const validDiscovery = intelligenceContract.intelligenceDiscoverySearchSchema.safeParse({
   city: "Dakar",
   category: "COMMERCE",

@@ -43,7 +43,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 37 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
-| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 20 |
+| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 21 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/admin/document-shares`, `/api/document-shares`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
@@ -2451,6 +2451,14 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Requête** : intelligenceEvidenceCreateSchema { sourceId, claimType, statement, status, confidence }
 - **Réponse** : 201 { evidence: IntelligenceEvidenceDTO }
 - **Erreurs** : 400 La preuve est incohérente ou un fait vérifié n'est pas confirmé. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect ou source introuvable.
+
+### `GET /api/v1/intelligence/analytics/outcomes`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Réponse** : { analytics: IntelligenceOutcomeAnalyticsDTO } — résultats GAGNE/PERDU agrégés par secteur et ville, avec intervalle d'incertitude à 95 %
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme »
 
 Types (`AccountDTO`, `SessionDTO`, `ProfileRowDTO`, `UploadResultDTO`, `ProductDTO`…) : `src/services/api/contract/types.ts`.
 Règles des médias : `src/services/api/contract/media.ts`.
