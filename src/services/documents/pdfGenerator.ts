@@ -9,6 +9,9 @@ export { oklchToRgbString, convertOklchToRgb, sanitizeClonedDocForCanvas } from 
 export { getElementAsPngFile, downloadElementAsPNG, downloadElementAsPDF } from "./pdf/capture";
 export { generateGenericPDF } from "./pdf/generic";
 export { createProspectAnalysisPDF, exportProspectAnalysisPDF } from "./pdf/intelligence-analysis";
+export { createProspectDossierPDF, exportProspectDossierPDF } from "./pdf/intelligence-dossier";
+export { exportProspectDossierJSON } from "./pdf/intelligence-dossier-utils";
+export type { ProspectDossierPdfInput } from "./pdf/intelligence-dossier-utils";
 export type { PDFInvoiceItem, PDFInvoiceData } from "./pdf/invoice";
 export { exportInvoicePDF } from "./pdf/invoice";
 export type { PDFQuoteData } from "./pdf/quote";

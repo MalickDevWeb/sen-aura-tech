@@ -1,15 +1,32 @@
 import React, { useEffect, useState } from "react";
-import { Check, Download, RotateCcw, Sparkles } from "lucide-react";
-import type { IntelligenceProspectAnalysisDTO } from "@/services/api/contract/domains/intelligence";
+import { Check, RotateCcw, Sparkles } from "lucide-react";
+import type {
+  IntelligenceEvidenceDTO,
+  IntelligenceProspectAnalysisDTO,
+  IntelligenceProspectDTO,
+  IntelligenceSourceDTO,
+} from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Badge, Button, Card, CardHeader, Notice } from "@/shared/ui";
+import { ProspectDossierExportActions } from "./ProspectDossierExportActions";
 
 interface Props {
-  prospectId: string;
-  prospectName: string;
+  prospect: IntelligenceProspectDTO;
+  sources: IntelligenceSourceDTO[];
+  evidences: IntelligenceEvidenceDTO[];
+  sourcesLoading: boolean;
+  sourcesError: string | null;
+  evidenceError: string | null;
 }
 
-export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectName }) => {
+export const ProspectAnalysisPanel: React.FC<Props> = ({
+  prospect,
+  sources,
+  evidences,
+  sourcesLoading,
+  sourcesError,
+  evidenceError,
+}) => {
   const [analyses, setAnalyses] = useState<IntelligenceProspectAnalysisDTO[]>([]);
   const [generating, setGenerating] = useState(false);
   const [validating, setValidating] = useState(false);
@@ -18,7 +35,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
   const latest = analyses[0];
 
   const reload = async () => {
-    const result = await intelligenceApi.analyses(prospectId);
+    const result = await intelligenceApi.analyses(prospect.id);
     if (!result.ok || !result.data) {
       setError(result.error ?? "Les analyses n'ont pas pu être chargées.");
       return;
@@ -28,12 +45,12 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
 
   useEffect(() => {
     void reload();
-  }, [prospectId]);
+  }, [prospect.id]);
 
   const generate = async () => {
     setError(null);
     setGenerating(true);
-    const result = await intelligenceApi.generateAnalysis(prospectId);
+    const result = await intelligenceApi.generateAnalysis(prospect.id);
     setGenerating(false);
     if (!result.ok || !result.data) {
       setError(result.error ?? "L'analyse n'a pas pu être générée.");
@@ -46,7 +63,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
     if (!latest) return;
     setError(null);
     setValidating(true);
-    const result = await intelligenceApi.validateAnalysis(prospectId, latest.id, !latest.humanValidated);
+    const result = await intelligenceApi.validateAnalysis(prospect.id, latest.id, !latest.humanValidated);
     setValidating(false);
     if (!result.ok || !result.data) {
       setError(result.error ?? "La validation de l'analyse n'a pas pu être mise à jour.");
@@ -56,24 +73,6 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
     setAnalyses((current) =>
       current.map((analysis) => (analysis.id === updatedAnalysis.id ? updatedAnalysis : analysis)),
     );
-  };
-
-  const downloadReport = async () => {
-    if (!latest) return;
-    setError(null);
-    setDownloading(true);
-    try {
-      const { exportProspectAnalysisPDF } = await import("@/services/documents/pdfGenerator");
-      exportProspectAnalysisPDF({ prospectName, analysis: latest });
-    } catch (downloadError) {
-      setError(
-        downloadError instanceof Error
-          ? downloadError.message
-          : "Le rapport PDF n'a pas pu être téléchargé. Réessayez.",
-      );
-    } finally {
-      setDownloading(false);
-    }
   };
 
   return (
@@ -91,16 +90,16 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
             >
               Générer une analyse
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              loading={downloading}
-              disabled={!latest || generating || validating}
-              icon={<Download className="h-4 w-4" />}
-              onClick={() => void downloadReport()}
-            >
-              Télécharger le PDF
-            </Button>
+            <ProspectDossierExportActions
+              prospect={prospect}
+              analysis={latest}
+              sources={sources}
+              evidences={evidences}
+              disabled={generating || validating || sourcesLoading || !!sourcesError || !!evidenceError}
+              downloading={downloading}
+              setDownloading={setDownloading}
+              setError={setError}
+            />
           </div>
         }
       />
