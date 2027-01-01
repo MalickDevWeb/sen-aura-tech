@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Building2, Eye, Plus, RefreshCw, Search } from "lucide-react";
+import { Building2, Eye, Plus } from "lucide-react";
 import type { IntelligenceProspectDTO, IntelligenceProspectQuery } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Button, Card, CardHeader, DataTable, Notice, Pager } from "@/shared/ui";
@@ -8,6 +8,8 @@ import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
 import { ProspectDiscoveryPanel } from "./AdminIntelligenceTab/ProspectDiscoveryPanel";
 import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
 import { ProspectPipelineStatistics } from "./AdminIntelligenceTab/ProspectPipelineStatistics";
+import { ProspectToolbar } from "./AdminIntelligenceTab/ProspectToolbar";
+import { useProspectCsvExport } from "./AdminIntelligenceTab/useProspectCsvExport";
 import { useProspectPipelineStatistics } from "./AdminIntelligenceTab/useProspectPipelineStatistics";
 import { prospectColumns } from "./AdminIntelligenceTab/columns";
 
@@ -29,6 +31,7 @@ export const AdminIntelligenceTab: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const requestId = useRef(0);
   const pipelineStatistics = useProspectPipelineStatistics(refreshKey);
+  const csvExport = useProspectCsvExport(appliedFilters);
 
   const reload = useCallback(async () => {
     const currentRequest = ++requestId.current;
@@ -99,38 +102,21 @@ export const AdminIntelligenceTab: React.FC = () => {
       <CardHeader
         title={`Prospects commerciaux (${total})`}
         action={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              icon={<Search className="h-4 w-4" />}
-              onClick={() => {
-                setShowDiscovery((visible) => !visible);
-                setNotice(null);
-              }}
-            >
-              Rechercher des entreprises
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<RefreshCw className="h-4 w-4" />}
-              loading={loading || pipelineStatistics.loading}
-              onClick={refreshData}
-            >
-              Actualiser
-            </Button>
-            <Button
-              size="sm"
-              icon={<Plus className="h-4 w-4" />}
-              onClick={() => {
-                setShowCreate((visible) => !visible);
-                setNotice(null);
-              }}
-            >
-              Nouveau prospect
-            </Button>
-          </div>
+          <ProspectToolbar
+            loading={loading || pipelineStatistics.loading}
+            exporting={csvExport.loading}
+            canExport={!loading && total > 0}
+            onDiscover={() => {
+              setShowDiscovery((visible) => !visible);
+              setNotice(null);
+            }}
+            onRefresh={refreshData}
+            onCreate={() => {
+              setShowCreate((visible) => !visible);
+              setNotice(null);
+            }}
+            onExport={() => void csvExport.exportCsv()}
+          />
         }
       />
       <p className="mb-5 text-[13px] text-ink-600">
@@ -149,6 +135,16 @@ export const AdminIntelligenceTab: React.FC = () => {
       {pipelineStatistics.error && (
         <Notice tone="error" className="mb-4">
           Impossible de charger les indicateurs du pipeline : {pipelineStatistics.error}
+        </Notice>
+      )}
+      {csvExport.error && (
+        <Notice tone="error" className="mb-4">
+          {csvExport.error}
+        </Notice>
+      )}
+      {csvExport.success && (
+        <Notice tone="success" className="mb-4">
+          {csvExport.success}
         </Notice>
       )}
 
