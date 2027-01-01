@@ -388,8 +388,37 @@ check(av.reliability([4, 5, 3]).average === 4, "moyenne à une décimale");
 /* ---------------- Intelligence commerciale ---------------- */
 const intelligence = await jiti.import("@/domains/intelligence/index.ts");
 const intelligenceContract = await jiti.import("@/services/api/contract/domains/intelligence.ts");
+const prospectsCsv = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/prospects-csv.ts");
 const apiContexts = await jiti.import("@/services/api/contexts.ts");
 console.log("Intelligence commerciale");
+const sampleProspectCsv = prospectsCsv.serializeProspectsCsv([
+  {
+    id: "prospect-1",
+    name: '=HYPERLINK("https://example.test","Ouvrir")',
+    sector: "Commerce, détail",
+    city: "Dakar",
+    address: 'Rue "principale"',
+    websiteUrl: "https://example.test",
+    phone: "+221 77 000 00 00",
+    status: "GAGNE",
+    nextAction: undefined,
+    nextActionAt: undefined,
+    createdAt: "2027-01-01T10:00:00Z",
+    updatedAt: "2027-01-01T11:00:00Z",
+  },
+]);
+check(
+  sampleProspectCsv.startsWith('\uFEFF"Nom"') &&
+    sampleProspectCsv.includes('"\'=HYPERLINK(""https://example.test"",""Ouvrir"")"') &&
+    sampleProspectCsv.includes('"Commerce, détail"') &&
+    sampleProspectCsv.includes('"Rue ""principale"""') &&
+    sampleProspectCsv.includes(`"${intelligence.PROSPECT_STATUS_LABELS.GAGNE}"`),
+  "export CSV : accents, séparateurs, guillemets, statut et formule sûre",
+);
+check(
+  prospectsCsv.serializeProspectsCsv([]).split("\r\n").length === 1,
+  "export CSV : liste vide conserve seulement l'en-tête",
+);
 check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects") === "intelligence",
   "routes Intelligence rattachées à leur domaine API",
