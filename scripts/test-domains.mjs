@@ -391,6 +391,7 @@ const intelligenceContract = await jiti.import("@/services/api/contract/domains/
 const prospectsCsv = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/prospects-csv.ts");
 const actionDeadline = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/action-deadline.ts");
 const prospectQuery = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/prospect-query.ts");
+const activitySearch = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/activity-search.ts");
 const intelligenceEndpoints = await jiti.import("@/services/api/contract/domains/intelligence-endpoints.ts");
 const apiContexts = await jiti.import("@/services/api/contexts.ts");
 console.log("Intelligence commerciale");
@@ -454,6 +455,39 @@ check(
   "filtre prospects en retard transmis à la liste et à l'export",
 );
 check(!Object.hasOwn(regularProspectQuery, "overdue"), "filtre prospects désactivé omis de la requête");
+const sampleProspectActivities = [
+  {
+    id: "activity-call",
+    prospectId: "prospect-1",
+    activityType: "CALL",
+    title: "Appel de suivi",
+    occurredAt: "2027-01-01T10:00:00Z",
+    detail: "Échéance à confirmer",
+  },
+  {
+    id: "activity-email",
+    prospectId: "prospect-1",
+    activityType: "EMAIL",
+    title: "Proposition envoyée",
+    occurredAt: "2027-01-01T11:00:00Z",
+    detail: "Devis transmis",
+  },
+];
+check(
+  activitySearch
+    .filterProspectActivities(sampleProspectActivities, "ALL", "echeance")
+    .map((activity) => activity.id)
+    .join() === "activity-call",
+  "journal prospect : recherche sans casse ni accents dans les détails",
+);
+check(
+  activitySearch
+    .filterProspectActivities(sampleProspectActivities, "EMAIL", "devis")
+    .map((activity) => activity.id)
+    .join() === "activity-email" &&
+    activitySearch.filterProspectActivities(sampleProspectActivities, "CALL", "devis").length === 0,
+  "journal prospect : recherche textuelle combinée au filtre par type",
+);
 const prospectListEndpoint = intelligenceEndpoints.INTELLIGENCE_ENDPOINTS.find(
   (endpoint) => endpoint.id === "intelligence.prospects.list",
 );

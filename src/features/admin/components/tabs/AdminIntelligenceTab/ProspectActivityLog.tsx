@@ -1,17 +1,7 @@
 import React, { useState } from "react";
 import type { IntelligenceProspectActivityDTO } from "@/services/api/contract/domains/intelligence";
-import { Badge, Select } from "@/shared/ui";
-
-const ACTIVITY_TYPE_LABELS: Record<IntelligenceProspectActivityDTO["activityType"], string> = {
-  STATUS_CHANGE: "Changement de statut",
-  NEXT_ACTION: "Prochaine action",
-  CALL: "Appel",
-  EMAIL: "E-mail",
-  MEETING: "Rendez-vous",
-  NOTE: "Note",
-  QUOTE: "Devis",
-  PAYMENT: "Paiement",
-};
+import { Badge, Input, Select } from "@/shared/ui";
+import { ACTIVITY_TYPE_LABELS, filterProspectActivities, type ProspectActivityFilter } from "./activity-search";
 
 const ACTIVITY_TYPES = [
   "STATUS_CHANGE",
@@ -24,9 +14,7 @@ const ACTIVITY_TYPES = [
   "PAYMENT",
 ] as const satisfies readonly IntelligenceProspectActivityDTO["activityType"][];
 
-type ActivityFilter = "ALL" | (typeof ACTIVITY_TYPES)[number];
-
-const ACTIVITY_FILTER_OPTIONS: { value: ActivityFilter; label: string }[] = [
+const ACTIVITY_FILTER_OPTIONS: { value: ProspectActivityFilter; label: string }[] = [
   { value: "ALL", label: "Toutes les activités" },
   ...ACTIVITY_TYPES.map((value) => ({ value, label: ACTIVITY_TYPE_LABELS[value] })),
 ];
@@ -39,24 +27,34 @@ interface Props {
 }
 
 export const ProspectActivityLog: React.FC<Props> = ({ activities }) => {
-  const [activityFilter, setActivityFilter] = useState<ActivityFilter>("ALL");
-  const filteredActivities =
-    activityFilter === "ALL" ? activities : activities.filter((activity) => activity.activityType === activityFilter);
+  const [activityFilter, setActivityFilter] = useState<ProspectActivityFilter>("ALL");
+  const [search, setSearch] = useState("");
+  const filteredActivities = filterProspectActivities(activities, activityFilter, search);
 
   return (
     <>
-      <Select
-        className="mt-4"
-        label="Filtrer le journal"
-        value={activityFilter}
-        options={ACTIVITY_FILTER_OPTIONS}
-        onChange={(event) => {
-          const selectedOption = ACTIVITY_FILTER_OPTIONS.find(({ value }) => value === event.target.value);
-          if (selectedOption) setActivityFilter(selectedOption.value);
-        }}
-      />
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Input
+          type="search"
+          label="Rechercher dans le journal"
+          placeholder="Titre, détail ou type"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <Select
+          label="Filtrer par type"
+          value={activityFilter}
+          options={ACTIVITY_FILTER_OPTIONS}
+          onChange={(event) => {
+            const selectedOption = ACTIVITY_FILTER_OPTIONS.find(({ value }) => value === event.target.value);
+            if (selectedOption) setActivityFilter(selectedOption.value);
+          }}
+        />
+      </div>
       {activities.length > 0 && filteredActivities.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-600">Aucune activité de ce type.</p>
+        <p className="mt-3 text-sm text-ink-600">
+          Aucune activité ne correspond à la recherche et au type sélectionné.
+        </p>
       ) : (
         <ul className="mt-4 space-y-2">
           {filteredActivities.map((activity) => (
