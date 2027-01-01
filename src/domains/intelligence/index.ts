@@ -225,4 +225,10 @@ export function validateCommercialEvidence(evidence: CommercialEvidence): string
 }
 
 export { suggestCommercialProjects, type CommercialProjectIdea } from "./project-ideas";
+export {
+  buildProspectContactPlaybook,
+  type ProspectContactChannel,
+  type ProspectContactPlaybook,
+  type VerifiedContactFact,
+} from "./contact-playbook";
 export { scoreProspect, type CommercialAnalysis, type ProspectScore } from "./scoring";

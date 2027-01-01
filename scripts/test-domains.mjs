@@ -522,6 +522,22 @@ check(
   apiContexts.contextOfPath("/api/v1/intelligence/discovery") === "intelligence",
   "recherche publique rattachée au domaine Intelligence",
 );
+const dailyCandidatesEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.discovery.dailyCandidates",
+);
+const dailyCandidatesDismissEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.discovery.dailyCandidates.dismiss",
+);
+const dailyCandidatesImportedEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.discovery.dailyCandidates.imported",
+);
+check(
+  dailyCandidatesEndpoint?.method === "GET" &&
+    dailyCandidatesEndpoint.permission?.action === "lire" &&
+    dailyCandidatesDismissEndpoint?.method === "PATCH" &&
+    dailyCandidatesImportedEndpoint?.method === "PATCH",
+  "file quotidienne : lecture, écartement et import manuel déclarés dans le contrat API",
+);
 const validDiscovery = intelligenceContract.intelligenceDiscoverySearchSchema.safeParse({
   city: "Dakar",
   category: "COMMERCE",
@@ -552,6 +568,50 @@ for (const category of intelligenceContract.INTELLIGENCE_DISCOVERY_CATEGORIES) {
 check(
   intelligence.suggestCommercialProjects("AUTRE")[0].questionToValidate.length > 0,
   "piste de projet générique : besoin à confirmer avec le prospect",
+);
+const verifiedContactSource = {
+  id: "source-verified",
+  type: "OFFICIAL_SITE",
+  title: "Site officiel",
+  url: "https://example.sn",
+};
+const verifiedContactEvidence = {
+  id: "evidence-verified",
+  sourceId: "source-verified",
+  claimType: "VERIFIED",
+  statement: "L’organisation a publié son catalogue de services en 2026.",
+  status: "VERIFIEE",
+  verifiedAt: "2027-01-01T10:00:00Z",
+  verifiedByUserId: "admin-1",
+};
+const contactPlaybook = intelligence.buildProspectContactPlaybook(
+  { websiteUrl: "https://example.sn", phone: "+221771234567" },
+  [verifiedContactSource],
+  [
+    verifiedContactEvidence,
+    { ...verifiedContactEvidence, id: "evidence-unverified", status: "A_VERIFIER" },
+    { ...verifiedContactEvidence, id: "evidence-no-source", sourceId: "missing-source" },
+    { ...verifiedContactEvidence, id: "evidence-no-verifier", verifiedByUserId: undefined },
+  ],
+);
+check(
+  contactPlaybook.verifiedFacts.length === 1 &&
+    contactPlaybook.verifiedFacts[0].statement === verifiedContactEvidence.statement &&
+    contactPlaybook.verifiedFacts[0].sourceName === "Site officiel" &&
+    contactPlaybook.channels.length === 2 &&
+    contactPlaybook.openingTemplate?.includes("[reprendre un fait vérifié ci-dessus]"),
+  "plan de contact : seuls les faits vérifiés et sourcés servent à la personnalisation",
+);
+const emptyContactPlaybook = intelligence.buildProspectContactPlaybook(
+  {},
+  [],
+  [{ ...verifiedContactEvidence, status: "A_VERIFIER" }],
+);
+check(
+  emptyContactPlaybook.verifiedFacts.length === 0 &&
+    emptyContactPlaybook.openingTemplate === undefined &&
+    emptyContactPlaybook.channels.length === 0,
+  "plan de contact : sans fait vérifié, aucune accroche personnalisée n’est proposée",
 );
 check(
   intelligence.canTransitionProspectStatus("RENDEZ_VOUS", "DEVIS") &&
