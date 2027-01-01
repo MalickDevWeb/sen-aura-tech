@@ -103,6 +103,23 @@ export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
     status: "done",
     owner: OWNER,
   },
+  {
+    id: "intelligence.analyses.validation",
+    method: "PATCH",
+    path: "/api/v1/intelligence/prospects/:id/analyses/:analysisId/validation",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "modifier" },
+    request: "{ humanValidated: boolean }",
+    response: "{ analysis: IntelligenceProspectAnalysisDTO } — validation attribuée à l'admin authentifié",
+    errors: [
+      { status: 400, when: "La décision de validation est invalide." },
+      E401,
+      E403,
+      { status: 404, when: "Prospect ou analyse introuvable." },
+    ],
+    status: "done",
+    owner: OWNER,
+  },
   spec({
     id: "intelligence.prospects.list",
     method: "GET",

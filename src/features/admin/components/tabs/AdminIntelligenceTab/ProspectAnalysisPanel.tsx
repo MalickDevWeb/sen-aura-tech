@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Check, RotateCcw, Sparkles } from "lucide-react";
 import type { IntelligenceProspectAnalysisDTO } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Badge, Button, Card, CardHeader, Notice } from "@/shared/ui";
@@ -11,7 +11,9 @@ interface Props {
 export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
   const [analyses, setAnalyses] = useState<IntelligenceProspectAnalysisDTO[]>([]);
   const [generating, setGenerating] = useState(false);
+  const [validating, setValidating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const latest = analyses[0];
 
   const reload = async () => {
     const result = await intelligenceApi.analyses(prospectId);
@@ -38,7 +40,21 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
     await reload();
   };
 
-  const latest = analyses[0];
+  const toggleValidation = async () => {
+    if (!latest) return;
+    setError(null);
+    setValidating(true);
+    const result = await intelligenceApi.validateAnalysis(prospectId, latest.id, !latest.humanValidated);
+    setValidating(false);
+    if (!result.ok || !result.data) {
+      setError(result.error ?? "La validation de l'analyse n'a pas pu être mise à jour.");
+      return;
+    }
+    const updatedAnalysis = result.data.analysis;
+    setAnalyses((current) =>
+      current.map((analysis) => (analysis.id === updatedAnalysis.id ? updatedAnalysis : analysis)),
+    );
+  };
 
   return (
     <Card padding="lg">
@@ -48,6 +64,7 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
           <Button
             size="sm"
             loading={generating}
+            disabled={validating}
             icon={<Sparkles className="h-4 w-4" />}
             onClick={() => void generate()}
           >
@@ -71,6 +88,16 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId }) => {
               {latest.humanValidated ? "Validée humainement" : "Hypothèses à valider"}
             </Badge>
             <Badge tone="neutral">Score indicatif : {latest.score}/100</Badge>
+            <Button
+              size="sm"
+              variant={latest.humanValidated ? "outline" : "soft"}
+              loading={validating}
+              disabled={generating}
+              icon={latest.humanValidated ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+              onClick={() => void toggleValidation()}
+            >
+              {latest.humanValidated ? "Retirer la validation" : "Valider l'analyse"}
+            </Button>
           </div>
           <p className="text-sm text-ink-800">{latest.summary}</p>
           <div className="grid gap-4 md:grid-cols-3">
