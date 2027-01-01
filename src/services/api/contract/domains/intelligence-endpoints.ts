@@ -4,6 +4,7 @@ import type {
   IntelligenceProspectActivityDTO,
   IntelligenceProspectAnalysisDTO,
   IntelligenceProspectDTO,
+  IntelligenceProspectStatisticsDTO,
 } from "./intelligence";
 
 const OWNER = "f-admin" as const;
@@ -33,6 +34,17 @@ export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
       E403,
       { status: 404, when: "Prospect introuvable." },
     ],
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "intelligence.prospects.statistics",
+    method: "GET",
+    path: "/api/v1/intelligence/prospects/statistics",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "lire" },
+    response: "{ statistics: IntelligenceProspectStatisticsDTO }",
+    errors: [E401, E403],
     status: "done",
     owner: OWNER,
   },

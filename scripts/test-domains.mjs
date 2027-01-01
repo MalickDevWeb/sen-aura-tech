@@ -448,6 +448,15 @@ check(
     validationEndpoint.permission?.action === "modifier",
   "validation humaine protégée par la permission de modification",
 );
+const statisticsEndpoint = intelligenceContract.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.prospects.statistics",
+);
+check(
+  statisticsEndpoint?.method === "GET" &&
+    statisticsEndpoint.path === "/api/v1/intelligence/prospects/statistics" &&
+    statisticsEndpoint.permission?.action === "lire",
+  "statistiques globales protégées par la permission de lecture",
+);
 const validProspect = intelligenceContract.intelligenceProspectCreateSchema.safeParse({
   name: "Cabinet Awa",
   city: "Dakar",

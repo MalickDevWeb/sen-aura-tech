@@ -43,7 +43,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
 | Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 37 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
-| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 14 |
+| Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 15 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
 | Partenaires (`partenaires`) | `partners-service` | `/api/v1/partenaires`, `/api/partners` | 14 |
 | Support, notifications & documents (`support`) | `support-service` | `/api/v1/support`, `/api/v1/documents`, `/api/admin/document-shares`, `/api/document-shares`, `/api/tickets`, `/api/email`, `/api/whatsapp`, `/api/notifications`, `/api/documents`, `/api/invoices`, `/api/ai`, `/api/community` | 17 |
@@ -2298,6 +2298,14 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Requête** : { status: ProspectStatus }
 - **Réponse** : { prospect: IntelligenceProspectDTO }
 - **Erreurs** : 400 Cette transition de statut n'est pas autorisée. ; 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 404 Prospect introuvable.
+
+### `GET /api/v1/intelligence/prospects/statistics`
+
+- **Domaine** : Intelligence commerciale → `intelligence-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `intelligence.prospects` : lire
+- **Réponse** : { statistics: IntelligenceProspectStatisticsDTO }
+- **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme »
 
 ### `PATCH /api/v1/intelligence/prospects/:id/next-action`
 
