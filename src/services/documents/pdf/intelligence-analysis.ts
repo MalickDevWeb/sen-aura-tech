@@ -10,6 +10,9 @@ export interface ProspectAnalysisPdfInput {
     opportunities: string[];
     risks: string[];
     score: number;
+    reliabilityScore?: number;
+    verifiedEvidenceCount?: number;
+    totalEvidenceCount?: number;
     humanValidated: boolean;
     validatedAt?: string;
     createdAt: string;
@@ -109,7 +112,16 @@ export function createProspectAnalysisPDF({ prospectName, analysis }: ProspectAn
       ? `Validation humaine effectuée le ${formatDate(analysis.validatedAt ?? analysis.createdAt)}.`
       : "Hypothèses préliminaires — cette analyse n'a pas encore été validée humainement.",
   );
-  writeParagraph(`Score indicatif : ${analysis.score}/100. Ce score ne constitue ni une garantie ni un engagement.`);
+  writeParagraph(
+    `Potentiel commercial indicatif : ${analysis.score}/100. Ce score ne constitue ni une garantie ni un engagement.`,
+  );
+  writeParagraph(
+    analysis.reliabilityScore !== undefined &&
+      analysis.verifiedEvidenceCount !== undefined &&
+      analysis.totalEvidenceCount !== undefined
+      ? `Couverture des preuves vérifiées : ${analysis.reliabilityScore}% (${analysis.verifiedEvidenceCount}/${analysis.totalEvidenceCount} preuves). Ce taux ne mesure ni l'exactitude absolue ni l'indépendance des sources.`
+      : "Couverture des preuves non calculée pour cette ancienne analyse.",
+  );
   y += 4;
 
   writeSection("Résumé", [analysis.summary]);
