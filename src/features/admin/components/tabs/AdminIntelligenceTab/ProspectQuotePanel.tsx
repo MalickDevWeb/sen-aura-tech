@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FileText, Plus } from "lucide-react";
+import { deriveCommercialOutcome } from "@/domains/intelligence";
 import type { IntelligenceProspectDTO } from "@/services/api/contract/domains/intelligence";
 import { quoteSubmitSchema, type QuoteSubmitInput } from "@/services/api/contract/domains/quotes";
 import type { QuoteRequestDTO } from "@/services/api/contracts";
@@ -27,6 +28,7 @@ export const ProspectQuotePanel: React.FC<Props> = ({ prospect }) => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const commercialOutcome = deriveCommercialOutcome(quotes);
 
   useEffect(() => {
     if (!readQuotes) {
@@ -86,6 +88,25 @@ export const ProspectQuotePanel: React.FC<Props> = ({ prospect }) => {
           {success}
         </Notice>
       )}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-100 bg-ink-50 px-3 py-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Résultat commercial</p>
+          <p className="mt-0.5 font-semibold text-navy-900">{commercialOutcome.label}</p>
+        </div>
+        {commercialOutcome.quoteId && (
+          <Badge
+            tone={
+              commercialOutcome.outcome === "PERDU"
+                ? "danger"
+                : commercialOutcome.outcome === "VENTE_CONFIRME"
+                  ? "success"
+                  : "warning"
+            }
+          >
+            Devis {commercialOutcome.quoteId}
+          </Badge>
+        )}
+      </div>
       {error && (
         <Notice tone="error" className="mb-4">
           Impossible de charger les devis : {error}
