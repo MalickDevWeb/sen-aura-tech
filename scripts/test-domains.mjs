@@ -390,6 +390,8 @@ const intelligence = await jiti.import("@/domains/intelligence/index.ts");
 const intelligenceContract = await jiti.import("@/services/api/contract/domains/intelligence.ts");
 const prospectsCsv = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/prospects-csv.ts");
 const actionDeadline = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/action-deadline.ts");
+const prospectQuery = await jiti.import("@/features/admin/components/tabs/AdminIntelligenceTab/prospect-query.ts");
+const intelligenceEndpoints = await jiti.import("@/services/api/contract/domains/intelligence-endpoints.ts");
 const apiContexts = await jiti.import("@/services/api/contexts.ts");
 console.log("Intelligence commerciale");
 const sampleProspectCsv = prospectsCsv.serializeProspectsCsv([
@@ -431,6 +433,33 @@ check(
     actionDeadline.getProspectActionDeadline(new Date(2027, 0, 3, 9).toISOString(), deadlineNow) === "upcoming" &&
     actionDeadline.getProspectActionDeadline("date invalide", deadlineNow) === "invalid",
   "prochaine action : demain, plus tard et échéance invalide",
+);
+const overdueProspectQuery = prospectQuery.buildProspectQuery(
+  { search: "  Cabinet ", city: " Dakar ", status: "", overdue: true },
+  2,
+  100,
+);
+const regularProspectQuery = prospectQuery.buildProspectQuery({
+  search: "",
+  city: "",
+  status: "",
+  overdue: false,
+});
+check(
+  overdueProspectQuery.overdue === true &&
+    overdueProspectQuery.search === "Cabinet" &&
+    overdueProspectQuery.city === "Dakar" &&
+    overdueProspectQuery.page === 2 &&
+    overdueProspectQuery.limit === 100,
+  "filtre prospects en retard transmis à la liste et à l'export",
+);
+check(!Object.hasOwn(regularProspectQuery, "overdue"), "filtre prospects désactivé omis de la requête");
+const prospectListEndpoint = intelligenceEndpoints.INTELLIGENCE_ENDPOINTS.find(
+  (endpoint) => endpoint.id === "intelligence.prospects.list",
+);
+check(
+  prospectListEndpoint?.request?.includes("overdue?=boolean"),
+  "contrat frontend : filtre d'échéance déclaré sur la liste des prospects",
 );
 check(
   apiContexts.contextOfPath("/api/v1/intelligence/prospects") === "intelligence",

@@ -131,6 +131,7 @@ export interface IntelligenceProspectQuery {
   sector?: string;
   city?: string;
   search?: string;
+  overdue?: boolean;
   page?: number;
   limit?: number;
 }

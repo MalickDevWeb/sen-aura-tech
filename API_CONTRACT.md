@@ -2363,7 +2363,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Domaine** : Intelligence commerciale → `intelligence-service`
 - **Accès** : ADMIN
 - **Permission d'équipe** : `intelligence.prospects` : lire
-- **Requête** : ?status?= ProspectStatus & sector?=≤ 200 & city?=≤ 80 & search?=≤ 200 & page?=≥ 1 & limit?=1–100 (défaut 20)
+- **Requête** : ?status?= ProspectStatus & sector?=≤ 200 & city?=≤ 80 & search?=≤ 200 & overdue?=boolean & page?=≥ 1 & limit?=1–100 (défaut 20)
 - **Réponse** : { prospects: IntelligenceProspectDTO[], total: number } — total avant pagination
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle autre qu'ADMIN, ou session « Voir comme » ; 400 Un filtre ou la pagination est invalide.
 
