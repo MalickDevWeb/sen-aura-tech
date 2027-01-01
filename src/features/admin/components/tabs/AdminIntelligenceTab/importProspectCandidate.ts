@@ -1,4 +1,9 @@
-import { normalizeProspectName, type SourceType } from "@/domains/intelligence";
+import {
+  normalizeProspectName,
+  normalizeProspectPhone,
+  normalizeProspectUrl,
+  type SourceType,
+} from "@/domains/intelligence";
 import type { IntelligenceProspectCandidateDTO } from "@/services/api/contract/domains/intelligence";
 import { intelligenceProspectCreateSchema } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
@@ -37,8 +42,14 @@ export async function importProspectCandidate(
     }
     prospectId = existingResult.data.prospects.find(
       (prospect) =>
-        normalizeProspectName(prospect.name) === normalizeProspectName(candidate.name) &&
-        normalizeProspectName(prospect.city ?? "") === normalizeProspectName(candidate.city),
+        (normalizeProspectName(prospect.name) === normalizeProspectName(candidate.name) &&
+          normalizeProspectName(prospect.city ?? "") === normalizeProspectName(candidate.city)) ||
+        (!!candidate.phone &&
+          !!prospect.phone &&
+          normalizeProspectPhone(prospect.phone) === normalizeProspectPhone(candidate.phone)) ||
+        (!!candidate.websiteUrl &&
+          !!prospect.websiteUrl &&
+          normalizeProspectUrl(prospect.websiteUrl) === normalizeProspectUrl(candidate.websiteUrl)),
     )?.id;
   }
 
@@ -81,7 +92,11 @@ export async function importProspectCandidate(
       error: sourcesResult.error ?? "Impossible de vérifier les sources déjà associées à ce prospect.",
     };
   }
-  if (sourcesResult.data.sources.some((source) => source.url === candidate.sourceUrl)) {
+  if (
+    sourcesResult.data.sources.some(
+      (source) => normalizeProspectUrl(source.url) === normalizeProspectUrl(candidate.sourceUrl),
+    )
+  ) {
     return { prospectId, created, sourceSaved: true, alreadyLinked: true };
   }
 

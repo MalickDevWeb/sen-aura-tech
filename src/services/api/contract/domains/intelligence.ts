@@ -7,6 +7,8 @@ import { INTELLIGENCE_OUTCOME_ENDPOINTS } from "./intelligence-outcomes";
 export {
   INTELLIGENCE_DISCOVERY_CATEGORIES,
   INTELLIGENCE_DISCOVERY_CITIES,
+  INTELLIGENCE_DISCOVERY_DEPARTMENTS,
+  INTELLIGENCE_DISCOVERY_SCOPE,
   intelligenceDiscoverySearchSchema,
   type IntelligenceDiscoveryCategory,
   type IntelligenceDailyCandidateDTO,

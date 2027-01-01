@@ -2,18 +2,25 @@ import { z } from "@/shared/validation";
 import type { EndpointSpec } from "../endpoints";
 
 export const INTELLIGENCE_DISCOVERY_CITIES = [
-  "Dakar",
-  "Pikine",
-  "Guédiawaye",
-  "Rufisque",
-  "Keur Massar",
   "Thiès",
   "Mbour",
-  "Saint-Louis",
-  "Kaolack",
-  "Ziguinchor",
-  "Touba",
+  "Tivaouane",
+  "Pout",
+  "Khombole",
+  "Joal-Fadiouth",
 ] as const;
+
+export const INTELLIGENCE_DISCOVERY_DEPARTMENTS = {
+  Thiès: ["Thiès", "Pout", "Khombole"],
+  Mbour: ["Mbour", "Joal-Fadiouth"],
+  Tivaouane: ["Tivaouane"],
+} as const;
+
+export const INTELLIGENCE_DISCOVERY_SCOPE = {
+  region: "Thiès",
+  appliesTo: "RECHERCHE_MANUELLE",
+  label: "Périmètre actif : région de Thiès — recherche manuelle uniquement",
+} as const;
 
 export const INTELLIGENCE_DISCOVERY_CATEGORIES = [
   "COMMERCE",

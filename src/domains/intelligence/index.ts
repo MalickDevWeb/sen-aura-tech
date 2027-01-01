@@ -151,47 +151,14 @@ export function formatCommercialReferrals(quote: {
   ].filter((value): value is string => Boolean(value));
 }
 
-export function normalizeProspectName(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-}
-
-export function normalizeProspectPhone(value?: string): string {
-  if (!value) return "";
-  const digits = value.replace(/\D/g, "");
-  if (digits.startsWith("221") && digits.length === 12) return `+${digits}`;
-  if (digits.startsWith("00") && digits.length > 2) return `+${digits.slice(2)}`;
-  if (/^7\d{8}$/.test(digits)) return `+221${digits}`;
-  return digits;
-}
-
-export function prospectDuplicateKey(prospect: Pick<Prospect, "name" | "city" | "phone">): string {
-  const name = normalizeProspectName(prospect.name);
-  const city = normalizeProspectName(prospect.city ?? "");
-  const phone = normalizeProspectPhone(prospect.phone);
-  return [name, city, phone].filter(Boolean).join("|");
-}
-
-export function isDuplicateProspect(
-  existing: readonly Pick<Prospect, "name" | "city" | "phone">[],
-  candidate: Pick<Prospect, "name" | "city" | "phone">,
-): boolean {
-  const candidateName = normalizeProspectName(candidate.name);
-  const candidatePhone = normalizeProspectPhone(candidate.phone);
-  return existing.some((item) => {
-    if (candidatePhone && normalizeProspectPhone(item.phone) === candidatePhone) return true;
-    return (
-      candidateName !== "" &&
-      normalizeProspectName(item.name) === candidateName &&
-      normalizeProspectName(item.city ?? "") === normalizeProspectName(candidate.city ?? "")
-    );
-  });
-}
+export {
+  isDuplicateProspect,
+  normalizeProspectName,
+  normalizeProspectPhone,
+  normalizeProspectUrl,
+  prospectDuplicateKey,
+  prospectDuplicateKeyWithUrl,
+} from "./prospect-dedup";
 
 export function validateCommercialSource(source: CommercialSource): string | null {
   if (!source.id.trim()) return "L'identifiant de la source est obligatoire.";

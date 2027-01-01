@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import {
   INTELLIGENCE_DISCOVERY_CATEGORIES,
   INTELLIGENCE_DISCOVERY_CITIES,
+  INTELLIGENCE_DISCOVERY_SCOPE,
   intelligenceDiscoverySearchSchema,
   type IntelligenceDiscoveryCategory,
   type IntelligenceDiscoverySourceDTO,
@@ -11,6 +12,7 @@ import {
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
 import { Button, Card, CardHeader, Notice, Select } from "@/shared/ui";
 import { ProspectDiscoveryResult } from "./ProspectDiscoveryResult";
+import { ProspectDiscoveryScopeFields } from "./ProspectDiscoveryScopeFields";
 import { importProspectCandidate } from "./importProspectCandidate";
 
 interface Props {
@@ -28,7 +30,6 @@ const CATEGORY_LABELS: Record<IntelligenceDiscoveryCategory, string> = {
   LOGISTIQUE: "Logistique",
 };
 
-const CITY_OPTIONS = INTELLIGENCE_DISCOVERY_CITIES.map((city) => ({ value: city, label: city }));
 const CATEGORY_OPTIONS = INTELLIGENCE_DISCOVERY_CATEGORIES.map((category) => ({
   value: category,
   label: CATEGORY_LABELS[category],
@@ -37,7 +38,8 @@ const formatDate = (value: string) =>
   new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
 export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
-  const [city, setCity] = useState<(typeof INTELLIGENCE_DISCOVERY_CITIES)[number]>("Dakar");
+  const [department, setDepartment] = useState<"Thiès" | "Mbour" | "Tivaouane">("Thiès");
+  const [city, setCity] = useState<(typeof INTELLIGENCE_DISCOVERY_CITIES)[number]>("Thiès");
   const [category, setCategory] = useState<IntelligenceDiscoveryCategory>("COMMERCE");
   const [candidates, setCandidates] = useState<IntelligenceProspectCandidateDTO[]>([]);
   const [sources, setSources] = useState<IntelligenceDiscoverySourceDTO[]>([]);
@@ -50,7 +52,6 @@ export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
   const [sourceSavedIds, setSourceSavedIds] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-
   const search = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
@@ -115,22 +116,27 @@ export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
         : `« ${candidate.name} » a été ajouté avec sa source ${candidate.sourceName ?? "publique"}.`,
     );
   };
-
   return (
     <Card padding="lg" className="mb-5">
       <CardHeader title="Découvrir des entreprises" />
+      <Notice tone="info" className="mb-4">
+        {INTELLIGENCE_DISCOVERY_SCOPE.label}. La génération quotidienne conserve son calendrier actuel.
+      </Notice>
       <p className="mb-4 text-sm text-ink-600">
         Recherche publique agrégée via OpenStreetMap et Wikidata, avec Google Places, Bing ou Brave seulement lorsque
         leurs clés sont configurées. Les fournisseurs facultatifs peuvent appliquer des quotas ou des frais. Les fiches
         peuvent être incomplètes ou anciennes : vérifiez chaque source avant toute prise de contact. Les téléphones
         trouvés ne sont pas enregistrés automatiquement.
       </p>
-      <form onSubmit={search} className="mb-5 grid gap-3 md:grid-cols-3">
-        <Select
-          label="Ville"
-          value={city}
-          options={CITY_OPTIONS}
-          onChange={(event) => setCity(event.target.value as (typeof INTELLIGENCE_DISCOVERY_CITIES)[number])}
+      <form onSubmit={search} className="mb-5 grid gap-3 md:grid-cols-5">
+        <ProspectDiscoveryScopeFields
+          department={department}
+          city={city}
+          onDepartmentChange={(nextDepartment) => {
+            setDepartment(nextDepartment);
+            setCity(nextDepartment === "Thiès" ? "Thiès" : nextDepartment === "Mbour" ? "Mbour" : "Tivaouane");
+          }}
+          onCityChange={setCity}
         />
         <Select
           label="Secteur"
@@ -176,24 +182,20 @@ export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
           })}
         </ul>
       )}
-      {searched && !candidates.length && !error && (
-        <p className="text-sm text-ink-600">Aucune fiche trouvée pour ces critères.</p>
-      )}
+      {searched && !candidates.length && !error && <p className="text-sm text-ink-600">Aucune fiche trouvée pour ces critères.</p>}
       {!!candidates.length && (
         <>
           <ul className="space-y-3">
-            {candidates.map((candidate) => {
-              return (
-                <ProspectDiscoveryResult
-                  key={candidate.id}
-                  candidate={candidate}
-                  imported={sourceSavedIds.has(candidate.id)}
-                  prospectAlreadyCreated={!!createdProspectIds[candidate.id]}
-                  pending={importingId === candidate.id || importingId !== null}
-                  onImport={(value) => void importCandidate(value)}
-                />
-              );
-            })}
+            {candidates.map((candidate) => (
+              <ProspectDiscoveryResult
+                key={candidate.id}
+                candidate={candidate}
+                imported={sourceSavedIds.has(candidate.id)}
+                prospectAlreadyCreated={!!createdProspectIds[candidate.id]}
+                pending={importingId === candidate.id || importingId !== null}
+                onImport={(value) => void importCandidate(value)}
+              />
+            ))}
           </ul>
           {attribution && <p className="mt-4 text-xs text-ink-500">{attribution}</p>}
         </>
