@@ -9,7 +9,8 @@ import {
   type IntelligenceProspectDTO,
 } from "@/services/api/contract/domains/intelligence";
 import { intelligenceApi } from "@/services/api/endpoints/intelligence";
-import { Badge, Button, Card, CardHeader, Input, Notice, Select } from "@/shared/ui";
+import { Button, Card, CardHeader, Input, Notice, Select } from "@/shared/ui";
+import { ProspectActivityLog } from "./ProspectActivityLog";
 
 interface Props {
   prospect: IntelligenceProspectDTO;
@@ -24,20 +25,6 @@ const ACTIVITY_OPTIONS = [
   { value: "QUOTE", label: "Devis" },
   { value: "PAYMENT", label: "Paiement" },
 ] as const;
-
-const ACTIVITY_TYPE_LABELS: Record<IntelligenceProspectActivityDTO["activityType"], string> = {
-  STATUS_CHANGE: "Changement de statut",
-  NEXT_ACTION: "Prochaine action",
-  CALL: "Appel",
-  EMAIL: "E-mail",
-  MEETING: "Rendez-vous",
-  NOTE: "Note",
-  QUOTE: "Devis",
-  PAYMENT: "Paiement",
-};
-
-const formatActivityDate = (value: string) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
 export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) => {
   const [status, setStatus] = useState<ProspectStatus>(prospect.status);
@@ -181,20 +168,7 @@ export const ProspectActionsPanel: React.FC<Props> = ({ prospect, onUpdated }) =
               Ajouter
             </Button>
           </form>
-          <ul className="mt-4 space-y-2">
-            {activities.map((activity) => (
-              <li key={activity.id} className="rounded-lg border border-ink-100 p-3 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-navy-900">{activity.title}</p>
-                  <Badge tone="neutral">{ACTIVITY_TYPE_LABELS[activity.activityType]}</Badge>
-                </div>
-                <time dateTime={activity.occurredAt} className="mt-1 block text-xs text-ink-500">
-                  {formatActivityDate(activity.occurredAt)}
-                </time>
-                {activity.detail && <p className="text-ink-700">{activity.detail}</p>}
-              </li>
-            ))}
-          </ul>
+          <ProspectActivityLog activities={activities} />
         </div>
       </div>
     </Card>
