@@ -97,6 +97,13 @@ export interface IntelligenceProspectAnalysisDTO {
   createdAt: string;
 }
 
+export type IntelligenceProspectStatusCountsDTO = Record<ProspectStatus, number>;
+
+export interface IntelligenceProspectStatisticsDTO {
+  total: number;
+  byStatus: IntelligenceProspectStatusCountsDTO;
+}
+
 export interface IntelligenceActivityCreateInput {
   type: "CALL" | "EMAIL" | "MEETING" | "NOTE" | "QUOTE" | "PAYMENT";
   title: string;

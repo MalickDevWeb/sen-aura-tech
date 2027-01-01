@@ -7,6 +7,8 @@ import { ProspectDetailPanel } from "./AdminIntelligenceTab/ProspectDetailPanel"
 import { ProspectCreateForm } from "./AdminIntelligenceTab/ProspectCreateForm";
 import { ProspectDiscoveryPanel } from "./AdminIntelligenceTab/ProspectDiscoveryPanel";
 import { ProspectFilters, type ProspectFiltersValue } from "./AdminIntelligenceTab/ProspectFilters";
+import { ProspectPipelineStatistics } from "./AdminIntelligenceTab/ProspectPipelineStatistics";
+import { useProspectPipelineStatistics } from "./AdminIntelligenceTab/useProspectPipelineStatistics";
 import { prospectColumns } from "./AdminIntelligenceTab/columns";
 
 const PAGE_SIZE = 20;
@@ -26,6 +28,7 @@ export const AdminIntelligenceTab: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const requestId = useRef(0);
+  const pipelineStatistics = useProspectPipelineStatistics(refreshKey);
 
   const reload = useCallback(async () => {
     const currentRequest = ++requestId.current;
@@ -72,11 +75,23 @@ export const AdminIntelligenceTab: React.FC = () => {
     setRefreshKey((key) => key + 1);
   };
 
+  const refreshData = () => {
+    void reload();
+    void pipelineStatistics.reload();
+  };
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasFilters = !!(appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status);
 
   if (selectedProspect) {
-    return <ProspectDetailPanel prospect={selectedProspect} onClose={() => setSelectedProspect(null)} />;
+    return (
+      <ProspectDetailPanel
+        prospect={selectedProspect}
+        onClose={() => {
+          setSelectedProspect(null);
+          setRefreshKey((key) => key + 1);
+        }}
+      />
+    );
   }
 
   return (
@@ -100,8 +115,8 @@ export const AdminIntelligenceTab: React.FC = () => {
               size="sm"
               variant="ghost"
               icon={<RefreshCw className="h-4 w-4" />}
-              loading={loading}
-              onClick={() => void reload()}
+              loading={loading || pipelineStatistics.loading}
+              onClick={refreshData}
             >
               Actualiser
             </Button>
@@ -131,6 +146,13 @@ export const AdminIntelligenceTab: React.FC = () => {
           Impossible de charger les prospects : {listError}
         </Notice>
       )}
+      {pipelineStatistics.error && (
+        <Notice tone="error" className="mb-4">
+          Impossible de charger les indicateurs du pipeline : {pipelineStatistics.error}
+        </Notice>
+      )}
+
+      <ProspectPipelineStatistics loading={pipelineStatistics.loading} statistics={pipelineStatistics.statistics} />
 
       {showDiscovery && (
         <ProspectDiscoveryPanel

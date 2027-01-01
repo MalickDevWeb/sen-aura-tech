@@ -15,6 +15,7 @@ import {
   type IntelligenceProspectCreateInput,
   type IntelligenceProspectCandidateDTO,
   type IntelligenceProspectDTO,
+  type IntelligenceProspectStatisticsDTO,
   type IntelligenceProspectQuery,
   type IntelligenceSourceCreateInput,
   type IntelligenceSourceDTO,
@@ -104,12 +105,30 @@ const toAnalysis = mapper<IntelligenceProspectAnalysisDTO>({
   createdAt: f.date(),
 });
 
+const toStatusCounts = mapper<IntelligenceProspectStatisticsDTO["byStatus"]>({
+  NOUVEAU: f.num(),
+  QUALIFIE: f.num(),
+  CONTACTE: f.num(),
+  RENDEZ_VOUS: f.num(),
+  DEVIS: f.num(),
+  GAGNE: f.num(),
+  PERDU: f.num(),
+});
+
+const toStatistics = mapper<IntelligenceProspectStatisticsDTO>({
+  total: f.num(),
+  byStatus: f.obj(toStatusCounts),
+});
+
 export const intelligenceApi = {
   changeStatus(prospectId: string, status: IntelligenceProspectDTO["status"]) {
     return mapped(
       request("PATCH", `${PROSPECTS}/${enc(prospectId)}/status`, { body: { status } }),
       shape({ prospect: f.obj(toProspect) }),
     );
+  },
+  statistics() {
+    return mapped(request("GET", `${PROSPECTS}/statistics`), shape({ statistics: f.obj(toStatistics) }));
   },
   scheduleNextAction(prospectId: string, input: IntelligenceNextActionInput) {
     return mapped(
