@@ -10,6 +10,7 @@ import {
   type IntelligenceDiscoverySearchInput,
   type IntelligenceActivityCreateInput,
   type IntelligenceProspectActivityDTO,
+  type IntelligenceProspectAnalysisDTO,
   type IntelligenceNextActionInput,
   type IntelligenceProspectCreateInput,
   type IntelligenceProspectCandidateDTO,
@@ -89,6 +90,20 @@ const toActivity = mapper<IntelligenceProspectActivityDTO>({
   detail: f.optStr(),
 });
 
+const toAnalysis = mapper<IntelligenceProspectAnalysisDTO>({
+  id: f.str(),
+  prospectId: f.str(),
+  summary: f.str(),
+  likelyNeeds: f.strList(),
+  opportunities: f.strList(),
+  risks: f.strList(),
+  score: f.num(),
+  humanValidated: f.bool(),
+  validatedAt: f.optDate(),
+  validatedByUserId: f.optStr(),
+  createdAt: f.date(),
+});
+
 export const intelligenceApi = {
   changeStatus(prospectId: string, status: IntelligenceProspectDTO["status"]) {
     return mapped(
@@ -112,6 +127,15 @@ export const intelligenceApi = {
     return mapped(
       request("POST", `${PROSPECTS}/${enc(prospectId)}/activities`, { body: input }),
       shape({ activity: f.obj(toActivity) }),
+    );
+  },
+  analyses(prospectId: string) {
+    return mapped(request("GET", `${PROSPECTS}/${enc(prospectId)}/analyses`), shape({ analyses: f.list(toAnalysis) }));
+  },
+  generateAnalysis(prospectId: string) {
+    return mapped(
+      request("POST", `${PROSPECTS}/${enc(prospectId)}/analyses`, { body: {} }),
+      shape({ analysis: f.obj(toAnalysis) }),
     );
   },
   discover(input: IntelligenceDiscoverySearchInput) {

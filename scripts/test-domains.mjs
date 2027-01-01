@@ -435,6 +435,10 @@ check(
     !intelligence.canTransitionProspectStatus("NOUVEAU", "GAGNE"),
   "pipeline commercial : transitions autorisées et saut interdit",
 );
+check(
+  apiContexts.contextOfPath("/api/v1/intelligence/prospects/123/analyses") === "intelligence",
+  "analyse IA rattachée au domaine Intelligence",
+);
 const validProspect = intelligenceContract.intelligenceProspectCreateSchema.safeParse({
   name: "Cabinet Awa",
   city: "Dakar",

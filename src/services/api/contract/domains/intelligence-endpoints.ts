@@ -1,6 +1,10 @@
 import type { EndpointSpec } from "../endpoints";
 import { INTELLIGENCE_DISCOVERY_ENDPOINTS } from "./intelligence-discovery";
-import type { IntelligenceProspectActivityDTO, IntelligenceProspectDTO } from "./intelligence";
+import type {
+  IntelligenceProspectActivityDTO,
+  IntelligenceProspectAnalysisDTO,
+  IntelligenceProspectDTO,
+} from "./intelligence";
 
 const OWNER = "f-admin" as const;
 const E401 = { status: 401, when: "Pas de session valide" };
@@ -74,6 +78,28 @@ export const INTELLIGENCE_ENDPOINTS: EndpointSpec[] = [
       E403,
       { status: 404, when: "Prospect introuvable." },
     ],
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "intelligence.analyses.list",
+    method: "GET",
+    path: "/api/v1/intelligence/prospects/:id/analyses",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "lire" },
+    response: "{ analyses: IntelligenceProspectAnalysisDTO[] }",
+    errors: [E401, E403, { status: 404, when: "Prospect introuvable." }],
+    status: "done",
+    owner: OWNER,
+  },
+  {
+    id: "intelligence.analyses.generate",
+    method: "POST",
+    path: "/api/v1/intelligence/prospects/:id/analyses",
+    auth: ["ADMIN"],
+    permission: { resource: "intelligence.prospects", action: "creer" },
+    response: "{ analysis: IntelligenceProspectAnalysisDTO } — hypothèses à faire valider",
+    errors: [E401, E403, { status: 404, when: "Prospect introuvable." }],
     status: "done",
     owner: OWNER,
   },

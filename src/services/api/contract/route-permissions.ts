@@ -12,6 +12,8 @@ export const ROUTE_PERMISSIONS: Record<string, [resource: string, action: TeamAc
   "intelligence.prospects.nextAction": ["intelligence.prospects", "modifier"],
   "intelligence.activities.list": ["intelligence.prospects", "lire"],
   "intelligence.activities.create": ["intelligence.prospects", "creer"],
+  "intelligence.analyses.list": ["intelligence.prospects", "lire"],
+  "intelligence.analyses.generate": ["intelligence.prospects", "creer"],
   "intelligence.prospects.list": ["intelligence.prospects", "lire"],
   "intelligence.prospects.create": ["intelligence.prospects", "creer"],
   "intelligence.sources.list": ["intelligence.sources", "lire"],

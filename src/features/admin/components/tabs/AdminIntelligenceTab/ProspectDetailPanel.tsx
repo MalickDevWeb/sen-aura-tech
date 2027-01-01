@@ -10,6 +10,7 @@ import { Badge, Card, CardHeader, Notice } from "@/shared/ui";
 import { ProspectEvidenceForm } from "./ProspectEvidenceForm";
 import { ProspectSourceForm } from "./ProspectSourceForm";
 import { ProspectActionsPanel } from "./ProspectActionsPanel";
+import { ProspectAnalysisPanel } from "./ProspectAnalysisPanel";
 import { ProspectIdentityCard } from "./ProspectIdentityCard";
 
 interface Props {
@@ -74,6 +75,7 @@ export const ProspectDetailPanel: React.FC<Props> = ({ prospect, onClose }) => {
       <ProspectIdentityCard prospect={currentProspect} loading={loading} onRefresh={refresh} onClose={onClose} />
 
       <ProspectActionsPanel prospect={currentProspect} onUpdated={(updated) => setCurrentProspect(updated)} />
+      <ProspectAnalysisPanel prospectId={currentProspect.id} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card padding="lg">

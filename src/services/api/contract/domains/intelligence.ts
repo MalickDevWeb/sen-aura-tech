@@ -83,6 +83,20 @@ export interface IntelligenceProspectActivityDTO {
   detail?: string;
 }
 
+export interface IntelligenceProspectAnalysisDTO {
+  id: string;
+  prospectId: string;
+  summary: string;
+  likelyNeeds: string[];
+  opportunities: string[];
+  risks: string[];
+  score: number;
+  humanValidated: boolean;
+  validatedAt?: string;
+  validatedByUserId?: string;
+  createdAt: string;
+}
+
 export interface IntelligenceActivityCreateInput {
   type: "CALL" | "EMAIL" | "MEETING" | "NOTE" | "QUOTE" | "PAYMENT";
   title: string;
