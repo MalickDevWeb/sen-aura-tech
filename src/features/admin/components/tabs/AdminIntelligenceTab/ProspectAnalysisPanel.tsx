@@ -119,7 +119,10 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
             <Badge tone={latest.humanValidated ? "success" : "warning"}>
               {latest.humanValidated ? "Validée humainement" : "Hypothèses à valider"}
             </Badge>
-            <Badge tone="neutral">Score indicatif : {latest.score}/100</Badge>
+            <Badge tone="neutral">Potentiel commercial indicatif : {latest.score}/100</Badge>
+            {latest.reliabilityScore !== undefined && (
+              <Badge tone="neutral">Couverture des preuves vérifiées : {latest.reliabilityScore}%</Badge>
+            )}
             <Button
               size="sm"
               variant={latest.humanValidated ? "outline" : "soft"}
@@ -131,6 +134,14 @@ export const ProspectAnalysisPanel: React.FC<Props> = ({ prospectId, prospectNam
               {latest.humanValidated ? "Retirer la validation" : "Valider l'analyse"}
             </Button>
           </div>
+          <p className="text-xs text-ink-500">
+            {latest.reliabilityScore !== undefined &&
+            latest.verifiedEvidenceCount !== undefined &&
+            latest.totalEvidenceCount !== undefined
+              ? `${latest.verifiedEvidenceCount}/${latest.totalEvidenceCount} preuves enregistrées sont marquées vérifiées. Ce taux ne mesure ni leur exactitude absolue ni l'indépendance des sources.`
+              : "La couverture des preuves n'a pas été calculée pour cette ancienne analyse."}{" "}
+            Le potentiel commercial reste préliminaire.
+          </p>
           <p className="text-sm text-ink-800">{latest.summary}</p>
           <div className="grid gap-4 md:grid-cols-3">
             <div>

@@ -91,6 +91,9 @@ export interface IntelligenceProspectAnalysisDTO {
   opportunities: string[];
   risks: string[];
   score: number;
+  reliabilityScore?: number;
+  verifiedEvidenceCount?: number;
+  totalEvidenceCount?: number;
   humanValidated: boolean;
   validatedAt?: string;
   validatedByUserId?: string;
