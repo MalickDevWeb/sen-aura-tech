@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { ArrowRight, CalendarDays, CheckCircle2, Rocket, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, Rocket, Users } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
-import { Badge, Button, Card, Dialog, EmptyState, Input, PhoneInput, Select, RevealItem } from "@/shared/ui";
+import { Badge, Button, Card, Dialog, EmptyState, Input, PhoneInput, Select } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { bootcampApplicationMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
-import { cloudinaryImage } from "@/shared/utils/media";
+import { BootcampCard } from "./BootcampCard";
 
 const LEVELS = [
   { value: "Débutant", label: "Débutant passionné" },
@@ -25,10 +25,6 @@ export const BootcampsTab: React.FC = () => {
   const open = (t: string) => {
     setTrack(t);
     setSent(false);
-  };
-
-  const openLink = (url?: string) => {
-    if (url?.trim()) openExternal(url.trim());
   };
 
   const submit = (e: React.FormEvent) => {
@@ -59,51 +55,10 @@ export const BootcampsTab: React.FC = () => {
 
       {bootcamps.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {bootcamps.map((b, i) => (
-            <RevealItem key={b.id || b.title} index={i}>
-              <Card interactive className="flex h-full flex-col">
-                {b.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={cloudinaryImage(b.imageUrl, 960)}
-                    alt={`Visuel du bootcamp ${b.title}`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="-mx-4 -mt-4 mb-4 h-40 w-[calc(100%+2rem)] rounded-t-xl object-cover"
-                  />
-                ) : null}
-                <div className="flex items-center justify-between gap-2">
-                  <Badge tone="gold">{b.tag}</Badge>
-                  <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-600">
-                    <CalendarDays className="h-3.5 w-3.5" /> {b.duration}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-[16.5px] font-bold leading-snug text-navy-900">{b.title}</h3>
-                <p className="mt-1 flex-1 text-[13.5px] text-ink-600">{b.desc}</p>
-                <div className="mt-5 space-y-2">
-                  {b.directRegistration !== false && (
-                    <Button variant="secondary" fullWidth onClick={() => open(b.title)}>
-                      Postuler sur SEN AURA TECH
-                    </Button>
-                  )}
-                  {b.externalUrl?.trim() && (
-                    <Button variant="outline" fullWidth onClick={() => openLink(b.externalUrl)}>
-                      S'inscrire sur le lien
-                    </Button>
-                  )}
-                  {b.whatsappUrl?.trim() && (
-                    <Button variant="outline" fullWidth onClick={() => openLink(b.whatsappUrl)}>
-                      WhatsApp individuel
-                    </Button>
-                  )}
-                  {b.whatsappGroupUrl?.trim() && (
-                    <Button variant="outline" fullWidth onClick={() => openLink(b.whatsappGroupUrl)}>
-                      Rejoindre le groupe WhatsApp
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            </RevealItem>
+          {bootcamps.map((bootcamp) => (
+            <li key={bootcamp.id || bootcamp.title}>
+              <BootcampCard bootcamp={bootcamp} onApply={open} />
+            </li>
           ))}
         </ul>
       ) : (

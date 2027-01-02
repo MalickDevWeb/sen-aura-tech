@@ -3,7 +3,9 @@ export interface BootcampItem {
   title: string;
   duration: string;
   tag: string;
+  level?: string;
   desc: string;
+  modules?: string[];
   imageUrl?: string;
   directRegistration?: boolean;
   externalUrl?: string;
