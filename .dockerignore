@@ -1,0 +1,11 @@
+.git
+.next
+.tsupgrader
+node_modules
+coverage
+dist
+build
+.vercel
+.env*
+!.env.example
+*.log
