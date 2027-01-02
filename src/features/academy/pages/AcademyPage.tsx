@@ -53,6 +53,7 @@ export const AcademyPage: React.FC<AcademyViewProps> = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("certificat")) setTab("certifications");
+    if (params.get("bootcamp")) setTab("bootcamps");
   }, []);
   useEffect(() => {
     if (sharedCourseHandled.current || !courses.length) return;
