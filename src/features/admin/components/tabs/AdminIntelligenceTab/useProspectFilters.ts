@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ProspectStatus } from "@/domains/intelligence";
 import type { ProspectFiltersValue } from "./ProspectFilters";
 
 const EMPTY_FILTERS: ProspectFiltersValue = { search: "", city: "", status: "", overdue: false };
@@ -23,6 +24,17 @@ export const useProspectFilters = () => {
     setAppliedFilters(overdueFilters);
     setPage(1);
   };
+  const showStatus = (status: ProspectStatus) => {
+    const statusFilters = { ...EMPTY_FILTERS, status };
+    setFilters(statusFilters);
+    setAppliedFilters(statusFilters);
+    setPage(1);
+  };
+  const showPipeline = () => {
+    setFilters(EMPTY_FILTERS);
+    setAppliedFilters(EMPTY_FILTERS);
+    setPage(1);
+  };
   const hasFilters = Boolean(
     appliedFilters.search.trim() || appliedFilters.city.trim() || appliedFilters.status || appliedFilters.overdue,
   );
@@ -36,6 +48,8 @@ export const useProspectFilters = () => {
     applyFilters,
     clearFilters,
     showOverdueActions,
+    showStatus,
+    showPipeline,
     hasFilters,
   };
 };
