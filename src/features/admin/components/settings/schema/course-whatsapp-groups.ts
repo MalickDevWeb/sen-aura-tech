@@ -22,19 +22,13 @@ export const courseWhatsAppGroupsCollection: CollectionDef = {
   }),
   fields: [
     {
-      kind: "text",
-      path: "courseTitle",
-      label: "Nom de la formation",
-      required: true,
-      placeholder: "Ex. Développement Web",
-    },
-    {
-      kind: "text",
+      kind: "academy-course",
       path: "courseId",
-      label: "Identifiant exact de la formation",
-      hint: "Copiez l’ID affiché dans la liste des formations de l’administration Academy.",
+      titlePath: "courseTitle",
+      label: "Formation à associer",
+      hint: "Recherchez par nom, catégorie ou formateur, puis sélectionnez la formation.",
       required: true,
-      placeholder: "ID de la formation",
+      wide: true,
     },
     {
       kind: "text",

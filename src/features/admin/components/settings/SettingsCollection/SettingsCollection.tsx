@@ -12,6 +12,7 @@ import type { CollectionDef, FieldValue } from "../types";
 import { fieldError } from "../validation";
 import { CollectionItem } from "./CollectionItem";
 import { isOn } from "./helpers";
+import type { AcademyCourseSelection } from "../SettingsFields/AcademyCoursePicker";
 
 interface Props {
   def: CollectionDef;
@@ -56,6 +57,20 @@ export const SettingsCollection: React.FC<Props> = ({ def, config, items, onChan
     else next[editing.index] = item;
     commit(next);
     setEditing(null);
+  };
+
+  const writeField = (field: (typeof fields)[number], value: FieldValue) => {
+    setEditing((current) => {
+      if (!current) return current;
+      if (field.kind === "academy-course") {
+        const selection = isAcademyCourseSelection(value) ? value : null;
+        return {
+          ...current,
+          item: setAt(setAt(current.item, field.path, selection?.id ?? ""), field.titlePath, selection?.title ?? ""),
+        };
+      }
+      return { ...current, item: setAt(current.item, field.path, value) };
+    });
   };
 
   const move = (index: number, dir: -1 | 1) => {
@@ -131,11 +146,7 @@ export const SettingsCollection: React.FC<Props> = ({ def, config, items, onChan
               submit();
             }}
           >
-            <FieldGrid
-              fields={fields}
-              read={(f) => getAt(editing.item, f.path)}
-              write={(f, v) => setEditing((cur) => (cur ? { ...cur, item: setAt(cur.item, f.path, v) } : cur))}
-            />
+            <FieldGrid fields={fields} read={(f) => getAt(editing.item, f.path)} write={writeField} />
             {error && (
               <p
                 role="alert"
@@ -167,3 +178,7 @@ export const SettingsCollection: React.FC<Props> = ({ def, config, items, onChan
     </div>
   );
 };
+
+function isAcademyCourseSelection(value: FieldValue): value is AcademyCourseSelection {
+  return typeof value === "object" && value !== null && typeof value.id === "string" && typeof value.title === "string";
+}

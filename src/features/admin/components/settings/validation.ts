@@ -54,6 +54,8 @@ export function fieldSchema(def: FieldDef): z.ZodTypeAny | null {
         .array(shortText(label, { min: 1, max: 120 }))
         .max(100, `${label} : 100 éléments maximum.`)
         .optional();
+    case "academy-course":
+      return shortText(label, { min: def.required ? 1 : 0, max: 300, required: !!def.required });
     default:
       return null;
   }
