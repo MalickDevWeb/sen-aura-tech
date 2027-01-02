@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { AlertTriangle, Clock, Download, ExternalLink, FileText, Lock } from "lucide-react";
+import { AlertTriangle, Clock, Download, FileText, Lock } from "lucide-react";
 import { publicDocumentSharesApi, type PublicDocumentShare } from "@/services/api/endpoints/documentShares";
 import { Badge, Button, Card, Container } from "@/shared/ui";
+import { ProtectedPdfViewer } from "./ProtectedPdfViewer";
 
 export default function SharedDocumentPage() {
   const params = useParams<{ token: string }>();
@@ -36,9 +37,7 @@ export default function SharedDocumentPage() {
   }, [token]);
 
   const isReadOnly = share?.permission === "READ_ONLY";
-  const viewerSrc = share
-    ? `${publicDocumentSharesApi.fileUrl(share.token, false)}${isReadOnly ? "#toolbar=0&navpanes=0" : ""}`
-    : "";
+  const viewerSrc = share ? publicDocumentSharesApi.fileUrl(share.token, false) : "";
 
   return (
     <div className="min-h-screen bg-slate-50 py-8">
@@ -99,26 +98,13 @@ export default function SharedDocumentPage() {
             </Card>
           ) : (
             <>
-              <Card className="p-6 text-center md:hidden">
-                <FileText className="mx-auto h-10 w-10 text-navy-700" />
-                <h2 className="mt-3 text-[17px] font-bold text-navy-900">Ouvrir le document</h2>
-                <p className="mt-1 text-[14px] text-ink-600">
-                  L’aperçu PDF intégré n’est pas pris en charge par tous les navigateurs mobiles. Ouvrez le PDF
-                  directement dans un nouvel onglet.
-                </p>
-                <a
-                  href={publicDocumentSharesApi.fileUrl(share.token)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-gold-500 px-4 py-2 text-sm font-bold text-navy-950 hover:bg-gold-400"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  Ouvrir le PDF
-                </a>
-              </Card>
-              <Card className="hidden overflow-hidden p-0 md:block">
-                <iframe title={share?.title || "Document"} src={viewerSrc} className="h-[78vh] w-full border-0" />
-              </Card>
+              {isReadOnly ? (
+                <ProtectedPdfViewer src={viewerSrc} title={share.title} />
+              ) : (
+                <Card className="overflow-hidden p-0">
+                  <iframe title={share.title} src={viewerSrc} className="h-[78vh] w-full border-0" />
+                </Card>
+              )}
             </>
           )}
         </div>
