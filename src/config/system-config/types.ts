@@ -3,7 +3,7 @@ import type { HomeSectionsConfig, ModulesConfig } from "./modules";
 import type { ModulePagesConfig } from "./module-pages";
 import type { EcosystemConfig, HomeShowcaseConfig, LeadershipConfig } from "./types-showcase";
 import type { AdminDocumentsConfig } from "./types-documents";
-import type { BootcampsSectionConfig } from "./types-academy";
+import type { AcademyCourseWhatsAppGroup, BootcampsSectionConfig } from "./types-academy";
 import type { NotificationsConfig } from "./types-notifications";
 import type { RecruitmentAdsConfig } from "./types-recruitment-ads";
 import type { CategoriesConfig } from "./categories";
@@ -11,7 +11,7 @@ import type { SocialLinkConfig } from "./social-links";
 
 export type { NotificationsConfig } from "./types-notifications";
 export type { AdminDocumentFolder, AdminDocumentItem, AdminDocumentsConfig } from "./types-documents";
-export type { BootcampItem, BootcampsSectionConfig } from "./types-academy";
+export type { AcademyCourseWhatsAppGroup, BootcampItem, BootcampsSectionConfig } from "./types-academy";
 
 // ============================================================================
 // SYSTEM CONFIGURATION & SUPER ADMIN MANAGEMENT ENGINE - SEN AURA TECH
@@ -138,6 +138,7 @@ export interface AcademyConfig {
   allowFreePreview: boolean;
   passingScorePercent: number;
   bootcamps: BootcampsSectionConfig;
+  courseWhatsAppGroups: AcademyCourseWhatsAppGroup[];
 }
 
 export interface SecurityConfig {

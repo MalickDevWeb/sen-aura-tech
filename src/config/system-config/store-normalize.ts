@@ -101,6 +101,9 @@ export function normalizeSystemConfig(parsed: any): SystemConfig {
           ? parsed.academy.bootcamps.items
           : DEFAULT_SYSTEM_CONFIG.academy.bootcamps.items,
       },
+      courseWhatsAppGroups: Array.isArray(parsed.academy?.courseWhatsAppGroups)
+        ? parsed.academy.courseWhatsAppGroups
+        : DEFAULT_SYSTEM_CONFIG.academy.courseWhatsAppGroups,
     },
     security: { ...DEFAULT_SYSTEM_CONFIG.security, ...parsed.security },
     notifications: { ...DEFAULT_SYSTEM_CONFIG.notifications, ...parsed.notifications },

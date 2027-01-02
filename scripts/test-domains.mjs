@@ -280,7 +280,34 @@ check(
 
 /* ---------------- Academy ---------------- */
 const ac = await jiti.import("@/domains/academy/index.ts");
+const courseWhatsAppGroups = await jiti.import("@/features/academy/components/courseWhatsAppGroup.ts");
 console.log("Academy");
+check(
+  courseWhatsAppGroups.courseWhatsAppGroupUrlFor("course-1", [
+    {
+      id: "group-1",
+      courseId: "course-1",
+      courseTitle: "Formation 1",
+      whatsappGroupUrl: " https://chat.whatsapp.com/example ",
+    },
+    {
+      id: "group-2",
+      courseId: "course-2",
+      courseTitle: "Formation 2",
+      whatsappGroupUrl: "https://chat.whatsapp.com/other",
+    },
+  ]) === "https://chat.whatsapp.com/example" &&
+    courseWhatsAppGroups.courseWhatsAppGroupUrlFor("course-3", []) === undefined &&
+    courseWhatsAppGroups.courseWhatsAppGroupUrlFor("course-1", [
+      {
+        id: "group-1",
+        courseId: "course-1",
+        courseTitle: "Formation 1",
+        whatsappGroupUrl: "javascript:alert(1)",
+      },
+    ]) === undefined,
+  "groupe WhatsApp dédié : lien exact par formation, absent ou non HTTPS ignoré",
+);
 check(
   ac.initialEnrollmentStatus(45000) === "EN_ATTENTE" && ac.initialEnrollmentStatus(0) === "GRATUIT",
   "inscription payante en attente, gratuite acquise",

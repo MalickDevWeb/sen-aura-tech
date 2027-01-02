@@ -7,6 +7,8 @@ import type { AcademyCourse } from "../courseUtils";
 import { CourseDetailTabs, type DetailTab } from "./CourseDetailTabs";
 import { CoursePosterGallery } from "./CoursePosterGallery";
 import type { DisponibiliteFormationDto } from "@/services/api/endpoints/academyCohortes";
+import { Button } from "@/shared/ui";
+import { openExternal } from "@/services/notifications";
 
 const courseUrl = (id: string) => `${SITE_ORIGIN}${pathForTab("academy", { formation: id })}`;
 
@@ -17,9 +19,20 @@ export const CourseDialogOverview: React.FC<{
   shareUrl?: string;
   shareSubject?: string;
   shareText?: string;
+  whatsappGroupUrl?: string;
   tab: DetailTab;
   setTab: (tab: DetailTab) => void;
-}> = ({ course, availabilityEnabled, availability, shareUrl, shareSubject, shareText, tab, setTab }) => {
+}> = ({
+  course,
+  availabilityEnabled,
+  availability,
+  shareUrl,
+  shareSubject,
+  shareText,
+  whatsappGroupUrl,
+  tab,
+  setTab,
+}) => {
   const countLabel =
     availability && availability.capaciteMax != null
       ? `${availability.placesOccupees}/${availability.capaciteMax} places occupées (${availability.placesRestantes ?? 0} restantes)`
@@ -69,6 +82,13 @@ export const CourseDialogOverview: React.FC<{
         </div>
       </div>
       <CourseDetailTabs course={course} tab={tab} setTab={setTab} />
+      {whatsappGroupUrl && (
+        <div className="mt-4 flex justify-end">
+          <Button variant="outline" onClick={() => openExternal(whatsappGroupUrl)}>
+            Rejoindre le groupe WhatsApp
+          </Button>
+        </div>
+      )}
     </>
   );
 };

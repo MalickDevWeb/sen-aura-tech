@@ -3,13 +3,15 @@ import React from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/shared/ui";
 import { PaymentStep } from "@/shared/components/payment";
+import { openExternal } from "@/services/notifications";
 import type { AcademyCourse } from "../courseUtils";
 
 export const EnrollSuccess: React.FC<{
   course: AcademyCourse;
   enrollmentId?: string;
+  whatsappGroupUrl?: string;
   onGoDashboard: () => void;
-}> = ({ course, enrollmentId, onGoDashboard }) => (
+}> = ({ course, enrollmentId, whatsappGroupUrl, onGoDashboard }) => (
   <div className="flex flex-col items-center py-4 text-center">
     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-100 text-gold-700">
       <CheckCircle2 className="h-7 w-7" />
@@ -29,6 +31,11 @@ export const EnrollSuccess: React.FC<{
         amountFCFA={course.priceFCFA}
         className="mt-6 w-full max-w-md text-left"
       />
+    )}
+    {whatsappGroupUrl && (
+      <Button variant="outline" className="mt-4" onClick={() => openExternal(whatsappGroupUrl)}>
+        Rejoindre le groupe WhatsApp
+      </Button>
     )}
     <div className="mt-4 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
       <Button variant={course.priceFCFA > 0 ? "outline" : "primary"} onClick={onGoDashboard}>
