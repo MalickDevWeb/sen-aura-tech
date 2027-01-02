@@ -26,9 +26,7 @@ export const AdminDocumentsTab: React.FC = () => {
           Ancienne bibliothèque (non privée)
         </Button>
       </div>
-      <div role="tabpanel">
-        {active === "private" ? <PrivateAdminDocumentsTab /> : <LegacyAdminDocumentsTab />}
-      </div>
+      <div role="tabpanel">{active === "private" ? <PrivateAdminDocumentsTab /> : <LegacyAdminDocumentsTab />}</div>
       {active === "legacy" && (
         <Card className="border-gold-200 bg-gold-50/60">
           <p className="text-[13px] leading-5 text-navy-900">

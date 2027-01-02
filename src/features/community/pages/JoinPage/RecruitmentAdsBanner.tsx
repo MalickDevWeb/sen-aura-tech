@@ -81,7 +81,10 @@ export const RecruitmentAdsBanner: React.FC = () => {
               ? s.ctaUrl.trim()
               : buildWhatsappOfferHref(whatsapp, `Bonjour, je suis intéressé par : ${s.title}`);
             return (
-              <div key={s.id} className={`${cardClass} flex flex-col justify-between gap-3 border-gold-300/70 bg-gold-50/40 p-4 sm:flex-row sm:items-center`}>
+              <div
+                key={s.id}
+                className={`${cardClass} flex flex-col justify-between gap-3 border-gold-300/70 bg-gold-50/40 p-4 sm:flex-row sm:items-center`}
+              >
                 <div className="flex items-start gap-3">
                   {s.imageUrl ? (
                     <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white">

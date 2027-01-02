@@ -68,8 +68,8 @@ export const TrainerStudentsPanel: React.FC<TrainerStudentsPanelProps> = ({ enro
       )}
       {completedWithoutActiveCert > 0 && !issued && (
         <Notice tone="info">
-          {completedWithoutActiveCert} apprenant{completedWithoutActiveCert > 1 ? "s ont" : " a"} terminé une formation sans
-          certificat actif : utilisez « Délivrer le certificat » pour l’émettre ou le remplacer.
+          {completedWithoutActiveCert} apprenant{completedWithoutActiveCert > 1 ? "s ont" : " a"} terminé une formation
+          sans certificat actif : utilisez « Délivrer le certificat » pour l’émettre ou le remplacer.
         </Notice>
       )}
 

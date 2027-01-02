@@ -181,12 +181,22 @@ export const ProjectDetail: React.FC<{ project: ShowcaseProgramItem }> = ({ proj
             const href = safeHttpsUrl(project[key]);
             if (!href) return null;
             return (
-              <a key={key} href={href} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "md", "w-full justify-start")}>
+              <a
+                key={key}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClass("outline", "md", "w-full justify-start")}
+              >
                 <Icon className="h-4 w-4" aria-hidden="true" /> {label}
               </a>
             );
           })}
-          <Button className="w-full" icon={<Target className="h-4 w-4" />} onClick={() => window.location.assign(donationUrl)}>
+          <Button
+            className="w-full"
+            icon={<Target className="h-4 w-4" />}
+            onClick={() => window.location.assign(donationUrl)}
+          >
             Soutenir ce projet
           </Button>
           <ShareRow

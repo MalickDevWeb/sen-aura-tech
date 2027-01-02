@@ -1,4 +1,5 @@
 import { request } from "../transport";
+import { f, mapped, mapper, shape } from "../mappers/core";
 
 export interface PushSubscriptionItem {
   id: string;
@@ -9,37 +10,44 @@ export interface PushSubscriptionItem {
   updatedAt: string;
 }
 
+const toPushSubscription = mapper<PushSubscriptionItem>({
+  id: f.str(),
+  compteId: f.str(),
+  endpoint: f.str(),
+  topics: f.strList(),
+  createdAt: f.date(),
+  updatedAt: f.date(),
+});
+
 export const adminPushApi = {
   vapidKey() {
-    return request<{ success: boolean; configured: boolean; publicKey: string | null }>(
-      "GET",
-      "/api/admin/push/vapid-key",
+    return mapped(
+      request("GET", "/api/admin/push/vapid-key"),
+      shape({ success: f.bool(), configured: f.bool(), publicKey: f.orNull(f.optStr()) }),
     );
   },
   subscriptions() {
-    return request<{ success: boolean; subscriptions: PushSubscriptionItem[] }>(
-      "GET",
-      "/api/admin/push/subscriptions",
+    return mapped(
+      request("GET", "/api/admin/push/subscriptions"),
+      shape({ success: f.bool(), subscriptions: f.list(toPushSubscription) }),
     );
   },
-  subscribe(body: {
-    endpoint: string;
-    keys: { p256dh: string; auth: string };
-    topics: string[];
-    userAgent?: string;
-  }) {
-    return request<{ success: boolean; subscription: PushSubscriptionItem }>("POST", "/api/admin/push/subscribe", {
-      body,
-    });
+  subscribe(body: { endpoint: string; keys: { p256dh: string; auth: string }; topics: string[]; userAgent?: string }) {
+    return mapped(
+      request("POST", "/api/admin/push/subscribe", { body }),
+      shape({ success: f.bool(), subscription: f.obj(toPushSubscription) }),
+    );
   },
   unsubscribe(endpoint?: string) {
-    return request<{ success: boolean; removed: boolean }>("DELETE", "/api/admin/push/subscribe", {
-      body: endpoint ? { endpoint } : {},
-    });
+    return mapped(
+      request("DELETE", "/api/admin/push/subscribe", { body: endpoint ? { endpoint } : {} }),
+      shape({ success: f.bool(), removed: f.bool() }),
+    );
   },
   test(body?: { title?: string; body?: string; url?: string }) {
-    return request<{ success: boolean; sent: number; expired: number }>("POST", "/api/admin/push/test", {
-      body: body ?? {},
-    });
+    return mapped(
+      request("POST", "/api/admin/push/test", { body: body ?? {} }),
+      shape({ success: f.bool(), sent: f.num(), expired: f.num() }),
+    );
   },
 };

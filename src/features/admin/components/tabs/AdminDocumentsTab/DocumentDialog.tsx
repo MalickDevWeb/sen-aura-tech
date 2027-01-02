@@ -107,12 +107,26 @@ export const DocumentDialog: React.FC<DocumentDialogProps> = ({
           <label className="mb-1.5 block text-[13px] font-semibold text-navy-900">Fichier PDF (max 20 Mo)</label>
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-[13px] font-semibold text-navy-900 hover:border-gold-500 hover:bg-gold-50/40">
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4 text-gold-600" />}
-            <span>{uploading ? progress || "Téléversement..." : fileName ? `Remplacer (${fileName})` : "Choisir un PDF"}</span>
-            <input type="file" accept="application/pdf,.pdf" className="hidden" disabled={uploading} onChange={handleFile} />
+            <span>
+              {uploading ? progress || "Téléversement..." : fileName ? `Remplacer (${fileName})` : "Choisir un PDF"}
+            </span>
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              disabled={uploading}
+              onChange={handleFile}
+            />
           </label>
         </div>
 
-        <Input label="Titre du document" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Contrat prestation client" />
+        <Input
+          label="Titre du document"
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Ex. Contrat prestation client"
+        />
 
         <Select
           label="Dossier"
@@ -123,7 +137,12 @@ export const DocumentDialog: React.FC<DocumentDialogProps> = ({
 
         <Input label="URL du PDF" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
 
-        <Textarea label="Notes / description (optionnel)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Textarea
+          label="Notes / description (optionnel)"
+          rows={2}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
 
         {error && <p className="text-[12.5px] font-medium text-red-600">{error}</p>}
 

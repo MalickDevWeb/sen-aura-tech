@@ -5,7 +5,12 @@ import type { GroupeDto } from "@/services/api/endpoints/academyCohortes";
 
 export const GroupesTab: React.FC<{
   groupes: GroupeDto[];
-  onCreate: (b: { nom: string; capaciteMax: number | null; dateDebut?: string; formateurNom?: string }) => Promise<void>;
+  onCreate: (b: {
+    nom: string;
+    capaciteMax: number | null;
+    dateDebut?: string;
+    formateurNom?: string;
+  }) => Promise<void>;
   onDelete: (id: string) => void;
 }> = ({ groupes, onCreate, onDelete }) => {
   const [nom, setNom] = useState("");

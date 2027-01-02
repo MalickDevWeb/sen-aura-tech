@@ -119,7 +119,8 @@ export const DEFAULT_ACADEMY: SystemConfig["academy"] = {
   passingScorePercent: 80,
   bootcamps: {
     title: "Bootcamps intensifs",
-    subtitle: "12 à 16 semaines d'immersion, avec des projets d'entreprises sénégalaises et un accès direct aux recruteurs.",
+    subtitle:
+      "12 à 16 semaines d'immersion, avec des projets d'entreprises sénégalaises et un accès direct aux recruteurs.",
     perks: ["Projets réels d'entreprises", "Mentorat quotidien", "Demo Day avec des recruteurs"],
     items: [],
   },

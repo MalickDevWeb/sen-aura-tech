@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
 import {
-  INTELLIGENCE_DISCOVERY_CATEGORIES,
   INTELLIGENCE_DISCOVERY_CITIES,
   INTELLIGENCE_DISCOVERY_SCOPE,
   intelligenceDiscoverySearchSchema,
@@ -14,28 +13,11 @@ import { Button, Card, CardHeader, Notice, Select } from "@/shared/ui";
 import { ProspectDiscoveryResult } from "./ProspectDiscoveryResult";
 import { ProspectDiscoveryScopeFields } from "./ProspectDiscoveryScopeFields";
 import { importProspectCandidate } from "./importProspectCandidate";
+import { CATEGORY_OPTIONS, formatDiscoveryDate } from "./discoveryOptions";
 
 interface Props {
   onImported: () => void;
 }
-
-const CATEGORY_LABELS: Record<IntelligenceDiscoveryCategory, string> = {
-  COMMERCE: "Commerces et boutiques",
-  RESTAURANT: "Restaurants et cafés",
-  HOTEL: "Hôtels et hébergements",
-  EDUCATION: "Écoles et centres de formation",
-  BUREAU: "Bureaux et cabinets",
-  CONSTRUCTION: "Construction",
-  TRANSPORT: "Transport",
-  LOGISTIQUE: "Logistique",
-};
-
-const CATEGORY_OPTIONS = INTELLIGENCE_DISCOVERY_CATEGORIES.map((category) => ({
-  value: category,
-  label: CATEGORY_LABELS[category],
-}));
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
 export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
   const [department, setDepartment] = useState<"Thiès" | "Mbour" | "Tivaouane">("Thiès");
@@ -162,7 +144,7 @@ export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
       )}
       {searchedAt && (
         <p className="mb-3 text-xs text-ink-600">
-          Recherche lancée le {formatDate(searchedAt)}. Les informations affichées restent à vérifier.
+          Recherche lancée le {formatDiscoveryDate(searchedAt)}. Les informations affichées restent à vérifier.
         </p>
       )}
       {!!sources.length && (
@@ -182,7 +164,9 @@ export const ProspectDiscoveryPanel: React.FC<Props> = ({ onImported }) => {
           })}
         </ul>
       )}
-      {searched && !candidates.length && !error && <p className="text-sm text-ink-600">Aucune fiche trouvée pour ces critères.</p>}
+      {searched && !candidates.length && !error && (
+        <p className="text-sm text-ink-600">Aucune fiche trouvée pour ces critères.</p>
+      )}
       {!!candidates.length && (
         <>
           <ul className="space-y-3">

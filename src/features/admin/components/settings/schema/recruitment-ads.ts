@@ -60,17 +60,34 @@ export const recruitmentAdsSection: SectionDef = {
   groups: [
     {
       title: "Service payant « CV Professionnel + Lettre de motivation »",
-      description: "Attire les candidats qui consultent les offres et redirige vers votre WhatsApp avec le titre du poste.",
+      description:
+        "Attire les candidats qui consultent les offres et redirige vers votre WhatsApp avec le titre du poste.",
       fields: [
         {
           kind: "toggle",
           path: "recruitmentAds.cvServiceEnabled",
           label: "Afficher la publicité CV Pro + Lettre sur Nos offres",
         },
-        { kind: "text", path: "recruitmentAds.cvServiceBadge", label: "Badge", placeholder: "Service Carrière SEN AURA TECH" },
+        {
+          kind: "text",
+          path: "recruitmentAds.cvServiceBadge",
+          label: "Badge",
+          placeholder: "Service Carrière SEN AURA TECH",
+        },
         { kind: "text", path: "recruitmentAds.cvServiceTitle", label: "Titre principal", wide: true },
-        { kind: "textarea", path: "recruitmentAds.cvServiceSubtitle", label: "Description / accroche", rows: 3, wide: true },
-        { kind: "text", path: "recruitmentAds.cvServicePriceLabel", label: "Mention tarifaire", placeholder: "À partir de 3 000 FCFA" },
+        {
+          kind: "textarea",
+          path: "recruitmentAds.cvServiceSubtitle",
+          label: "Description / accroche",
+          rows: 3,
+          wide: true,
+        },
+        {
+          kind: "text",
+          path: "recruitmentAds.cvServicePriceLabel",
+          label: "Mention tarifaire",
+          placeholder: "À partir de 3 000 FCFA",
+        },
         { kind: "text", path: "recruitmentAds.cvServiceCtaLabel", label: "Texte du bouton WhatsApp" },
         {
           kind: "text",

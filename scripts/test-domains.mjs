@@ -565,7 +565,7 @@ check(
   "benchmark CRM : base globale clairement distincte en l'absence de segment comparable",
 );
 const validDiscovery = intelligenceContract.intelligenceDiscoverySearchSchema.safeParse({
-  city: "Dakar",
+  city: "Thiès",
   category: "COMMERCE",
 });
 check(

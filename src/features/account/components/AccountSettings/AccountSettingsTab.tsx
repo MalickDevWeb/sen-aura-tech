@@ -6,9 +6,9 @@ import React from "react";
 import { KeyRound, Phone, UserCog } from "lucide-react";
 import { Button, Card, IconTile, Input, Notice, Select } from "@/shared/ui";
 import { TabHeader } from "@/shared/components/workspace";
+import { ConfirmationPinForm } from "@/shared/components/ConfirmationPinForm";
 import { useAccountSettingsForm } from "./useAccountSettingsForm";
 import { useSession } from "@/shared/shell/session";
-import { AdminConfirmationPinForm } from "@/features/admin/components/tabs/AdminSecurityTab";
 
 export const AccountSettingsTab: React.FC = () => {
   const f = useAccountSettingsForm();
@@ -24,7 +24,7 @@ export const AccountSettingsTab: React.FC = () => {
         <Notice tone="warning">Mode consultation : lecture seule, aucune modification n'est possible.</Notice>
       )}
 
-      {session.role === "ADMIN" && !f.readOnly && <AdminConfirmationPinForm />}
+      {session.role === "ADMIN" && !f.readOnly && <ConfirmationPinForm />}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <Card as="section" padding="lg" className="lg:col-span-2">

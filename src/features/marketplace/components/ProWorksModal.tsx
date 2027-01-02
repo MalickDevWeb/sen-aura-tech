@@ -16,13 +16,7 @@ interface ProWorksModalProps {
   onBook: (id: string) => void;
 }
 
-export const ProWorksModal: React.FC<ProWorksModalProps> = ({
-  pro,
-  offers,
-  initialPhoto = null,
-  onClose,
-  onBook,
-}) => {
+export const ProWorksModal: React.FC<ProWorksModalProps> = ({ pro, offers, initialPhoto = null, onClose, onBook }) => {
   const allPhotos = offers.flatMap((o) => o.photos);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(() => {
     if (!initialPhoto) return null;

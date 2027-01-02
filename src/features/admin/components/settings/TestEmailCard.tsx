@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Send } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
-import { request } from "@/services/api/transport";
+import { notificationsApi } from "@/services/api/endpoints/notifications";
 import { Button, Card, Input, useNotice } from "@/shared/ui";
 
 export const TestEmailCard: React.FC = () => {
@@ -15,17 +15,15 @@ export const TestEmailCard: React.FC = () => {
     const target = to.trim().toLowerCase();
     if (!target) return notify("error", "Saisissez une adresse e-mail de destination.");
     setSending(true);
-    const res = await request<{ message?: string }>("POST", "/api/email/send", {
-      body: {
-        to: target,
-        subject: "SEN AURA TECH — Test de configuration Brevo",
-        body: [
-          "Ceci est un e-mail de test envoyé depuis votre tableau de bord Admin.",
-          "Statut : Configuration Brevo opérationnelle",
-          `Destinataire : ${target}`,
-          "https://www.senauratech.com/espace",
-        ].join("\n"),
-      },
+    const res = await notificationsApi.sendEmail({
+      to: target,
+      subject: "SEN AURA TECH — Test de configuration Brevo",
+      body: [
+        "Ceci est un e-mail de test envoyé depuis votre tableau de bord Admin.",
+        "Statut : Configuration Brevo opérationnelle",
+        `Destinataire : ${target}`,
+        "https://www.senauratech.com/espace",
+      ].join("\n"),
     });
     setSending(false);
     if (!res.ok) notify("error", res.error || "Impossible d'envoyer l'e-mail de test.");

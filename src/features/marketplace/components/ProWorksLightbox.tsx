@@ -9,13 +9,7 @@ interface ProWorksLightboxProps {
   onClose: () => void;
 }
 
-export const ProWorksLightbox: React.FC<ProWorksLightboxProps> = ({
-  photos,
-  index,
-  title,
-  onChange,
-  onClose,
-}) => {
+export const ProWorksLightbox: React.FC<ProWorksLightboxProps> = ({ photos, index, title, onChange, onClose }) => {
   const current = photos[index];
   if (!current) return null;
 

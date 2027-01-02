@@ -1,5 +1,6 @@
 import { request } from "../transport";
 import { serviceBaseUrl } from "../contexts";
+import { f, mapped, mapper, shape } from "../mappers/core";
 
 export type DocumentSharePermission = "READ_ONLY" | "DOWNLOAD";
 
@@ -36,26 +37,55 @@ export interface CreateDocumentSharePayload {
   expiresAt?: string | null;
 }
 
+const DOCUMENT_SHARE_PERMISSIONS: readonly DocumentSharePermission[] = ["READ_ONLY", "DOWNLOAD"];
+const toAdminDocumentShare = mapper<AdminDocumentShare>({
+  id: f.str(),
+  token: f.str(),
+  documentId: f.str(),
+  title: f.str(),
+  fileName: f.str(),
+  permission: f.oneOf(DOCUMENT_SHARE_PERMISSIONS, "READ_ONLY"),
+  expiresAt: f.orNull(f.optDate()),
+  revoked: f.bool(),
+  expired: f.bool(),
+  createdBy: f.str(),
+  createdAt: f.date(),
+});
+const toPublicDocumentShare = mapper<PublicDocumentShare>({
+  token: f.str(),
+  title: f.str(),
+  fileName: f.str(),
+  permission: f.oneOf(DOCUMENT_SHARE_PERMISSIONS, "READ_ONLY"),
+  expiresAt: f.orNull(f.optDate()),
+  createdAt: f.date(),
+});
+
 export const adminDocumentSharesApi = {
   list() {
-    return request<{ success: boolean; shares: AdminDocumentShare[] }>("GET", "/api/admin/document-shares");
+    return mapped(
+      request("GET", "/api/admin/document-shares"),
+      shape({ success: f.bool(), shares: f.list(toAdminDocumentShare) }),
+    );
   },
   create(body: CreateDocumentSharePayload) {
-    return request<{ success: boolean; share: AdminDocumentShare }>("POST", "/api/admin/document-shares", { body });
+    return mapped(
+      request("POST", "/api/admin/document-shares", { body }),
+      shape({ success: f.bool(), share: f.obj(toAdminDocumentShare) }),
+    );
   },
   revoke(id: string) {
-    return request<{ success: boolean; id: string; revoked: boolean }>(
-      "DELETE",
-      `/api/admin/document-shares/${encodeURIComponent(id)}`,
+    return mapped(
+      request("DELETE", `/api/admin/document-shares/${encodeURIComponent(id)}`),
+      shape({ success: f.bool(), id: f.str(), revoked: f.bool() }),
     );
   },
 };
 
 export const publicDocumentSharesApi = {
   get(token: string) {
-    return request<{ success: boolean; share: PublicDocumentShare }>(
-      "GET",
-      `/api/document-shares/${encodeURIComponent(token)}`,
+    return mapped(
+      request("GET", `/api/document-shares/${encodeURIComponent(token)}`),
+      shape({ success: f.bool(), share: f.obj(toPublicDocumentShare) }),
     );
   },
   fileUrl(token: string, download = false): string {
