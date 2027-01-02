@@ -23,7 +23,7 @@ export const ADMIN_TAB_RESOURCES: Readonly<Record<string, readonly string[]>> = 
   store: ["commerce.produits", "commerce.commandes"],
   shop: ["commerce.produits", "commerce.commandes"],
   payments: ["paiements.paiements", "paiements.reversements", "documents.factures"],
-  academy: ["academy.formations", "academy.inscriptions", "academy.reversements"],
+  academy: ["academy.formations", "academy.groupes_whatsapp", "academy.inscriptions", "academy.reversements"],
   logs: ["plateforme.journal"],
   errors: ["plateforme.erreurs"],
   missions: ["prestations.missions", "prestations.reservations"],

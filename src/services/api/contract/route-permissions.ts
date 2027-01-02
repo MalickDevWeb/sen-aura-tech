@@ -25,6 +25,7 @@ export const ROUTE_PERMISSIONS: Record<string, [resource: string, action: TeamAc
   "nouveau.abonnements.publierTarifFormule": ["abonnements.tarifs", "creer"],
   "nouveau.abonnements.listerTarifsFormules": ["abonnements.tarifs", "lire"],
   "trainer.courses.list": ["academy.formations", "lire"],
+  "trainer.courses.whatsappGroup": ["academy.groupes_whatsapp", "modifier"],
   "trainer.students": ["academy.inscriptions", "lire"],
   "admin.courses.create": ["academy.formations", "creer"],
   "admin.courses.update": ["academy.formations", "modifier"],

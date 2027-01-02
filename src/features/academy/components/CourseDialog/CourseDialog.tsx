@@ -7,7 +7,7 @@ import { academyApi } from "@/services/api/endpoints/academy";
 import { academyCohortesApi, type DisponibiliteFormationDto } from "@/services/api/endpoints/academyCohortes";
 import { AcademyCourse } from "../courseUtils";
 import { useSystemConfig } from "@/config/system-config";
-import { courseWhatsAppGroupUrlFor } from "../courseWhatsAppGroup";
+import { courseWhatsAppGroupUrlFor, httpsWhatsAppGroupUrl } from "../courseWhatsAppGroup";
 import { EnrollSuccess } from "./EnrollSuccess";
 import { type DetailTab } from "./CourseDetailTabs";
 import { CourseDialogOverview } from "./CourseDialogOverview";
@@ -68,7 +68,9 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
   }, [availabilityEnabled, course?.id]);
 
   if (!course) return null;
-  const whatsappGroupUrl = courseWhatsAppGroupUrlFor(course.id, config.academy.courseWhatsAppGroups);
+  const whatsappGroupUrl =
+    httpsWhatsAppGroupUrl(course.whatsappGroupUrl) ||
+    courseWhatsAppGroupUrlFor(course.id, config.academy.courseWhatsAppGroups);
 
   const requireLogin = () => {
     onClose();

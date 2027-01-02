@@ -23,6 +23,7 @@ export interface TrainerCourseDTO {
   /** Vidéo de présentation (si le média principal est une vidéo). */
   videoUrl?: string;
   mainMediaUrl?: string;
+  whatsappGroupUrl?: string;
   /** Jusqu'à 3 supports complémentaires (images). */
   attachmentImages: string[];
   /** Modules / chapitres, dans l'ordre (« Programme » sur la fiche publique). */

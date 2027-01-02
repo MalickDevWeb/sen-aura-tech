@@ -15,6 +15,7 @@ import { CourseModuleSection } from "./CourseModuleSection";
 import { CourseMediaSection } from "./CourseMediaSection";
 import { CoursePricingSection } from "./CoursePricingSection";
 import { CoursePreviewAside } from "./CoursePreviewAside";
+import { CourseWhatsAppGroupSection } from "./CourseWhatsAppGroupSection";
 
 export interface FormateurCourseUploadFormProps {
   /** Appelé avec la formation confirmée par le serveur */
@@ -23,6 +24,7 @@ export interface FormateurCourseUploadFormProps {
   currency?: "FCFA" | "EUR";
   /** Formation existante à modifier (sinon : création) */
   course?: any;
+  onWhatsAppGroupSaved?: (course: any) => void;
 }
 
 export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps> = ({
@@ -30,6 +32,7 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
   onCancel,
   currency = "FCFA",
   course,
+  onWhatsAppGroupSaved,
 }) => {
   const f = useCourseUploadForm(course, onCourseCreated);
   const { editing, saving, status, publish, setPublish, reset } = f;
@@ -47,6 +50,13 @@ export const FormateurCourseUploadForm: React.FC<FormateurCourseUploadFormProps>
           <CourseModuleSection f={f} />
           <CourseMediaSection f={f} />
           <CoursePricingSection f={f} currency={currency} />
+          {editing && course?.id && (
+            <CourseWhatsAppGroupSection
+              courseId={course.id}
+              initialUrl={course.whatsappGroupUrl}
+              onSaved={onWhatsAppGroupSaved}
+            />
+          )}
         </div>
 
         <CoursePreviewAside f={f} currency={currency} />

@@ -309,6 +309,12 @@ check(
   "groupe WhatsApp dédié : lien exact par formation, absent ou non HTTPS ignoré",
 );
 check(
+  courseWhatsAppGroups.httpsWhatsAppGroupUrl(" https://chat.whatsapp.com/example ") ===
+    "https://chat.whatsapp.com/example" &&
+    courseWhatsAppGroups.httpsWhatsAppGroupUrl("http://chat.whatsapp.com/example") === undefined,
+  "groupe WhatsApp API : seules les URL HTTPS sont affichées",
+);
+check(
   ac.initialEnrollmentStatus(45000) === "EN_ATTENTE" && ac.initialEnrollmentStatus(0) === "GRATUIT",
   "inscription payante en attente, gratuite acquise",
 );

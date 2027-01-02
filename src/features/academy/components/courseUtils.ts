@@ -28,6 +28,7 @@ export interface AcademyCourse {
   reviewsCount?: number;
   studentsCount: number;
   thumbnail?: string;
+  whatsappGroupUrl?: string;
   attachmentImages: string[];
   description?: string;
   curriculum: string[];
@@ -66,6 +67,7 @@ export function normalizeCourse(c: CourseDTO): AcademyCourse | null {
     reviewsCount: undefined,
     studentsCount: c.studentsEnrolled,
     thumbnail: c.thumbnail || undefined,
+    whatsappGroupUrl: c.whatsappGroupUrl,
     attachmentImages: c.attachmentImages ?? [],
     description: c.description || undefined,
     curriculum: c.curriculum ?? [],

@@ -110,6 +110,7 @@ export const FormateurDashboard: React.FC<FormateurDashboardProps> = ({
                 setEditing(null);
                 setInfo(`« ${c.title} » a été mise à jour.`);
               }}
+              onWhatsAppGroupSaved={data.upsertCourse}
               onCancel={() => setEditing(null)}
             />
           </>
