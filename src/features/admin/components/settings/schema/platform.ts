@@ -11,6 +11,7 @@ const newBootcamp = (): BootcampItem => ({
   duration: "",
   tag: "",
   desc: "",
+  imageUrl: "",
   active: true,
 });
 
@@ -35,12 +36,27 @@ const bootcampsCollection: CollectionDef = {
     title: b.title || "Bootcamp sans titre",
     subtitle: b.desc,
     meta: [b.tag, b.duration].filter(Boolean).join(" · ") || undefined,
+    image: b.imageUrl,
   }),
   fields: [
-    { kind: "text", path: "title", label: "Titre du bootcamp", required: true, wide: true, placeholder: "Ex. Bootcamp Web Fullstack Next.js" },
+    {
+      kind: "text",
+      path: "title",
+      label: "Titre du bootcamp",
+      required: true,
+      wide: true,
+      placeholder: "Ex. Bootcamp Web Fullstack Next.js",
+    },
     { kind: "text", path: "tag", label: "Badge / Domaine", required: true, placeholder: "Ex. Code & Cloud" },
     { kind: "text", path: "duration", label: "Durée", required: true, placeholder: "Ex. 12 semaines" },
     { kind: "textarea", path: "desc", label: "Description courte", required: true, rows: 3, wide: true },
+    {
+      kind: "image",
+      path: "imageUrl",
+      label: "Photo du bootcamp (facultative)",
+      folder: "sen_aura_tech_uploads",
+      wide: true,
+    },
   ],
 };
 
@@ -57,7 +73,12 @@ export const academySection: SectionDef = {
       fields: [
         { kind: "text", path: "academy.bootcamps.title", label: "Titre", placeholder: "Bootcamps intensifs" },
         { kind: "textarea", path: "academy.bootcamps.subtitle", label: "Description", rows: 2 },
-        { kind: "list", path: "academy.bootcamps.perks", label: "Points forts (badges)", placeholder: "Ex. Projets réels d'entreprises" },
+        {
+          kind: "list",
+          path: "academy.bootcamps.perks",
+          label: "Points forts (badges)",
+          placeholder: "Ex. Projets réels d'entreprises",
+        },
       ],
     },
     {
