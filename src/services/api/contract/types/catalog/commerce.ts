@@ -49,6 +49,8 @@ export interface CourseDTO {
   rating: number;
   studentsEnrolled: number;
   thumbnail: string;
+  /** Lien d'invitation WhatsApp de la formation, s'il est configuré. */
+  whatsappGroupUrl?: string;
   /** Supports complémentaires (images) affichés en galerie dans la fiche formation. */
   attachmentImages?: string[];
   lessonsCount: number;

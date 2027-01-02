@@ -12,6 +12,26 @@ import {
 } from "./endpoint-common";
 
 export const ACADEMY_TRAINER_ADMIN_ENDPOINTS: EndpointSpec[] = [
+  {
+    id: "trainer.courses.whatsappGroup",
+    method: "PUT",
+    path: "/api/trainer/courses/:id/whatsapp-group",
+    auth: ["ADMIN"],
+    request: "{ whatsappGroupUrl: string (URL WhatsApp HTTPS ou chaîne vide pour retirer le lien) }",
+    response: "{ course: TrainerCourseDTO }",
+    errors: [
+      { status: 400, when: "Lien d'invitation WhatsApp absent ou invalide" },
+      E401,
+      E403_ROLE,
+      E403_OWNER,
+      E404_COURSE,
+      E409_ARCHIVED,
+    ],
+    notes:
+      "Permission academy.groupes_whatsapp:modifier, indépendante de academy.formations:modifier. Un formateur ne peut modifier que le lien de ses propres formations ; un membre d'équipe reste limité au périmètre accordé.",
+    status: "done",
+    owner: C,
+  },
   /* ---------------- Formateur : inscrits & certificats ---------------- */
   {
     id: "trainer.students",

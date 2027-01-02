@@ -41,7 +41,7 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 | Identité & accès (`identite`) | `identity-service` | `/api/v1/identite`, `/api/v1/plateforme`, `/api/auth`, `/api/profiles`, `/api/admin/users`, `/api/admin/profiles`, `/api/admin/view-as`, `/api/admin/security`, `/api/admin/audit-log`, `/api/admin/spaces`, `/api/users`, `/api/db/users`, `/api/security` | 42 |
 | Commerce (boutique, vendeurs, commandes) (`commerce`) | `commerce-service` | `/api/v1/commerce`, `/api/db/products`, `/api/products`, `/api/checkout`, `/api/orders`, `/api/db/orders`, `/api/vendor`, `/api/admin/orders` | 20 |
 | Prestations (pros, missions, réservations) (`prestations`) | `services-service` | `/api/v1/prestations`, `/api/pro`, `/api/marketplace`, `/api/db/bookings`, `/api/db/providers`, `/api/providers`, `/api/admin/providers`, `/api/client` | 33 |
-| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 37 |
+| Academy (formations, formateurs, certificats) (`academy`) | `academy-service` | `/api/v1/academy`, `/api/courses`, `/api/db/courses`, `/api/trainer`, `/api/certificates`, `/api/admin/academy`, `/api/classroom` | 38 |
 | Devis & projets (`devis`) | `quotes-service` | `/api/v1/devis`, `/api/quotes`, `/api/db/quotes` | 8 |
 | Intelligence commerciale (`intelligence`) | `intelligence-service` | `/api/v1/intelligence` | 21 |
 | Programme ambassadeurs (`ambassadeurs`) | `ambassadors-service` | `/api/v1/ambassadeurs`, `/api/ambassadors` | 24 |
@@ -694,6 +694,16 @@ Un service ne lit jamais la base d'un autre ; la session (cookie httpOnly) émis
 - **Réponse** : { id, archived? } — archived: true si la formation avait des inscrits (archivée au lieu d'être supprimée)
 - **Erreurs** : 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Formation introuvable
 - **Notes** : Sans inscription : suppression définitive. Avec au moins une inscription : archivage (hors catalogue et listes, les inscrits gardent la salle de classe et leurs certificats) ; plus de 409.
+
+### `PUT /api/trainer/courses/:id/whatsapp-group`
+
+- **Domaine** : Academy (formations, formateurs, certificats) → `academy-service`
+- **Accès** : ADMIN
+- **Permission d'équipe** : `academy.groupes_whatsapp` : modifier
+- **Requête** : { whatsappGroupUrl: string (URL WhatsApp HTTPS ou chaîne vide pour retirer le lien) }
+- **Réponse** : { course: TrainerCourseDTO }
+- **Erreurs** : 400 Lien d'invitation WhatsApp absent ou invalide ; 401 Pas de session valide ; 403 Rôle insuffisant, ou jeton « Voir comme » (écriture refusée) ; 403 La formation (ou l'inscription) appartient à un autre formateur ; 404 Formation introuvable ; 409 Formation archivée : plus modifiable ni publiable
+- **Notes** : Permission academy.groupes_whatsapp:modifier, indépendante de academy.formations:modifier. Un formateur ne peut modifier que le lien de ses propres formations ; un membre d'équipe reste limité au périmètre accordé.
 
 ### `GET /api/trainer/students`
 

@@ -46,6 +46,12 @@ export const trainerApi = {
   updateCourse(id: string, patch: CourseWriteDTO & { mediaType?: "image" | "video" }) {
     return mapped(request("PUT", `/api/trainer/courses/${enc(id)}`, { body: patch }), oneCourse);
   },
+  updateWhatsAppGroup(id: string, whatsappGroupUrl: string) {
+    return mapped(
+      request("PUT", `/api/trainer/courses/${enc(id)}/whatsapp-group`, { body: { whatsappGroupUrl } }),
+      oneCourse,
+    );
+  },
   deleteCourse(id: string) {
     // archived : la formation avait des inscrits, elle est archivée au lieu d'être supprimée.
     return mapped(request("DELETE", `/api/trainer/courses/${enc(id)}`), shape({ id: f.str(), archived: f.optBool() }));
