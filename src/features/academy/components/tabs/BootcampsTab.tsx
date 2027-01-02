@@ -4,6 +4,7 @@ import { useSystemConfig } from "@/config/system-config";
 import { Badge, Button, Card, Dialog, EmptyState, Input, PhoneInput, Select, RevealItem } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
 import { bootcampApplicationMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
+import { cloudinaryImage } from "@/shared/utils/media";
 
 const LEVELS = [
   { value: "Débutant", label: "Débutant passionné" },
@@ -57,6 +58,16 @@ export const BootcampsTab: React.FC = () => {
           {bootcamps.map((b, i) => (
             <RevealItem key={b.id || b.title} index={i}>
               <Card interactive className="flex h-full flex-col">
+                {b.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cloudinaryImage(b.imageUrl, 960)}
+                    alt={`Visuel du bootcamp ${b.title}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="-mx-4 -mt-4 mb-4 h-40 w-[calc(100%+2rem)] rounded-t-xl object-cover"
+                  />
+                ) : null}
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone="gold">{b.tag}</Badge>
                   <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-600">

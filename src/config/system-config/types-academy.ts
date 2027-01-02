@@ -4,6 +4,7 @@ export interface BootcampItem {
   duration: string;
   tag: string;
   desc: string;
+  imageUrl?: string;
   active?: boolean;
 }
 
