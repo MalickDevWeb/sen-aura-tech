@@ -16,6 +16,12 @@ export const BootcampsTab: React.FC = () => {
   const bootcampsConfig = config.academy.bootcamps;
   const bootcamps = (bootcampsConfig.items ?? []).filter((b) => b.active !== false);
   const perks = (bootcampsConfig.perks ?? []).filter((p) => p.trim().length > 0);
+  const bootcampGridClass =
+    bootcamps.length === 1
+      ? "grid-cols-1"
+      : bootcamps.length === 2
+        ? "mx-auto max-w-5xl grid-cols-1 sm:grid-cols-2"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
   const [track, setTrack] = useState<string | null>(null);
   const [selectedBootcamp, setSelectedBootcamp] = useState<(typeof bootcamps)[number] | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<ReturnType<typeof bootcampToCourse> | null>(null);
@@ -58,11 +64,14 @@ export const BootcampsTab: React.FC = () => {
       </div>
 
       {bootcamps.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`grid gap-4 ${bootcampGridClass}`}>
           {bootcamps.map((bootcamp) => {
             const course = bootcampToCourse(bootcamp);
             return (
-              <li key={course.id || course.title}>
+              <li
+                key={course.id || course.title}
+                className={bootcamps.length === 1 ? "mx-auto w-full max-w-2xl" : undefined}
+              >
                 <CourseCard
                   course={course}
                   enrolled={false}
