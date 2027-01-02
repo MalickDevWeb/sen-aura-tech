@@ -37,6 +37,8 @@ export const AdminIntelligenceTab: React.FC = () => {
     applyFilters,
     clearFilters,
     showOverdueActions,
+    showStatus,
+    showPipeline,
     hasFilters,
   } = useProspectFilters();
   const requestId = useRef(0);
@@ -154,6 +156,9 @@ export const AdminIntelligenceTab: React.FC = () => {
         loading={pipelineStatistics.loading}
         statistics={pipelineStatistics.statistics}
         overdueCount={pipelineStatistics.overdueCount}
+        onShowAll={clearFilters}
+        onShowPipeline={showPipeline}
+        onShowStatus={showStatus}
         onShowOverdue={showOverdueActions}
       />
 

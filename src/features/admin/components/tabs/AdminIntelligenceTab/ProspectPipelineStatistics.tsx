@@ -27,6 +27,9 @@ interface ProspectPipelineStatisticsProps {
   loading: boolean;
   statistics: IntelligenceProspectStatisticsDTO | null;
   overdueCount: number | null;
+  onShowAll: () => void;
+  onShowPipeline: () => void;
+  onShowStatus: (status: ProspectStatus) => void;
   onShowOverdue: () => void;
 }
 
@@ -34,6 +37,9 @@ export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProp
   loading,
   statistics,
   overdueCount,
+  onShowAll,
+  onShowPipeline,
+  onShowStatus,
   onShowOverdue,
 }) => (
   <section className="mb-5" aria-label="Indicateurs globaux du pipeline commercial">
@@ -45,24 +51,32 @@ export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProp
     ) : statistics ? (
       <>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-          <StatCard icon={<Users className="h-5 w-5" />} value={statistics.total} label="Total prospects" />
+          <StatCard
+            icon={<Users className="h-5 w-5" />}
+            value={statistics.total}
+            label="Total prospects"
+            onClick={onShowAll}
+          />
           <StatCard
             icon={<Building2 className="h-5 w-5" />}
             value={statistics.total - statistics.byStatus.GAGNE - statistics.byStatus.PERDU}
             label="Dans le pipeline"
             tone="info"
+            onClick={onShowPipeline}
           />
           <StatCard
             icon={<CircleCheck className="h-5 w-5" />}
             value={statistics.byStatus.GAGNE}
             label="Gagnés"
             tone="success"
+            onClick={() => onShowStatus("GAGNE")}
           />
           <StatCard
             icon={<CircleX className="h-5 w-5" />}
             value={statistics.byStatus.PERDU}
             label="Perdus"
             tone="gold"
+            onClick={() => onShowStatus("PERDU")}
           />
           {overdueCount !== null && (
             <StatCard
@@ -70,6 +84,7 @@ export const ProspectPipelineStatistics: React.FC<ProspectPipelineStatisticsProp
               value={overdueCount}
               label="Actions en retard"
               tone="gold"
+              onClick={onShowOverdue}
             />
           )}
         </div>
