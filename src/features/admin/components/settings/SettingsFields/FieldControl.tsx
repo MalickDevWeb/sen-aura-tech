@@ -6,6 +6,7 @@ import { fieldError } from "../validation";
 import { ListInput, MultiChoice, NumberInput, ToggleRow } from "./basic-inputs";
 import { DateTimeInput, ImageInput, ImageListInput } from "./media-inputs";
 import { CustomizeButton } from "./CustomizeButton";
+import { AcademyCoursePicker } from "./AcademyCoursePicker";
 
 /* ---------------- Rendu d'un champ décrit par le schéma ---------------- */
 export const FieldControl: React.FC<{ def: FieldDef; value: FieldValue; onChange: (v: FieldValue) => void }> = ({
@@ -83,6 +84,10 @@ export const FieldControl: React.FC<{ def: FieldDef; value: FieldValue; onChange
           onChange={(e) => onChange(e.target.value)}
         />
       );
+    case "academy-course":
+      return (
+        <AcademyCoursePicker label={label} hint={def.hint} error={error} value={value ?? ""} onChange={onChange} />
+      );
     case "datetime":
       return <DateTimeInput label={label} hint={def.hint} value={value ?? ""} onChange={onChange} />;
     case "image":
@@ -139,6 +144,7 @@ export const FieldGrid: React.FC<{
           def.wide ||
           def.kind === "image" ||
           def.kind === "images" ||
+          def.kind === "academy-course" ||
           def.kind === "multi" ||
           def.kind === "list" ||
           def.kind === "textarea"

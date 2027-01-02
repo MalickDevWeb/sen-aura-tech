@@ -43,6 +43,7 @@ export type FieldDef =
       /** Bouton « Personnaliser » à côté de l'interrupteur : ouvre les réglages de ce service */
       customize?: SettingsTarget;
     })
+  | (BaseField & { kind: "academy-course"; titlePath: string })
   | (BaseField & { kind: "select"; options: { value: string; label: string }[] })
   | (BaseField & { kind: "datetime" })
   | (BaseField & {
