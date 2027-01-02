@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ApplicationTrashPinField } from "@/features/ambassadors/admin/components/tabs/ApplicationTrashPinField";
+import { ApplicationTrashPinField } from "@/shared/components/ApplicationTrashPinField";
 import { useAdminConfirm } from "@/features/admin/hooks/useAdminFeedback";
 import { recrutementApi } from "@/services/api/endpoints/recrutement";
 import type { CvSubmissionDTO } from "@/services/api/contract/domains/recrutement";

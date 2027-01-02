@@ -1,6 +1,6 @@
 import { createElement, useRef, type ChangeEvent } from "react";
-import { useAdminConfirm } from "@/features/admin";
-import { useBulkPinAction } from "@/features/admin/hooks/useBulkPinAction";
+import { useAdminConfirm } from "@/shared/hooks/useAdminConfirm";
+import { useBulkPinAction } from "@/shared/hooks/useBulkPinAction";
 import { runBatchAction, useNotice } from "@/shared/ui";
 import type { AmbassadorProspectDTO } from "@/services/api/contracts";
 import type { AdminActionResult } from "../../../types";

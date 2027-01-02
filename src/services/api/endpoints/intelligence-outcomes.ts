@@ -1,7 +1,4 @@
-import type {
-  IntelligenceOutcomeAnalyticsDTO,
-  IntelligenceOutcomeMetricDTO,
-} from "../contract/domains/intelligence";
+import type { IntelligenceOutcomeAnalyticsDTO, IntelligenceOutcomeMetricDTO } from "../contract/domains/intelligence";
 import { request } from "../transport";
 import { f, mapped, mapper, shape } from "../mappers/core";
 
@@ -28,9 +25,6 @@ const toAnalytics = mapper<IntelligenceOutcomeAnalyticsDTO>({
 
 export const intelligenceOutcomesApi = {
   outcomeAnalytics() {
-    return mapped(
-      request("GET", "/api/v1/intelligence/analytics/outcomes"),
-      shape({ analytics: f.obj(toAnalytics) }),
-    );
+    return mapped(request("GET", "/api/v1/intelligence/analytics/outcomes"), shape({ analytics: f.obj(toAnalytics) }));
   },
 };

@@ -18,7 +18,14 @@ interface DocumentCardProps {
   onDelete: (doc: AdminDocumentItem) => void;
 }
 
-export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, folderName, onPreview, onShare, onEdit, onDelete }) => (
+export const DocumentCard: React.FC<DocumentCardProps> = ({
+  doc,
+  folderName,
+  onPreview,
+  onShare,
+  onEdit,
+  onDelete,
+}) => (
   <Card className="flex flex-col justify-between gap-3">
     <div className="flex items-start gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-gold-700">

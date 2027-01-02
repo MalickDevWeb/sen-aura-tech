@@ -1,4 +1,6 @@
+import { f, mapped, shape } from "../mappers/core";
 import { request } from "../transport";
+import { toAttendanceLine, toAvailability, toGroup, toParticipant, toWaitlistEntry } from "./academyCohortes.mappers";
 import type {
   DisponibiliteFormationDto,
   EntreeAttenteDto,
@@ -19,18 +21,17 @@ const enc = (v: string) => encodeURIComponent(v);
 
 export const academyCohortesApi = {
   getAvailability(courseId: string) {
-    return request<DisponibiliteFormationDto>("GET", `/api/v1/academy/formations/${enc(courseId)}/disponibilite`);
+    return mapped(request("GET", `/api/v1/academy/formations/${enc(courseId)}/disponibilite`), toAvailability);
   },
   joinWaitlist(courseId: string, body: { nomComplet: string; telephone: string; email?: string; note?: string }) {
-    return request<{ id: string; message: string }>(
-      "POST",
-      `/api/v1/academy/formations/${enc(courseId)}/liste-attente`,
-      { body },
+    return mapped(
+      request("POST", `/api/v1/academy/formations/${enc(courseId)}/liste-attente`, { body }),
+      shape({ id: f.str(), message: f.str() }),
     );
   },
   admin: {
     getCapacity(courseId: string) {
-      return request<DisponibiliteFormationDto>("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/capacite`);
+      return mapped(request("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/capacite`), toAvailability);
     },
     updateCapacity(
       courseId: string,
@@ -44,59 +45,66 @@ export const academyCohortesApi = {
         masquerPrix?: boolean;
       },
     ) {
-      return request<DisponibiliteFormationDto>("PUT", `/api/v1/academy/admin/formations/${enc(courseId)}/capacite`, {
-        body,
-      });
+      return mapped(
+        request("PUT", `/api/v1/academy/admin/formations/${enc(courseId)}/capacite`, { body }),
+        toAvailability,
+      );
     },
     listGroups(courseId: string) {
-      return request<{ groupes: GroupeDto[] }>("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/groupes`);
+      return mapped(
+        request("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/groupes`),
+        shape({ groupes: f.list(toGroup) }),
+      );
     },
     createGroup(
       courseId: string,
       body: { nom: string; capaciteMax?: number | null; formateurNom?: string; dateDebut?: string; statut?: string },
     ) {
-      return request<{ groupe: GroupeDto }>("POST", `/api/v1/academy/admin/formations/${enc(courseId)}/groupes`, {
-        body,
-      });
+      return mapped(
+        request("POST", `/api/v1/academy/admin/formations/${enc(courseId)}/groupes`, { body }),
+        shape({ groupe: f.obj(toGroup) }),
+      );
     },
     updateGroup(
       groupId: string,
       body: { nom: string; capaciteMax?: number | null; formateurNom?: string; dateDebut?: string; statut?: string },
     ) {
-      return request<{ groupe: GroupeDto }>("PUT", `/api/v1/academy/admin/groupes/${enc(groupId)}`, { body });
+      return mapped(
+        request("PUT", `/api/v1/academy/admin/groupes/${enc(groupId)}`, { body }),
+        shape({ groupe: f.obj(toGroup) }),
+      );
     },
     deleteGroup(groupId: string) {
-      return request<{ deleted: boolean }>("DELETE", `/api/v1/academy/admin/groupes/${enc(groupId)}`);
+      return mapped(request("DELETE", `/api/v1/academy/admin/groupes/${enc(groupId)}`), shape({ deleted: f.bool() }));
     },
     assignEnrollmentGroup(inscriptionId: string, groupeId: string) {
-      return request<{ inscriptionId: string; groupeId: string }>(
-        "POST",
-        `/api/v1/academy/admin/inscriptions/${enc(inscriptionId)}/groupe`,
-        { body: { groupeId } },
+      return mapped(
+        request("POST", `/api/v1/academy/admin/inscriptions/${enc(inscriptionId)}/groupe`, { body: { groupeId } }),
+        shape({ inscriptionId: f.str(), groupeId: f.str() }),
       );
     },
     listWaitlist(courseId: string) {
-      return request<{ listeAttente: EntreeAttenteDto[] }>(
-        "GET",
-        `/api/v1/academy/admin/formations/${enc(courseId)}/liste-attente`,
+      return mapped(
+        request("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/liste-attente`),
+        shape({ listeAttente: f.list(toWaitlistEntry) }),
       );
     },
     assignWaitlistToGroup(attenteId: string, groupeId: string) {
-      return request<{ inscriptionId: string; groupeId: string; statut: string }>(
-        "POST",
-        `/api/v1/academy/admin/liste-attente/${enc(attenteId)}/affecter`,
-        { body: { groupeId } },
+      return mapped(
+        request("POST", `/api/v1/academy/admin/liste-attente/${enc(attenteId)}/affecter`, { body: { groupeId } }),
+        shape({ inscriptionId: f.str(), groupeId: f.str(), statut: f.str() }),
       );
     },
     setWaitlistStatus(attenteId: string, statut: "REFUSEE" | "RETIREE" | "EN_ATTENTE") {
-      return request<{ statut: string }>("POST", `/api/v1/academy/admin/liste-attente/${enc(attenteId)}/statut`, {
-        body: { statut },
-      });
+      return mapped(
+        request("POST", `/api/v1/academy/admin/liste-attente/${enc(attenteId)}/statut`, { body: { statut } }),
+        shape({ statut: f.str() }),
+      );
     },
     listParticipants(courseId: string) {
-      return request<{ participants: ParticipantAdminDto[] }>(
-        "GET",
-        `/api/v1/academy/admin/formations/${enc(courseId)}/participants`,
+      return mapped(
+        request("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/participants`),
+        shape({ participants: f.list(toParticipant) }),
       );
     },
     addManualParticipant(
@@ -110,23 +118,21 @@ export const academyCohortesApi = {
         noteAdmin?: string;
       },
     ) {
-      return request<{ inscriptionId: string }>(
-        "POST",
-        `/api/v1/academy/admin/formations/${enc(courseId)}/inscriptions-manuelles`,
-        { body },
+      return mapped(
+        request("POST", `/api/v1/academy/admin/formations/${enc(courseId)}/inscriptions-manuelles`, { body }),
+        shape({ inscriptionId: f.str() }),
       );
     },
     generateTestParticipants(courseId: string, body: { nombre: number; groupeId?: string }) {
-      return request<{ created: number; estTest: boolean }>(
-        "POST",
-        `/api/v1/academy/admin/formations/${enc(courseId)}/inscriptions-test`,
-        { body },
+      return mapped(
+        request("POST", `/api/v1/academy/admin/formations/${enc(courseId)}/inscriptions-test`, { body }),
+        shape({ created: f.num(), estTest: f.bool() }),
       );
     },
     purgeTestParticipants(courseId: string) {
-      return request<{ deleted: number }>(
-        "DELETE",
-        `/api/v1/academy/admin/formations/${enc(courseId)}/inscriptions-test`,
+      return mapped(
+        request("DELETE", `/api/v1/academy/admin/formations/${enc(courseId)}/inscriptions-test`),
+        shape({ deleted: f.num() }),
       );
     },
     getAttendance(courseId: string, params?: { dateSeance?: string; groupeId?: string }) {
@@ -134,9 +140,9 @@ export const academyCohortesApi = {
       if (params?.dateSeance) qs.set("dateSeance", params.dateSeance);
       if (params?.groupeId) qs.set("groupeId", params.groupeId);
       const suffix = qs.toString() ? `?${qs.toString()}` : "";
-      return request<{ dateSeance: string; lignes: PresenceLigneDto[] }>(
-        "GET",
-        `/api/v1/academy/admin/formations/${enc(courseId)}/presences${suffix}`,
+      return mapped(
+        request("GET", `/api/v1/academy/admin/formations/${enc(courseId)}/presences${suffix}`),
+        shape({ dateSeance: f.date(), lignes: f.list(toAttendanceLine) }),
       );
     },
     saveAttendance(
@@ -147,9 +153,10 @@ export const academyCohortesApi = {
         lignes: { inscriptionId: string; statut: "PRESENT" | "ABSENT" | "RETARD"; remarque?: string }[];
       },
     ) {
-      return request<{ saved: number }>("PUT", `/api/v1/academy/admin/formations/${enc(courseId)}/presences`, {
-        body,
-      });
+      return mapped(
+        request("PUT", `/api/v1/academy/admin/formations/${enc(courseId)}/presences`, { body }),
+        shape({ saved: f.num() }),
+      );
     },
   },
 };

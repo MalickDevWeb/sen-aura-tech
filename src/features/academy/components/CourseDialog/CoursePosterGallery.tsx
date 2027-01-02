@@ -57,7 +57,12 @@ export const CoursePosterGallery: React.FC<{ course: AcademyCourse }> = ({ cours
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cloudinaryImage(url, 240)} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+              <img
+                src={cloudinaryImage(url, 240)}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
         </div>

@@ -171,12 +171,24 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({ doc, onClose }) => {
                   </div>
                   {!inactive && (
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <code className="truncate rounded bg-white px-2 py-1 text-[11px] text-navy-900">{shareUrl(s.token)}</code>
+                      <code className="truncate rounded bg-white px-2 py-1 text-[11px] text-navy-900">
+                        {shareUrl(s.token)}
+                      </code>
                       <div className="flex shrink-0 gap-1">
                         <Button type="button" variant="outline" size="sm" onClick={() => void copyLink(s.id, s.token)}>
-                          {copiedId === s.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedId === s.id ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
                         </Button>
-                        <Button type="button" variant="ghost" size="sm" onClick={() => void handleRevoke(s.id)} title="Révoquer ce lien">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void handleRevoke(s.id)}
+                          title="Révoquer ce lien"
+                        >
                           <ShieldOff className="h-3.5 w-3.5 text-red-600" />
                         </Button>
                       </div>

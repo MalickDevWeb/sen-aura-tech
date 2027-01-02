@@ -41,11 +41,7 @@ export const PaymentGatewayModeBar: React.FC<Props> = ({ operator, keysConfigure
     }
     forgetPaymentMethods();
     setMethod(res.data.method);
-    setMessage(
-      mode === "AUTOMATIQUE"
-        ? "Redirection API directe activée pour les clients."
-        : "Mode manuel activé.",
-    );
+    setMessage(mode === "AUTOMATIQUE" ? "Redirection API directe activée pour les clients." : "Mode manuel activé.");
   };
 
   const isAuto = Boolean(method?.enabled && method?.mode === "AUTOMATIQUE");

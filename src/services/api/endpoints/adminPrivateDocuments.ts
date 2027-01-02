@@ -1,6 +1,7 @@
 import { request } from "../transport";
 import { toApiResult, type ApiResult } from "../transport/types";
 import { serviceBaseUrl } from "../contexts";
+import { f, mapped, mapper, shape } from "../mappers/core";
 
 const BASE_PATH = "/api/v1/documents/admin/coffre";
 
@@ -17,6 +18,15 @@ interface DocumentResponse {
   success: boolean;
   document: AdminPrivateDocument;
 }
+
+const toAdminPrivateDocument = mapper<AdminPrivateDocument>({
+  id: f.str(),
+  title: f.str(),
+  fileName: f.str(),
+  description: f.orNull(f.optStr()),
+  sizeBytes: f.num(),
+  createdAt: f.date(),
+});
 
 async function responseJson(response: Response): Promise<unknown> {
   return response.json().catch(() => null);
@@ -52,7 +62,7 @@ async function encodeBase64(file: File): Promise<string> {
 
 export const adminPrivateDocumentsApi = {
   list() {
-    return request<{ success: boolean; documents: AdminPrivateDocument[] }>("GET", BASE_PATH);
+    return mapped(request("GET", BASE_PATH), shape({ success: f.bool(), documents: f.list(toAdminPrivateDocument) }));
   },
 
   async upload(file: File, title: string, description: string) {
@@ -100,9 +110,9 @@ export const adminPrivateDocumentsApi = {
   },
 
   remove(id: string) {
-    return request<{ success: boolean; deleted: boolean }>(
-      "DELETE",
-      `${BASE_PATH}/${encodeURIComponent(id)}`,
+    return mapped(
+      request("DELETE", `${BASE_PATH}/${encodeURIComponent(id)}`),
+      shape({ success: f.bool(), deleted: f.bool() }),
     );
   },
 };

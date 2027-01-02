@@ -180,9 +180,15 @@ export const BoutiqueProductDetail: React.FC<BoutiqueProductDetailProps> = ({
             </div>
 
             <ul className="mt-6 grid gap-2 text-[12.5px] text-ink-600 sm:grid-cols-3">
-              <li className="flex items-center gap-1.5"><Truck className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" /> Livraison 24/48 h</li>
-              <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" /> Garantie constructeur</li>
-              <li className="flex items-center gap-1.5"><CreditCard className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" /> Wave · Orange Money</li>
+              <li className="flex items-center gap-1.5">
+                <Truck className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" /> Livraison 24/48 h
+              </li>
+              <li className="flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" /> Garantie constructeur
+              </li>
+              <li className="flex items-center gap-1.5">
+                <CreditCard className="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" /> Wave · Orange Money
+              </li>
             </ul>
             <ShareRow
               className="mt-4 border-t border-ink-100 pt-3"
