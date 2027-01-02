@@ -27,6 +27,10 @@ export const BootcampsTab: React.FC = () => {
     setSent(false);
   };
 
+  const openLink = (url?: string) => {
+    if (url?.trim()) openExternal(url.trim());
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     openExternal(supportWhatsAppLink(bootcampApplicationMessage({ track: track || "", ...form })));
@@ -76,9 +80,28 @@ export const BootcampsTab: React.FC = () => {
                 </div>
                 <h3 className="mt-3 text-[16.5px] font-bold leading-snug text-navy-900">{b.title}</h3>
                 <p className="mt-1 flex-1 text-[13.5px] text-ink-600">{b.desc}</p>
-                <Button variant="secondary" fullWidth className="mt-5" onClick={() => open(b.title)}>
-                  Postuler
-                </Button>
+                <div className="mt-5 space-y-2">
+                  {b.directRegistration !== false && (
+                    <Button variant="secondary" fullWidth onClick={() => open(b.title)}>
+                      Postuler sur SEN AURA TECH
+                    </Button>
+                  )}
+                  {b.externalUrl?.trim() && (
+                    <Button variant="outline" fullWidth onClick={() => openLink(b.externalUrl)}>
+                      S'inscrire sur le lien
+                    </Button>
+                  )}
+                  {b.whatsappUrl?.trim() && (
+                    <Button variant="outline" fullWidth onClick={() => openLink(b.whatsappUrl)}>
+                      WhatsApp individuel
+                    </Button>
+                  )}
+                  {b.whatsappGroupUrl?.trim() && (
+                    <Button variant="outline" fullWidth onClick={() => openLink(b.whatsappGroupUrl)}>
+                      Rejoindre le groupe WhatsApp
+                    </Button>
+                  )}
+                </div>
               </Card>
             </RevealItem>
           ))}

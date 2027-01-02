@@ -12,6 +12,10 @@ const newBootcamp = (): BootcampItem => ({
   tag: "",
   desc: "",
   imageUrl: "",
+  directRegistration: true,
+  externalUrl: "",
+  whatsappUrl: "",
+  whatsappGroupUrl: "",
   active: true,
 });
 
@@ -56,6 +60,33 @@ const bootcampsCollection: CollectionDef = {
       label: "Photo du bootcamp (facultative)",
       folder: "sen_aura_tech_uploads",
       wide: true,
+    },
+    {
+      kind: "toggle",
+      path: "directRegistration",
+      label: "Inscription directe sur SEN AURA TECH",
+      hint: "Affiche le formulaire de candidature interne.",
+    },
+    {
+      kind: "text",
+      path: "externalUrl",
+      label: "Lien externe d'inscription (facultatif)",
+      type: "url",
+      placeholder: "https://...",
+    },
+    {
+      kind: "text",
+      path: "whatsappUrl",
+      label: "WhatsApp individuel (facultatif)",
+      type: "url",
+      placeholder: "https://wa.me/...",
+    },
+    {
+      kind: "text",
+      path: "whatsappGroupUrl",
+      label: "Groupe WhatsApp (facultatif)",
+      type: "url",
+      placeholder: "https://chat.whatsapp.com/...",
     },
   ],
 };
