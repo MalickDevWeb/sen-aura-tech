@@ -5,6 +5,10 @@ export interface BootcampItem {
   tag: string;
   desc: string;
   imageUrl?: string;
+  directRegistration?: boolean;
+  externalUrl?: string;
+  whatsappUrl?: string;
+  whatsappGroupUrl?: string;
   active?: boolean;
 }
 
