@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { CalendarClock, MapPin, Maximize2, MessageCircle, Send, X } from "lucide-react";
+import Image from "next/image";
+import { CalendarClock, MapPin, MessageCircle, Send, X } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
 import { OFFER_TYPE_LABELS, WORK_MODE_LABELS } from "@/domains/contenu";
 import type { PublicOfferDTO } from "@/services/api/contract/domains/recrutement";
-import { ShareButtons } from "@/shared/components/ShareButtons";
+import { ShareRow } from "@/shared/components/ShareButtons";
 import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
-import { Badge, Button, buttonClass } from "@/shared/ui";
+import { Badge, Button, Dialog, buttonClass } from "@/shared/ui";
 import { formatDate } from "@/shared/utils/format";
 import { offerApplicationHref, offerVisual } from "./offer-visuals";
 import { buildWhatsappOfferHref } from "./RecruitmentAdsBanner";
@@ -21,89 +22,88 @@ export const OfferDetailModal: React.FC<{
   const config = useSystemConfig();
   const ads = config.recruitmentAds;
   const whatsapp = config.contacts.whatsapp || config.contacts.phone || "772808995";
+  const shareText = `${offer.type ? `${OFFER_TYPE_LABELS[offer.type]} chez ` : ""}SEN AURA TECH : ${offer.title}${offer.location ? ` (${offer.location})` : ""}. Postulez ici :`;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={offer.title}
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fermer l'offre"
-          className="absolute right-4 top-4 rounded-full border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-100"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        <div className="flex flex-wrap items-center gap-2 pr-10">
-          {offer.type && <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>}
-          {offer.workMode && <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>}
-        </div>
-
-        <h3 className="mt-2.5 text-[20px] font-extrabold text-navy-900">{offer.title}</h3>
-        {(offer.location || offer.deadline) && (
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600">
-            {offer.location && (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-gold-600" /> {offer.location}
-              </span>
-            )}
-            {offer.deadline && (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarClock className="h-3.5 w-3.5 text-gold-600" /> Jusqu&apos;au {formatDate(offer.deadline)}
-              </span>
-            )}
-          </p>
-        )}
-
-        <div className={offer.imageUrl ? "mt-4 grid gap-5 md:grid-cols-[260px_1fr]" : "mt-4"}>
-          {offer.imageUrl && (
-            <div className="space-y-2">
-              <div
-                onClick={() => setZoomed(true)}
-                className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm"
-              >
-                <img
-                  src={offerVisual(offer)}
-                  alt={offer.title}
-                  className="block h-auto w-full object-contain transition duration-200 group-hover:scale-[1.02]"
-                />
-                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm">
-                  <Maximize2 className="h-3 w-3" /> Agrandir
-                </span>
-              </div>
+    <Dialog open onClose={onClose} size="xl" bare ariaLabel={offer.title}>
+      <div className="p-5 sm:p-7">
+        <div className="grid gap-6 md:grid-cols-[260px_1fr] md:items-start">
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            aria-label={`Agrandir l'affiche ${offer.title}`}
+            className="group relative block min-h-[220px] cursor-zoom-in overflow-hidden rounded-2xl border border-ink-200 bg-ink-50 text-left shadow-sm md:min-h-[320px]"
+          >
+            <Image
+              src={offerVisual(offer)}
+              alt={offer.imageUrl ? `Affiche ${offer.title}` : offer.title}
+              fill
+              unoptimized={!!offer.imageUrl}
+              sizes="(min-width: 768px) 260px, 100vw"
+              className={`object-center transition duration-200 group-hover:scale-[1.02] ${
+                offer.imageUrl ? "object-contain p-1.5" : "object-cover"
+              }`}
+            />
+            <span className="absolute bottom-2.5 right-2.5 rounded-full border border-ink-200 bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-navy-900 shadow-sm">
+              Agrandir
+            </span>
+          </button>
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-2">
+              {offer.type && <Badge tone="gold">{OFFER_TYPE_LABELS[offer.type]}</Badge>}
+              {offer.workMode && <Badge tone="navy">{WORK_MODE_LABELS[offer.workMode]}</Badge>}
             </div>
-          )}
-
-          <div className="space-y-3 text-[14px] leading-relaxed text-ink-700">
-            <p className="whitespace-pre-line">{offer.description}</p>
-            {offer.profile && (
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-[11.5px] font-bold uppercase tracking-wider text-gold-700">Profil recherché</p>
-                <p className="mt-1 whitespace-pre-line text-[13.5px] text-ink-700">{offer.profile}</p>
-              </div>
-            )}
+            <h2 className="mt-2 text-[20px] font-extrabold leading-tight text-navy-900 sm:text-[24px]">
+              {offer.title}
+            </h2>
+            <ul className="mt-4 flex flex-wrap gap-2 text-[12.5px] font-medium text-navy-900">
+              {offer.location && (
+                <li className="inline-flex items-center gap-1.5 rounded-lg border border-ink-100 bg-ink-50/80 px-2.5 py-1">
+                  <MapPin className="h-4 w-4 text-navy-700" aria-hidden="true" />
+                  {offer.location}
+                </li>
+              )}
+              {offer.deadline && (
+                <li className="inline-flex items-center gap-1.5 rounded-lg border border-ink-100 bg-ink-50/80 px-2.5 py-1">
+                  <CalendarClock className="h-4 w-4 text-navy-700" aria-hidden="true" />
+                  Jusqu&apos;au {formatDate(offer.deadline)}
+                </li>
+              )}
+            </ul>
+            <ShareRow
+              className="mt-4 border-t border-ink-100 pt-3"
+              url={offerUrl(offer.id)}
+              subject={`l'offre « ${offer.title} »`}
+              text={shareText}
+            />
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-6 space-y-4">
+          <section>
+            <h3 className="text-[15.5px] font-extrabold text-navy-900">Description du poste</h3>
+            <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink-700">{offer.description}</p>
+          </section>
+          {offer.profile && (
+            <section className="rounded-2xl border border-ink-100 bg-ink-50/80 p-4">
+              <h3 className="text-[14.5px] font-bold text-navy-900">Profil recherché</h3>
+              <p className="mt-1 whitespace-pre-line text-[14px] leading-relaxed text-ink-700">{offer.profile}</p>
+            </section>
+          )}
+        </div>
+
+        <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-3 border-t border-ink-100 bg-white px-5 pb-1 pt-4 sm:-mx-7 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <span className="text-[12.5px] text-ink-500">Candidature</span>
           {offer.applicationEmail ? (
             <a
               href={offerApplicationHref(offer.applicationEmail, offer.title)}
-              className={buttonClass("primary", "md")}
+              className={buttonClass("primary", "lg")}
             >
               <Send className="h-4 w-4" /> Envoyer votre CV
             </a>
           ) : (
             <Button
+              size="lg"
               icon={<Send className="h-4 w-4" />}
               onClick={() => {
                 onClose();
@@ -113,14 +113,6 @@ export const OfferDetailModal: React.FC<{
               Postuler à cette offre
             </Button>
           )}
-          <div className="flex items-center gap-2">
-            <span className="text-[12.5px] font-semibold text-ink-600">Partager</span>
-            <ShareButtons
-              url={offerUrl(offer.id)}
-              subject={`l'offre « ${offer.title} »`}
-              text={`${offer.type ? `${OFFER_TYPE_LABELS[offer.type]} chez ` : ""}SEN AURA TECH : ${offer.title}${offer.location ? ` (${offer.location})` : ""}. Postulez ici :`}
-            />
-          </div>
         </div>
 
         {ads.cvServiceEnabled && (
@@ -139,18 +131,30 @@ export const OfferDetailModal: React.FC<{
         )}
       </div>
 
-      {zoomed && offer.imageUrl && (
+      {zoomed && (
         <div
           onClick={() => setZoomed(false)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
         >
-          <img
+          <button
+            type="button"
+            onClick={() => setZoomed(false)}
+            aria-label="Fermer l'aperçu"
+            className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-navy-900 shadow-lg hover:bg-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <Image
             src={offerVisual(offer)}
             alt={offer.title}
+            width={1600}
+            height={1200}
+            unoptimized={!!offer.imageUrl}
             className="max-h-[92vh] max-w-full rounded-xl object-contain"
+            onClick={(event) => event.stopPropagation()}
           />
         </div>
       )}
-    </div>
+    </Dialog>
   );
 };

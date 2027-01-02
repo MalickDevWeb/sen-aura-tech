@@ -170,7 +170,7 @@ export const OffersSection: React.FC<{
           }
         />
       ) : (
-        <ul className="grid gap-5 lg:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredOffers.map((o) => (
             <li key={o.id} id={`offre-${o.id}`} className="scroll-mt-32">
               <OfferCard offer={o} onApply={onApply} highlighted={o.id === sharedId} />

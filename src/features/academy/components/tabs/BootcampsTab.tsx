@@ -1,16 +1,14 @@
-import React, { useState } from "react";
-import { ArrowRight, CheckCircle2, Rocket, Users } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, CheckCircle2, Rocket } from "lucide-react";
 import { useSystemConfig } from "@/config/system-config";
-import { Badge, Button, Card, Dialog, EmptyState, Input, PhoneInput, Select } from "@/shared/ui";
+import { Badge, Button, Card, EmptyState } from "@/shared/ui";
 import { useSiteNav } from "@/shared/state/SiteNavContext";
-import { bootcampApplicationMessage, openExternal, supportWhatsAppLink } from "@/services/notifications";
-import { BootcampCard } from "./BootcampCard";
-
-const LEVELS = [
-  { value: "Débutant", label: "Débutant passionné" },
-  { value: "Intermédiaire", label: "Intermédiaire avec des bases" },
-  { value: "Reconversion", label: "Reconversion professionnelle" },
-];
+import { openExternal } from "@/services/notifications";
+import { CourseCard } from "../CourseCard";
+import { CourseDialog } from "../CourseDialog";
+import { bootcampRegistrationActions, bootcampToCourse } from "./bootcampView";
+import { BootcampApplicationDialog } from "./BootcampApplicationDialog";
+import { pathForTab, SITE_ORIGIN } from "@/shared/routes";
 
 export const BootcampsTab: React.FC = () => {
   const { navigate } = useSiteNav();
@@ -19,19 +17,25 @@ export const BootcampsTab: React.FC = () => {
   const bootcamps = (bootcampsConfig.items ?? []).filter((b) => b.active !== false);
   const perks = (bootcampsConfig.perks ?? []).filter((p) => p.trim().length > 0);
   const [track, setTrack] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", experience: "Débutant" });
+  const [selectedBootcamp, setSelectedBootcamp] = useState<(typeof bootcamps)[number] | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<ReturnType<typeof bootcampToCourse> | null>(null);
+  const sharedBootcampHandled = useRef(false);
 
-  const open = (t: string) => {
-    setTrack(t);
-    setSent(false);
-  };
+  useEffect(() => {
+    if (sharedBootcampHandled.current) return;
+    const sharedId = new URLSearchParams(window.location.search).get("bootcamp");
+    if (!sharedId) {
+      sharedBootcampHandled.current = true;
+      return;
+    }
+    const bootcamp = bootcamps.find((item) => item.id === sharedId);
+    if (!bootcamp) return;
+    sharedBootcampHandled.current = true;
+    setSelectedBootcamp(bootcamp);
+    setSelectedCourse(bootcampToCourse(bootcamp));
+  }, [bootcamps]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    openExternal(supportWhatsAppLink(bootcampApplicationMessage({ track: track || "", ...form })));
-    setSent(true);
-  };
+  const open = (title: string) => setTrack(title);
 
   return (
     <div className="space-y-8">
@@ -55,11 +59,26 @@ export const BootcampsTab: React.FC = () => {
 
       {bootcamps.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {bootcamps.map((bootcamp) => (
-            <li key={bootcamp.id || bootcamp.title}>
-              <BootcampCard bootcamp={bootcamp} onApply={open} />
-            </li>
-          ))}
+          {bootcamps.map((bootcamp) => {
+            const course = bootcampToCourse(bootcamp);
+            return (
+              <li key={course.id || course.title}>
+                <CourseCard
+                  course={course}
+                  enrolled={false}
+                  availabilityEnabled={false}
+                  itemLabel="bootcamp"
+                  shareUrl={`${SITE_ORIGIN}${pathForTab("academy", { bootcamp: bootcamp.id })}`}
+                  shareText={`SEN AURA TECH — ${bootcamp.title}. Découvrez le bootcamp :`}
+                  primaryLabel="Voir"
+                  onOpen={() => {
+                    setSelectedBootcamp(bootcamp);
+                    setSelectedCourse(course);
+                  }}
+                />
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <EmptyState
@@ -88,63 +107,32 @@ export const BootcampsTab: React.FC = () => {
         </Button>
       </Card>
 
-      <Dialog
-        open={!!track}
-        onClose={() => setTrack(null)}
-        title={sent ? "Candidature envoyée" : "Candidature bootcamp"}
-        description={sent ? undefined : (track ?? undefined)}
-      >
-        {sent ? (
-          <div className="flex flex-col items-center py-2 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-100 text-gold-700">
-              <Users className="h-7 w-7" />
-            </span>
-            <p className="mt-3 text-[14px] text-ink-600">
-              Votre dossier pour « {track} » a été transmis sur WhatsApp. Notre équipe pédagogique vous recontacte sous
-              24 h pour le test d'admission.
-            </p>
-            <Button variant="primary" className="mt-5" onClick={() => setTrack(null)}>
-              Fermer
-            </Button>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="space-y-4">
-            <Input
-              label="Nom et prénom"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              autoComplete="name"
-            />
-            <Input
-              label="Email"
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              autoComplete="email"
-            />
-            <PhoneInput
-              label="Téléphone / WhatsApp"
-              required
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            />
-            <Select
-              label="Niveau actuel"
-              options={LEVELS}
-              value={form.experience}
-              onChange={(e) => setForm({ ...form, experience: e.target.value })}
-            />
-            <Button type="submit" variant="primary" fullWidth size="lg">
-              Envoyer ma candidature
-            </Button>
-            <p className="text-center text-[12.5px] text-ink-500">
-              Votre candidature est envoyée à notre équipe via WhatsApp.
-            </p>
-          </form>
-        )}
-      </Dialog>
+      {selectedCourse && selectedBootcamp && (
+        <CourseDialog
+          course={selectedCourse}
+          enrolled={false}
+          availabilityEnabled={false}
+          shareUrl={`${SITE_ORIGIN}${pathForTab("academy", { bootcamp: selectedBootcamp.id })}`}
+          shareSubject={`le bootcamp « ${selectedBootcamp.title} »`}
+          shareText={`SEN AURA TECH — ${selectedBootcamp.title}. Découvrez le bootcamp :`}
+          registrationActions={bootcampRegistrationActions(
+            selectedBootcamp,
+            () => {
+              setSelectedCourse(null);
+              setSelectedBootcamp(null);
+              open(selectedBootcamp.title);
+            },
+            (url) => openExternal(url.trim()),
+          )}
+          onClose={() => {
+            setSelectedCourse(null);
+            setSelectedBootcamp(null);
+          }}
+          onEnrolled={() => undefined}
+        />
+      )}
+
+      <BootcampApplicationDialog track={track} onClose={() => setTrack(null)} />
     </div>
   );
 };
