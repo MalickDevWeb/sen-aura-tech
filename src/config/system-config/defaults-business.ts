@@ -124,6 +124,7 @@ export const DEFAULT_ACADEMY: SystemConfig["academy"] = {
     perks: ["Projets réels d'entreprises", "Mentorat quotidien", "Demo Day avec des recruteurs"],
     items: [],
   },
+  courseWhatsAppGroups: [],
 };
 export const DEFAULT_SECURITY: SystemConfig["security"] = {
   maintenanceMode: false,

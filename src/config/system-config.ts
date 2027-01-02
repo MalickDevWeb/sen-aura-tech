@@ -15,6 +15,7 @@ export type {
   FinanceConfig,
   LogisticsConfig,
   PromoConfig,
+  AcademyCourseWhatsAppGroup,
   BootcampItem,
   BootcampsSectionConfig,
   AcademyConfig,

@@ -6,6 +6,8 @@ import { cartActions, getSession, sessionActions } from "@/shared/shell";
 import { academyApi } from "@/services/api/endpoints/academy";
 import { academyCohortesApi, type DisponibiliteFormationDto } from "@/services/api/endpoints/academyCohortes";
 import { AcademyCourse } from "../courseUtils";
+import { useSystemConfig } from "@/config/system-config";
+import { courseWhatsAppGroupUrlFor } from "../courseWhatsAppGroup";
 import { EnrollSuccess } from "./EnrollSuccess";
 import { type DetailTab } from "./CourseDetailTabs";
 import { CourseDialogOverview } from "./CourseDialogOverview";
@@ -40,6 +42,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
   registrationActions,
 }) => {
   const { openAuth, openCart, navigate } = useSiteNav();
+  const config = useSystemConfig();
   const [tab, setTab] = useState<DetailTab>("description");
   const [phase, setPhase] = useState<Phase>("detail");
   const [loading, setLoading] = useState(false);
@@ -65,6 +68,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
   }, [availabilityEnabled, course?.id]);
 
   if (!course) return null;
+  const whatsappGroupUrl = courseWhatsAppGroupUrlFor(course.id, config.academy.courseWhatsAppGroups);
 
   const requireLogin = () => {
     onClose();
@@ -120,6 +124,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
           <EnrollSuccess
             course={course}
             enrollmentId={enrollmentId}
+            whatsappGroupUrl={whatsappGroupUrl}
             onGoDashboard={() => {
               onClose();
               navigate("dashboard");
@@ -134,6 +139,7 @@ export const CourseDialog: React.FC<CourseDialogProps> = ({
               shareUrl={shareUrl}
               shareSubject={shareSubject}
               shareText={shareText}
+              whatsappGroupUrl={whatsappGroupUrl}
               tab={tab}
               setTab={setTab}
             />

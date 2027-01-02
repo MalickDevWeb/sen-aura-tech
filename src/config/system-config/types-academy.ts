@@ -20,3 +20,10 @@ export interface BootcampsSectionConfig {
   perks: string[];
   items: BootcampItem[];
 }
+
+export interface AcademyCourseWhatsAppGroup {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  whatsappGroupUrl: string;
+}

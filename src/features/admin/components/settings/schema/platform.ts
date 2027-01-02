@@ -3,6 +3,7 @@ import { GraduationCap, HandHeart, ShieldCheck } from "lucide-react";
 import type { SectionDef } from "../types";
 import { NOT_WIRED } from "./business";
 import { bootcampsCollection } from "./bootcamp-settings";
+import { courseWhatsAppGroupsCollection } from "./course-whatsapp-groups";
 export { notificationsSection } from "./notifications";
 export const academySection: SectionDef = {
   id: "academy",
@@ -29,6 +30,11 @@ export const academySection: SectionDef = {
       title: "Catalogue des bootcamps",
       description: "Créez, modifiez, masquez ou supprimez les bootcamps intensifs affichés sur l'Academy.",
       collection: bootcampsCollection,
+    },
+    {
+      title: "Groupes WhatsApp des formations",
+      description: "Associez un lien dédié à chaque formation. Le bouton apparaît sur sa fiche et après l’inscription.",
+      collection: courseWhatsAppGroupsCollection,
     },
     {
       title: "Certificats",

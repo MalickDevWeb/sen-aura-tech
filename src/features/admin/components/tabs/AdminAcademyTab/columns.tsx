@@ -68,6 +68,7 @@ export const courseColumns = (currency: "FCFA" | "EUR"): DataTableColumn<any>[] 
           <span className="block truncate text-[12.5px] text-ink-600">
             {[c.instructorName || c.instructor, c.duration].filter(Boolean).join(" · ") || "—"}
           </span>
+          <span className="block truncate text-[11px] text-ink-500">ID : {c.id}</span>
         </span>
       </span>
     ),
